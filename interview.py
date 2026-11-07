@@ -107,7 +107,7 @@ def build_guide(lead, usage=None):
     pk = persona_key(lead.get("persona"), lead.get("contact_title"))
     ctx = {"company": company, "first_name": (name.split() or ["there"])[0]}
     sections = [(h, [_fill(q, ctx) for q in qs]) for h, qs in CORE]
-    sections.insert(3, ("3b. Do they use the tool? (ask first, then pick the branch)", [
+    sections.insert(3, ("3b. Do they use Common Room? (ask after the tool questions, then pick the branch)", [
         "Have you used Common Room? Ask this after the tool questions, not before. (current user / used before / looked at it / never) Then use the matching branch below."]))
     branches = {k: [_fill(q, ctx) for q in v] for k, v in USAGE.items()}
     persona_qs = [_fill(q, ctx) for q in PERSONA[pk]]
