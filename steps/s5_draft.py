@@ -14,7 +14,7 @@ import interview
 import pipeline_io as io
 
 OUTPUT_FILE = "step5_drafts.json"
-DEFAULT_FORM_URL = "https://reodev-leads.vercel.app/research"
+DEFAULT_FORM_URL = "https://mesa-dev-research.vercel.app/research"
 
 
 def form_url():

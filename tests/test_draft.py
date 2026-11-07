@@ -47,7 +47,7 @@ def test_drafts_are_deterministic_student_invites_and_never_sent(tmp_path, monke
     d = res["drafts"]["dana@acme.dev"]
     assert res["sent"] is False and set(res["drafts"]) == {"dana@acme.dev"}          # contacts without a name are skipped
     assert d["needs_review"] is False and d["flags"] == [] and d["hook_quote"] == ""
-    assert "student" in d["body"] and "https://reodev-leads.vercel.app/research" in d["body"]
+    assert "student" in d["body"] and "https://mesa-dev-research.vercel.app/research" in d["body"]
     assert "developer community" not in d["body"]                                    # no signal on file, so no personal touch invented
     assert s5_draft.run("acme.dev", fresh=True) == res                               # same input, same words: nothing random
 
