@@ -63,7 +63,7 @@ def test_form_tells_the_truth_about_time_and_offers_a_choice(client):
     html = client.get("/research").get_data(as_text=True)
     assert "8 minutes" not in html and "10&ndash;15</b>" in html and "minutes" in html and "not a sales call" in html and "not Reo.Dev employees" in html
     assert "Last step" in html and "🎁" not in html and "&#127873;" not in html          # no reward emoji: nothing is on offer
-    assert "How we use your answers" in html and "delete" in html and "never sell or share" in html
+    assert "How we use your answers" in html and "delete" in html and "private database" in html
     assert "Email" in html and "optional" in html.lower()
 
 

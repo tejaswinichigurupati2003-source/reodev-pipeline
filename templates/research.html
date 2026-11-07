@@ -45,6 +45,7 @@ body{margin:0;min-height:100vh;color:var(--fg);background:radial-gradient(1200px
 .facts{list-style:none;display:flex;gap:12px;margin:0 0 30px;padding:0;justify-content:center;flex-wrap:wrap}
 .facts li{display:flex;flex-direction:column;align-items:center;min-width:104px;padding:12px 16px;background:var(--card);border:1.5px solid var(--line);border-radius:18px;box-shadow:0 6px 18px #5b5bf012}
 .facts b{font-size:20px;line-height:1.1;color:var(--fg)}.facts li:nth-child(2) b{color:var(--acc2)}.facts li:nth-child(3) b{color:var(--acc)}.facts span{font-size:12px;color:var(--mut);margin-top:2px}
+.hero .note{font-size:13px;color:var(--mut);margin:-12px 0 22px}
 .hero .nav{margin:0 0 20px}.hero .nav .btn{min-width:230px}
 .priv{max-width:440px;font-size:13px;color:var(--mut);text-align:center}.priv summary{cursor:pointer;display:inline-block;text-decoration:underline;list-style:none}.priv summary::-webkit-details-marker{display:none}.priv p{margin:10px 0 0}
 .hero .nav{display:none}.js .hero .nav{display:flex}
@@ -123,10 +124,11 @@ textarea{min-height:140px;resize:vertical}input:focus,textarea:focus{outline:non
    <div class="brand"><span class="logo" aria-hidden="true"><svg viewBox="0 0 40 40" width="26" height="26"><path d="M3 34V24h5l3-8h7l2 5h4l3-9h6l2 8v14z" fill="#ff7a59"/><path d="M3 34h34v3H3z" fill="#f3d9c9"/></svg></span><span>Mesa School of Business</span></div>
    <span class="tag">Student research &middot; case company: Reo.Dev</span>
    <h1>How do you find your next developer customer?</h1>
-   <p class="lead">We are students, not Reo.Dev employees, and this is research, not a sales call. Your experience would help our class project.</p>
-   <ul class="facts"><li><b>10&ndash;15</b><span>minutes</span></li><li><b>Skip</b><span>anything</span></li><li><b>Private</b><span>never sold</span></li></ul>
+   <p class="lead">A few quick taps and short answers about how your team really works. We are students at Mesa, curious how it goes in practice.</p>
+   <p class="note">Research only, not a sales call. We are students, not Reo.Dev employees.</p>
+   <ul class="facts"><li><b>10&ndash;15</b><span>minutes</span></li><li><b>Skip</b><span>anything</span></li><li><b>Optional</b><span>name and email</span></li></ul>
    <div class="nav" style="justify-content:center"><button type="button" class="btn go big" data-go="next">Start<span class="enter">press Enter &crarr;</span></button></div>
-   <details class="priv"><summary>How we use your answers</summary><p>Your name, email and company are optional. We only use your answers for this class project, keep them in a private database, and never sell or share them. Ask us to delete yours at any time. We will ask before recording anything, and quote you only if you tick the box at the end.{% if contact %} Questions or deletion requests: <a href="mailto:{{ contact }}">{{ contact }}</a>.{% endif %}</p></details>
+   <details class="priv"><summary>How we use your answers</summary><p>Your name, email and company are optional. We use your answers only for this research and keep them in a private database. Ask us to delete yours at any time. We will ask before recording anything, and quote you only if you tick the box at the end.{% if contact %} Questions or deletion requests: <a href="mailto:{{ contact }}">{{ contact }}</a>.{% endif %}</p></details>
   </div>
   <svg class="mesas" viewBox="0 0 1200 170" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="m1" d="M0 170V105h90l22-40h130l22 34h96l24-48h140l22 40h150l26-34h130l24 38h150l20-30h74v125z"/><path class="m2" d="M0 170v-40h140l20-24h110l20 22h130l22-34h120l20 30h170l24-26h120l18 28h140l22-22h146v66z"/><path class="m3" d="M0 170v-18h200l18-16h120l16 14h260l20-20h110l18 18h250l20-14h168v36z"/></svg>
  </section>
@@ -179,7 +181,7 @@ textarea{min-height:140px;resize:vertical}input:focus,textarea:focus{outline:non
   <label class="chk"><input type="checkbox" name="consent" value="yes" id="consent" {{ 'checked' if form.get('consent')=='yes' }}><span>You may email me about this research (for example a follow-up question). Needs the email address from the first step. (optional)</span></label>
   <p class="fe" id="consenterr">Please add your email on the first step, or untick this box.</p>
   <label class="chk"><input type="checkbox" name="quote_ok" value="yes" {{ 'checked' if form.get('quote_ok')=='yes' }}><span>It is fine to quote my answers anonymously in the write-up. (optional)</span></label>
-  <details class="mut" style="font-size:13px;margin:10px 0 0"><summary>How we use your answers</summary><p>Your answers go into a private database that only our student project team can open. We use them for this class project and its write-up, never sell or share them, and delete them when the project ends, or sooner if you ask{% if contact %} at <a href="mailto:{{ contact }}">{{ contact }}</a>{% endif %}. Any name or company is left out of the write-up unless you say otherwise.</p></details>
+  <details class="mut" style="font-size:13px;margin:10px 0 0"><summary>How we use your answers</summary><p>Your answers go into a private database that only our student project team can open. We use them for this research and its write-up, and delete them when the project ends, or sooner if you ask{% if contact %} at <a href="mailto:{{ contact }}">{{ contact }}</a>{% endif %}. Any name or company is left out of the write-up unless you say otherwise.</p></details>
   <div class="err" id="sendErr" role="alert" style="display:none"></div>
   <div class="nav" style="display:flex"><button type="button" class="btn js-only" data-go="back" style="display:none">&larr; Back</button><button class="btn go big" type="submit" id="send">Send</button></div></div></section>
  {% endif %}
