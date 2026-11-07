@@ -10,6 +10,7 @@
 .body{padding:6px 18px 16px}.q{margin:14px 0}.q b{display:block;margin-bottom:3px}.q p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
 .chip2{display:inline-block;background:var(--s4);color:var(--h4);border-radius:99px;padding:2px 10px;font-size:12px;margin:2px 4px 2px 0}
 .prof{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.tallybox>summary{display:block}.bar{display:grid;grid-template-columns:minmax(120px,240px) 1fr 34px;gap:10px;align-items:center;margin:3px 0;font-size:13px}.bt{height:9px;background:var(--s0);border-radius:9px;overflow:hidden}.bt i{display:block;height:100%;background:var(--acc2,#ff7a59)}.bn{text-align:right;color:var(--mut)}
 @media(max-width:860px){.resp>summary{grid-template-columns:1fr 1fr}}
 {% endblock %}
 {% block content %}
@@ -17,6 +18,9 @@
  <div class="sub">{{ rows|length }} so far. These are people's personal details: keep this page private and delete what you no longer need.</div></div>
  <div class="noprint"><a class="pill" href="{{ url_for('research') }}" target="_blank" rel="noopener">Open the form</a>
  <a class="pill dark" href="{{ url_for('responses_csv') }}">Download CSV with all answers</a></div></div>
+{% if tally %}<details class="resp tallybox"><summary style="padding:14px 16px;cursor:pointer"><b>Tally of tap answers</b> <span class="mut">counts of each one-tap and chip answer, out of the people who answered that question</span></summary>
+ <div class="body">{% for t in tally if t.n %}<div class="q"><b>{{ t.label }}</b> <span class="mut">({{ t.n }} answered)</span>
+  {% for o, c in t.counts %}<div class="bar"><span>{{ o }}</span><span class="bt"><i style="width:{{ c * 100 // t.n }}%"></i></span><span class="bn">{{ c }}</span></div>{% endfor %}</div>{% endfor %}</div></details>{% endif %}
 {% for r in rows %}
 <details class="resp"><summary><span><b>{{ r.name or 'Anonymous' }}</b><br><span class="mut">{{ r.role or 'no title given' }}</span></span>
  <span>{{ r.company or 'no company given' }}<br><span class="mut">{{ r.email or 'no email left' }}</span></span>

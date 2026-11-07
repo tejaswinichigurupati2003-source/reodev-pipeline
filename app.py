@@ -11,7 +11,7 @@ import hmac
 import os
 import secrets
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from urllib.parse import urlparse
 
 from dotenv import load_dotenv
@@ -38,8 +38,16 @@ TIERS = ("A", "B", "C", "SKIP", "MY")
 PUBLIC_ENDPOINTS = ("login", "static", "research", "research_thanks", "favicon")
 
 
+_last_stamp = [None]
+
+
 def now_iso():
-    return datetime.now(timezone.utc).isoformat(timespec="microseconds")  # also used as a version stamp, so it must not repeat
+    """Also used as a version stamp, so it must never repeat within a process (a coarse clock could give two saves the same value)."""
+    t = datetime.now(timezone.utc)
+    if _last_stamp[0] is not None and t <= _last_stamp[0]:
+        t = _last_stamp[0] + timedelta(microseconds=1)
+    _last_stamp[0] = t
+    return t.isoformat(timespec="microseconds")
 
 
 @app.before_request
@@ -447,7 +455,8 @@ def responses():
     for r in rows:
         parsed = research_form.loads(r.get("answers"))
         r["qa"], r["profile"], r["quote_ok"] = research_form.qa_list(parsed), research_form.profile_list(parsed), bool(parsed.get("quote_ok"))
-    return render_template("responses.html", rows=rows)
+    tally = research_form.tally([research_form.loads(r.get("answers")) for r in rows], [r.get("cr_status") for r in rows]) if rows else []
+    return render_template("responses.html", rows=rows, tally=tally)
 
 
 def _csv(rows, cols, filename):
@@ -471,8 +480,7 @@ def responses_csv():
     rows = db.list_responses()
     for r in rows:
         r.update(research_form.flatten(research_form.loads(r.get("answers"))))
-    cols = (["created_at", "name", "email", "company", "role", "cr_status", "availability"]
-            + [f"p_{g['name']}" for g in research_form.FIELD_GROUPS] + [q["id"] for q in research_form.QUESTIONS] + research_form.LEGACY_IDS + ["consent", "quote_ok"])
+    cols = research_form.csv_columns()
     return _csv(rows, cols, "research-responses.csv")
 
 

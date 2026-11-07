@@ -38,9 +38,12 @@ CORE = [
         "Have you replaced or dropped a similar tool in the last two years? What triggered it?",
         "If not, what has kept you with what you have (contracts, integrations, habits, migration effort, time)?",
         "What would make you evaluate alternatives in the next year, and what would stop you? (Open first; only prompt after they answer.)",
+        "If you did look at another tool, what would you need to see before it was worth your time? (Let them answer first, then prompt: migration help, a pilot, a comparison, references, a demo, security documents, an offer.)",
     ]),
-    ("6. Focused tool or general platform (2 min)", [
+    ("6. Focus, channels and who decides (4 min)", [
         "How important is it that a tool is built specifically for developer audiences, rather than being a general sales and marketing platform? Why?",
+        "Where do you usually hear about new tools, and what makes you reply to (or ignore) a vendor's message?",
+        "Who has the final say on tools like this, and who else is involved (RevOps, security, finance, engineering, leadership)?",
     ]),
     ("7. Close (2 min)", [
         "Is there anything I did not ask that I should have?",

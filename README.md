@@ -91,3 +91,20 @@ A one-question-at-a-time form (`research_form.py` holds the wording, the one-tap
 
 ## The survey has its own address
 The public form is a second Vercel project (`mesa-dev-research`) built from the same code with `RESEARCH_ONLY=1`, so that address serves only `/research` (everything else, including `/responses`, returns 404). It writes to the same Neon database, so answers still show up on the private dashboard's `/responses`. On the dashboard project, `RESEARCH_URL` sends `/research` to the new address and is used for the invitation link. To deploy the survey site: copy the repo to a new folder, `vercel link --project mesa-dev-research`, set `DATABASE_URL`, `SECRET_KEY` and `RESEARCH_ONLY=1`, then `vercel deploy --prod`. Redeploy it whenever `research_form.py` or `templates/research.html` change.
+
+## How the form's answers feed the insight document
+`/responses` has a **Tally of tap answers** (counts per option, out of the people who answered) and a **CSV** with one column per tap group and per typed answer (`n3_loss`, `n11_proof`, `n3_text`, ...), plus the profile taps (`p_function`, `p_seniority`, `p_size`, `p_sells`), `cr_status` and `consent`.
+
+| Problem-statement need | Where it comes from |
+|---|---|
+| A. Segment accounts (type, size, audience, use case, current solution) | `p_sells`, `p_size`, `p_function`, `n1_signals`, `n2_tools`, `cr_status` |
+| A. Likelihood to switch | `n3_loss` (disappointment test), `n6_switched`, `n7_triggers`, `n7_blockers` |
+| A/E. Timing against the January and February renewals | `n9_renewal` (Common Room users only) |
+| B. Concerns and switching barriers | `n4` workarounds, `n6` history, `n7` triggers and blockers, `n9` best and worst |
+| C. Positioning (focused versus general platform) | `n8_focus` and its typed reason |
+| C. Proof points, demos, offers that lower switching risk | `n11_proof` and its typed answer |
+| D. Channels and message response | `n12_channels` and its typed answer |
+| D. Who is involved in the decision | `n2_decider`, `n5_crm`, `n5_route` |
+| E. Revenue and conversion modelling | Not asked in the form (budget and deal size are too sensitive for a cold survey). Ask in calls, or estimate from `p_size` and `n2_decider`. |
+
+Nothing in the form mentions the acquisition or Zoom, so answers are evidence, not agreement with a hypothesis.

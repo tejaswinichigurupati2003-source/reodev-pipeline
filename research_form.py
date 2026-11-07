@@ -20,7 +20,9 @@ QUESTIONS = [
      "groups": [{"name": "signals", "label": "Signals you rely on (tap any)", "options": ["Product sign-ups", "GitHub activity", "Docs visits", "Community activity", "Website visits", "Rep knowledge", "An intent data tool", OTHER]}]},
     {"id": "n2", "title": "Which tools do you use for this, how did you choose them, and what else did you look at?",
      "hint": "Who was involved, and what tipped the decision?", "placeholder": "",
-     "groups": [{"name": "tools", "label": "Tools you use today (tap any)", "options": ["Common Room", "Pocus", "Clay", "Apollo", "ZoomInfo", "HubSpot", "Spreadsheets", OTHER, "None"]}]},
+     "groups": [{"name": "tools", "label": "Tools you use today (tap any)", "options": ["Common Room", "Pocus", "Clay", "Apollo", "ZoomInfo", "HubSpot", "Spreadsheets", OTHER, "None"]},
+                {"name": "decider", "label": "Who has the final say on tools like this?", "kind": "select", "single": True,
+                 "options": ["Me", "My manager", "Leadership or founders", "A buying committee", "Procurement or finance", "Not sure", OPT_OUT]}]},
     {"id": "n3", "title": "What does your current setup do that you’d hate to lose?",
      "hint": "", "placeholder": "",
      "groups": [{"name": "loss", "label": "If you could no longer use your main tool for this, how would you feel?", "kind": "select", "single": True,
@@ -41,6 +43,9 @@ QUESTIONS = [
      "hint": "Tell us in your own words first. The taps below are only prompts.", "placeholder": "", "text_first": True,
      "groups": [{"name": "triggers", "label": "Would make me look (tap any)", "options": ["Pricing or packaging change", "Missing integration", "Support quality", "Roadmap fit", "Data accuracy", "New team or budget", "Contract renewal", OTHER]},
                 {"name": "blockers", "label": "Would stop me (tap any)", "options": ["Contract term", "Integrations already in place", "Team habits", "Migration effort", "Security review", "No time", OTHER]}]},
+    {"id": "n11", "title": "If you did look at another tool, what would you need to see before it was worth your time?",
+     "hint": "Tell us in your own words first. The taps below are only prompts.", "placeholder": "", "text_first": True,
+     "groups": [{"name": "proof", "label": "What would help most (tap any)", "options": ["A migration plan or help moving over", "A free pilot on our own data", "A side-by-side comparison", "Customers like us as references", "A live demo of our use case", "Security and compliance documents", "A time-limited offer", "Onboarding and support commitments", OTHER]}]},
     {"id": "n8", "title": "How important is it that a tool is built specifically for developer audiences, rather than being a general sales and marketing platform? Why?",
      "hint": "", "placeholder": "",
      "groups": [{"name": "focus", "label": "How important is a developer-specific tool?", "kind": "select", "single": True,
@@ -49,9 +54,10 @@ QUESTIONS = [
      "hint": "Optional. Skip it if this doesn’t apply.", "placeholder": "", "optional_note": True,
      "only_if": ["now", "before"], "followup": True,
      "groups": [{"name": "renewal", "label": "Roughly when does it renew?", "kind": "select", "single": True, "only_if": ["now"],
-                 "options": ["Within 3 months", "3 to 6 months", "6+ months", "Month to month", "Not sure", OPT_OUT]},
-                {"name": "decider", "label": "Who decides whether you keep it?", "kind": "select", "single": True, "only_if": ["now"],
-                 "options": ["Me", "My manager", "Leadership or founders", "A buying committee", "Procurement or finance", "Not sure", OPT_OUT]}]},
+                 "options": ["Before January", "January or February", "March to June", "July or later", "Month to month", "Not sure", OPT_OUT]}]},
+    {"id": "n12", "title": "Where do you usually hear about new tools, and what makes you reply to (or ignore) a vendor’s message?",
+     "hint": "", "placeholder": "",
+     "groups": [{"name": "channels", "label": "Where you hear about tools (tap any)", "options": ["Peers or colleagues", "LinkedIn", "Vendor emails", "Communities or Slack groups", "Events or webinars", "Review sites like G2", "Search", "Newsletters or podcasts", OTHER]}]},
     {"id": "n10", "title": "Who else should we talk to?",
      "hint": "Only add people you are happy for us to contact. We will say you suggested them.", "placeholder": "", "groups": [], "referrals": True},
 ]
@@ -180,6 +186,11 @@ def flatten(parsed):
         if item["referrals"]:
             parts.append("Referrals: " + "; ".join(f"{r['name']} ({r['contact']})" if r["contact"] else r["name"] for r in item["referrals"]))
         row[item["id"]] = " | ".join(parts)
+    for q in QUESTIONS:
+        a = (parsed.get("answers") or {}).get(q["id"]) or {}
+        row[q["id"] + "_text"] = a.get("text", "")
+        for g in q["groups"]:
+            row[f"{q['id']}_{g['name']}"] = "; ".join((a.get("chips") or {}).get(g["name"], []))
     row["quote_ok"] = "yes" if parsed.get("quote_ok") else ""
     for g in FIELD_GROUPS:
         row["p_" + g["name"]] = (parsed.get("profile") or {}).get(g["name"], "")
@@ -189,7 +200,7 @@ def flatten(parsed):
 # ---------------------------------------------------------------- the screens (one question per screen, grouped into acts)
 ACTS = [("about", "About you", "👋"), ("use", "How you work", "🧭"), ("gaps", "Gaps and signals", "🔍"),
         ("change", "Change", "🔄"), ("wrap", "Wrap up", "✅")]
-ACT_OF = {"n1": "use", "n2": "use", "n3": "use", "n4": "gaps", "n5": "gaps", "n6": "change", "n7": "change", "n8": "change", "n9": "change", "n10": "wrap"}
+ACT_OF = {"n1": "use", "n2": "use", "n3": "use", "n4": "gaps", "n5": "gaps", "n6": "change", "n7": "change", "n8": "change", "n9": "change", "n10": "wrap", "n11": "change", "n12": "change"}
 
 
 def build_screens():
@@ -206,7 +217,41 @@ def build_screens():
         for g in q["groups"]:
             if g.get("kind") == "select":
                 out.append({"id": f"{q['id']}_{g['name']}", "type": "single", "name": f"{q['id']}_{g['name']}", "label": g["label"],
-                            "options": g["options"], "act": ACT_OF[q["id"]], "only_if": g.get("only_if"), "qid": q["id"]})
+                            "options": g["options"], "act": ACT_OF[q["id"]], "only_if": g.get("only_if"), "qid": q["id"], "followup": bool(q.get("followup"))})
         out.append({"id": q["id"], "type": "question", "q": q, "act": ACT_OF[q["id"]]})
     out.append({"id": "finish", "type": "finish", "act": "wrap", "title": "Review and send"})
+    return out
+
+
+def csv_columns():
+    """Every column of the responses CSV, in a stable order: who, the one-tap answers, each question as one readable cell, then the
+    analysis columns (one per tap group and one per typed answer, so they can be filtered and counted in a spreadsheet)."""
+    cols = ["created_at", "name", "email", "company", "role", "cr_status", "consent", "availability"] + [f"p_{g['name']}" for g in FIELD_GROUPS]
+    cols += [q["id"] for q in QUESTIONS] + LEGACY_IDS
+    for q in QUESTIONS:
+        cols.append(q["id"] + "_text")
+        cols += [f"{q['id']}_{g['name']}" for g in q["groups"]]
+    return cols + ["quote_ok"]
+
+
+def tally(parsed_list, cr_list=()):
+    """Counts of every one-tap and chip answer across responses: [{"title", "label", "n", "counts": [(option, count)]}].
+    `n` is how many people answered that group, so percentages are of those who answered, not of everyone."""
+    out = []
+
+    def add(title, label, options, getter):
+        counts, n = {o: 0 for o in options}, 0
+        for item in getter:
+            vals = [v for v in item if v in counts]
+            n += 1 if vals else 0
+            for v in vals:
+                counts[v] += 1
+        out.append({"title": title, "label": label, "n": n, "counts": [(o, counts[o]) for o in options]})
+
+    add("About you", "Have you used Common Room?", CR_STATUSES, [[c] if c else [] for c in cr_list])
+    for g in PROFILE:
+        add("About you", g["label"], g["options"], [[(p.get("profile") or {}).get(g["name"])] for p in parsed_list])
+    for q in QUESTIONS:
+        for g in q["groups"]:
+            add(q["title"], g["label"], g["options"], [((((p.get("answers") or {}).get(q["id"]) or {}).get("chips")) or {}).get(g["name"], []) for p in parsed_list])
     return out

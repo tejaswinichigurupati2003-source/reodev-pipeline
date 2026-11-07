@@ -97,6 +97,15 @@ textarea{min-height:140px;resize:vertical}input:focus,textarea:focus{outline:non
 @keyframes pop{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
 .spin{display:inline-block;width:15px;height:15px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .7s linear infinite;vertical-align:-2px;margin-right:8px}@keyframes sp{to{transform:rotate(360deg)}}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:60}
+.qnav{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;margin:22px 0 0}.qnav[hidden]{display:none}
+.qnav .ql{font-size:12px;color:var(--mut);margin-right:4px}
+.qn{font:inherit;font-size:14px;font-weight:600;min-width:38px;height:38px;padding:0 8px;border-radius:50%;border:2px solid var(--line);background:var(--card);color:var(--mut);cursor:pointer;transition:all .15s;display:grid;place-items:center}
+.qn:hover{border-color:var(--acc);color:var(--fg);transform:translateY(-2px)}
+.qn.done{background:var(--accbg);border-color:var(--acc);color:var(--acc)}
+.qn.on{background:var(--acc2);border-color:var(--acc2);color:#fff;box-shadow:0 0 0 4px #ff7a5929}
+.qn.follow{border-style:dashed;font-size:12px}
+.qn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media(max-width:560px){.qn{min-width:34px;height:34px;font-size:13px}.qnav{gap:6px}}
 .credit{text-align:center;color:var(--mut);font-size:13px;margin-top:22px}
 @media(max-width:640px){.barrow{gap:10px}.acts li .alabel{display:none}.acts li[data-state=current] .alabel{display:inline;max-width:112px;overflow:hidden;text-overflow:ellipsis}
  .acts li+li:before{flex:none;width:8px;margin:0 3px}.ring{width:18px;height:18px}.acts li{gap:6px}}
@@ -143,13 +152,13 @@ textarea{min-height:140px;resize:vertical}input:focus,textarea:focus{outline:non
   <div class="nav"><span></span><button type="button" class="btn go" data-go="next">Next<span class="enter">Enter &crarr;</span></button></div></div></section>
 
  {% elif s.type == 'single' %}
- <section class="step single" data-id="{{ s.id }}" data-act="{{ s.act }}" data-auto="1" data-title="{{ s.label }}" {% if s.only_if %}data-only="{{ s.only_if|join(',') }}"{% endif %}><div class="qcard">
+ <section class="step single" data-id="{{ s.id }}" data-act="{{ s.act }}" data-auto="1" data-title="{{ s.label }}" {% if s.only_if %}data-only="{{ s.only_if|join(',') }}"{% endif %} {% if s.qid %}data-q="{{ s.qid }}"{% endif %} {% if s.followup %}data-follow="1"{% endif %}><div class="qcard">
   <div class="kick">Quick tap</div><h2 id="h-{{ s.id }}">{{ s.label }}</h2>{% if s.note %}<p class="hint">{{ s.note }}</p>{% else %}<p class="hint">Tap one. It moves on by itself.</p>{% endif %}
   <div class="opts" role="radiogroup" aria-labelledby="h-{{ s.id }}">{% for o in s.options %}<label class="opt"><input type="radio" name="{{ s.name }}" value="{{ o }}" {{ 'checked' if form.get(s.name)==o }}><span class="dot"></span><span class="txt">{{ o }}</span><kbd>{{ loop.index }}</kbd></label>{% endfor %}</div>
   <div class="nav"><button type="button" class="btn" data-go="back">&larr; Back</button><button type="button" class="link" data-go="skip">Skip</button></div></div></section>
 
  {% elif s.type == 'question' %}{% set q = s.q %}
- <section class="step q" data-id="{{ q.id }}" data-act="{{ s.act }}" data-title="{{ q.title }}" {% if q.only_if %}data-only="{{ q.only_if|join(',') }}"{% endif %}><div class="qcard">
+ <section class="step q" data-id="{{ q.id }}" data-act="{{ s.act }}" data-title="{{ q.title }}" data-q="{{ q.id }}" {% if q.followup %}data-follow="1"{% endif %} {% if q.only_if %}data-only="{{ q.only_if|join(',') }}"{% endif %}><div class="qcard">
   <div class="kick">{% if q.followup %}Follow-up for Common Room users{% else %}Question {{ (screens|selectattr('type','equalto','question')|rejectattr('q.followup')|list).index(s) + 1 }} of {{ total_q }}{% endif %}</div>
   <h2 class="qt" id="t-{{ q.id }}">{{ q.title }}</h2>
   {% if q.hint %}<p class="hint">{{ q.hint }}</p>{% endif %}
@@ -187,6 +196,7 @@ textarea{min-height:140px;resize:vertical}input:focus,textarea:focus{outline:non
  {% endif %}
 {% endfor %}
 </form>
+<nav class="qnav" id="qnav" aria-label="Jump to a question" hidden></nav>
 <p class="credit">Your answers are only used for this research project.</p>
 </main>
 
@@ -222,9 +232,21 @@ textarea{min-height:140px;resize:vertical}input:focus,textarea:focus{outline:non
   var curAct=steps[cur].dataset.act;acts.forEach(function(li){var a=li.dataset.act,ids=v.filter(function(i){return steps[i].dataset.act===a});if(!ids.length){li.style.display='none';return}li.style.display='';
    var first=ids[0],last=ids[ids.length-1],state=curAct===a?'current':(cur>last?'done':'todo');li.dataset.state=state;li.dataset.first=first;
    if(state==='current')li.setAttribute('aria-current','step');else li.removeAttribute('aria-current')});
+  renderNav();
   var h=steps[cur].querySelector('h2'),t=h?h.textContent:(steps[cur].dataset.title||'');
   document.title=(t&&!isIntro?t.slice(0,50)+' | ':'')+where}
  acts.forEach(function(li){li.addEventListener('click',function(){if(li.dataset.state==='done')go(+li.dataset.first,true)})});
+ // ---------- numbered strip under the card: jump back to any question
+ var qnav=document.getElementById('qnav');
+ function answered(q){var ta=form.querySelector('textarea[name="'+q+'"]');if(ta&&ta.value.trim())return true;var el=form.elements,i,e;
+  for(i=0;i<el.length;i++){e=el[i];if(!e.name)continue;if(e.name.indexOf(q+'_')===0&&(e.type==='checkbox'||e.type==='radio')&&e.checked)return true;if(q==='n10'&&/^ref_name_/.test(e.name)&&e.value.trim())return true}return false}
+ function renderNav(){if(!qnav)return;var id=steps[cur].dataset.id,here=steps[cur].dataset.q||'';
+  if(!here&&id!=='finish'){qnav.hidden=true;return}
+  var list=[],seen={};steps.forEach(function(s,i){var q=s.dataset.q;if(q&&!seen[q]&&applies(s)){seen[q]=1;list.push({q:q,i:i,f:!!s.dataset.follow})}});
+  qnav.innerHTML='';var lab=document.createElement('span');lab.className='ql';lab.textContent='Jump to';qnav.appendChild(lab);var n=0;
+  list.forEach(function(x){if(!x.f)n++;var b=document.createElement('button');b.type='button';b.className='qn'+(x.f?' follow':'')+(answered(x.q)?' done':'')+(x.q===here?' on':'');
+   b.textContent=x.f?'+':String(n);b.title=(x.f?'Common Room follow-up':'Question '+n)+(answered(x.q)?' (answered)':'');b.setAttribute('aria-label',b.title);
+   b.addEventListener('click',function(){go(x.i,x.i<cur)});qnav.appendChild(b)});qnav.hidden=false}
  // ---------- moving around
  function go(i,backDir,noHist){clearTimeout(advTimer);cur=i;
   steps.forEach(function(s,n){s.classList.remove('active','in-fwd','in-back');if(n===cur)s.classList.add('active','in-'+(backDir?'back':'fwd'))});
@@ -257,7 +279,7 @@ textarea{min-height:140px;resize:vertical}input:focus,textarea:focus{outline:non
     n=(n+opts.length)%opts.length;opts[n].focus();return}
    if(e.key==='Enter'&&tag!=='BUTTON'){var on=s.querySelector('.opt input:checked');if(on){e.preventDefault();next()}}}
   else if(e.key==='Enter'&&tag!=='BUTTON'&&tag!=='A'&&id!=='finish'&&s.classList.contains('q')&&tag!=='INPUT'){e.preventDefault();next()}});
- form.addEventListener('input',function(e){if(e.target.tagName==='TEXTAREA')counts();later()});
+ form.addEventListener('input',function(e){if(e.target.tagName==='TEXTAREA')counts();later();renderNav()});
  form.addEventListener('change',function(e){if(e.target.name==='cr_status')wording();updateBar();later()});
  var addref=document.getElementById('addref');
  if(addref)addref.addEventListener('click',function(){var h=form.querySelector('.ref.later');if(h){h.classList.remove('later');h.querySelector('input').focus()}if(!form.querySelector('.ref.later'))addref.style.display='none'});

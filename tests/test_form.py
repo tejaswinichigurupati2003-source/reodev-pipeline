@@ -38,16 +38,16 @@ def test_core_questions_do_not_assume_a_tool_and_common_room_is_a_follow_up(clie
     html = client.get("/research").get_data(as_text=True)
     titles = [q["title"] for q in rf.QUESTIONS]
     core = [q for q in rf.QUESTIONS if not q.get("followup") and not q.get("referrals")]
-    assert len(core) == 8 and [q["id"] for q in rf.QUESTIONS] == [f"n{i}" for i in range(1, 11)]
+    assert len(core) == 10 and sorted(q["id"] for q in rf.QUESTIONS) == sorted(f"n{i}" for i in range(1, 13))
     for q in core:
         assert "Common Room" not in q["title"], q["id"]                              # tool-agnostic wording for everyone
     followups = [q for q in rf.QUESTIONS if q.get("followup")]
     assert len(followups) == 1 and "Common Room" in followups[0]["title"] and followups[0]["only_if"] == ["now", "before"]
     for t in titles:
         assert t.replace("’", "’") in html.replace("&#39;", "'") or t in html, t
-    assert html.count('class="step q"') == 10 and 'data-id="finish"' in html and 'data-id="intro"' in html
-    assert "Question 9 of 9" in html and "Follow-up for Common Room users" in html and "Skip" in html
-    assert 'data-id="n9" data-act="change" data-title="If you use or have used Common Room: what works best and what works worst?" data-only="now,before"' in html
+    assert html.count('class="step q"') == 12 and 'data-id="finish"' in html and 'data-id="intro"' in html
+    assert "Question 11 of 11" in html and "Follow-up for Common Room users" in html and "Skip" in html
+    assert re.search(r'data-id="n9"[^>]*data-follow="1"[^>]*data-only="now,before"', html)                  # the follow-up only shows to users and past users
 
 
 def test_other_is_offered_and_open_text_comes_first_on_the_leading_questions(client):
@@ -78,9 +78,9 @@ def test_new_segmentation_and_history_questions_exist(client):
 
 def test_short_lists_are_tap_to_pick_rows_and_chips_stay_chips(client):
     html = client.get("/research").get_data(as_text=True)
-    for option in ("Salesforce", "HubSpot", "Within 3 months", "Leadership or founders", "Revenue operations", "Hands-on specialist", "51 to 200"):
+    for option in ("Salesforce", "HubSpot", "January or February", "Leadership or founders", "Revenue operations", "Hands-on specialist", "51 to 200"):
         assert f'<span class="txt">{option}</span>' in html, option               # a big row with a radio dot, not a hidden dropdown
-    for name in ("n5_crm", "n9_renewal", "n9_decider", "p_function", "p_seniority", "p_size", "p_sells", "cr_status"):
+    for name in ("n5_crm", "n2_decider", "n9_renewal", "p_function", "p_seniority", "p_size", "p_sells", "cr_status"):
         assert f'type="radio" name="{name}"' in html, name
     assert html.count('type="checkbox" name="n7_triggers"') == 8 and html.count('type="checkbox" name="n7_blockers"') == 7
     assert 'name="ref_name_3"' in html and 'name="website"' in html                              # referrals and the bot trap
@@ -129,7 +129,7 @@ def test_full_submission_is_stored_and_shown(client):
             "n1": "We check sign-ups every morning", "n1_signals": ["GitHub activity", "Product sign-ups"],
             "n2": "<script>alert(1)</script> found a lead", "n2_tools": ["Common Room", "Spreadsheets"], "n3_loss": "Very disappointed",
             "n5_crm": "HubSpot", "n5_route": ["CSV exports"], "n6_switched": "Yes, replaced one", "n8_focus": "Essential",
-            "n7_triggers": ["Missing integration", "Pricing or packaging change"], "n7_blockers": ["Migration effort"], "n9_renewal": "3 to 6 months",
+            "n7_triggers": ["Missing integration", "Pricing or packaging change"], "n7_blockers": ["Migration effort"], "n9_renewal": "January or February", "n2_decider": "A buying committee", "n11_proof": ["A free pilot on our own data"], "n12_channels": ["Peers or colleagues", "LinkedIn"],
             "ref_name_1": "Ann Lee", "ref_contact_1": "ann@x.com", "availability": "Tue pm", "quote_ok": "yes"}
     r = send(client, data)
     assert r.get_json() == {"ok": True}
@@ -257,3 +257,53 @@ def test_dashboard_sends_the_form_to_the_neutral_address(tmp_path, monkeypatch):
     assert r.status_code == 302 and r.headers["Location"] == "https://students.example.org/research"
     assert c.get("/research/thanks").headers["Location"] == "https://students.example.org/research/thanks"
     assert c.get("/list").status_code == 200
+
+
+# ---------------------------------------------------------------- the questions cover what the problem statement needs
+def test_every_workstream_has_a_question_that_feeds_it():
+    ids = {q["id"] for q in rf.QUESTIONS}
+    groups = {f"{q['id']}_{g['name']}" for q in rf.QUESTIONS for g in q["groups"]}
+    # A segmentation: company type, size, current solution, use case.  B switching: history, triggers, barriers, loss test.
+    # C positioning and proof: focus-versus-platform, what proof or offer lowers the risk.  D channels and who decides.
+    for needed in ("n2_tools", "n1_signals", "n3_loss", "n6_switched", "n7_triggers", "n7_blockers", "n8_focus", "n11_proof", "n12_channels", "n2_decider", "n9_renewal"):
+        assert needed in groups, needed
+    assert {g["name"] for g in rf.PROFILE} >= {"sells", "size", "function", "seniority"} and {"n11", "n12", "n10"} <= ids
+    assert "January or February" in rf.BY_ID["n9"]["groups"][0]["options"]                      # the renewal window the campaign targets
+    assert "A time-limited offer" in rf.BY_ID["n11"]["groups"][0]["options"] and "Other" in rf.BY_ID["n11"]["groups"][0]["options"]
+    assert not any("zoom" in q["title"].lower() or "acqui" in q["title"].lower() for q in rf.QUESTIONS)   # nothing leads or mentions the acquisition
+
+
+def test_page_has_the_jump_back_strip(client):
+    html = client.get("/research").get_data(as_text=True)
+    assert 'id="qnav"' in html and "Jump to" in html and "renderNav" in html
+    for qid in ("n1", "n3", "n11", "n12"):
+        assert f'data-q="{qid}"' in html, qid
+    assert html.count('data-follow="1"') == 2                                              # the follow-up's tap screen and its question screen
+
+
+def test_csv_has_one_column_per_tap_group_and_per_typed_answer(client):
+    send(client, {**BASE, "n3": "the alerts", "n3_loss": "Very disappointed", "n11_proof": ["A side-by-side comparison", "A time-limited offer"],
+                  "n12_channels": ["LinkedIn"], "n2_decider": "Me", "n9_renewal": "January or February", "p_sells": "Data or infrastructure"})
+    client.get("/responses?key=k")
+    text = client.get("/responses.csv").get_data(as_text=True)
+    import csv, io
+    rows = list(csv.DictReader(io.StringIO(text.lstrip("﻿"))))
+    r = rows[0]
+    assert list(r.keys()) == rf.csv_columns()
+    assert r["n3_text"] == "the alerts" and r["n3_loss"] == "Very disappointed" and r["n2_decider"] == "Me"
+    assert r["n11_proof"] == "A side-by-side comparison; A time-limited offer" and r["n12_channels"] == "LinkedIn"
+    assert r["n9_renewal"] == "January or February" and r["p_sells"] == "Data or infrastructure"
+
+
+def test_responses_page_tallies_the_tap_answers(client):
+    for i, (loss, proof) in enumerate([("Very disappointed", ["A free pilot on our own data"]), ("Very disappointed", ["A free pilot on our own data", "A side-by-side comparison"]), ("Not disappointed", [])]):
+        send(client, {"email": f"p{i}@x.co", "consent": "yes", "cr_status": "I use it now", "n3_loss": loss, "n11_proof": proof})
+    client.get("/responses?key=k")
+    page = client.get("/responses").get_data(as_text=True)
+    assert "Tally of tap answers" in page
+    t = {x["label"]: x for x in rf.tally([rf.loads(r["answers"]) for r in stored()], [r["cr_status"] for r in stored()])}
+    loss = dict(t["If you could no longer use your main tool for this, how would you feel?"]["counts"])
+    assert loss["Very disappointed"] == 2 and loss["Not disappointed"] == 1 and t["If you could no longer use your main tool for this, how would you feel?"]["n"] == 3
+    proof = dict(t["What would help most (tap any)"]["counts"])
+    assert proof["A free pilot on our own data"] == 2 and proof["A side-by-side comparison"] == 1
+    assert dict(t["Have you used Common Room?"]["counts"])["I use it now"] == 3
