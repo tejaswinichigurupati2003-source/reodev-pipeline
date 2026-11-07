@@ -67,6 +67,7 @@ h2{font-size:clamp(22px,4.6vw,30px);line-height:1.25;margin:0 0 6px;letter-spaci
 .opt .txt{flex:1;font-weight:500}.opt kbd{font:inherit;font-size:12px;color:var(--mut);border:1.5px solid var(--line);border-radius:7px;padding:1px 8px;background:var(--card)}
 @media(hover:none){.opt kbd{display:none}}
 .opt.picked{animation:pick .35s ease}@keyframes pick{50%{transform:scale(1.02)}}
+.js .othr{display:none}.js .othr.show{display:block;animation:fwd .25s ease}.othr label.f{margin:12px 0 6px}
 .glabel{font-size:13px;font-weight:600;color:var(--mut);margin:18px 0 8px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chip{position:relative;cursor:pointer}.chip input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
 .chip span{display:inline-block;padding:8px 16px;border:2px solid var(--line);border-radius:99px;font-size:14px;background:var(--soft);transition:all .15s;user-select:none}
@@ -112,7 +113,7 @@ textarea{min-height:140px;resize:vertical}input:focus,textarea:focus{outline:non
 </style></head><body>
 {% if thanks %}
 <main class="wrap"><div class="done"><div class="tick" aria-hidden="true">&#10003;</div><h1 style="font-size:40px;margin:0 0 10px">Thank you!</h1>
- <p style="color:var(--mut);max-width:480px;margin:0 auto">We have your answers and will email you to confirm a time if you asked for a call. If you change your mind about anything, just reply to that email.</p></div></main>
+ <p style="color:var(--mut);max-width:480px;margin:0 auto">Your answers are in. We read every one. If you ticked the box to be contacted, we may email you a short follow-up question.</p></div></main>
 {% else %}
 <header class="bar" id="bar" hidden><div class="barrow"><button type="button" class="iconbtn" id="backbtn" aria-label="Previous question">&larr;</button>
  <ol class="acts" id="acts">{% for a in acts %}<li data-act="{{ a[0] }}" data-state="todo"><span class="ring"></span><span class="alabel">{{ a[2] }} {{ a[1] }}</span></li>{% endfor %}</ol></div>
@@ -155,7 +156,8 @@ textarea{min-height:140px;resize:vertical}input:focus,textarea:focus{outline:non
  <section class="step single" data-id="{{ s.id }}" data-act="{{ s.act }}" data-auto="1" data-title="{{ s.label }}" {% if s.only_if %}data-only="{{ s.only_if|join(',') }}"{% endif %} {% if s.qid %}data-q="{{ s.qid }}"{% endif %} {% if s.followup %}data-follow="1"{% endif %}><div class="qcard">
   <div class="kick">Quick tap</div><h2 id="h-{{ s.id }}">{{ s.label }}</h2>{% if s.note %}<p class="hint">{{ s.note }}</p>{% else %}<p class="hint">Tap one. It moves on by itself.</p>{% endif %}
   <div class="opts" role="radiogroup" aria-labelledby="h-{{ s.id }}">{% for o in s.options %}<label class="opt"><input type="radio" name="{{ s.name }}" value="{{ o }}" {{ 'checked' if form.get(s.name)==o }}><span class="dot"></span><span class="txt">{{ o }}</span><kbd>{{ loop.index }}</kbd></label>{% endfor %}</div>
-  <div class="nav"><button type="button" class="btn" data-go="back">&larr; Back</button><button type="button" class="link" data-go="skip">Skip</button></div></div></section>
+  {% if 'Other' in s.options %}<div class="othr"><label class="f" for="o-{{ s.id }}">Other: what is it?</label><input type="text" id="o-{{ s.id }}" name="{{ s.name }}_other" maxlength="100" placeholder="A few words" value="{{ form.get(s.name ~ '_other', '') }}"></div>{% endif %}
+  <div class="nav"><button type="button" class="btn" data-go="back">&larr; Back</button><span>{% if 'Other' in s.options %}<button type="button" class="btn go othernext" data-go="next" style="display:none">Next</button> {% endif %}<button type="button" class="link" data-go="skip">Skip</button></span></div></div></section>
 
  {% elif s.type == 'question' %}{% set q = s.q %}
  <section class="step q" data-id="{{ q.id }}" data-act="{{ s.act }}" data-title="{{ q.title }}" data-q="{{ q.id }}" {% if q.followup %}data-follow="1"{% endif %} {% if q.only_if %}data-only="{{ q.only_if|join(',') }}"{% endif %}><div class="qcard">
@@ -169,7 +171,8 @@ textarea{min-height:140px;resize:vertical}input:focus,textarea:focus{outline:non
   {% if q.text_first %}{{ ta }}{% endif %}
   {% for g in q.groups if g.kind != 'select' %}
    <div class="grp"><div class="glabel" id="l-{{ q.id }}-{{ g.name }}">{{ g.label }}</div>
-    <div class="chips" role="group" aria-labelledby="l-{{ q.id }}-{{ g.name }}">{% for o in g.options %}<label class="chip"><input type="checkbox" name="{{ q.id }}_{{ g.name }}" value="{{ o }}" {{ 'checked' if o in form.getlist(q.id ~ '_' ~ g.name) }}><span>{{ o }}</span></label>{% endfor %}</div></div>
+    <div class="chips" role="group" aria-labelledby="l-{{ q.id }}-{{ g.name }}">{% for o in g.options %}<label class="chip"><input type="checkbox" name="{{ q.id }}_{{ g.name }}" value="{{ o }}" {{ 'checked' if o in form.getlist(q.id ~ '_' ~ g.name) }}><span>{{ o }}</span></label>{% endfor %}</div>
+    {% if 'Other' in g.options %}<div class="othr"><label class="f" for="o-{{ q.id }}-{{ g.name }}">Other: what is it?</label><input type="text" id="o-{{ q.id }}-{{ g.name }}" name="{{ q.id }}_{{ g.name }}_other" maxlength="100" placeholder="A few words" value="{{ form.get(q.id ~ '_' ~ g.name ~ '_other', '') }}"></div>{% endif %}</div>
   {% endfor %}
   {% if q.referrals %}
    <div class="grp" style="margin-top:14px">{% for i in range(1, refs + 1) %}<div class="ref {{ 'later' if i > 1 and not form.get('ref_name_' ~ i) }}" data-ref="{{ i }}">
@@ -201,7 +204,7 @@ textarea{min-height:140px;resize:vertical}input:focus,textarea:focus{outline:non
 </main>
 
 <div id="thanks" hidden><main class="wrap"><div class="done"><div class="tick" aria-hidden="true">&#10003;</div><h1 style="font-size:40px;margin:0 0 10px">Thank you! &#127881;</h1>
- <p style="color:var(--mut);max-width:480px;margin:0 auto">We have your answers and will email you to confirm a time if you asked for a call. If you change your mind about anything, just reply to that email.</p></div></main></div>
+ <p style="color:var(--mut);max-width:480px;margin:0 auto">Your answers are in. We read every one. If you ticked the box to be contacted, we may email you a short follow-up question.</p></div></main></div>
 <canvas id="confetti" aria-hidden="true"></canvas>
 
 <script>
@@ -225,7 +228,7 @@ textarea{min-height:140px;resize:vertical}input:focus,textarea:focus{outline:non
    if(e.type==='checkbox'||e.type==='radio'){if(e.checked)(d.f[e.name]=d.f[e.name]||[]).push(e.value)}else if(e.value)d.f[e.name]=[e.value]});localStorage.setItem(KEY,JSON.stringify(d))}catch(x){}}
  var st=null;function later(){clearTimeout(st);st=setTimeout(save,300)}
  function load(){try{var d=JSON.parse(localStorage.getItem(KEY)||'null');return d&&d.f&&Object.keys(d.f).length?d:null}catch(x){return null}}
- function restore(d){[].forEach.call(form.elements,function(e){if(!e.name||!d.f[e.name])return;if(e.type==='checkbox'||e.type==='radio')e.checked=d.f[e.name].indexOf(e.value)>-1;else e.value=d.f[e.name][0]});wording();counts()}
+ function restore(d){[].forEach.call(form.elements,function(e){if(!e.name||!d.f[e.name])return;if(e.type==='checkbox'||e.type==='radio')e.checked=d.f[e.name].indexOf(e.value)>-1;else e.value=d.f[e.name][0]});wording();syncOther();counts()}
  // ---------- bar: acts, progress, back
  function updateBar(){var v=vis(),pos=Math.max(0,v.indexOf(cur)),isIntro=steps[cur].dataset.id==='intro';bar.hidden=isIntro;
   fill.style.width=isIntro?'0':Math.round(pos/Math.max(1,v.length-1)*100)+'%';back.disabled=(cur===0||steps[cur-1]&&cur===1);
@@ -236,6 +239,13 @@ textarea{min-height:140px;resize:vertical}input:focus,textarea:focus{outline:non
   var h=steps[cur].querySelector('h2'),t=h?h.textContent:(steps[cur].dataset.title||'');
   document.title=(t&&!isIntro?t.slice(0,50)+' | ':'')+where}
  acts.forEach(function(li){li.addEventListener('click',function(){if(li.dataset.state==='done')go(+li.dataset.first,true)})});
+ // ---------- "Other" reveals a box to say what it is
+ function syncOther(){[].forEach.call(form.querySelectorAll('.othr'),function(box){var grp=box.parentNode,on=false,single=grp.classList&&grp.classList.contains('qcard');
+   var inputs=single?[].slice.call(grp.querySelectorAll('.opt input')):[].slice.call(grp.querySelectorAll('.chip input'));
+   inputs.forEach(function(i){if(i.value==='Other'&&i.checked)on=true});box.classList.toggle('show',on);
+   if(single){var nx=grp.querySelector('.othernext');if(nx)nx.style.display=on?'':'none'}
+   if(!on){var f=box.querySelector('input');if(f&&f.value)f.value=''}})}
+ function otherFocus(inp){var box=inp.closest('.chips,.opts');box=box&&box.parentNode.querySelector('.othr');var f=box&&box.querySelector('input');if(f)setTimeout(function(){try{f.focus({preventScroll:true})}catch(x){}},60)}
  // ---------- numbered strip under the card: jump back to any question
  var qnav=document.getElementById('qnav');
  function answered(q){var ta=form.querySelector('textarea[name="'+q+'"]');if(ta&&ta.value.trim())return true;var el=form.elements,i,e;
@@ -264,7 +274,7 @@ textarea{min-height:140px;resize:vertical}input:focus,textarea:focus{outline:non
  form.addEventListener('click',function(e){
   var b=e.target.closest('[data-go]');if(b){var g=b.dataset.go;g==='next'?next():g==='back'?prev():go(step(cur,1),false);return}
   var inp=e.target.closest('.single input[type=radio]');if(inp){var lab=inp.closest('.opt');lab.classList.remove('picked');void lab.offsetWidth;lab.classList.add('picked');
-   if(inp.name==='cr_status')wording();clearTimeout(advTimer);var at=cur;advTimer=setTimeout(function(){if(cur===at)go(step(cur,1),false)},reduce?60:420)}});
+   if(inp.name==='cr_status')wording();clearTimeout(advTimer);syncOther();if(inp.value==='Other'){otherFocus(inp);return}var at=cur;advTimer=setTimeout(function(){if(cur===at)go(step(cur,1),false)},reduce?60:420)}});
  back.addEventListener('click',prev);
  document.addEventListener('keydown',function(e){
   if(document.getElementById('rf').offsetParent===null)return;var t=e.target,tag=t.tagName,s=steps[cur],id=s.dataset.id,typing=(tag==='TEXTAREA'||(tag==='INPUT'&&(t.type==='text'||t.type==='email')));
@@ -280,14 +290,15 @@ textarea{min-height:140px;resize:vertical}input:focus,textarea:focus{outline:non
    if(e.key==='Enter'&&tag!=='BUTTON'){var on=s.querySelector('.opt input:checked');if(on){e.preventDefault();next()}}}
   else if(e.key==='Enter'&&tag!=='BUTTON'&&tag!=='A'&&id!=='finish'&&s.classList.contains('q')&&tag!=='INPUT'){e.preventDefault();next()}});
  form.addEventListener('input',function(e){if(e.target.tagName==='TEXTAREA')counts();later();renderNav()});
- form.addEventListener('change',function(e){if(e.target.name==='cr_status')wording();updateBar();later()});
+ form.addEventListener('change',function(e){var x=e.target;if(x.type==='checkbox'&&x.checked){var none=/^(None|Nothing major)$/.test(x.value);[].forEach.call(x.closest('.chips').querySelectorAll('input'),function(o){if(o!==x&&(none||/^(None|Nothing major)$/.test(o.value)))o.checked=false})}
+  if(e.target.name==='cr_status')wording();syncOther();if(e.target.type==='checkbox'&&e.target.value==='Other'&&e.target.checked)otherFocus(e.target);updateBar();later()});
  var addref=document.getElementById('addref');
  if(addref)addref.addEventListener('click',function(){var h=form.querySelector('.ref.later');if(h){h.classList.remove('later');h.querySelector('input').focus()}if(!form.querySelector('.ref.later'))addref.style.display='none'});
  // ---------- review
  function summarize(s){var parts=[],t=s.querySelector('textarea');
-  if(s.classList.contains('single')){var c=s.querySelector('input:checked');if(c)parts.push(c.value);return parts}
+  if(s.classList.contains('single')){var c=s.querySelector('input:checked'),so=s.querySelector('.othr input');if(c)parts.push(c.value==='Other'&&so&&so.value.trim()?'Other: '+so.value.trim():c.value);return parts}
   if(t&&t.value.trim())parts.push(t.value.trim().length>150?t.value.trim().slice(0,150)+'...':t.value.trim());
-  [].forEach.call(s.querySelectorAll('.grp'),function(g){var lab=(g.querySelector('.glabel')||{}).textContent,vals=[];[].forEach.call(g.querySelectorAll('input:checked'),function(c){vals.push(c.value)});if(vals.length&&lab)parts.push(lab+': '+vals.join(', '))});
+  [].forEach.call(s.querySelectorAll('.grp'),function(g){var lab=(g.querySelector('.glabel')||{}).textContent,vals=[],ot=g.querySelector('.othr input'),said=ot?ot.value.trim():'';[].forEach.call(g.querySelectorAll('input:checked'),function(c){vals.push(c.value==='Other'&&said?'Other: '+said:c.value)});if(vals.length&&lab)parts.push(lab+': '+vals.join(', '))});
   [].forEach.call(s.querySelectorAll('.ref'),function(r){var i=r.querySelectorAll('input');if(i[0].value.trim())parts.push(i[0].value.trim()+(i[1].value.trim()?' ('+i[1].value.trim()+')':''))});return parts}
  function review(){var ul=document.getElementById('review');ul.innerHTML='';var lastAct='';
   steps.forEach(function(s,n){if(!s.dataset.act||s.dataset.id==='you'||s.dataset.id==='finish'||!applies(s))return;
@@ -318,7 +329,7 @@ textarea{min-height:140px;resize:vertical}input:focus,textarea:focus{outline:non
  if(d&&!form.name.value){db.hidden=false;var m=Math.round((Date.now()-d.at)/60000);document.getElementById('draftwhen').textContent=m<1?' just now':m<60?' '+m+' minutes ago':' earlier';
   document.getElementById('draftgo').onclick=function(){restore(d);db.hidden=true;go(Math.max(1,Math.min(d.step||1,steps.length-1)),false)};
   document.getElementById('draftno').onclick=function(){try{localStorage.removeItem(KEY)}catch(x){}db.hidden=true}}
- wording();counts();go(document.getElementById('servererr')?idx('you'):0,false,true);try{history.replaceState({i:cur},'','#'+steps[cur].dataset.id)}catch(x){}
+ wording();syncOther();counts();go(document.getElementById('servererr')?idx('you'):0,false,true);try{history.replaceState({i:cur},'','#'+steps[cur].dataset.id)}catch(x){}
 })();
 </script>
 {% endif %}

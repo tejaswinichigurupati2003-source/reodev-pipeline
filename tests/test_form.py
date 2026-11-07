@@ -307,3 +307,45 @@ def test_responses_page_tallies_the_tap_answers(client):
     proof = dict(t["What would help most (tap any)"]["counts"])
     assert proof["A free pilot on our own data"] == 2 and proof["A side-by-side comparison"] == 1
     assert dict(t["Have you used Common Room?"]["counts"])["I use it now"] == 3
+
+
+# ---------------------------------------------------------------- "Other" comes with a box to say what it is
+def test_every_other_option_has_a_say_what_box(client):
+    html = client.get("/research").get_data(as_text=True)
+    chip_groups = [(q["id"], g["name"]) for q in rf.QUESTIONS for g in q["groups"] if "Other" in g["options"] and g.get("kind") != "select"]
+    assert len(chip_groups) >= 8
+    for qid, name in chip_groups:
+        assert f'name="{qid}_{name}_other"' in html, (qid, name)
+    assert 'name="p_function_other"' in html and 'class="btn go othernext"' in html                  # the team question's Other, with its own Next button
+    assert "syncOther" in html
+
+
+def test_what_they_typed_for_other_is_saved_shown_and_counted(client):
+    send(client, {**BASE, "p_function": "Other", "p_function_other": "Partnerships", "n2_tools": ["Common Room", "Other"], "n2_tools_other": "Our own scripts",
+                  "n12_channels": ["Other"], "n12_channels_other": ""})
+    a = rf.loads(stored()[0]["answers"])
+    assert a["profile"]["function"] == "Other: Partnerships"
+    assert a["answers"]["n2"]["chips"]["tools"] == ["Common Room", "Other: Our own scripts"]
+    assert a["answers"]["n12"]["chips"]["channels"] == ["Other"]                                    # ticked Other but typed nothing: still counted
+    client.get("/responses?key=k")
+    page = client.get("/responses").get_data(as_text=True)
+    assert "Other: Our own scripts" in page and "Other: Partnerships" in page
+    csv_text = client.get("/responses.csv").get_data(as_text=True)
+    assert "Common Room; Other: Our own scripts" in csv_text
+    t = {x["label"]: dict(x["counts"]) for x in rf.tally([a], [""])}
+    assert t["Tools you use today (tap any)"]["Other"] == 1 and t["Which team are you on?"]["Other"] == 1
+
+
+def test_text_for_other_is_dropped_when_other_is_not_chosen_and_capped(client):
+    send(client, {**BASE, "n2_tools": ["Clay"], "n2_tools_other": "ignored", "p_function": "Marketing", "p_function_other": "ignored",
+                  "n4_workarounds": ["Other"], "n4_workarounds_other": "x" * 500})
+    a = rf.loads(stored()[0]["answers"])
+    assert a["answers"]["n2"]["chips"]["tools"] == ["Clay"] and a["profile"]["function"] == "Marketing"
+    assert a["answers"]["n4"]["chips"]["workarounds"] == ["Other: " + "x" * 100]
+
+
+def test_thank_you_does_not_promise_a_call_and_none_is_exclusive(client):
+    html = client.get("/research").get_data(as_text=True)
+    assert "confirm a time" not in html and "asked for a call" not in html and "ticked the box to be contacted" in html
+    assert "Another CRM" not in html and 'name="n5_crm_other"' in html                       # an unlisted CRM can be named
+    assert "(None|Nothing major)" in html                                                      # ticking None clears the other chips, and the reverse

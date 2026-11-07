@@ -33,7 +33,7 @@ QUESTIONS = [
     {"id": "n5", "title": "After a signal is spotted, who acts, and how does it reach sales?",
      "hint": "", "placeholder": "",
      "groups": [{"name": "crm", "label": "Which CRM do you use?", "kind": "select", "single": True,
-                 "options": ["Salesforce", "HubSpot", "Pipedrive", "Attio", "Zoho", "Another CRM", "No CRM (spreadsheets)"]},
+                 "options": ["Salesforce", "HubSpot", "Pipedrive", "Attio", "Zoho", OTHER, "No CRM (spreadsheets)"]},
                 {"name": "route", "label": "How it gets there (tap any)", "options": ["Native CRM sync", "CSV exports", "Zapier / webhooks", "Slack alerts", "Manual copy-paste", "It doesn’t reach sales", OTHER]}]},
     {"id": "n6", "title": "Have you replaced or dropped a similar tool in the last two years? What triggered it?",
      "hint": "If not, tell us what has kept you with what you have.", "placeholder": "",
@@ -116,6 +116,10 @@ def parse(form):
             picked = list(dict.fromkeys(picked))  # no repeats, order kept
             if g.get("single"):
                 picked = picked[:1]
+            if OTHER in picked:   # "Other" comes with a typed answer: store it as "Other: what they typed"
+                said = (form.get(f"{q['id']}_{g['name']}_other") or "").strip()[:100]
+                if said:
+                    picked = [f"{OTHER}: {said}" if v == OTHER else v for v in picked]
             if picked:
                 chips[g["name"]] = picked
         if chips:
@@ -135,6 +139,10 @@ def parse(form):
     for g in FIELD_GROUPS:
         v = (form.get(f"p_{g['name']}") or "").strip()
         if v in g["options"]:
+            if v == OTHER:
+                said = (form.get(f"p_{g['name']}_other") or "").strip()[:100]
+                if said:
+                    v = f"{OTHER}: {said}"
             profile[g["name"]] = v
     out = {"answers": answers, "quote_ok": (form.get("quote_ok") or "") == "yes"}
     if profile:
@@ -234,6 +242,11 @@ def csv_columns():
     return cols + ["quote_ok"]
 
 
+def _base(v):
+    """'Other: something they typed' counts as plain 'Other' in the tally."""
+    return OTHER if isinstance(v, str) and v.startswith(OTHER + ": ") else v
+
+
 def tally(parsed_list, cr_list=()):
     """Counts of every one-tap and chip answer across responses: [{"title", "label", "n", "counts": [(option, count)]}].
     `n` is how many people answered that group, so percentages are of those who answered, not of everyone."""
@@ -242,7 +255,7 @@ def tally(parsed_list, cr_list=()):
     def add(title, label, options, getter):
         counts, n = {o: 0 for o in options}, 0
         for item in getter:
-            vals = [v for v in item if v in counts]
+            vals = [_base(v) for v in item if _base(v) in counts]
             n += 1 if vals else 0
             for v in vals:
                 counts[v] += 1
