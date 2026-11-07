@@ -380,7 +380,7 @@ def interview_guide():
 
 def _research_context(form, error=None, thanks=False):
     return dict(form=form, error=error, thanks=thanks, screens=research_form.build_screens(), acts=research_form.ACTS,
-                refs=research_form.REFERRALS, opt_out=research_form.OPT_OUT, total_q=len(research_form.QUESTIONS),
+                refs=research_form.REFERRALS, opt_out=research_form.OPT_OUT, total_q=sum(1 for q in research_form.QUESTIONS if not q.get("followup")),
                 contact=os.getenv("RESEARCH_CONTACT_EMAIL") or "")
 
 
@@ -459,7 +459,7 @@ def responses_csv():
     for r in rows:
         r.update(research_form.flatten(research_form.loads(r.get("answers"))))
     cols = (["created_at", "name", "email", "company", "role", "cr_status", "availability"]
-            + [f"p_{g['name']}" for g in research_form.FIELD_GROUPS] + [q["id"] for q in research_form.QUESTIONS] + ["quote_ok"])
+            + [f"p_{g['name']}" for g in research_form.FIELD_GROUPS] + [q["id"] for q in research_form.QUESTIONS] + research_form.LEGACY_IDS + ["consent", "quote_ok"])
     return _csv(rows, cols, "research-responses.csv")
 
 

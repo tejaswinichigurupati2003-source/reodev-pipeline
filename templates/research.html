@@ -100,33 +100,38 @@ textarea{min-height:140px;resize:vertical}input:focus,textarea:focus{outline:non
  {% if s.type == 'intro' %}
  <section class="step hero" data-id="intro" data-title="Welcome">
   <div class="brand"><span class="logo" aria-hidden="true">&#127891;</span>Mesa School of Business &middot; Business Strategy Lab</div>
-  <h1>Got 8 minutes? We would love your take. <span class="emo">&#128172;</span></h1>
+  <h1>Got 10 to 15 minutes? We would love your take. <span class="emo">&#128172;</span></h1>
   <p>We are students researching how developer-focused companies find and act on developer activity (GitHub, docs, community, product sign-ups). The project's case company is Reo.Dev, but we are students, not Reo.Dev employees.</p>
-  <p>It is research, not a sales call. Tap through at your own pace, skip anything, and tell us if you are happy to chat.</p>
-  <p class="mut" style="font-size:13px">We will ask before recording anything. Notes are used without your name or company unless you say otherwise.{% if contact %} Questions? <a href="mailto:{{ contact }}">{{ contact }}</a>.{% endif %}</p>
+  <p>It is research, not a sales call. Answer here at your own pace and skip anything you like. If you would rather talk, you can ask for a 20-minute call at the end instead.</p>
+  <p class="mut" style="font-size:13px">Your name, email and company are optional. We only use your answers for this class project, keep them in a private database, and never sell or share them. Ask us to delete yours at any time. We will ask before recording anything, and quote you only if you tick the box at the end.{% if contact %} Questions or deletion requests: <a href="mailto:{{ contact }}">{{ contact }}</a>.{% endif %}</p>
   <div class="nav" style="justify-content:center"><button type="button" class="btn go big" data-go="next">Let&rsquo;s go &rarr;<span class="enter">press Enter &crarr;</span></button></div>
  </section>
 
  {% elif s.type == 'you' %}
  <section class="step" data-id="you" data-act="about" data-title="About you"><div class="qcard">
-  <div class="kick">&#128075; About you</div><h2>First, who are we talking to?</h2><p class="hint">Only the starred fields are needed.</p>
-  <div class="two"><div><label class="f" for="name">Your name <span class="req">*</span></label><input id="name" name="name" type="text" maxlength="120" autocomplete="name" value="{{ form.get('name','') }}"><p class="fe">Please tell us your name.</p></div>
-   <div><label class="f" for="email">Work email <span class="req">*</span></label><input id="email" name="email" type="email" maxlength="200" autocomplete="email" value="{{ form.get('email','') }}"><p class="fe">Please enter a valid email, like name@company.com.</p></div>
-   <div><label class="f" for="company">Company <span class="req">*</span></label><input id="company" name="company" type="text" maxlength="120" autocomplete="organization" value="{{ form.get('company','') }}"><p class="fe">Please tell us your company.</p></div>
+  <div class="kick">&#128075; About you</div><h2>First, who are we talking to?</h2><p class="hint">Everything here is optional. Add your email only if you want us to reply or set up a call.</p>
+  <div class="two"><div><label class="f" for="name">Your name</label><input id="name" name="name" type="text" maxlength="120" autocomplete="name" value="{{ form.get('name','') }}"></div>
+   <div><label class="f" for="email">Work email</label><input id="email" name="email" type="email" maxlength="200" autocomplete="email" value="{{ form.get('email','') }}"><p class="fe">Please enter a valid email, like name@company.com, or leave it empty.</p></div>
+   <div><label class="f" for="company">Company</label><input id="company" name="company" type="text" maxlength="120" autocomplete="organization" value="{{ form.get('company','') }}"></div>
    <div><label class="f" for="role">Your job title</label><input id="role" name="role" type="text" maxlength="120" autocomplete="organization-title" value="{{ form.get('role','') }}"></div></div>
   <div class="nav"><span></span><button type="button" class="btn go" data-go="next">Next<span class="enter">Enter &crarr;</span></button></div></div></section>
 
  {% elif s.type == 'single' %}
- <section class="step single" data-id="{{ s.id }}" data-act="{{ s.act }}" data-auto="1" data-title="{{ s.label }}" {% if s.only_if %}data-only="{{ s.only_if|join(',') }}"{% endif %}><div class="qcard">
+ <section class="step single" data-id="{{ s.id }}" data-act="{{ s.act }}" data-auto="1" data-title="{{ s.label }}" {% if s.only_if %}data-only="{{ s.only_if|join(',') }}"{% endif %} {% if s.needs_call %}data-call="1"{% endif %}><div class="qcard">
   <div class="kick">Quick tap</div><h2 id="h-{{ s.id }}">{{ s.label }}</h2>{% if s.note %}<p class="hint">{{ s.note }}</p>{% else %}<p class="hint">Tap one. It moves on by itself.</p>{% endif %}
   <div class="opts" role="radiogroup" aria-labelledby="h-{{ s.id }}">{% for o in s.options %}<label class="opt"><input type="radio" name="{{ s.name }}" value="{{ o }}" {{ 'checked' if form.get(s.name)==o }}><span class="dot"></span><span class="txt">{{ o }}</span><kbd>{{ loop.index }}</kbd></label>{% endfor %}</div>
   <div class="nav"><button type="button" class="btn" data-go="back">&larr; Back</button><button type="button" class="link" data-go="skip">Skip</button></div></div></section>
 
  {% elif s.type == 'question' %}{% set q = s.q %}
- <section class="step q" data-id="{{ q.id }}" data-act="{{ s.act }}" data-title="{{ q.title }}"><div class="qcard">
-  <div class="kick">Question {{ loop.index0 and (screens|selectattr('type','equalto','question')|list).index(s) + 1 }} of {{ total_q }}</div>
-  <h2 class="qt" id="t-{{ q.id }}" data-main="{{ q.title }}" data-alt="{{ q.alt }}">{{ q.title }}</h2>
+ <section class="step q" data-id="{{ q.id }}" data-act="{{ s.act }}" data-title="{{ q.title }}" {% if q.only_if %}data-only="{{ q.only_if|join(',') }}"{% endif %}><div class="qcard">
+  <div class="kick">{% if q.followup %}Follow-up for Common Room users{% else %}Question {{ (screens|selectattr('type','equalto','question')|rejectattr('q.followup')|list).index(s) + 1 }} of {{ total_q }}{% endif %}</div>
+  <h2 class="qt" id="t-{{ q.id }}">{{ q.title }}</h2>
   {% if q.hint %}<p class="hint">{{ q.hint }}</p>{% endif %}
+  {% set ta %}{% if not q.referrals %}
+   <div class="grp"><label class="f" for="a-{{ q.id }}">{{ 'Your answer' if q.text_first or not q.groups|selectattr('kind','ne','select')|list else 'Anything to add?' }}{% if q.optional_note %} (optional){% endif %}</label>
+    <textarea id="a-{{ q.id }}" name="{{ q.id }}" maxlength="2000" placeholder="{{ q.placeholder }}">{{ form.get(q.id,'') }}</textarea><div class="count"><span>0</span> / 2000</div></div>
+  {% endif %}{% endset %}
+  {% if q.text_first %}{{ ta }}{% endif %}
   {% for g in q.groups if g.kind != 'select' %}
    <div class="grp"><div class="glabel" id="l-{{ q.id }}-{{ g.name }}">{{ g.label }}</div>
     <div class="chips" role="group" aria-labelledby="l-{{ q.id }}-{{ g.name }}">{% for o in g.options %}<label class="chip"><input type="checkbox" name="{{ q.id }}_{{ g.name }}" value="{{ o }}" {{ 'checked' if o in form.getlist(q.id ~ '_' ~ g.name) }}><span>{{ o }}</span></label>{% endfor %}</div></div>
@@ -136,24 +141,23 @@ textarea{min-height:140px;resize:vertical}input:focus,textarea:focus{outline:non
     <input type="text" name="ref_name_{{ i }}" maxlength="120" placeholder="Their name" aria-label="Name of person {{ i }}" value="{{ form.get('ref_name_' ~ i,'') }}">
     <input type="text" name="ref_contact_{{ i }}" maxlength="200" placeholder="Email or LinkedIn (optional)" aria-label="How to reach person {{ i }}" value="{{ form.get('ref_contact_' ~ i,'') }}"></div>{% endfor %}
     <button type="button" class="link" id="addref">+ Add another person</button></div>
-  {% else %}
-   <div class="grp"><label class="f" for="a-{{ q.id }}">{{ 'Anything to add?' if q.groups|selectattr('kind','ne','select')|list else 'Your answer' }}{% if q.optional_note %} (optional){% endif %}</label>
-    <textarea id="a-{{ q.id }}" name="{{ q.id }}" maxlength="2000" placeholder="{{ q.placeholder }}">{{ form.get(q.id,'') }}</textarea><div class="count"><span>0</span> / 2000</div></div>
+  {% elif not q.text_first %}{{ ta }}
   {% endif %}
   <div class="nav"><button type="button" class="btn" data-go="back">&larr; Back</button>
    <span><button type="button" class="link" data-go="skip">Skip for now</button> <button type="button" class="btn go" data-go="next">Next<span class="enter">Ctrl + Enter</span></button></span></div></div></section>
 
  {% elif s.type == 'finish' %}
  <section class="step" data-id="finish" data-act="wrap" data-title="Review and send"><div class="qcard">
-  <div class="kick">&#127873; Last step</div><h2>Check your answers, then send</h2><p class="hint">Tap Edit on anything you want to change.</p>
+  <div class="kick">Last step</div><h2>Check your answers, then send</h2><p class="hint">Tap Edit on anything you want to change.</p>
   <ul class="review" id="review"></ul>
   <label class="f" for="availability">Anything else about timing? (optional)</label>
   <textarea id="availability" name="availability" maxlength="500" style="min-height:80px" placeholder="e.g. Not the week of the 14th">{{ form.get('availability','') }}</textarea>
-  <label class="chk"><input type="checkbox" name="consent" value="yes" id="consent" {{ 'checked' if form.get('consent')=='yes' }}><span>I am happy to be contacted by email about this research, including scheduling a call. <span class="req">*</span></span></label>
-  <p class="fe" id="consenterr">Please tick this so we know you are happy to be contacted.</p>
+  <label class="chk"><input type="checkbox" name="consent" value="yes" id="consent" {{ 'checked' if form.get('consent')=='yes' }}><span>You may email me about this research (a follow-up question, or to set up a call). Needs the email address from the first step. (optional)</span></label>
+  <p class="fe" id="consenterr">Please add your email on the first step, or untick this box.</p>
   <label class="chk"><input type="checkbox" name="quote_ok" value="yes" {{ 'checked' if form.get('quote_ok')=='yes' }}><span>It is fine to quote my answers anonymously in the write-up. (optional)</span></label>
+  <details class="mut" style="font-size:13px;margin:10px 0 0"><summary>How we use your answers</summary><p>Your answers go into a private database that only our student project team can open. We use them for this class project and its write-up, never sell or share them, and delete them when the project ends, or sooner if you ask{% if contact %} at <a href="mailto:{{ contact }}">{{ contact }}</a>{% endif %}. Any name or company is left out of the write-up unless you say otherwise.</p></details>
   <div class="err" id="sendErr" role="alert" style="display:none"></div>
-  <div class="nav" style="display:flex"><button type="button" class="btn js-only" data-go="back" style="display:none">&larr; Back</button><button class="btn go big" type="submit" id="send">Send it &#128640;</button></div></div></section>
+  <div class="nav" style="display:flex"><button type="button" class="btn js-only" data-go="back" style="display:none">&larr; Back</button><button class="btn go big" type="submit" id="send">Send</button></div></div></section>
  {% endif %}
 {% endfor %}
 </form>
@@ -173,12 +177,13 @@ textarea{min-height:140px;resize:vertical}input:focus,textarea:focus{outline:non
  [].forEach.call(document.querySelectorAll('.js-only'),function(e){e.style.display=''});
  var status=function(){var r=form.querySelector('input[name=cr_status]:checked');return r?r.value:''};
  var idx=function(id){for(var i=0;i<steps.length;i++)if(steps[i].dataset.id===id)return i;return 0};
- function applies(el){var o=el.dataset.only;if(!o)return true;var s=status();if(!s)return true;
+ var wantsCall=function(){var r=form.querySelector('input[name=p_call]:checked');return !!r&&r.value.indexOf('Yes')===0};
+ function applies(el){if(el.dataset.call&&!wantsCall())return false;
+  var o=el.dataset.only;if(!o)return true;var s=status();if(!s)return true;
   return o.split(',').indexOf(s==='I use it now'?'now':(s==='I used it before'?'before':''))>-1}
  function vis(){var a=[];steps.forEach(function(s,i){if(applies(s))a.push(i)});return a}
  function step(i,d){var j=i+d;while(j>=0&&j<steps.length&&!applies(steps[j]))j+=d;return Math.max(0,Math.min(steps.length-1,j))}
- function wording(){var s=status(),alt=(s==='I have not used it'||s==='I looked at it');
-  [].forEach.call(form.querySelectorAll('.qt'),function(h){h.textContent=alt?h.dataset.alt:h.dataset.main})}
+ function wording(){}  // the questions no longer change wording; only the Common Room follow-ups appear or hide
  function counts(){[].forEach.call(form.querySelectorAll('textarea[maxlength="2000"]'),function(t){var c=t.parentNode.querySelector('.count span');if(c)c.textContent=t.value.length})}
  // ---------- draft
  function save(){try{var d={step:cur,at:Date.now(),f:{}};[].forEach.call(form.elements,function(e){if(!e.name||e.name==='website'||e.type==='submit'||e.type==='button')return;
@@ -203,9 +208,10 @@ textarea{min-height:140px;resize:vertical}input:focus,textarea:focus{outline:non
   var f=steps[cur].querySelector('textarea,input[type=text],input[type=email]');if(f&&!/Mobi|Android/i.test(navigator.userAgent))setTimeout(function(){try{f.focus({preventScroll:true})}catch(x){}},80);
   window.scrollTo({top:0,behavior:reduce?'auto':'smooth'});save()}
  function bad(el,on){el.classList.toggle('invalid',on)}
- function validateYou(){var n=form.name,e=form.email,c=form.company;bad(n,!n.value.trim());bad(c,!c.value.trim());bad(e,!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e.value.trim()));
-  var f=form.querySelector('.invalid');if(f){f.focus();return false}return true}
- ['name','email','company'].forEach(function(n){form[n].addEventListener('input',function(){bad(form[n],false)})});
+ function emailMsg(t){var fe=form.email.parentNode.querySelector('.fe');if(fe)fe.textContent=t}
+ function validateYou(){var e=form.email,v=e.value.trim();emailMsg('Please enter a valid email, like name@company.com, or leave it empty.');bad(e,!!v&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v));
+  if(e.classList.contains('invalid')){e.focus();return false}return true}
+ ['email'].forEach(function(n){form[n].addEventListener('input',function(){bad(form[n],false)})});
  function next(){if(steps[cur].dataset.id==='you'&&!validateYou())return;go(step(cur,1),false)}
  function prev(){if(cur>0)go(step(cur,-1),true)}
  form.addEventListener('click',function(e){
@@ -252,7 +258,7 @@ textarea{min-height:140px;resize:vertical}input:focus,textarea:focus{outline:non
  form.addEventListener('submit',function(e){
   e.preventDefault();var btn=document.getElementById('send'),c=document.getElementById('consent'),ce=document.getElementById('consenterr');document.getElementById('sendErr').style.display='none';
   if(!validateYou()){go(idx('you'),true);return}
-  if(!c.checked){ce.classList.add('show');c.focus();return}ce.classList.remove('show');
+  if((c.checked||wantsCall())&&!form.email.value.trim()){emailMsg('Add your email so we can contact you, or untick the contact box and choose no call.');bad(form.email,true);go(idx('you'),true);form.email.focus();return}ce.classList.remove('show');
   btn.disabled=true;var old=btn.innerHTML;btn.innerHTML='<span class="spin"></span>Sending...';
   fetch(form.action,{method:'POST',headers:{'X-Requested-With':'fetch'},body:new FormData(form)})
    .then(function(r){return r.json().catch(function(){return {ok:false,error:'Something unexpected happened. Please try again.'}}).then(function(j){

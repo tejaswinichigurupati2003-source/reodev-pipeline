@@ -18,8 +18,8 @@
  <div class="noprint"><a class="pill" href="{{ url_for('research') }}" target="_blank" rel="noopener">Open the form</a>
  <a class="pill dark" href="{{ url_for('responses_csv') }}">Download CSV with all answers</a></div></div>
 {% for r in rows %}
-<details class="resp"><summary><span><b>{{ r.name }}</b><br><span class="mut">{{ r.role or 'no title given' }}</span></span>
- <span>{{ r.company }}<br><span class="mut">{{ r.email }}</span></span>
+<details class="resp"><summary><span><b>{{ r.name or 'Anonymous' }}</b><br><span class="mut">{{ r.role or 'no title given' }}</span></span>
+ <span>{{ r.company or 'no company given' }}<br><span class="mut">{{ r.email or 'no email left' }}</span></span>
  <span class="mut">{{ r.cr_status or 'Common Room: not said' }}<br>{{ r.qa|length }} answer{{ '' if r.qa|length==1 else 's' }}</span>
  <span class="mut">{{ r.created_at[:16]|replace('T',' ') }} UTC</span></summary>
  <div class="body">
@@ -28,7 +28,8 @@
    {% if a.text %}<p>{{ a.text }}</p>{% endif %}
    {% for label, chips in a.groups %}<div><span class="mut">{{ label }}:</span> {% for c in chips %}<span class="chip2">{{ c }}</span>{% endfor %}</div>{% endfor %}
    {% for ref in a.referrals %}<p>&rarr; {{ ref.name }}{% if ref.contact %} ({{ ref.contact }}){% endif %}</p>{% endfor %}</div>
-  {% else %}<p class="mut">No written answers: they only asked to be contacted.</p>{% endfor %}
+  {% else %}<p class="mut">No written answers.</p>{% endfor %}
+  <p class="mut">{{ 'Agreed to be contacted.' if r.consent == 'yes' else 'Did not ask to be contacted. Do not email them.' }}</p>
   {% if r.availability %}<div class="q"><b>Timing</b><p>{{ r.availability }}</p></div>{% endif %}
   <p class="mut">{{ 'OK to quote anonymously.' if r.quote_ok else 'Did not agree to be quoted. Do not quote them.' }}</p>
  </div></details>

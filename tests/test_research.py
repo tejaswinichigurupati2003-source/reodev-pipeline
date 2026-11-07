@@ -99,8 +99,8 @@ def test_form_is_public_even_when_the_dashboard_has_a_password(monkeypatch):
 
 def test_form_validation_messages(monkeypatch):
     c = make_client(monkeypatch, DASHBOARD_PUBLIC="1")
-    for bad, msg in [({**GOOD, "name": ""}, "name and company"), ({**GOOD, "email": "nope"}, "valid email"),
-                     ({k: v for k, v in GOOD.items() if k != "consent"}, "tick the box")]:
+    for bad, msg in [({**GOOD, "email": "nope"}, "valid email"), ({**GOOD, "email": ""}, "add your email"),
+                     ({"name": "Sam"}, "answer at least one question")]:
         r = c.post("/research", data=bad)
         assert r.status_code == 400 and msg in r.get_data(as_text=True)
     assert db.list_responses() == []

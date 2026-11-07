@@ -444,12 +444,16 @@ def add_response(f, now):
     import uuid
     from datetime import datetime, timedelta
     clean = {k: (f.get(k) or "").strip() for k in ("name", "email", "company", "role", "cr_status", "tools", "availability")}
-    if not clean["name"] or not clean["company"]:
-        raise ValueError("Please fill in your name and company.")
-    if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", clean["email"]):
-        raise ValueError("Please enter a valid email address.")
-    if f.get("consent") != "yes":
-        raise ValueError("Please tick the box so we know you are happy to be contacted.")
+    parsed = research_form.parse(f)
+    contact_ok = f.get("consent") == "yes"
+    wants_call = (parsed.get("profile") or {}).get("call") == research_form.CALL_YES
+    # Contact details are optional: someone can answer without leaving any. An email is only needed when they ask to be contacted.
+    if clean["email"] and not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", clean["email"]):
+        raise ValueError("Please enter a valid email address, or leave it empty.")
+    if (contact_ok or wants_call) and not clean["email"]:
+        raise ValueError("Please add your email so we can contact you, or untick the contact box.")
+    if not parsed["answers"] and not parsed.get("profile") and not (contact_ok and clean["email"]):
+        raise ValueError("Please answer at least one question before sending.")
     for k, n in (("name", 120), ("email", 200), ("company", 120), ("role", 120), ("tools", 500), ("availability", 500)):
         clean[k] = clean[k][:n]
     if clean["cr_status"] not in CR_STATUSES:
@@ -460,13 +464,13 @@ def add_response(f, now):
         if db.rows("SELECT COUNT(*) AS n FROM research_responses WHERE created_at > ?", [hour_ago])[0]["n"] >= MAX_RESPONSES_PER_HOUR:
             raise ValueError("We are getting a lot of replies right now. Please try again in a little while.")
         day_ago = (datetime.fromisoformat(now) - timedelta(days=1)).isoformat(timespec="seconds")
-        if db.rows("SELECT id FROM research_responses WHERE LOWER(email) = ? AND created_at > ?", [clean["email"].lower(), day_ago]):
+        if clean["email"] and db.rows("SELECT id FROM research_responses WHERE LOWER(email) = ? AND created_at > ?", [clean["email"].lower(), day_ago]):
             return None  # same person sent it twice: say thanks, store once
         rid = uuid.uuid4().hex[:12]
         db.execute("INSERT INTO research_responses (id, created_at, name, email, company, role, cr_status, tools, availability, consent, answers) "
                    "VALUES (?,?,?,?,?,?,?,?,?,?,?)",
                    [rid, now, clean["name"], clean["email"], clean["company"], clean["role"], clean["cr_status"], clean["tools"],
-                    clean["availability"], "yes", research_form.dumps(research_form.parse(f))])
+                    clean["availability"], "yes" if (contact_ok or wants_call) else "no", research_form.dumps(parsed)])
     return rid
 
 
