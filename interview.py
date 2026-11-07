@@ -1,5 +1,6 @@
 """Interview questions and invitation text for the research conversations.
 
+The CORE questions follow the research form (/research) in the same order and wording, so call answers and form answers can be compared.
 Built from the Mesa Business Strategy Lab brief (Reo.Dev: winning market share after a competitor acquisition):
   A. Where is the opportunity?   -> who uses what, who decides, renewal timing
   B. What is likely to change?   -> switching triggers and barriers, tested WITHOUT leading the person
@@ -18,35 +19,28 @@ import re
 import personas
 
 CORE = [
-    ("1. Warm-up (3 min)", [
+    ("1. Warm-up (2 min)", [
         "Could you walk me through your role and what your team at {company} is responsible for?",
-        "How does {company} find and prioritise the developers and companies most likely to become customers? Who owns that?",
     ]),
-    ("2. Current tools and who decides (6 min)", [
-        "Which tools do you use today to understand developer or community activity (GitHub, docs, package downloads, community, product sign-ups)?",
-        "Which one does your team rely on most? What would stop working if it disappeared tomorrow?",
-        "How was it chosen, how long have you had it, and who signs off on renewing it?",
-        "When does the contract or subscription come up for renewal, and how far ahead does the review start?",
+    ("2. The last time you acted on developer activity (5 min)", [
+        "Tell me about the last time your team used developer activity (sign-ups, GitHub, community) to decide who to contact. What happened?",
+        "Which signals do you trust, and which do you ignore?",
     ]),
-    ("3. Value and gaps (5 min)", [
-        "What has it helped you do that you could not do before? Can you give a recent example?",
-        "What do you still do by hand, or wish it did better?",
-        "How do you show leadership that it is paying off? Which numbers do you use?",
+    ("3. Tools and how you chose them (4 min)", [
+        "Which tools do you use for this today, how did you choose them, and what else did you look at? Who was involved?",
+        "If you could no longer use your main tool, how would you feel: very, somewhat or not disappointed? What would you miss most?",
     ]),
-    ("4. Change and switching (6 min)", [
-        "Think of the last time your team switched a go-to-market tool. What set it off?",
-        "What has kept you from switching a tool you were unhappy with (contracts, integrations, workflows, procurement, time)?",
-        "If a vendor you rely on changed its pricing, packaging, roadmap priorities or support, what would you do first? Who would you talk to?",
-        "What would you need to see before you would even look at an alternative?",
+    ("4. Gaps and workarounds (4 min)", [
+        "What is the last thing you wished your tool did, or the last workaround you built? (Let them answer first, then prompt: spreadsheets, exports, scripts, CRM copy-paste.)",
+        "After a signal is spotted, who acts, and how does it reach sales? Where does it get lost?",
     ]),
-    ("5. What would make an evaluation worthwhile (4 min)", [
-        "If you did evaluate a new tool, what would the process look like and how long would it take?",
-        "What lowers the risk of switching for you: migration help, a pilot, onboarding support, a time-limited offer, reference customers, a comparison? Which matters most?",
-        "How would a discount weigh against those things, compared with, say, a faster setup?",
+    ("5. Change and switching (5 min)", [
+        "Have you replaced or dropped a similar tool in the last two years? What triggered it?",
+        "If not, what has kept you with what you have (contracts, integrations, habits, migration effort, time)?",
+        "What would make you evaluate alternatives in the next year, and what would stop you? (Open first; only prompt after they answer.)",
     ]),
-    ("6. How you like to be reached (3 min)", [
-        "When a new tool catches your attention, where did you hear about it? What made you reply or ignore it?",
-        "Who else would be involved in a decision like this (RevOps, security, finance, engineering, leadership)?",
+    ("6. Focused tool or general platform (2 min)", [
+        "How important is it that a tool is built specifically for developer audiences, rather than being a general sales and marketing platform? Why?",
     ]),
     ("7. Close (2 min)", [
         "Is there anything I did not ask that I should have?",
@@ -58,7 +52,8 @@ CORE = [
 # Extra questions depending on whether the person uses the tool the project is about.
 USAGE = {
     "current": ["You use it today: what made you choose it over the alternatives you looked at?",
-                "How deeply is it wired into your CRM, alerts and reporting? How hard would it be to replace?"],
+                "How deeply is it wired into your CRM, alerts and reporting? How hard would it be to replace?",
+                "Roughly when does it renew, and who decides whether you keep it? (Optional: skip if they would rather not say.)"],
     "past": ["You used it before: what made you stop? What replaced it?",
              "Looking back, what would have made you stay?"],
     "evaluated": ["You looked at it but did not buy: what decided it?"],
@@ -112,8 +107,8 @@ def build_guide(lead, usage=None):
     pk = persona_key(lead.get("persona"), lead.get("contact_title"))
     ctx = {"company": company, "first_name": (name.split() or ["there"])[0]}
     sections = [(h, [_fill(q, ctx) for q in qs]) for h, qs in CORE]
-    sections.insert(2, ("2b. Do they use the tool? (ask first, then pick the branch)", [
-        "Have you used Common Room? (current user / used before / looked at it / never) Then use the matching branch below."]))
+    sections.insert(3, ("3b. Do they use the tool? (ask first, then pick the branch)", [
+        "Have you used Common Room? Ask this after the tool questions, not before. (current user / used before / looked at it / never) Then use the matching branch below."]))
     branches = {k: [_fill(q, ctx) for q in v] for k, v in USAGE.items()}
     persona_qs = [_fill(q, ctx) for q in PERSONA[pk]]
     context = []
