@@ -64,7 +64,7 @@ BY_ID = {q["id"]: q for q in QUESTIONS}
 # Dropdowns on the first and last steps. Stored under "profile" in the answers.
 PROFILE = [
     {"name": "function", "label": "Which team are you on?", "options": ["Marketing", "Sales", "Revenue operations", "DevRel / Community", "Product", "Engineering", "Founder / executive", "Other"]},
-    {"name": "seniority", "label": "Seniority", "options": ["Individual contributor", "Manager", "Director", "VP or head of", "C-level or founder"]},
+    {"name": "seniority", "label": "Which best describes your role?", "options": ["Hands-on specialist", "Team lead or manager", "Head of a team or function", "Executive or founder", "Prefer not to say"]},
     {"name": "size", "label": "Company size (people)", "options": ["1 to 10", "11 to 50", "51 to 200", "201 to 1,000", "More than 1,000"]},
 ]
 SCHEDULE = [

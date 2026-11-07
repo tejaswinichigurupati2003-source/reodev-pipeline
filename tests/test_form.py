@@ -58,7 +58,7 @@ def test_page_has_the_teams_ten_questions_word_for_word(client):
 def test_short_lists_are_tap_to_pick_rows_and_chips_stay_chips(client):
     html = client.get("/research").get_data(as_text=True)
     for option in ("Salesforce", "HubSpot", "Within 3 months", "Leadership or founders", "More than 2 years", "Every day",
-                   "Revenue operations", "VP or head of", "51 to 200", "Weekday afternoons", "Singapore / Asia Pacific"):
+                   "Revenue operations", "Hands-on specialist", "51 to 200", "Weekday afternoons", "Singapore / Asia Pacific"):
         assert f'<span class="txt">{option}</span>' in html, option               # a big row with a radio dot, not a hidden dropdown
     for name in ("q1_length", "q1_often", "q7_crm", "q8_renewal", "q8_decider", "p_function", "p_seniority", "p_size", "p_window", "p_zone", "cr_status"):
         assert f'type="radio" name="{name}"' in html, name
