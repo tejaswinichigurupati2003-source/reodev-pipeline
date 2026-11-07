@@ -269,3 +269,11 @@ def test_dashboard_sends_the_form_to_the_neutral_address(tmp_path, monkeypatch):
     assert r.status_code == 302 and r.headers["Location"] == "https://students.example.org/research"
     assert c.get("/research/thanks").headers["Location"] == "https://students.example.org/research/thanks"
     assert c.get("/list").status_code == 200
+
+
+def test_the_header_bar_does_not_overflow_the_screen_on_a_phone(client):
+    html = page(client)
+    css = html.split("</style>", 1)[0]
+    # a negative side margin on the full-width header made every question screen scroll sideways by 18px
+    assert not re.search(r"\.bar\{[^}]*margin:0 -18px", css)
+    assert re.search(r"\.bar\{[^}]*margin:0 0 22px", css)
