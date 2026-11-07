@@ -224,3 +224,33 @@ def test_an_existing_table_is_upgraded_without_losing_rows(tmp_path, monkeypatch
     assert [r["name"] for r in rows] == ["Old Person"] and rows[0]["answers"] is None
     db.add_response({**BASE, "n1": "new style answer"}, "2026-11-06T10:00:00.000000+00:00")
     assert len(db.list_responses()) == 2
+
+
+# ---------------------------------------------------------------- the public survey site is separate from the private dashboard
+def _app(tmp_path, monkeypatch, **env):
+    monkeypatch.setattr(pipeline_io, "DATA_DIR", tmp_path)
+    for k in ("DATABASE_URL", "DASHBOARD_PASSWORD", "RESEARCH_ONLY", "RESEARCH_URL"):
+        monkeypatch.delenv(k, raising=False)
+    monkeypatch.setenv("RESPONSES_KEY", "k")
+    for k, v in env.items():
+        monkeypatch.setenv(k, v)
+    import app as appmod
+    return importlib.reload(appmod).app.test_client()
+
+
+def test_research_only_site_serves_the_form_and_nothing_else(tmp_path, monkeypatch):
+    c = _app(tmp_path, monkeypatch, RESEARCH_ONLY="1")
+    assert c.get("/research").status_code == 200 and c.get("/research/thanks").status_code == 200
+    assert c.get("/").status_code == 302 and c.get("/").headers["Location"].endswith("/research")
+    for url in ("/board", "/list", "/lead?key=x", "/export.csv", "/responses", "/responses?key=k", "/responses.csv", "/interview", "/tracker/status", "/login"):
+        assert c.get(url).status_code == 404, url
+    assert c.post("/contacts/add", data={}).status_code == 404
+    assert send(c, {"n1": "answer"}).get_json() == {"ok": True}                      # submitting still works
+
+
+def test_dashboard_sends_the_form_to_the_neutral_address(tmp_path, monkeypatch):
+    c = _app(tmp_path, monkeypatch, DASHBOARD_PUBLIC="1", RESEARCH_URL="https://students.example.org/")
+    r = c.get("/research")
+    assert r.status_code == 302 and r.headers["Location"] == "https://students.example.org/research"
+    assert c.get("/research/thanks").headers["Location"] == "https://students.example.org/research/thanks"
+    assert c.get("/list").status_code == 200

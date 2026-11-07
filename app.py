@@ -59,8 +59,21 @@ def headers(resp):
     return resp
 
 
+RESEARCH_ONLY = os.getenv("RESEARCH_ONLY") == "1"          # the public survey site: serves the form and nothing else
+RESEARCH_URL = (os.getenv("RESEARCH_URL") or "").rstrip("/")  # on the private dashboard: where the form now lives
+FORM_ENDPOINTS = ("research", "research_thanks", "favicon", "static")
+
+
 @app.before_request
 def gate():
+    if RESEARCH_ONLY:  # no dashboard, leads, responses or exports exist on this address
+        if request.endpoint in FORM_ENDPOINTS:
+            return None
+        if request.path == "/":
+            return redirect(url_for("research"))
+        abort(404)
+    if RESEARCH_URL and request.method == "GET" and request.endpoint in ("research", "research_thanks"):
+        return redirect(RESEARCH_URL + request.path, 302)
     if PUBLIC:  # explicitly opened by the owner: no sign-in at all
         return None
     if not PASSWORD:
@@ -370,7 +383,7 @@ def interview_guide():
     lead = _find_lead(request.args.get("key", ""))
     guide = interview.build_guide(lead)
     sender = os.getenv("SENDER_NAME") or "[Your name]"
-    subject, body, linkedin = interview.invite(lead, url_for("research", _external=True), sender)
+    subject, body, linkedin = interview.invite(lead, (RESEARCH_URL + "/research") if RESEARCH_URL else url_for("research", _external=True), sender)
     if request.args.get("format") == "md":
         name = "".join(ch for ch in guide["name"] if ch.isalnum()) or "guide"
         return app.response_class(interview.to_markdown(guide), mimetype="text/markdown",
