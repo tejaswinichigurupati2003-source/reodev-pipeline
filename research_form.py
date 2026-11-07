@@ -13,53 +13,21 @@ OPT_OUT = "Prefer not to say"
 CR_STATUSES = ["I use it now", "I used it before", "I looked at it", "I have not used it"]
 
 OTHER = "Other"
+# Kept short on purpose: people from companies will not write essays for strangers. These are the answers that matter most for
+# segmenting accounts and judging switching risk; everything deeper is asked in a call (see interview.py).
 QUESTIONS = [
-    {"id": "n1", "title": "Tell us about the last time your team used developer activity (sign-ups, GitHub, community) to decide who to contact. What happened?",
-     "hint": "A short story is perfect: what you saw, who acted, what happened next.", "placeholder": "e.g. A few engineers from one company starred our repo and joined the community, so we...",
-     "text_first": True,
-     "groups": [{"name": "signals", "label": "Signals you rely on (tap any)", "options": ["Product sign-ups", "GitHub activity", "Docs visits", "Community activity", "Website visits", "Rep knowledge", "An intent data tool", OTHER]}]},
-    {"id": "n2", "title": "Which tools do you use for this, how did you choose them, and what else did you look at?",
-     "hint": "Who was involved, and what tipped the decision?", "placeholder": "",
-     "groups": [{"name": "tools", "label": "Tools you use today (tap any)", "options": ["Common Room", "Pocus", "Clay", "Apollo", "ZoomInfo", "HubSpot", "Spreadsheets", OTHER, "None"]},
-                {"name": "decider", "label": "Who has the final say on tools like this?", "kind": "select", "single": True,
-                 "options": ["Me", "My manager", "Leadership or founders", "A buying committee", "Procurement or finance", "Not sure", OPT_OUT]}]},
-    {"id": "n3", "title": "What does your current setup do that you’d hate to lose?",
-     "hint": "", "placeholder": "",
+    {"id": "n2", "title": "Which of these do you use today to spot developer interest?", "hint": "", "placeholder": "",
+     "groups": [{"name": "tools", "label": "Tools you use today (tap any)", "options": ["Common Room", "Common Room (used before)", "Pocus", "Clay", "Apollo", "ZoomInfo", "HubSpot", "Spreadsheets", OTHER, "None"]}]},
+    {"id": "n3", "title": "How would you feel if you could no longer use your main tool for this?", "hint": "", "placeholder": "",
      "groups": [{"name": "loss", "label": "If you could no longer use your main tool for this, how would you feel?", "kind": "select", "single": True,
                  "options": ["Very disappointed", "Somewhat disappointed", "Not disappointed", "I don’t use one"]}]},
-    {"id": "n4", "title": "What’s the last thing you wished your tool did, or the last workaround you built?",
-     "hint": "Tell us in your own words first. The taps below are only prompts.", "placeholder": "", "text_first": True,
-     "groups": [{"name": "workarounds", "label": "Workarounds you use (tap any)", "options": ["Spreadsheets", "Manual exports", "Copy-paste into the CRM", "Custom scripts", "Data accuracy checks", "Reporting by hand", OTHER, "Nothing major"]}]},
-    {"id": "n5", "title": "After a signal is spotted, who acts, and how does it reach sales?",
-     "hint": "", "placeholder": "",
-     "groups": [{"name": "crm", "label": "Which CRM do you use?", "kind": "select", "single": True,
-                 "options": ["Salesforce", "HubSpot", "Pipedrive", "Attio", "Zoho", OTHER, "No CRM (spreadsheets)"]},
-                {"name": "route", "label": "How it gets there (tap any)", "options": ["Native CRM sync", "CSV exports", "Zapier / webhooks", "Slack alerts", "Manual copy-paste", "It doesn’t reach sales", OTHER]}]},
-    {"id": "n6", "title": "Have you replaced or dropped a similar tool in the last two years? What triggered it?",
-     "hint": "If not, tell us what has kept you with what you have.", "placeholder": "",
+    {"id": "n6", "title": "In the last two years, have you replaced or dropped a similar tool?", "hint": "", "placeholder": "",
      "groups": [{"name": "switched", "label": "In the last two years, have you replaced or dropped a similar tool?", "kind": "select", "single": True,
                  "options": ["Yes, replaced one", "Yes, dropped one without replacing it", "No", "Not sure"]}]},
-    {"id": "n7", "title": "What would make you evaluate alternatives in the next year, and what would stop you?",
-     "hint": "Tell us in your own words first. The taps below are only prompts.", "placeholder": "", "text_first": True,
-     "groups": [{"name": "triggers", "label": "Would make me look (tap any)", "options": ["Pricing or packaging change", "Missing integration", "Support quality", "Roadmap fit", "Data accuracy", "New team or budget", "Contract renewal", OTHER]},
-                {"name": "blockers", "label": "Would stop me (tap any)", "options": ["Contract term", "Integrations already in place", "Team habits", "Migration effort", "Security review", "No time", OTHER]}]},
-    {"id": "n11", "title": "If you did look at another tool, what would you need to see before it was worth your time?",
-     "hint": "Tell us in your own words first. The taps below are only prompts.", "placeholder": "", "text_first": True,
-     "groups": [{"name": "proof", "label": "What would help most (tap any)", "options": ["A migration plan or help moving over", "A free pilot on our own data", "A side-by-side comparison", "Customers like us as references", "A live demo of our use case", "Security and compliance documents", "A time-limited offer", "Onboarding and support commitments", OTHER]}]},
-    {"id": "n8", "title": "How important is it that a tool is built specifically for developer audiences, rather than being a general sales and marketing platform? Why?",
-     "hint": "", "placeholder": "",
-     "groups": [{"name": "focus", "label": "How important is a developer-specific tool?", "kind": "select", "single": True,
-                 "options": ["Essential", "Helpful", "Doesn’t matter", "I prefer a general platform"]}]},
-    {"id": "n9", "title": "If you use or have used Common Room: what works best and what works worst?",
-     "hint": "Optional. Skip it if this doesn’t apply.", "placeholder": "", "optional_note": True,
-     "only_if": ["now", "before"], "followup": True,
-     "groups": [{"name": "renewal", "label": "Roughly when does it renew?", "kind": "select", "single": True, "only_if": ["now"],
-                 "options": ["Before January", "January or February", "March to June", "July or later", "Month to month", "Not sure", OPT_OUT]}]},
-    {"id": "n12", "title": "Where do you usually hear about new tools, and what makes you reply to (or ignore) a vendor’s message?",
-     "hint": "", "placeholder": "",
-     "groups": [{"name": "channels", "label": "Where you hear about tools (tap any)", "options": ["Peers or colleagues", "LinkedIn", "Vendor emails", "Communities or Slack groups", "Events or webinars", "Review sites like G2", "Search", "Newsletters or podcasts", OTHER]}]},
-    {"id": "n10", "title": "Who else should we talk to?",
-     "hint": "Only add people you are happy for us to contact. We will say you suggested them.", "placeholder": "", "groups": [], "referrals": True},
+    {"id": "n7", "title": "What would make you look at an alternative in the next year?", "hint": "", "placeholder": "",
+     "groups": [{"name": "triggers", "label": "What would make you look at an alternative in the next year? (tap any)", "options": ["Pricing or packaging change", "Missing integration", "Support quality", "Roadmap fit", "Data accuracy", "New team or budget", "Contract renewal", OTHER]}]},
+    {"id": "n4", "title": "What is one thing you would change about your current setup?", "hint": "", "placeholder": "In a few words", "line": True, "groups": []},
+    {"id": "n10", "title": "Who else should we ask?", "hint": "", "placeholder": "", "groups": [], "referrals": True},
 ]
 BY_ID = {q["id"]: q for q in QUESTIONS}
 
@@ -71,6 +39,12 @@ LEGACY_TITLES = {
     "q6": "How do you currently know which developers or companies are ready to buy?", "q7": "How does the data reach sales or your CRM, and does that work smoothly?",
     "q8": "When does your contract renew, and who decides whether you keep the tool?", "q9": "What would make you evaluate an alternative, and what would stop you?",
     "q10": "Who else should we talk to?",
+    "n1": "Tell us about the last time your team used developer activity (sign-ups, GitHub, community) to decide who to contact. What happened?",
+    "n5": "After a signal is spotted, who acts, and how does it reach sales?",
+    "n8": "How important is it that a tool is built specifically for developer audiences, rather than being a general sales and marketing platform? Why?",
+    "n9": "If you use or have used Common Room: what works best and what works worst?",
+    "n11": "If you did look at another tool, what would you need to see before it was worth your time?",
+    "n12": "Where do you usually hear about new tools, and what makes you reply to (or ignore) a vendor’s message?",
 }
 LEGACY_IDS = list(LEGACY_TITLES)
 
@@ -171,9 +145,9 @@ def qa_list(parsed):
             continue
         groups = [(g["label"], a["chips"][g["name"]]) for g in q["groups"] if a.get("chips", {}).get(g["name"])]
         out.append({"id": q["id"], "title": q["title"], "text": a.get("text", ""), "groups": groups, "referrals": a.get("referrals", [])})
-    for qid in LEGACY_IDS:  # answers saved by the first version of the form
+    for qid in LEGACY_IDS:  # answers saved by earlier versions of the form
         a = (parsed.get("answers") or {}).get(qid)
-        if a:
+        if a and qid not in BY_ID:
             groups = [(name.replace("_", " ").capitalize(), vals) for name, vals in (a.get("chips") or {}).items()]
             out.append({"id": qid, "title": LEGACY_TITLES[qid], "text": a.get("text", ""), "groups": groups, "referrals": a.get("referrals", [])})
     return out
@@ -205,37 +179,38 @@ def flatten(parsed):
     return row
 
 
-# ---------------------------------------------------------------- the screens (one question per screen, grouped into acts)
-ACTS = [("about", "About you", "👋"), ("use", "How you work", "🧭"), ("gaps", "Gaps and signals", "🔍"),
-        ("change", "Change", "🔄"), ("wrap", "Wrap up", "✅")]
-ACT_OF = {"n1": "use", "n2": "use", "n3": "use", "n4": "gaps", "n5": "gaps", "n6": "change", "n7": "change", "n8": "change", "n9": "change", "n10": "wrap", "n11": "change", "n12": "change"}
+# ---------------------------------------------------------------- the screens (three short ones)
+ACTS = [("setup", "Your setup", "🧭"), ("switch", "Switching", "🔄"), ("wrap", "Finish", "✅")]
+SHOWN_PROFILE = ("function", "size", "sells")   # the profile taps shown; the rest stay defined so older responses still display
+
+
+def _chips(field, label, options, multi):
+    return {"field": field, "label": label, "options": options, "multi": multi}
 
 
 def build_screens():
-    """The ordered screens. Short single-choice questions get their own one-tap screen (they answer and move on); each main
-    question then has one screen for its tap-to-select chips and its written answer. Any call or meeting is arranged in the
-    invitation message, not in this form."""
-    out = [{"id": "intro", "type": "intro", "act": None},
-           {"id": "you", "type": "you", "act": "about", "title": "About you"}]
-    for g in PROFILE:
-        out.append({"id": "p_" + g["name"], "type": "single", "name": "p_" + g["name"], "label": g["label"], "options": g["options"], "act": "about"})
-    out.append({"id": "cr_status", "type": "single", "name": "cr_status", "label": "Have you used Common Room?", "options": CR_STATUSES,
-                "act": "about", "note": "Tap one. Only the last few questions depend on it."})
-    for q in QUESTIONS:
-        for g in q["groups"]:
-            if g.get("kind") == "select":
-                out.append({"id": f"{q['id']}_{g['name']}", "type": "single", "name": f"{q['id']}_{g['name']}", "label": g["label"],
-                            "options": g["options"], "act": ACT_OF[q["id"]], "only_if": g.get("only_if"), "qid": q["id"], "followup": bool(q.get("followup"))})
-        out.append({"id": q["id"], "type": "question", "q": q, "act": ACT_OF[q["id"]]})
-    out.append({"id": "finish", "type": "finish", "act": "wrap", "title": "Review and send"})
-    return out
+    """The ordered screens: a welcome, two short screens of taps (plus one optional line), and a finish with optional contact details.
+    Anything deeper is asked in a call, which is arranged in the invitation message, not in this form."""
+    prof = {g["name"]: g for g in PROFILE}
+    setup = [_chips("p_" + n, prof[n]["label"], prof[n]["options"], False) for n in SHOWN_PROFILE]
+    tools = BY_ID["n2"]["groups"][0]
+    setup.append(_chips("n2_tools", tools["label"], tools["options"], True))
+    switching = []
+    for qid, gname in (("n3", "loss"), ("n6", "switched"), ("n7", "triggers")):
+        g = next(x for x in BY_ID[qid]["groups"] if x["name"] == gname)
+        switching.append(_chips(f"{qid}_{gname}", g["label"], g["options"], not g.get("single")))
+    switching.append({"field": "n4", "kind": "line", "label": BY_ID["n4"]["title"], "placeholder": BY_ID["n4"]["placeholder"]})
+    return [{"id": "intro", "type": "intro", "act": None},
+            {"id": "setup", "type": "taps", "act": "setup", "title": "About you and your tools", "heading": "Your setup", "hint": "Tap what fits. Skip anything.", "groups": setup},
+            {"id": "switching", "type": "taps", "act": "switch", "title": "Switching", "heading": "Staying or switching", "hint": "Tap what fits. Skip anything.", "groups": switching},
+            {"id": "finish", "type": "finish", "act": "wrap", "title": "Finish"}]
 
 
 def csv_columns():
     """Every column of the responses CSV, in a stable order: who, the one-tap answers, each question as one readable cell, then the
     analysis columns (one per tap group and one per typed answer, so they can be filtered and counted in a spreadsheet)."""
     cols = ["created_at", "name", "email", "company", "role", "cr_status", "consent", "availability"] + [f"p_{g['name']}" for g in FIELD_GROUPS]
-    cols += [q["id"] for q in QUESTIONS] + LEGACY_IDS
+    cols += [q["id"] for q in QUESTIONS] + [i for i in LEGACY_IDS if i not in BY_ID]
     for q in QUESTIONS:
         cols.append(q["id"] + "_text")
         cols += [f"{q['id']}_{g['name']}" for g in q["groups"]]

@@ -78,12 +78,21 @@ A re-sync replaces the `leads` table but never touches your tracker notes.
 * **Tests never touch your data:** `tests/conftest.py` blocks `.env` and `DATABASE_URL`.
 
 ## The research form (`/research`)
-A one-question-at-a-time form (`research_form.py` holds the wording, the one-tap options and the chips; edit them there). The front page is deliberately light (headline, one line, three facts, Start). It takes about 10 to 15 minutes, shows progress, accepts Ctrl+Enter for next, lets people skip anything, saves a draft on their device, and ends with a review screen. Without JavaScript it falls back to one plain page.
-* **Tool-agnostic:** the core questions say "your current setup", so they fit people who use any tool or none. Common Room appears only as a status tap and one optional follow-up (plus renewal and decision-maker taps) for people who use or have used it.
-* **Taps:** team, role level, company size, what the company sells, Common Room status, disappointment test, CRM, switching history, developer-focus importance. Chip lists include "Other", and on the leading questions the typed answer comes before the chips.
-* **Contact is optional:** name, email and company can be left empty. An email is required only if the person ticks "you may email me". There are no call or scheduling questions in the form: offer a call in the invitation message instead (the form is the written fallback). Older responses that include call and time-zone answers still display.
-* **Privacy:** the form says answers are used only for the class project, kept in a private database, never sold or shared, and deleted when the project ends or on request. Make sure that is true, and set `RESEARCH_CONTACT_EMAIL` so people can reach you.
-* Answers from the first version of the form (ids `q1` to `q10`) still display and export.
+Deliberately short: a welcome and **three screens** (about two minutes), because people from companies will not write essays for strangers. Deep questions belong in a call, which you offer in the invitation message (`interview.py` has the call guide).
+* **Screen 1, your setup (taps):** team, company size, what the company sells, tools used today (Common Room is one chip, "Common Room (used before)" another, so the Common Room status is read from this tap).
+* **Screen 2, staying or switching (taps + one optional line):** how disappointed they would be to lose their main tool, whether they replaced or dropped a similar tool in the last two years, what would make them look at an alternative, and one thing they would change.
+* **Screen 3, finish:** name, company, email and "someone else we should ask", all optional. An email is required only if they tick "you may email me". There are no call or scheduling questions in the form.
+* **"Other"** on any option reveals a box to say what it is; it is saved as "Other: what they typed". "None" clears the other ticks.
+* Edit the wording and options in `research_form.py`. Answers from earlier, longer versions of the form still display and export.
+
+## Research ethics and data-use rules (read before you use any answers)
+The case company, Reo.Dev, is the audience for our strategy document, and the people we interview are potential Reo.Dev prospects. That creates a conflict that has to be managed, not ignored:
+1. **Tell people who sees the answers.** The form and the invitation say the write-up goes to our instructors and to the case company in combined form, and that nothing identifying is passed on unless they say so. Do not weaken that wording without changing what you do.
+2. **Reo.Dev receives aggregate findings only:** counts, themes and anonymised quotes (only where the person ticked the quote box). Never hand over raw responses, names, companies, emails or a "who is unhappy" list built from survey or interview answers.
+3. **Keep research and selling apart.** Do not use survey or interview answers to choose or personalise sales outreach to those people. People who responded, and anyone who asked not to be contacted, must stay out of any campaign list or sequence built for Reo.Dev. The campaign target list must come from public information and be a separate step.
+4. **Use the right label for what we found.** Interview and survey answers are indicative, not representative (we only asked Common Room customers we could reach, and some self-selected). In the document, separate verified facts, assumptions and targets, and say so.
+5. **Check with your instructor** whether Reo.Dev is a real client of the course, what they expect to receive, and whether contacting a competitor's customers for research needs approval. Keep that answer in writing.
+6. **Deletion and consent:** delete a person's response on request; email addresses from enrichment tools are used for the invitation only, and only people who answered or asked are contacted again.
 
 ## Who to interview, and who we are
 * **Role fit (`personas.interview_fit`):** every contact is scored by job title. Best: DevRel, community, developer marketing and developer experience. Strong: growth. Possible: marketing or revenue operations, product marketing. Unlikely: recruiters, event and performance marketers, sales directors and VPs, CROs, and founders or executives at companies of 25 or more people. The board and list are sorted best-first, have "Best targets only" and "Hide unlikely" filters, and the contact search no longer spends credits on unlikely roles. Edit the rules in `personas.py`.
@@ -93,18 +102,15 @@ A one-question-at-a-time form (`research_form.py` holds the wording, the one-tap
 The public form is a second Vercel project (`mesa-dev-research`) built from the same code with `RESEARCH_ONLY=1`, so that address serves only `/research` (everything else, including `/responses`, returns 404). It writes to the same Neon database, so answers still show up on the private dashboard's `/responses`. On the dashboard project, `RESEARCH_URL` sends `/research` to the new address and is used for the invitation link. To deploy the survey site: copy the repo to a new folder, `vercel link --project mesa-dev-research`, set `DATABASE_URL`, `SECRET_KEY` and `RESEARCH_ONLY=1`, then `vercel deploy --prod`. Redeploy it whenever `research_form.py` or `templates/research.html` change.
 
 ## How the form's answers feed the insight document
-`/responses` has a **Tally of tap answers** (counts per option, out of the people who answered) and a **CSV** with one column per tap group and per typed answer (`n3_loss`, `n11_proof`, `n3_text`, ...), plus the profile taps (`p_function`, `p_seniority`, `p_size`, `p_sells`), `cr_status` and `consent`.
+`/responses` has a **Tally of tap answers** (counts per option, out of the people who answered) and a **CSV** with one column per tap group (`n2_tools`, `n3_loss`, `n6_switched`, `n7_triggers`, `n4_text`, ...), plus `p_function`, `p_size`, `p_sells`, `cr_status` and `consent`.
 
 | Problem-statement need | Where it comes from |
 |---|---|
-| A. Segment accounts (type, size, audience, use case, current solution) | `p_sells`, `p_size`, `p_function`, `n1_signals`, `n2_tools`, `cr_status` |
-| A. Likelihood to switch | `n3_loss` (disappointment test), `n6_switched`, `n7_triggers`, `n7_blockers` |
-| A/E. Timing against the January and February renewals | `n9_renewal` (Common Room users only) |
-| B. Concerns and switching barriers | `n4` workarounds, `n6` history, `n7` triggers and blockers, `n9` best and worst |
-| C. Positioning (focused versus general platform) | `n8_focus` and its typed reason |
-| C. Proof points, demos, offers that lower switching risk | `n11_proof` and its typed answer |
-| D. Channels and message response | `n12_channels` and its typed answer |
-| D. Who is involved in the decision | `n2_decider`, `n5_crm`, `n5_route` |
-| E. Revenue and conversion modelling | Not asked in the form (budget and deal size are too sensitive for a cold survey). Ask in calls, or estimate from `p_size` and `n2_decider`. |
+| A. Segment accounts (type, size, current solution) | `p_sells`, `p_size`, `p_function`, `n2_tools`, `cr_status` |
+| A. Likelihood to switch | `n3_loss` (disappointment test), `n6_switched`, `n7_triggers` |
+| B. Concerns and barriers | `n7_triggers`, `n4_text`; the rest comes from calls |
+| C. Positioning, proof points and offers | Calls (`interview.py`): focus versus platform, what proof lowers the risk of switching |
+| D. Channels, buying process, timing of renewals | Calls: where they hear about tools, who decides, renewal month |
+| E. Revenue modelling | Not asked in the survey; estimate from size and segment, validate in calls |
 
 Nothing in the form mentions the acquisition or Zoom, so answers are evidence, not agreement with a hypothesis.

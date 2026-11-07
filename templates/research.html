@@ -113,9 +113,9 @@ textarea{min-height:140px;resize:vertical}input:focus,textarea:focus{outline:non
 </style></head><body>
 {% if thanks %}
 <main class="wrap"><div class="done"><div class="tick" aria-hidden="true">&#10003;</div><h1 style="font-size:40px;margin:0 0 10px">Thank you!</h1>
- <p style="color:var(--mut);max-width:480px;margin:0 auto">Your answers are in. We read every one. If you ticked the box to be contacted, we may email you a short follow-up question.</p></div></main>
+ <p style="color:var(--mut);max-width:480px;margin:0 auto">Your answers are in. If you ticked the box to be contacted, we may email you a short follow-up.</p></div></main>
 {% else %}
-<header class="bar" id="bar" hidden><div class="barrow"><button type="button" class="iconbtn" id="backbtn" aria-label="Previous question">&larr;</button>
+<header class="bar" id="bar" hidden><div class="barrow"><button type="button" class="iconbtn" id="backbtn" aria-label="Previous step">&larr;</button>
  <ol class="acts" id="acts">{% for a in acts %}<li data-act="{{ a[0] }}" data-state="todo"><span class="ring"></span><span class="alabel">{{ a[2] }} {{ a[1] }}</span></li>{% endfor %}</ol></div>
  <div class="pbar" aria-hidden="true"><span class="pfill" id="pfill"></span></div></header>
 
@@ -134,194 +134,112 @@ textarea{min-height:140px;resize:vertical}input:focus,textarea:focus{outline:non
    <div class="brand"><span class="logo" aria-hidden="true"><svg viewBox="0 0 40 40" width="26" height="26"><path d="M3 34V24h5l3-8h7l2 5h4l3-9h6l2 8v14z" fill="#ff7a59"/><path d="M3 34h34v3H3z" fill="#f3d9c9"/></svg></span><span>Mesa School of Business</span></div>
    <span class="tag">Student research &middot; case company: Reo.Dev</span>
    <h1>How do you find your next developer customer?</h1>
-   <p class="lead">A few quick taps and short answers about how your team really works. We are students at Mesa, curious how it goes in practice.</p>
+   <p class="lead">A few quick taps about the tools your team uses. About two minutes, no essays.</p>
    <p class="note">Research only, not a sales call. We are students, not Reo.Dev employees.</p>
-   <ul class="facts"><li><b>10&ndash;15</b><span>minutes</span></li><li><b>Skip</b><span>anything</span></li><li><b>Optional</b><span>name and email</span></li></ul>
+   <ul class="facts"><li><b>2</b><span>minutes</span></li><li><b>Skip</b><span>anything</span></li><li><b>Optional</b><span>name and email</span></li></ul>
    <div class="nav" style="justify-content:center"><button type="button" class="btn go big" data-go="next">Start<span class="enter">press Enter &crarr;</span></button></div>
-   <details class="priv"><summary>How we use your answers</summary><p>Your name, email and company are optional. We use your answers only for this research and keep them in a private database. Ask us to delete yours at any time. We will ask before recording anything, and quote you only if you tick the box at the end.{% if contact %} Questions or deletion requests: <a href="mailto:{{ contact }}">{{ contact }}</a>.{% endif %}</p></details>
+   <details class="priv"><summary>Who sees your answers?</summary><p>Our course team reads them. The write-up is shared with our instructors and with the case company, Reo.Dev, in combined form only (counts and themes, not individual answers). Your name, company and answers are not passed to anyone, Reo.Dev included, unless you tell us that is fine. We keep responses in a private database and delete yours on request. We use them for this research only, never to sell to you, and quote you only if you tick the box at the end.{% if contact %} Questions or deletion requests: <a href="mailto:{{ contact }}">{{ contact }}</a>.{% endif %}</p></details>
   </div>
   <svg class="mesas" viewBox="0 0 1200 170" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="m1" d="M0 170V105h90l22-40h130l22 34h96l24-48h140l22 40h150l26-34h130l24 38h150l20-30h74v125z"/><path class="m2" d="M0 170v-40h140l20-24h110l20 22h130l22-34h120l20 30h170l24-26h120l18 28h140l22-22h146v66z"/><path class="m3" d="M0 170v-18h200l18-16h120l16 14h260l20-20h110l18 18h250l20-14h168v36z"/></svg>
  </section>
 
- {% elif s.type == 'you' %}
- <section class="step" data-id="you" data-act="about" data-title="About you"><div class="qcard">
-  <div class="kick">&#128075; About you</div><h2>First, who are we talking to?</h2><p class="hint">Everything here is optional. Add your email only if you want us to reply or follow up.</p>
-  <div class="two"><div><label class="f" for="name">Your name</label><input id="name" name="name" type="text" maxlength="120" autocomplete="name" value="{{ form.get('name','') }}"></div>
-   <div><label class="f" for="email">Work email</label><input id="email" name="email" type="email" maxlength="200" autocomplete="email" value="{{ form.get('email','') }}"><p class="fe">Please enter a valid email, like name@company.com, or leave it empty.</p></div>
-   <div><label class="f" for="company">Company</label><input id="company" name="company" type="text" maxlength="120" autocomplete="organization" value="{{ form.get('company','') }}"></div>
-   <div><label class="f" for="role">Your job title</label><input id="role" name="role" type="text" maxlength="120" autocomplete="organization-title" value="{{ form.get('role','') }}"></div></div>
-  <div class="nav"><span></span><button type="button" class="btn go" data-go="next">Next<span class="enter">Enter &crarr;</span></button></div></div></section>
-
- {% elif s.type == 'single' %}
- <section class="step single" data-id="{{ s.id }}" data-act="{{ s.act }}" data-auto="1" data-title="{{ s.label }}" {% if s.only_if %}data-only="{{ s.only_if|join(',') }}"{% endif %} {% if s.qid %}data-q="{{ s.qid }}"{% endif %} {% if s.followup %}data-follow="1"{% endif %}><div class="qcard">
-  <div class="kick">Quick tap</div><h2 id="h-{{ s.id }}">{{ s.label }}</h2>{% if s.note %}<p class="hint">{{ s.note }}</p>{% else %}<p class="hint">Tap one. It moves on by itself.</p>{% endif %}
-  <div class="opts" role="radiogroup" aria-labelledby="h-{{ s.id }}">{% for o in s.options %}<label class="opt"><input type="radio" name="{{ s.name }}" value="{{ o }}" {{ 'checked' if form.get(s.name)==o }}><span class="dot"></span><span class="txt">{{ o }}</span><kbd>{{ loop.index }}</kbd></label>{% endfor %}</div>
-  {% if 'Other' in s.options %}<div class="othr"><label class="f" for="o-{{ s.id }}">Other: what is it?</label><input type="text" id="o-{{ s.id }}" name="{{ s.name }}_other" maxlength="100" placeholder="A few words" value="{{ form.get(s.name ~ '_other', '') }}"></div>{% endif %}
-  <div class="nav"><button type="button" class="btn" data-go="back">&larr; Back</button><span>{% if 'Other' in s.options %}<button type="button" class="btn go othernext" data-go="next" style="display:none">Next</button> {% endif %}<button type="button" class="link" data-go="skip">Skip</button></span></div></div></section>
-
- {% elif s.type == 'question' %}{% set q = s.q %}
- <section class="step q" data-id="{{ q.id }}" data-act="{{ s.act }}" data-title="{{ q.title }}" data-q="{{ q.id }}" {% if q.followup %}data-follow="1"{% endif %} {% if q.only_if %}data-only="{{ q.only_if|join(',') }}"{% endif %}><div class="qcard">
-  <div class="kick">{% if q.followup %}Follow-up for Common Room users{% else %}Question {{ (screens|selectattr('type','equalto','question')|rejectattr('q.followup')|list).index(s) + 1 }} of {{ total_q }}{% endif %}</div>
-  <h2 class="qt" id="t-{{ q.id }}">{{ q.title }}</h2>
-  {% if q.hint %}<p class="hint">{{ q.hint }}</p>{% endif %}
-  {% set ta %}{% if not q.referrals %}
-   <div class="grp"><label class="f" for="a-{{ q.id }}">{{ 'Your answer' if q.text_first or not q.groups|selectattr('kind','ne','select')|list else 'Anything to add?' }}{% if q.optional_note %} (optional){% endif %}</label>
-    <textarea id="a-{{ q.id }}" name="{{ q.id }}" maxlength="2000" placeholder="{{ q.placeholder }}">{{ form.get(q.id,'') }}</textarea><div class="count"><span>0</span> / 2000</div></div>
-  {% endif %}{% endset %}
-  {% if q.text_first %}{{ ta }}{% endif %}
-  {% for g in q.groups if g.kind != 'select' %}
-   <div class="grp"><div class="glabel" id="l-{{ q.id }}-{{ g.name }}">{{ g.label }}</div>
-    <div class="chips" role="group" aria-labelledby="l-{{ q.id }}-{{ g.name }}">{% for o in g.options %}<label class="chip"><input type="checkbox" name="{{ q.id }}_{{ g.name }}" value="{{ o }}" {{ 'checked' if o in form.getlist(q.id ~ '_' ~ g.name) }}><span>{{ o }}</span></label>{% endfor %}</div>
-    {% if 'Other' in g.options %}<div class="othr"><label class="f" for="o-{{ q.id }}-{{ g.name }}">Other: what is it?</label><input type="text" id="o-{{ q.id }}-{{ g.name }}" name="{{ q.id }}_{{ g.name }}_other" maxlength="100" placeholder="A few words" value="{{ form.get(q.id ~ '_' ~ g.name ~ '_other', '') }}"></div>{% endif %}</div>
+ {% elif s.type == 'taps' %}
+ <section class="step" data-id="{{ s.id }}" data-act="{{ s.act }}" data-title="{{ s.title }}"><div class="qcard">
+  <div class="kick">Step {{ loop.index0 }} of 3</div><h2>{{ s.heading }}</h2><p class="hint">{{ s.hint }}</p>
+  {% for g in s.groups %}
+   {% if g.kind == 'line' %}
+   <div class="grp"><label class="f" for="f-{{ g.field }}">{{ g.label }} (optional)</label><input type="text" id="f-{{ g.field }}" name="{{ g.field }}" maxlength="300" placeholder="{{ g.placeholder }}" value="{{ form.get(g.field, '') }}"></div>
+   {% else %}
+   <div class="grp"><div class="glabel" id="l-{{ g.field }}">{{ g.label }}</div>
+    <div class="chips" role="{{ 'group' if g.multi else 'radiogroup' }}" aria-labelledby="l-{{ g.field }}">{% for o in g.options %}<label class="chip"><input type="{{ 'checkbox' if g.multi else 'radio' }}" name="{{ g.field }}" value="{{ o }}" {{ 'checked' if o in form.getlist(g.field) }}><span>{{ o }}</span></label>{% endfor %}</div>
+    {% if 'Other' in g.options %}<div class="othr"><label class="f" for="o-{{ g.field }}">Other: what is it?</label><input type="text" id="o-{{ g.field }}" name="{{ g.field }}_other" maxlength="100" placeholder="A few words" value="{{ form.get(g.field ~ '_other', '') }}"></div>{% endif %}</div>
+   {% endif %}
   {% endfor %}
-  {% if q.referrals %}
-   <div class="grp" style="margin-top:14px">{% for i in range(1, refs + 1) %}<div class="ref {{ 'later' if i > 1 and not form.get('ref_name_' ~ i) }}" data-ref="{{ i }}">
-    <input type="text" name="ref_name_{{ i }}" maxlength="120" placeholder="Their name" aria-label="Name of person {{ i }}" value="{{ form.get('ref_name_' ~ i,'') }}">
-    <input type="text" name="ref_contact_{{ i }}" maxlength="200" placeholder="Email or LinkedIn (optional)" aria-label="How to reach person {{ i }}" value="{{ form.get('ref_contact_' ~ i,'') }}"></div>{% endfor %}
-    <button type="button" class="link" id="addref">+ Add another person</button></div>
-  {% elif not q.text_first %}{{ ta }}
-  {% endif %}
-  <div class="nav"><button type="button" class="btn" data-go="back">&larr; Back</button>
-   <span><button type="button" class="link" data-go="skip">Skip for now</button> <button type="button" class="btn go" data-go="next">Next<span class="enter">Ctrl + Enter</span></button></span></div></div></section>
+  <div class="nav"><button type="button" class="btn" data-go="back">&larr; Back</button><button type="button" class="btn go" data-go="next">Next<span class="enter">Ctrl + Enter</span></button></div></div></section>
 
  {% elif s.type == 'finish' %}
- <section class="step" data-id="finish" data-act="wrap" data-title="Review and send"><div class="qcard">
-  <div class="kick">Last step</div><h2>Check your answers, then send</h2><p class="hint">Tap Edit on anything you want to change.</p>
-  <ul class="review" id="review"></ul>
-  <label class="f" for="availability">Anything else you would like us to know? (optional)</label>
-  <textarea id="availability" name="availability" maxlength="500" style="min-height:80px" placeholder="e.g. a question for us, or something we should have asked">{{ form.get('availability','') }}</textarea>
-  <label class="chk"><input type="checkbox" name="consent" value="yes" id="consent" {{ 'checked' if form.get('consent')=='yes' }}><span>You may email me about this research (for example a follow-up question). Needs the email address from the first step. (optional)</span></label>
-  <p class="fe" id="consenterr">Please add your email on the first step, or untick this box.</p>
-  <label class="chk"><input type="checkbox" name="quote_ok" value="yes" {{ 'checked' if form.get('quote_ok')=='yes' }}><span>It is fine to quote my answers anonymously in the write-up. (optional)</span></label>
-  <details class="mut" style="font-size:13px;margin:10px 0 0"><summary>How we use your answers</summary><p>Your answers go into a private database that only our student project team can open. We use them for this research and its write-up, and delete them when the project ends, or sooner if you ask{% if contact %} at <a href="mailto:{{ contact }}">{{ contact }}</a>{% endif %}. Any name or company is left out of the write-up unless you say otherwise.</p></details>
+ <section class="step" data-id="finish" data-act="wrap" data-title="Finish"><div class="qcard">
+  <div class="kick">Step 3 of 3</div><h2>Last bit</h2><p class="hint">Everything here is optional. You can send without filling anything in.</p>
+  <div class="two"><div><label class="f" for="name">Your name</label><input id="name" name="name" type="text" maxlength="120" autocomplete="name" value="{{ form.get('name','') }}"></div>
+   <div><label class="f" for="company">Company</label><input id="company" name="company" type="text" maxlength="120" autocomplete="organization" value="{{ form.get('company','') }}"></div>
+   <div><label class="f" for="email">Email</label><input id="email" name="email" type="email" maxlength="200" autocomplete="email" value="{{ form.get('email','') }}"><p class="fe">Please enter a valid email, like name@company.com, or leave it empty.</p></div>
+   <div><label class="f" for="ref1">Someone else we should ask?</label><input id="ref1" name="ref_name_1" type="text" maxlength="120" placeholder="Their name or email" value="{{ form.get('ref_name_1','') }}"></div></div>
+  <label class="chk"><input type="checkbox" name="consent" value="yes" id="consent" {{ 'checked' if form.get('consent')=='yes' }}><span>You may email me a short follow-up about this research. Needs the email above. (optional)</span></label>
+  <label class="chk"><input type="checkbox" name="quote_ok" value="yes" {{ 'checked' if form.get('quote_ok')=='yes' }}><span>It is fine to quote my answers without my name. (optional)</span></label>
   <div class="err" id="sendErr" role="alert" style="display:none"></div>
   <div class="nav" style="display:flex"><button type="button" class="btn js-only" data-go="back" style="display:none">&larr; Back</button><button class="btn go big" type="submit" id="send">Send</button></div></div></section>
  {% endif %}
 {% endfor %}
 </form>
-<nav class="qnav" id="qnav" aria-label="Jump to a question" hidden></nav>
-<p class="credit">Your answers are only used for this research project.</p>
+<p class="credit">Results are reported in combined form, not by name.</p>
 </main>
 
-<div id="thanks" hidden><main class="wrap"><div class="done"><div class="tick" aria-hidden="true">&#10003;</div><h1 style="font-size:40px;margin:0 0 10px">Thank you! &#127881;</h1>
- <p style="color:var(--mut);max-width:480px;margin:0 auto">Your answers are in. We read every one. If you ticked the box to be contacted, we may email you a short follow-up question.</p></div></main></div>
+<div id="thanks" hidden><main class="wrap"><div class="done"><div class="tick" aria-hidden="true">&#10003;</div><h1 style="font-size:40px;margin:0 0 10px">Thank you!</h1>
+ <p style="color:var(--mut);max-width:480px;margin:0 auto">Your answers are in. If you ticked the box to be contacted, we may email you a short follow-up.</p></div></main></div>
 <canvas id="confetti" aria-hidden="true"></canvas>
 
 <script>
 (function(){
  var form=document.getElementById('rf');if(!form)return;
- var steps=[].slice.call(form.querySelectorAll('.step')),cur=0,KEY='reodev-research-draft-v2',advTimer=null;
+ var steps=[].slice.call(form.querySelectorAll('.step')),cur=0,KEY='reodev-research-draft-v3';
  var bar=document.getElementById('bar'),fill=document.getElementById('pfill'),back=document.getElementById('backbtn'),where=document.title;
  var acts=[].slice.call(document.querySelectorAll('#acts li')),reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ var NONE=/^(None|Nothing major)$/;
  [].forEach.call(document.querySelectorAll('.js-only'),function(e){e.style.display=''});
- var status=function(){var r=form.querySelector('input[name=cr_status]:checked');return r?r.value:''};
- var idx=function(id){for(var i=0;i<steps.length;i++)if(steps[i].dataset.id===id)return i;return 0};
- function applies(el){
-  var o=el.dataset.only;if(!o)return true;var s=status();if(!s)return true;
-  return o.split(',').indexOf(s==='I use it now'?'now':(s==='I used it before'?'before':''))>-1}
- function vis(){var a=[];steps.forEach(function(s,i){if(applies(s))a.push(i)});return a}
- function step(i,d){var j=i+d;while(j>=0&&j<steps.length&&!applies(steps[j]))j+=d;return Math.max(0,Math.min(steps.length-1,j))}
- function wording(){}  // the questions no longer change wording; only the Common Room follow-ups appear or hide
- function counts(){[].forEach.call(form.querySelectorAll('textarea[maxlength="2000"]'),function(t){var c=t.parentNode.querySelector('.count span');if(c)c.textContent=t.value.length})}
- // ---------- draft
+ // ---------- "Other" reveals a box to say what it is
+ function syncOther(){[].forEach.call(form.querySelectorAll('.othr'),function(box){var grp=box.parentNode,on=false;
+   [].forEach.call(grp.querySelectorAll('.chip input'),function(i){if(i.value==='Other'&&i.checked)on=true});box.classList.toggle('show',on);
+   if(!on){var f=box.querySelector('input');if(f&&f.value)f.value=''}})}
+ function otherFocus(inp){var box=inp.closest('.grp').querySelector('.othr'),f=box&&box.querySelector('input');if(f)setTimeout(function(){try{f.focus({preventScroll:true})}catch(x){}},60)}
+ // ---------- draft saved on this device
  function save(){try{var d={step:cur,at:Date.now(),f:{}};[].forEach.call(form.elements,function(e){if(!e.name||e.name==='website'||e.type==='submit'||e.type==='button')return;
    if(e.type==='checkbox'||e.type==='radio'){if(e.checked)(d.f[e.name]=d.f[e.name]||[]).push(e.value)}else if(e.value)d.f[e.name]=[e.value]});localStorage.setItem(KEY,JSON.stringify(d))}catch(x){}}
  var st=null;function later(){clearTimeout(st);st=setTimeout(save,300)}
  function load(){try{var d=JSON.parse(localStorage.getItem(KEY)||'null');return d&&d.f&&Object.keys(d.f).length?d:null}catch(x){return null}}
- function restore(d){[].forEach.call(form.elements,function(e){if(!e.name||!d.f[e.name])return;if(e.type==='checkbox'||e.type==='radio')e.checked=d.f[e.name].indexOf(e.value)>-1;else e.value=d.f[e.name][0]});wording();syncOther();counts()}
- // ---------- bar: acts, progress, back
- function updateBar(){var v=vis(),pos=Math.max(0,v.indexOf(cur)),isIntro=steps[cur].dataset.id==='intro';bar.hidden=isIntro;
-  fill.style.width=isIntro?'0':Math.round(pos/Math.max(1,v.length-1)*100)+'%';back.disabled=(cur===0||steps[cur-1]&&cur===1);
-  var curAct=steps[cur].dataset.act;acts.forEach(function(li){var a=li.dataset.act,ids=v.filter(function(i){return steps[i].dataset.act===a});if(!ids.length){li.style.display='none';return}li.style.display='';
+ function restore(d){[].forEach.call(form.elements,function(e){if(!e.name||!d.f[e.name])return;if(e.type==='checkbox'||e.type==='radio')e.checked=d.f[e.name].indexOf(e.value)>-1;else e.value=d.f[e.name][0]});syncOther()}
+ // ---------- progress bar
+ function updateBar(){var isIntro=steps[cur].dataset.id==='intro';bar.hidden=isIntro;
+  fill.style.width=isIntro?'0':Math.round(cur/Math.max(1,steps.length-1)*100)+'%';back.disabled=(cur<=1);
+  var curAct=steps[cur].dataset.act;acts.forEach(function(li){var a=li.dataset.act,ids=[];steps.forEach(function(s,i){if(s.dataset.act===a)ids.push(i)});
    var first=ids[0],last=ids[ids.length-1],state=curAct===a?'current':(cur>last?'done':'todo');li.dataset.state=state;li.dataset.first=first;
    if(state==='current')li.setAttribute('aria-current','step');else li.removeAttribute('aria-current')});
-  renderNav();
-  var h=steps[cur].querySelector('h2'),t=h?h.textContent:(steps[cur].dataset.title||'');
-  document.title=(t&&!isIntro?t.slice(0,50)+' | ':'')+where}
+  var h=steps[cur].querySelector('h2'),t=h?h.textContent:(steps[cur].dataset.title||'');document.title=(t&&!isIntro?t.slice(0,50)+' | ':'')+where}
  acts.forEach(function(li){li.addEventListener('click',function(){if(li.dataset.state==='done')go(+li.dataset.first,true)})});
- // ---------- "Other" reveals a box to say what it is
- function syncOther(){[].forEach.call(form.querySelectorAll('.othr'),function(box){var grp=box.parentNode,on=false,single=grp.classList&&grp.classList.contains('qcard');
-   var inputs=single?[].slice.call(grp.querySelectorAll('.opt input')):[].slice.call(grp.querySelectorAll('.chip input'));
-   inputs.forEach(function(i){if(i.value==='Other'&&i.checked)on=true});box.classList.toggle('show',on);
-   if(single){var nx=grp.querySelector('.othernext');if(nx)nx.style.display=on?'':'none'}
-   if(!on){var f=box.querySelector('input');if(f&&f.value)f.value=''}})}
- function otherFocus(inp){var box=inp.closest('.chips,.opts');box=box&&box.parentNode.querySelector('.othr');var f=box&&box.querySelector('input');if(f)setTimeout(function(){try{f.focus({preventScroll:true})}catch(x){}},60)}
- // ---------- numbered strip under the card: jump back to any question
- var qnav=document.getElementById('qnav');
- function answered(q){var ta=form.querySelector('textarea[name="'+q+'"]');if(ta&&ta.value.trim())return true;var el=form.elements,i,e;
-  for(i=0;i<el.length;i++){e=el[i];if(!e.name)continue;if(e.name.indexOf(q+'_')===0&&(e.type==='checkbox'||e.type==='radio')&&e.checked)return true;if(q==='n10'&&/^ref_name_/.test(e.name)&&e.value.trim())return true}return false}
- function renderNav(){if(!qnav)return;var id=steps[cur].dataset.id,here=steps[cur].dataset.q||'';
-  if(!here&&id!=='finish'){qnav.hidden=true;return}
-  var list=[],seen={};steps.forEach(function(s,i){var q=s.dataset.q;if(q&&!seen[q]&&applies(s)){seen[q]=1;list.push({q:q,i:i,f:!!s.dataset.follow})}});
-  qnav.innerHTML='';var lab=document.createElement('span');lab.className='ql';lab.textContent='Jump to';qnav.appendChild(lab);var n=0;
-  list.forEach(function(x){if(!x.f)n++;var b=document.createElement('button');b.type='button';b.className='qn'+(x.f?' follow':'')+(answered(x.q)?' done':'')+(x.q===here?' on':'');
-   b.textContent=x.f?'+':String(n);b.title=(x.f?'Common Room follow-up':'Question '+n)+(answered(x.q)?' (answered)':'');b.setAttribute('aria-label',b.title);
-   b.addEventListener('click',function(){go(x.i,x.i<cur)});qnav.appendChild(b)});qnav.hidden=false}
- // ---------- moving around
- function go(i,backDir,noHist){clearTimeout(advTimer);cur=i;
+ function go(i,backDir,noHist){cur=Math.max(0,Math.min(steps.length-1,i));
   steps.forEach(function(s,n){s.classList.remove('active','in-fwd','in-back');if(n===cur)s.classList.add('active','in-'+(backDir?'back':'fwd'))});
-  updateBar();if(steps[cur].dataset.id==='finish')review();
-  if(!noHist)try{history.pushState({i:cur},'','#'+steps[cur].dataset.id)}catch(x){}
-  var f=steps[cur].querySelector('textarea,input[type=text],input[type=email]');if(f&&!/Mobi|Android/i.test(navigator.userAgent))setTimeout(function(){try{f.focus({preventScroll:true})}catch(x){}},80);
+  updateBar();if(!noHist)try{history.pushState({i:cur},'','#'+steps[cur].dataset.id)}catch(x){}
   window.scrollTo({top:0,behavior:reduce?'auto':'smooth'});save()}
+ function next(){go(cur+1,false)}function prev(){if(cur>0)go(cur-1,true)}
  function bad(el,on){el.classList.toggle('invalid',on)}
  function emailMsg(t){var fe=form.email.parentNode.querySelector('.fe');if(fe)fe.textContent=t}
- function validateYou(){var e=form.email,v=e.value.trim(),need=false;emailMsg('Please enter a valid email, like name@company.com, or leave it empty.');bad(e,need||(!!v&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)));
-  if(e.classList.contains('invalid')){e.focus();return false}return true}
- ['email'].forEach(function(n){form[n].addEventListener('input',function(){bad(form[n],false)})});
- function next(){if(steps[cur].dataset.id==='you'&&!validateYou())return;go(step(cur,1),false)}
- function prev(){if(cur>0)go(step(cur,-1),true)}
- form.addEventListener('click',function(e){
-  var b=e.target.closest('[data-go]');if(b){var g=b.dataset.go;g==='next'?next():g==='back'?prev():go(step(cur,1),false);return}
-  var inp=e.target.closest('.single input[type=radio]');if(inp){var lab=inp.closest('.opt');lab.classList.remove('picked');void lab.offsetWidth;lab.classList.add('picked');
-   if(inp.name==='cr_status')wording();clearTimeout(advTimer);syncOther();if(inp.value==='Other'){otherFocus(inp);return}var at=cur;advTimer=setTimeout(function(){if(cur===at)go(step(cur,1),false)},reduce?60:420)}});
+ form.addEventListener('click',function(e){var b=e.target.closest('[data-go]');if(b){var g=b.dataset.go;g==='next'?next():prev()}});
  back.addEventListener('click',prev);
  document.addEventListener('keydown',function(e){
-  if(document.getElementById('rf').offsetParent===null)return;var t=e.target,tag=t.tagName,s=steps[cur],id=s.dataset.id,typing=(tag==='TEXTAREA'||(tag==='INPUT'&&(t.type==='text'||t.type==='email')));
+  if(document.getElementById('rf').offsetParent===null)return;var id=steps[cur].dataset.id,t=e.target,typing=(t.tagName==='TEXTAREA'||(t.tagName==='INPUT'&&(t.type==='text'||t.type==='email')));
   if(id==='intro'&&e.key==='Enter'){e.preventDefault();next();return}
-  if(e.key==='Enter'&&e.ctrlKey||e.key==='Enter'&&e.metaKey){if(id!=='finish'){e.preventDefault();next()}return}
-  if(e.key==='Enter'&&tag==='INPUT'&&(t.type==='text'||t.type==='email')&&id!=='finish'){e.preventDefault();
-   var inp=[].slice.call(s.querySelectorAll('input[type=text],input[type=email]')).filter(function(x){return x.offsetParent}),k=inp.indexOf(t);if(k>-1&&k<inp.length-1)inp[k+1].focus();else next();return}
-  if(typing)return;
-  if(s.classList.contains('single')){var opts=[].slice.call(s.querySelectorAll('.opt input'));
-   if(/^[1-9]$/.test(e.key)&&opts[+e.key-1]){e.preventDefault();opts[+e.key-1].click();return}
-   if(e.key==='ArrowDown'||e.key==='ArrowUp'||e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();var k=opts.indexOf(document.activeElement),n=(e.key==='ArrowDown'||e.key==='ArrowRight')?k+1:k-1;
-    n=(n+opts.length)%opts.length;opts[n].focus();return}
-   if(e.key==='Enter'&&tag!=='BUTTON'){var on=s.querySelector('.opt input:checked');if(on){e.preventDefault();next()}}}
-  else if(e.key==='Enter'&&tag!=='BUTTON'&&tag!=='A'&&id!=='finish'&&s.classList.contains('q')&&tag!=='INPUT'){e.preventDefault();next()}});
- form.addEventListener('input',function(e){if(e.target.tagName==='TEXTAREA')counts();later();renderNav()});
- form.addEventListener('change',function(e){var x=e.target;if(x.type==='checkbox'&&x.checked){var none=/^(None|Nothing major)$/.test(x.value);[].forEach.call(x.closest('.chips').querySelectorAll('input'),function(o){if(o!==x&&(none||/^(None|Nothing major)$/.test(o.value)))o.checked=false})}
-  if(e.target.name==='cr_status')wording();syncOther();if(e.target.type==='checkbox'&&e.target.value==='Other'&&e.target.checked)otherFocus(e.target);updateBar();later()});
- var addref=document.getElementById('addref');
- if(addref)addref.addEventListener('click',function(){var h=form.querySelector('.ref.later');if(h){h.classList.remove('later');h.querySelector('input').focus()}if(!form.querySelector('.ref.later'))addref.style.display='none'});
- // ---------- review
- function summarize(s){var parts=[],t=s.querySelector('textarea');
-  if(s.classList.contains('single')){var c=s.querySelector('input:checked'),so=s.querySelector('.othr input');if(c)parts.push(c.value==='Other'&&so&&so.value.trim()?'Other: '+so.value.trim():c.value);return parts}
-  if(t&&t.value.trim())parts.push(t.value.trim().length>150?t.value.trim().slice(0,150)+'...':t.value.trim());
-  [].forEach.call(s.querySelectorAll('.grp'),function(g){var lab=(g.querySelector('.glabel')||{}).textContent,vals=[],ot=g.querySelector('.othr input'),said=ot?ot.value.trim():'';[].forEach.call(g.querySelectorAll('input:checked'),function(c){vals.push(c.value==='Other'&&said?'Other: '+said:c.value)});if(vals.length&&lab)parts.push(lab+': '+vals.join(', '))});
-  [].forEach.call(s.querySelectorAll('.ref'),function(r){var i=r.querySelectorAll('input');if(i[0].value.trim())parts.push(i[0].value.trim()+(i[1].value.trim()?' ('+i[1].value.trim()+')':''))});return parts}
- function review(){var ul=document.getElementById('review');ul.innerHTML='';var lastAct='';
-  steps.forEach(function(s,n){if(!s.dataset.act||s.dataset.id==='you'||s.dataset.id==='finish'||!applies(s))return;
-   var act=acts.filter(function(a){return a.dataset.act===s.dataset.act})[0];
-   if(s.dataset.act!==lastAct){lastAct=s.dataset.act;var h=document.createElement('li');h.className='rh';h.textContent=act?act.textContent.trim():'';ul.appendChild(h)}
-   var title=(s.querySelector('h2')||{}).textContent||'',p=summarize(s),li=document.createElement('li');li.className='r';
-   var d=document.createElement('div'),b=document.createElement('b'),v=document.createElement('span');b.textContent=title;v.className='v'+(p.length?'':' skip');v.textContent=p.length?p.join(' | '):'Skipped';d.appendChild(b);d.appendChild(v);
-   var e=document.createElement('button');e.type='button';e.className='link';e.textContent=p.length?'Edit':'Answer';e.addEventListener('click',function(){go(n,true)});li.appendChild(d);li.appendChild(e);ul.appendChild(li)})}
+  if((e.key==='Enter'&&(e.ctrlKey||e.metaKey))&&id!=='finish'){e.preventDefault();next();return}
+  if(e.key==='Enter'&&typing&&id!=='finish'){e.preventDefault();next()}});
+ form.addEventListener('input',function(e){later()});
+ form.addEventListener('change',function(e){var x=e.target;
+  if(x.type==='checkbox'&&x.checked&&x.closest('.chips')){var none=NONE.test(x.value);[].forEach.call(x.closest('.chips').querySelectorAll('input'),function(o){if(o!==x&&(none||NONE.test(o.value)))o.checked=false})}
+  syncOther();if(x.type==='checkbox'&&x.value==='Other'&&x.checked&&x.closest('.chips'))otherFocus(x);
+  if(x.type==='radio'&&x.value==='Other')otherFocus(x);later()});
  // ---------- send
- function oops(msg,stepId){var b=document.getElementById('sendErr');b.textContent=msg;b.style.display='block';if(stepId)go(idx(stepId),true);else b.scrollIntoView({block:'center'})}
+ function oops(msg){var b=document.getElementById('sendErr');b.textContent=msg;b.style.display='block';b.scrollIntoView({block:'center'})}
  function confetti(){if(reduce)return;var c=document.getElementById('confetti'),x=c.getContext('2d'),W=c.width=innerWidth,H=c.height=innerHeight,cols=['#5b5bf0','#ff7a59','#13a463','#f5c542','#e84393'],P=[];
   for(var i=0;i<140;i++)P.push({x:W/2+(Math.random()-.5)*160,y:H*.42,vx:(Math.random()-.5)*14,vy:-Math.random()*14-4,r:4+Math.random()*5,c:cols[i%5],a:Math.random()*6,va:(Math.random()-.5)*.4});
   var t0=performance.now();(function f(t){var dt=t-t0;x.clearRect(0,0,W,H);P.forEach(function(p){p.vy+=.38;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.globalAlpha=Math.max(0,1-dt/2600);x.fillStyle=p.c;x.fillRect(-p.r,-p.r/2,p.r*2,p.r);x.restore()});
    if(dt<2700)requestAnimationFrame(f);else x.clearRect(0,0,W,H)})(t0)}
  form.addEventListener('submit',function(e){
-  e.preventDefault();var btn=document.getElementById('send'),c=document.getElementById('consent'),ce=document.getElementById('consenterr');document.getElementById('sendErr').style.display='none';
-  if(!validateYou()){go(idx('you'),true);return}
-  if(c.checked&&!form.email.value.trim()){emailMsg('Add your email so we can contact you, or untick the contact box.');bad(form.email,true);go(idx('you'),true);form.email.focus();return}ce.classList.remove('show');
+  e.preventDefault();var btn=document.getElementById('send'),c=document.getElementById('consent'),v=form.email.value.trim();document.getElementById('sendErr').style.display='none';
+  emailMsg('Please enter a valid email, like name@company.com, or leave it empty.');bad(form.email,false);
+  if(v&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){bad(form.email,true);form.email.focus();return}
+  if(c.checked&&!v){emailMsg('Add your email so we can contact you, or untick the box.');bad(form.email,true);form.email.focus();return}
   btn.disabled=true;var old=btn.innerHTML;btn.innerHTML='<span class="spin"></span>Sending...';
   fetch(form.action,{method:'POST',headers:{'X-Requested-With':'fetch'},body:new FormData(form)})
    .then(function(r){return r.json().catch(function(){return {ok:false,error:'Something unexpected happened. Please try again.'}}).then(function(j){
      if(j.ok){try{localStorage.removeItem(KEY)}catch(x){}document.getElementById('main').hidden=true;bar.hidden=true;document.getElementById('thanks').hidden=false;window.scrollTo(0,0);confetti();return}
-     btn.disabled=false;btn.innerHTML=old;var m=j.error||'We could not send that. Please try again.';oops(m,/name|company|email/i.test(m)?'you':null)})})
+     btn.disabled=false;btn.innerHTML=old;oops(j.error||'We could not send that. Please try again.')})})
    .catch(function(){btn.disabled=false;btn.innerHTML=old;oops('No connection. Your answers are saved on this device, so you can try again in a moment.')})});
  window.addEventListener('popstate',function(e){var i=e.state&&typeof e.state.i==='number'?e.state.i:0;go(i,i<cur,true)});
  // ---------- start
@@ -329,7 +247,7 @@ textarea{min-height:140px;resize:vertical}input:focus,textarea:focus{outline:non
  if(d&&!form.name.value){db.hidden=false;var m=Math.round((Date.now()-d.at)/60000);document.getElementById('draftwhen').textContent=m<1?' just now':m<60?' '+m+' minutes ago':' earlier';
   document.getElementById('draftgo').onclick=function(){restore(d);db.hidden=true;go(Math.max(1,Math.min(d.step||1,steps.length-1)),false)};
   document.getElementById('draftno').onclick=function(){try{localStorage.removeItem(KEY)}catch(x){}db.hidden=true}}
- wording();syncOther();counts();go(document.getElementById('servererr')?idx('you'):0,false,true);try{history.replaceState({i:cur},'','#'+steps[cur].dataset.id)}catch(x){}
+ syncOther();go(document.getElementById('servererr')?steps.length-1:0,false,true);try{history.replaceState({i:cur},'','#'+steps[cur].dataset.id)}catch(x){}
 })();
 </script>
 {% endif %}

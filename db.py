@@ -456,6 +456,9 @@ def add_response(f, now):
         raise ValueError("Please answer at least one question before sending.")
     for k, n in (("name", 120), ("email", 200), ("company", 120), ("role", 120), ("tools", 500), ("availability", 500)):
         clean[k] = clean[k][:n]
+    if not clean["cr_status"]:   # not asked directly any more: read it from the tools they ticked
+        tools = (((parsed["answers"].get("n2") or {}).get("chips")) or {}).get("tools", [])
+        clean["cr_status"] = "I use it now" if "Common Room" in tools else ("I used it before" if "Common Room (used before)" in tools else "")
     if clean["cr_status"] not in CR_STATUSES:
         clean["cr_status"] = ""
     with connect() as db:

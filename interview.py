@@ -141,7 +141,8 @@ def invite(lead, form_url, sender, note=""):
     body = (f"Hi {first},\n\n"
             "I am a student at Mesa School of Business working on a class strategy project about how developer-focused companies "
             "find and act on developer activity (GitHub, docs, community, sign-ups). " + note +
-            "The project's case company is Reo.Dev, but I am a student, not a Reo.Dev employee, and this is research, not a sales call.\n\n"
+            "The project's case company is Reo.Dev, but I am a student, not a Reo.Dev employee, and this is research, not a sales call. "
+            "Results go to our instructors and the case company in combined form only, never by name.\n\n"
             f"Would you be open to 20 minutes to share {about}? You can pick a time, or just say no, here: {form_url}\n\n"
             f"Thank you,\n{sender}\nMesa School of Business")
     linkedin = (f"Hi {first}, I am a Mesa School of Business student working on a class project about how developer-focused companies use "

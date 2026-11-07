@@ -52,6 +52,7 @@ def test_no_question_or_invite_mentions_zoom_or_acquisition():
     for banned in ("zoom", "acqui", "will shut", "sunset", "discount code", "guarantee"):
         assert banned not in blob
     assert "reo.dev" in body.lower() and "not a sales call" in body.lower()      # honest about the case company and purpose
+    assert "combined form only, never by name" in body                          # and about who sees the results
 
 
 def test_guide_is_filled_in_and_picks_the_right_role_questions():
