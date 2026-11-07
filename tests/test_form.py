@@ -44,7 +44,7 @@ def test_the_form_is_a_welcome_and_three_short_screens(client):
     assert "Step 1 of 3" in html and "Step 2 of 3" in html and "Step 3 of 3" in html
     assert "<textarea" not in html                                                                 # no long-answer boxes: people will not write essays
     assert html.count('type="text"') <= 9 and 'name="n4"' in html                                   # one optional line of text, plus the contact details
-    assert "2</b>" in html and "no essays" in html and "10 to 15" not in html and "8 minutes" not in html
+    assert "2</b>" in html and "no essays" not in html and "10 to 15" not in html and "8 minutes" not in html
 
 
 def test_front_page_is_light_on_text(client):
