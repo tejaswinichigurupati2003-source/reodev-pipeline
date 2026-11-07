@@ -61,7 +61,7 @@ def test_other_is_offered_and_open_text_comes_first_on_the_leading_questions(cli
 
 def test_form_tells_the_truth_about_time_and_offers_a_choice(client):
     html = client.get("/research").get_data(as_text=True)
-    assert "8 minutes" not in html and "10 to 15 minutes" in html and "about 20 minutes" in html and "at your own pace" in html
+    assert "8 minutes" not in html and "10&ndash;15</b>" in html and "minutes" in html and "not a sales call" in html and "not Reo.Dev employees" in html
     assert "Last step" in html and "🎁" not in html and "&#127873;" not in html          # no reward emoji: nothing is on offer
     assert "How we use your answers" in html and "delete" in html and "never sell or share" in html
     assert "Email" in html and "optional" in html.lower()
@@ -78,22 +78,24 @@ def test_new_segmentation_and_history_questions_exist(client):
 
 def test_short_lists_are_tap_to_pick_rows_and_chips_stay_chips(client):
     html = client.get("/research").get_data(as_text=True)
-    for option in ("Salesforce", "HubSpot", "Within 3 months", "Leadership or founders", "Revenue operations", "Hands-on specialist", "51 to 200",
-                   "Weekday afternoons", "Singapore / Asia Pacific", rf.CALL_YES):
+    for option in ("Salesforce", "HubSpot", "Within 3 months", "Leadership or founders", "Revenue operations", "Hands-on specialist", "51 to 200"):
         assert f'<span class="txt">{option}</span>' in html, option               # a big row with a radio dot, not a hidden dropdown
-    for name in ("n5_crm", "n9_renewal", "n9_decider", "p_function", "p_seniority", "p_size", "p_sells", "p_call", "p_window", "p_zone", "cr_status"):
+    for name in ("n5_crm", "n9_renewal", "n9_decider", "p_function", "p_seniority", "p_size", "p_sells", "cr_status"):
         assert f'type="radio" name="{name}"' in html, name
     assert html.count('type="checkbox" name="n7_triggers"') == 8 and html.count('type="checkbox" name="n7_blockers"') == 7
     assert 'name="ref_name_3"' in html and 'name="website"' in html                              # referrals and the bot trap
 
 
-def test_the_first_question_is_call_or_form_and_each_path_shows_its_own_screens(client):
+def test_the_form_has_no_call_questions_and_a_light_front_page(client):
     html = client.get("/research").get_data(as_text=True)
     order = re.findall(r'<section class="step[^"]*" data-id="([^"]+)"', html)
-    assert order[:3] == ["intro", "p_call", "you"] and order[-1] == "finish"                    # conversation preference comes first
-    assert html.count('data-call="1"') == 2 and 'data-id="p_window"' in html and 'data-id="p_zone"' in html   # call path only
-    assert html.count('data-form="1"') >= 20                                                    # every form-path question hides when a call is chosen
-    assert rf.CALL_YES in html and rf.CALL_NO in html
+    assert order[:2] == ["intro", "you"] and order[-1] == "finish"
+    for gone in ("p_call", "p_window", "p_zone", "set up a call", "short call"):
+        assert gone not in html, gone                                                          # any call is arranged in the invitation message
+    intro = html.split('data-id="intro"', 1)[1].split("</section>", 1)[0]
+    text = re.sub(r"<[^>]+>", " ", re.sub(r"<details.*?</details>", "", intro, flags=re.S))
+    assert len(text.split()) < 70, len(text.split())                                           # short on text: headline, one line, three facts, a button
+    assert "How we use your answers" in intro and 'class="facts"' in intro
 
 
 def test_the_form_is_a_stepper_with_named_acts_and_keyboard_help(client):
@@ -102,7 +104,7 @@ def test_the_form_is_a_stepper_with_named_acts_and_keyboard_help(client):
         assert f'<span class="alabel">' in html and act in html, act
     assert 'id="backbtn"' in html and 'id="pfill"' in html and 'id="acts"' in html
     taps = html.count('data-auto="1"')
-    assert taps == html.count("<kbd>1</kbd>") and taps == 14
+    assert taps == html.count("<kbd>1</kbd>") and taps == 11
     assert "press Enter" in html and "Ctrl + Enter" in html and "confetti" in html
 
 
@@ -114,17 +116,16 @@ def test_works_without_javascript(client):
 
 
 def test_non_javascript_error_keeps_everything_they_typed(client):
-    r = send(client, {"name": "Sam", "email": "nope", "n1": "daily use", "n1_signals": ["GitHub activity", "Other"], "n5_crm": "HubSpot", "p_zone": "US Eastern"}, json_mode=False)
+    r = send(client, {"name": "Sam", "email": "nope", "n1": "daily use", "n1_signals": ["GitHub activity", "Other"], "n5_crm": "HubSpot", "p_size": "51 to 200"}, json_mode=False)
     html = r.get_data(as_text=True)
     assert r.status_code == 400 and "valid email" in html
     assert "daily use" in html and re.search(r'value="GitHub activity"\s+checked', html) and re.search(r'name="n5_crm" value="HubSpot"\s+checked', html)
-    assert re.search(r'name="p_zone" value="US Eastern"\s+checked', html)
+    assert re.search(r'name="p_size" value="51 to 200"\s+checked', html)
 
 
 # ---------------------------------------------------------------- saving
 def test_full_submission_is_stored_and_shown(client):
     data = {**BASE, "role": "Head of Growth", "cr_status": "I use it now", "p_function": "Marketing", "p_size": "51 to 200", "p_sells": "A developer tool or API",
-            "p_call": rf.CALL_YES, "p_zone": "India (IST)", "p_window": "Weekday afternoons",
             "n1": "We check sign-ups every morning", "n1_signals": ["GitHub activity", "Product sign-ups"],
             "n2": "<script>alert(1)</script> found a lead", "n2_tools": ["Common Room", "Spreadsheets"], "n3_loss": "Very disappointed",
             "n5_crm": "HubSpot", "n5_route": ["CSV exports"], "n6_switched": "Yes, replaced one", "n8_focus": "Essential",
@@ -138,8 +139,7 @@ def test_full_submission_is_stored_and_shown(client):
     assert parsed["answers"]["n7"]["chips"] == {"triggers": ["Missing integration", "Pricing or packaging change"], "blockers": ["Migration effort"]}
     assert parsed["answers"]["n3"]["chips"] == {"loss": ["Very disappointed"]} and parsed["answers"]["n6"]["chips"] == {"switched": ["Yes, replaced one"]}
     assert parsed["answers"]["n10"]["referrals"] == [{"name": "Ann Lee", "contact": "ann@x.com"}]
-    assert parsed["profile"] == {"function": "Marketing", "size": "51 to 200", "sells": "A developer tool or API", "call": rf.CALL_YES,
-                                 "window": "Weekday afternoons", "zone": "India (IST)"}
+    assert parsed["profile"] == {"function": "Marketing", "size": "51 to 200", "sells": "A developer tool or API"}
     assert parsed["quote_ok"] is True and row["cr_status"] == "I use it now" and row["consent"] == "yes"
     client.get("/responses?key=k")
     page = client.get("/responses").get_data(as_text=True)
@@ -158,11 +158,11 @@ def test_a_person_can_answer_without_leaving_any_contact_details(client):
 
 
 def test_email_is_needed_only_when_they_ask_to_be_contacted(client):
-    for bad in ({"n1": "x", "consent": "yes"}, {"n1": "x", "p_call": rf.CALL_YES}):
+    for bad in ({"n1": "x", "consent": "yes"},):
         r = send(client, bad)
         assert r.status_code == 400 and "add your email" in r.get_json()["error"]
     assert stored() == []
-    assert send(client, {"n1": "x", "p_call": rf.CALL_NO}).get_json() == {"ok": True}
+    assert send(client, {"n1": "x"}).get_json() == {"ok": True}
     assert send(client, {"email": "a@b.co", "consent": "yes"}).get_json() == {"ok": True}      # contact only: allowed
     rows = {r["email"]: r for r in stored()}
     assert rows[""]["consent"] == "no" and rows["a@b.co"]["consent"] == "yes"
@@ -199,7 +199,7 @@ def test_csv_has_every_answer_as_a_column_and_neutralises_formulas(client):
     text = client.get("/responses.csv").get_data(as_text=True)
     header = text.splitlines()[0].lstrip("﻿").split(",")
     assert all(q["id"] in header for q in rf.QUESTIONS) and all(i in header for i in rf.LEGACY_IDS)
-    assert "p_function" in header and "p_sells" in header and "p_call" in header and "quote_ok" in header and "consent" in header
+    assert "p_function" in header and "p_sells" in header and "quote_ok" in header and "consent" in header
     assert "chose it after a trial" in text and "Workarounds you use (tap any): Spreadsheets; Custom scripts" in text
     assert "'=HYPERLINK(1)" in text
 

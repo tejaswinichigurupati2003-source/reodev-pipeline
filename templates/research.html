@@ -26,34 +26,28 @@ body{margin:0;min-height:100vh;color:var(--fg);background:radial-gradient(1200px
 .step.in-fwd{animation:fwd .38s cubic-bezier(.2,.8,.2,1)}.step.in-back{animation:back .38s cubic-bezier(.2,.8,.2,1)}
 @keyframes fwd{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:none}}@keyframes back{from{opacity:0;transform:translateY(-14px) scale(.985)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
-.hero{min-height:78vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:30px 4px}
-.hero h1{font-size:clamp(34px,7vw,58px);line-height:1.08;margin:0 0 14px;letter-spacing:-.03em;background:linear-gradient(90deg,var(--fg),var(--acc));-webkit-background-clip:text;background-clip:text;color:transparent}
-.hero>*{width:100%;max-width:100%;min-width:0;box-sizing:border-box}.hero h1{font-size:clamp(30px,6vw,52px);text-wrap:balance;overflow-wrap:break-word;text-align:center}
-.hero .brand{justify-content:center}.hero p{margin-left:auto;margin-right:auto}.hero .nav{justify-content:center}
-.hero h1{padding-bottom:.14em}.hero h1 .emo{-webkit-text-fill-color:initial;color:initial;background:none}
-.hero p{max-width:560px;margin:0 0 12px;color:var(--mut)}.hero .brand{display:inline-flex;align-items:center;gap:10px;margin-bottom:26px;font-weight:600;color:var(--fg)}
 .logo{width:40px;height:40px;border-radius:12px;background:var(--fg);color:var(--bg);display:grid;place-items:center;font-weight:800}
 /* ---------- welcome: mesa skyline + mesh motif (Mesa School x "technical GTM mesh") */
 :root{--m1:#f7d9c8;--m2:#efb394;--m3:#e2825f;--sand:#fff6ee}
 @media(prefers-color-scheme:dark){:root{--m1:#2a2040;--m2:#3a2646;--m3:#5a2f4d;--sand:#191a33}}
-.hero{position:relative;overflow:hidden;padding:30px 22px 150px;margin:0 -18px;isolation:isolate}
-.hero .meshbg{position:absolute;right:-30px;top:6px;width:min(46vw,300px);height:auto;color:var(--acc);opacity:.2;z-index:-1;pointer-events:none}
-.hero .mesas{position:absolute;left:0;bottom:0;width:100%;height:150px;z-index:-1;pointer-events:none}
+.js .hero.active{display:flex}
+.hero{display:flex;position:relative;padding:30px 0 70px;min-height:74vh;isolation:isolate;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center}
+.hero .hero-in{width:100%;max-width:560px;margin:0 auto;display:flex;flex-direction:column;align-items:center;text-align:center}
+.hero .meshbg{position:fixed;right:-30px;top:6px;width:min(46vw,300px);height:auto;color:var(--acc);opacity:.2;z-index:-1;pointer-events:none}
+.hero .mesas{position:fixed;left:0;bottom:0;width:100%;height:150px;z-index:-1;pointer-events:none}
+@media(max-height:760px){.hero .mesas{height:84px}}
 .mesas .m1{fill:var(--m1)}.mesas .m2{fill:var(--m2)}.mesas .m3{fill:var(--m3)}
-.hero .logo{background:linear-gradient(145deg,#2a2468,var(--fg));box-shadow:0 8px 20px #1a163340}.hero .brand i{font-style:normal;color:var(--acc2);margin:0 2px}
-.hero .brand{width:auto;max-width:100%;flex-wrap:wrap;justify-content:center;text-align:center;margin-bottom:14px}
-.hero .tag{width:auto;display:inline-block;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--acc2);border:1.5px solid color-mix(in srgb,var(--acc2) 45%,transparent);border-radius:99px;padding:5px 14px;margin-bottom:18px;background:color-mix(in srgb,var(--card) 70%,transparent)}
-.picks{display:none;gap:14px;grid-template-columns:1fr 1fr;margin:14px 0 10px;text-align:left}.js .picks{display:grid}.hero .picks{max-width:640px;margin-left:auto;margin-right:auto}
-@media(max-width:620px){.picks{grid-template-columns:1fr}}
-.pick{font:inherit;color:var(--fg);background:var(--card);border:2px solid var(--line);border-radius:22px;padding:18px 20px;cursor:pointer;display:flex;flex-direction:column;gap:4px;transition:transform .15s,border-color .15s,box-shadow .15s;text-align:left}
-.pick b{font-size:18px;line-height:1.25}.pick span:last-child{color:var(--mut);font-size:14px}
-.pick:hover,.pick:focus-visible{transform:translateY(-3px);border-color:var(--acc);box-shadow:0 14px 30px #5b5bf033;outline:none}
-.pick.first{border-color:var(--acc2);background:linear-gradient(160deg,var(--card),color-mix(in srgb,var(--acc2) 12%,var(--card)));box-shadow:0 12px 30px #ff7a5929}
-.pick.first:hover,.pick.first:focus-visible{border-color:var(--acc2);box-shadow:0 16px 36px #ff7a5947}
-.pk{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--acc2)}.pk.alt{color:var(--acc)}
-.hero .keyhint{font-size:13px;margin:0 0 6px}.hero .priv{font-size:12.5px;max-width:520px}
-.js .hero .nav{display:none}
-.hero h1{margin-top:2px}
+.hero .brand{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 0 14px;font-weight:600;color:var(--fg)}
+.hero .logo{background:linear-gradient(145deg,#2a2468,var(--fg));box-shadow:0 8px 20px #1a163340}
+.hero .tag{display:inline-block;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--acc2);border:1.5px solid color-mix(in srgb,var(--acc2) 45%,transparent);border-radius:99px;padding:5px 14px;margin:0 0 22px;background:color-mix(in srgb,var(--card) 70%,transparent)}
+.hero h1{font-size:clamp(30px,6.4vw,50px);line-height:1.1;margin:0 0 16px;letter-spacing:-.03em;text-wrap:balance;padding-bottom:.1em;background:linear-gradient(90deg,var(--fg),var(--acc));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .lead{font-size:18px;line-height:1.5;color:var(--mut);margin:0 0 24px;max-width:480px;text-wrap:balance}
+.facts{list-style:none;display:flex;gap:12px;margin:0 0 30px;padding:0;justify-content:center;flex-wrap:wrap}
+.facts li{display:flex;flex-direction:column;align-items:center;min-width:104px;padding:12px 16px;background:var(--card);border:1.5px solid var(--line);border-radius:18px;box-shadow:0 6px 18px #5b5bf012}
+.facts b{font-size:20px;line-height:1.1;color:var(--fg)}.facts li:nth-child(2) b{color:var(--acc2)}.facts li:nth-child(3) b{color:var(--acc)}.facts span{font-size:12px;color:var(--mut);margin-top:2px}
+.hero .nav{margin:0 0 20px}.hero .nav .btn{min-width:230px}
+.priv{max-width:440px;font-size:13px;color:var(--mut);text-align:center}.priv summary{cursor:pointer;display:inline-block;text-decoration:underline;list-style:none}.priv summary::-webkit-details-marker{display:none}.priv p{margin:10px 0 0}
+.hero .nav{display:none}.js .hero .nav{display:flex}
 .qcard{position:relative;overflow:hidden}.qcard:before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:linear-gradient(90deg,var(--acc),var(--acc2))}
 
 .qcard{background:var(--card);border:2px solid var(--acc);border-radius:26px;padding:30px 30px 26px;box-shadow:0 18px 50px #5b5bf01f}
@@ -125,24 +119,21 @@ textarea{min-height:140px;resize:vertical}input:focus,textarea:focus{outline:non
  {% if s.type == 'intro' %}
  <section class="step hero" data-id="intro" data-title="Welcome">
   <svg class="meshbg" viewBox="0 0 320 220" aria-hidden="true" focusable="false"><g stroke="currentColor" stroke-width="1.2" fill="none"><path d="M20 40 L90 80 L160 30 L230 90 L300 50 M90 80 L120 150 L200 160 L230 90 M120 150 L60 190 M200 160 L270 195 M160 30 L200 160 M20 40 L60 190 M300 50 L270 195"/></g><g fill="currentColor"><circle cx="20" cy="40" r="4"/><circle cx="90" cy="80" r="5"/><circle cx="160" cy="30" r="4"/><circle cx="230" cy="90" r="6"/><circle cx="300" cy="50" r="4"/><circle cx="120" cy="150" r="5"/><circle cx="200" cy="160" r="4"/><circle cx="60" cy="190" r="4"/><circle cx="270" cy="195" r="5"/></g></svg>
-  <div class="brand"><span class="logo" aria-hidden="true"><svg viewBox="0 0 40 40" width="26" height="26"><path d="M3 34V24h5l3-8h7l2 5h4l3-9h6l2 8v14z" fill="#ff7a59"/><path d="M3 34h34v3H3z" fill="#f3d9c9"/></svg></span><span>Mesa School of Business <i>&middot;</i> Business Strategy Lab</span></div>
-  <span class="tag">Student research project &middot; case company: Reo.Dev</span>
-  <h1>We would love to hear how you work. <span class="emo">&#128172;</span></h1>
-  <p>We are students researching how developer-focused companies find and act on developer activity (GitHub, docs, community, product sign-ups). The project's case company is Reo.Dev, but we are students, not Reo.Dev employees.</p>
-  <p>It is research, not a sales call. A short conversation is our first choice. If a call is not possible, the written survey works just as well, and you can fill it in at your own pace (about 10 to 15 minutes) and skip anything you like.</p>
-  <div class="picks" role="group" aria-label="How would you like to take part?">
-   <button type="button" class="pick first" data-pick="0"><span class="pk">Our first choice</span><b>Let&rsquo;s have a short call or meet</b><span>About 20 minutes, at a time that suits you.</span></button>
-   <button type="button" class="pick" data-pick="1"><span class="pk alt">If a call is not possible</span><b>Fill in the survey instead</b><span>10 to 15 minutes, at your own pace. Skip anything.</span></button>
+  <div class="hero-in">
+   <div class="brand"><span class="logo" aria-hidden="true"><svg viewBox="0 0 40 40" width="26" height="26"><path d="M3 34V24h5l3-8h7l2 5h4l3-9h6l2 8v14z" fill="#ff7a59"/><path d="M3 34h34v3H3z" fill="#f3d9c9"/></svg></span><span>Mesa School of Business</span></div>
+   <span class="tag">Student research &middot; case company: Reo.Dev</span>
+   <h1>How do you find your next developer customer?</h1>
+   <p class="lead">We are students, not Reo.Dev employees, and this is research, not a sales call. Your experience would help our class project.</p>
+   <ul class="facts"><li><b>10&ndash;15</b><span>minutes</span></li><li><b>Skip</b><span>anything</span></li><li><b>Private</b><span>never sold</span></li></ul>
+   <div class="nav" style="justify-content:center"><button type="button" class="btn go big" data-go="next">Start<span class="enter">press Enter &crarr;</span></button></div>
+   <details class="priv"><summary>How we use your answers</summary><p>Your name, email and company are optional. We only use your answers for this class project, keep them in a private database, and never sell or share them. Ask us to delete yours at any time. We will ask before recording anything, and quote you only if you tick the box at the end.{% if contact %} Questions or deletion requests: <a href="mailto:{{ contact }}">{{ contact }}</a>.{% endif %}</p></details>
   </div>
-  <p class="mut keyhint">Or press Enter to see both options.</p>
-  <p class="mut priv">Your name, email and company are optional. We only use your answers for this class project, keep them in a private database, and never sell or share them. Ask us to delete yours at any time. We will ask before recording anything, and quote you only if you tick the box at the end.{% if contact %} Questions or deletion requests: <a href="mailto:{{ contact }}">{{ contact }}</a>.{% endif %}</p>
-  <div class="nav" style="justify-content:center"><button type="button" class="btn go big" data-go="next">See the options &rarr;<span class="enter">press Enter &crarr;</span></button></div>
   <svg class="mesas" viewBox="0 0 1200 170" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="m1" d="M0 170V105h90l22-40h130l22 34h96l24-48h140l22 40h150l26-34h130l24 38h150l20-30h74v125z"/><path class="m2" d="M0 170v-40h140l20-24h110l20 22h130l22-34h120l20 30h170l24-26h120l18 28h140l22-22h146v66z"/><path class="m3" d="M0 170v-18h200l18-16h120l16 14h260l20-20h110l18 18h250l20-14h168v36z"/></svg>
  </section>
 
  {% elif s.type == 'you' %}
  <section class="step" data-id="you" data-act="about" data-title="About you"><div class="qcard">
-  <div class="kick">&#128075; About you</div><h2>First, who are we talking to?</h2><p class="hint" id="youhint" data-call="Add your email so we can arrange the call. The rest is optional." data-form="Everything here is optional. Add your email only if you want us to reply or follow up.">Everything here is optional. Add your email only if you want us to reply or follow up.</p>
+  <div class="kick">&#128075; About you</div><h2>First, who are we talking to?</h2><p class="hint">Everything here is optional. Add your email only if you want us to reply or follow up.</p>
   <div class="two"><div><label class="f" for="name">Your name</label><input id="name" name="name" type="text" maxlength="120" autocomplete="name" value="{{ form.get('name','') }}"></div>
    <div><label class="f" for="email">Work email</label><input id="email" name="email" type="email" maxlength="200" autocomplete="email" value="{{ form.get('email','') }}"><p class="fe">Please enter a valid email, like name@company.com, or leave it empty.</p></div>
    <div><label class="f" for="company">Company</label><input id="company" name="company" type="text" maxlength="120" autocomplete="organization" value="{{ form.get('company','') }}"></div>
@@ -150,13 +141,13 @@ textarea{min-height:140px;resize:vertical}input:focus,textarea:focus{outline:non
   <div class="nav"><span></span><button type="button" class="btn go" data-go="next">Next<span class="enter">Enter &crarr;</span></button></div></div></section>
 
  {% elif s.type == 'single' %}
- <section class="step single" data-id="{{ s.id }}" data-act="{{ s.act }}" data-auto="1" data-title="{{ s.label }}" {% if s.only_if %}data-only="{{ s.only_if|join(',') }}"{% endif %} {% if s.needs_call %}data-call="1"{% endif %} {% if s.needs_form %}data-form="1"{% endif %}><div class="qcard">
+ <section class="step single" data-id="{{ s.id }}" data-act="{{ s.act }}" data-auto="1" data-title="{{ s.label }}" {% if s.only_if %}data-only="{{ s.only_if|join(',') }}"{% endif %}><div class="qcard">
   <div class="kick">Quick tap</div><h2 id="h-{{ s.id }}">{{ s.label }}</h2>{% if s.note %}<p class="hint">{{ s.note }}</p>{% else %}<p class="hint">Tap one. It moves on by itself.</p>{% endif %}
   <div class="opts" role="radiogroup" aria-labelledby="h-{{ s.id }}">{% for o in s.options %}<label class="opt"><input type="radio" name="{{ s.name }}" value="{{ o }}" {{ 'checked' if form.get(s.name)==o }}><span class="dot"></span><span class="txt">{{ o }}</span><kbd>{{ loop.index }}</kbd></label>{% endfor %}</div>
   <div class="nav"><button type="button" class="btn" data-go="back">&larr; Back</button><button type="button" class="link" data-go="skip">Skip</button></div></div></section>
 
  {% elif s.type == 'question' %}{% set q = s.q %}
- <section class="step q" data-id="{{ q.id }}" data-act="{{ s.act }}" data-title="{{ q.title }}" {% if q.only_if %}data-only="{{ q.only_if|join(',') }}"{% endif %} data-form="1"><div class="qcard">
+ <section class="step q" data-id="{{ q.id }}" data-act="{{ s.act }}" data-title="{{ q.title }}" {% if q.only_if %}data-only="{{ q.only_if|join(',') }}"{% endif %}><div class="qcard">
   <div class="kick">{% if q.followup %}Follow-up for Common Room users{% else %}Question {{ (screens|selectattr('type','equalto','question')|rejectattr('q.followup')|list).index(s) + 1 }} of {{ total_q }}{% endif %}</div>
   <h2 class="qt" id="t-{{ q.id }}">{{ q.title }}</h2>
   {% if q.hint %}<p class="hint">{{ q.hint }}</p>{% endif %}
@@ -183,9 +174,9 @@ textarea{min-height:140px;resize:vertical}input:focus,textarea:focus{outline:non
  <section class="step" data-id="finish" data-act="wrap" data-title="Review and send"><div class="qcard">
   <div class="kick">Last step</div><h2>Check your answers, then send</h2><p class="hint">Tap Edit on anything you want to change.</p>
   <ul class="review" id="review"></ul>
-  <label class="f" for="availability">Anything else about timing? (optional)</label>
-  <textarea id="availability" name="availability" maxlength="500" style="min-height:80px" placeholder="e.g. Not the week of the 14th">{{ form.get('availability','') }}</textarea>
-  <label class="chk"><input type="checkbox" name="consent" value="yes" id="consent" {{ 'checked' if form.get('consent')=='yes' }}><span>You may email me about this research (a follow-up question, or to set up a call). Needs the email address from the first step. (optional)</span></label>
+  <label class="f" for="availability">Anything else you would like us to know? (optional)</label>
+  <textarea id="availability" name="availability" maxlength="500" style="min-height:80px" placeholder="e.g. a question for us, or something we should have asked">{{ form.get('availability','') }}</textarea>
+  <label class="chk"><input type="checkbox" name="consent" value="yes" id="consent" {{ 'checked' if form.get('consent')=='yes' }}><span>You may email me about this research (for example a follow-up question). Needs the email address from the first step. (optional)</span></label>
   <p class="fe" id="consenterr">Please add your email on the first step, or untick this box.</p>
   <label class="chk"><input type="checkbox" name="quote_ok" value="yes" {{ 'checked' if form.get('quote_ok')=='yes' }}><span>It is fine to quote my answers anonymously in the write-up. (optional)</span></label>
   <details class="mut" style="font-size:13px;margin:10px 0 0"><summary>How we use your answers</summary><p>Your answers go into a private database that only our student project team can open. We use them for this class project and its write-up, never sell or share them, and delete them when the project ends, or sooner if you ask{% if contact %} at <a href="mailto:{{ contact }}">{{ contact }}</a>{% endif %}. Any name or company is left out of the write-up unless you say otherwise.</p></details>
@@ -210,8 +201,7 @@ textarea{min-height:140px;resize:vertical}input:focus,textarea:focus{outline:non
  [].forEach.call(document.querySelectorAll('.js-only'),function(e){e.style.display=''});
  var status=function(){var r=form.querySelector('input[name=cr_status]:checked');return r?r.value:''};
  var idx=function(id){for(var i=0;i<steps.length;i++)if(steps[i].dataset.id===id)return i;return 0};
- var wantsCall=function(){var r=form.querySelector('input[name=p_call]:checked');return !!r&&r.value.indexOf('A short call')===0};
- function applies(el){if(el.dataset.call&&!wantsCall())return false;if(el.dataset.form&&wantsCall())return false;
+ function applies(el){
   var o=el.dataset.only;if(!o)return true;var s=status();if(!s)return true;
   return o.split(',').indexOf(s==='I use it now'?'now':(s==='I used it before'?'before':''))>-1}
  function vis(){var a=[];steps.forEach(function(s,i){if(applies(s))a.push(i)});return a}
@@ -236,19 +226,18 @@ textarea{min-height:140px;resize:vertical}input:focus,textarea:focus{outline:non
  // ---------- moving around
  function go(i,backDir,noHist){clearTimeout(advTimer);cur=i;
   steps.forEach(function(s,n){s.classList.remove('active','in-fwd','in-back');if(n===cur)s.classList.add('active','in-'+(backDir?'back':'fwd'))});
-  updateBar();if(steps[cur].dataset.id==='finish')review();if(steps[cur].dataset.id==='you'){var yh=document.getElementById('youhint');yh.textContent=wantsCall()?yh.dataset.call:yh.dataset.form}
+  updateBar();if(steps[cur].dataset.id==='finish')review();
   if(!noHist)try{history.pushState({i:cur},'','#'+steps[cur].dataset.id)}catch(x){}
   var f=steps[cur].querySelector('textarea,input[type=text],input[type=email]');if(f&&!/Mobi|Android/i.test(navigator.userAgent))setTimeout(function(){try{f.focus({preventScroll:true})}catch(x){}},80);
   window.scrollTo({top:0,behavior:reduce?'auto':'smooth'});save()}
  function bad(el,on){el.classList.toggle('invalid',on)}
  function emailMsg(t){var fe=form.email.parentNode.querySelector('.fe');if(fe)fe.textContent=t}
- function validateYou(){var e=form.email,v=e.value.trim(),need=wantsCall()&&!v;emailMsg(need?'Add your email so we can arrange the call.':'Please enter a valid email, like name@company.com, or leave it empty.');bad(e,need||(!!v&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)));
+ function validateYou(){var e=form.email,v=e.value.trim(),need=false;emailMsg('Please enter a valid email, like name@company.com, or leave it empty.');bad(e,need||(!!v&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)));
   if(e.classList.contains('invalid')){e.focus();return false}return true}
  ['email'].forEach(function(n){form[n].addEventListener('input',function(){bad(form[n],false)})});
  function next(){if(steps[cur].dataset.id==='you'&&!validateYou())return;go(step(cur,1),false)}
  function prev(){if(cur>0)go(step(cur,-1),true)}
  form.addEventListener('click',function(e){
-  var pk=e.target.closest('[data-pick]');if(pk){var rs=form.querySelectorAll('input[name=p_call]');var r=rs[+pk.dataset.pick];if(r){r.checked=true;r.dispatchEvent(new Event('change',{bubbles:true}))}go(idx('you'),false);return}
   var b=e.target.closest('[data-go]');if(b){var g=b.dataset.go;g==='next'?next():g==='back'?prev():go(step(cur,1),false);return}
   var inp=e.target.closest('.single input[type=radio]');if(inp){var lab=inp.closest('.opt');lab.classList.remove('picked');void lab.offsetWidth;lab.classList.add('picked');
    if(inp.name==='cr_status')wording();clearTimeout(advTimer);var at=cur;advTimer=setTimeout(function(){if(cur===at)go(step(cur,1),false)},reduce?60:420)}});
@@ -292,7 +281,7 @@ textarea{min-height:140px;resize:vertical}input:focus,textarea:focus{outline:non
  form.addEventListener('submit',function(e){
   e.preventDefault();var btn=document.getElementById('send'),c=document.getElementById('consent'),ce=document.getElementById('consenterr');document.getElementById('sendErr').style.display='none';
   if(!validateYou()){go(idx('you'),true);return}
-  if((c.checked||wantsCall())&&!form.email.value.trim()){emailMsg('Add your email so we can contact you, or untick the contact box and choose no call.');bad(form.email,true);go(idx('you'),true);form.email.focus();return}ce.classList.remove('show');
+  if(c.checked&&!form.email.value.trim()){emailMsg('Add your email so we can contact you, or untick the contact box.');bad(form.email,true);go(idx('you'),true);form.email.focus();return}ce.classList.remove('show');
   btn.disabled=true;var old=btn.innerHTML;btn.innerHTML='<span class="spin"></span>Sending...';
   fetch(form.action,{method:'POST',headers:{'X-Requested-With':'fetch'},body:new FormData(form)})
    .then(function(r){return r.json().catch(function(){return {ok:false,error:'Something unexpected happened. Please try again.'}}).then(function(j){

@@ -78,10 +78,10 @@ A re-sync replaces the `leads` table but never touches your tracker notes.
 * **Tests never touch your data:** `tests/conftest.py` blocks `.env` and `DATABASE_URL`.
 
 ## The research form (`/research`)
-A one-question-at-a-time form (`research_form.py` holds the wording, the one-tap options and the chips; edit them there). It takes about 10 to 15 minutes, shows progress, accepts Ctrl+Enter for next, lets people skip anything, saves a draft on their device, and ends with a review screen. Without JavaScript it falls back to one plain page.
+A one-question-at-a-time form (`research_form.py` holds the wording, the one-tap options and the chips; edit them there). The front page is deliberately light (headline, one line, three facts, Start). It takes about 10 to 15 minutes, shows progress, accepts Ctrl+Enter for next, lets people skip anything, saves a draft on their device, and ends with a review screen. Without JavaScript it falls back to one plain page.
 * **Tool-agnostic:** the core questions say "your current setup", so they fit people who use any tool or none. Common Room appears only as a status tap and one optional follow-up (plus renewal and decision-maker taps) for people who use or have used it.
 * **Taps:** team, role level, company size, what the company sells, Common Room status, disappointment test, CRM, switching history, developer-focus importance. Chip lists include "Other", and on the leading questions the typed answer comes before the chips.
-* **Contact is optional:** name, email and company can be left empty. An email is required only if the person ticks "you may email me" or says yes to a call. The time and zone questions only appear for a yes. The consent is stored per response (`consent` = yes/no) and shown on `/responses`.
+* **Contact is optional:** name, email and company can be left empty. An email is required only if the person ticks "you may email me". There are no call or scheduling questions in the form: offer a call in the invitation message instead (the form is the written fallback). Older responses that include call and time-zone answers still display.
 * **Privacy:** the form says answers are used only for the class project, kept in a private database, never sold or shared, and deleted when the project ends or on request. Make sure that is true, and set `RESEARCH_CONTACT_EMAIL` so people can reach you.
 * Answers from the first version of the form (ids `q1` to `q10`) still display and export.
 
