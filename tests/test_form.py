@@ -61,7 +61,7 @@ def test_other_is_offered_and_open_text_comes_first_on_the_leading_questions(cli
 
 def test_form_tells_the_truth_about_time_and_offers_a_choice(client):
     html = client.get("/research").get_data(as_text=True)
-    assert "8 minutes" not in html and "10 to 15 minutes" in html and "ask for a 20-minute call" in html
+    assert "8 minutes" not in html and "10 to 15 minutes" in html and "about 20 minutes" in html and "at your own pace" in html
     assert "Last step" in html and "🎁" not in html and "&#127873;" not in html          # no reward emoji: nothing is on offer
     assert "How we use your answers" in html and "delete" in html and "never sell or share" in html
     assert "Email" in html and "optional" in html.lower()
@@ -87,10 +87,13 @@ def test_short_lists_are_tap_to_pick_rows_and_chips_stay_chips(client):
     assert 'name="ref_name_3"' in html and 'name="website"' in html                              # referrals and the bot trap
 
 
-def test_call_questions_only_show_to_people_who_want_a_call(client):
+def test_the_first_question_is_call_or_form_and_each_path_shows_its_own_screens(client):
     html = client.get("/research").get_data(as_text=True)
-    assert html.count('data-call="1"') == 2                                                      # the time and zone screens
-    assert 'data-id="p_window"' in html and 'data-id="p_zone"' in html
+    order = re.findall(r'<section class="step[^"]*" data-id="([^"]+)"', html)
+    assert order[:3] == ["intro", "p_call", "you"] and order[-1] == "finish"                    # conversation preference comes first
+    assert html.count('data-call="1"') == 2 and 'data-id="p_window"' in html and 'data-id="p_zone"' in html   # call path only
+    assert html.count('data-form="1"') >= 20                                                    # every form-path question hides when a call is chosen
+    assert rf.CALL_YES in html and rf.CALL_NO in html
 
 
 def test_the_form_is_a_stepper_with_named_acts_and_keyboard_help(client):
@@ -159,7 +162,7 @@ def test_email_is_needed_only_when_they_ask_to_be_contacted(client):
         r = send(client, bad)
         assert r.status_code == 400 and "add your email" in r.get_json()["error"]
     assert stored() == []
-    assert send(client, {"n1": "x", "p_call": "No, I’ll just answer here"}).get_json() == {"ok": True}
+    assert send(client, {"n1": "x", "p_call": rf.CALL_NO}).get_json() == {"ok": True}
     assert send(client, {"email": "a@b.co", "consent": "yes"}).get_json() == {"ok": True}      # contact only: allowed
     rows = {r["email"]: r for r in stored()}
     assert rows[""]["consent"] == "no" and rows["a@b.co"]["consent"] == "yes"

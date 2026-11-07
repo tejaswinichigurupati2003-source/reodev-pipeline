@@ -75,8 +75,9 @@ PROFILE = [
     {"name": "size", "label": "Company size (people)", "options": ["1 to 10", "11 to 50", "51 to 200", "201 to 1,000", "More than 1,000"]},
     {"name": "sells", "label": "What does your company sell?", "options": ["A developer tool or API", "Open-source software or services", "Data or infrastructure", "Other business software (SaaS)", "Something else"]},
 ]
-CALL_YES = "Yes, set up a call"
-CALL = {"name": "call", "label": "Would you also be up for a short call? It is optional.", "options": [CALL_YES, "No, I’ll just answer here"]}
+CALL_YES = "A short call or meet (about 20 minutes)"
+CALL_NO = "I can’t do a call, so I’ll fill in the survey"
+CALL = {"name": "call", "label": "How would you like to take part?", "options": [CALL_YES, CALL_NO]}
 SCHEDULE = [
     {"name": "window", "label": "Best time for a 20-minute call", "options": ["Weekday mornings", "Weekday afternoons", "Weekday evenings", "Flexible"]},
     {"name": "zone", "label": "Your time zone", "options": ["India (IST)", "UK (GMT/BST)", "Central Europe (CET)", "US Eastern", "US Central", "US Pacific", "Singapore / Asia Pacific", "Australia (AEST)", "Other"]},
@@ -190,23 +191,24 @@ ACT_OF = {"n1": "use", "n2": "use", "n3": "use", "n4": "gaps", "n5": "gaps", "n6
 
 
 def build_screens():
-    """The ordered screens the form shows. Short single-choice questions get their own one-tap screen (they answer and move on);
-    each main question then has one screen for its tap-to-select chips and its written answer."""
+    """The ordered screens. The first choice is how the person wants to take part: a short call (then we only need contact details and
+    times) or the written form at their own pace (the one-tap and open questions). Short single-choice questions get their own
+    one-tap screen (they answer and move on); each main question has one screen for its tap-to-select chips and its written answer."""
     out = [{"id": "intro", "type": "intro", "act": None},
+           {"id": "p_call", "type": "single", "name": "p_call", "label": CALL["label"], "options": CALL["options"], "act": "about",
+            "note": "A call or meet is our first choice. If that is hard, the survey works just as well."},
            {"id": "you", "type": "you", "act": "about", "title": "About you"}]
+    for g in SCHEDULE:   # only shown to people who chose a call
+        out.append({"id": "p_" + g["name"], "type": "single", "name": "p_" + g["name"], "label": g["label"], "options": g["options"], "act": "about", "needs_call": True})
     for g in PROFILE:
-        out.append({"id": "p_" + g["name"], "type": "single", "name": "p_" + g["name"], "label": g["label"], "options": g["options"], "act": "about"})
+        out.append({"id": "p_" + g["name"], "type": "single", "name": "p_" + g["name"], "label": g["label"], "options": g["options"], "act": "about", "needs_form": True})
     out.append({"id": "cr_status", "type": "single", "name": "cr_status", "label": "Have you used Common Room?", "options": CR_STATUSES,
-                "act": "about", "note": "Tap one. Only the last few questions depend on it."})
+                "act": "about", "note": "Tap one. Only the last few questions depend on it.", "needs_form": True})
     for q in QUESTIONS:
         for g in q["groups"]:
             if g.get("kind") == "select":
                 out.append({"id": f"{q['id']}_{g['name']}", "type": "single", "name": f"{q['id']}_{g['name']}", "label": g["label"],
-                            "options": g["options"], "act": ACT_OF[q["id"]], "only_if": g.get("only_if"), "qid": q["id"]})
-        out.append({"id": q["id"], "type": "question", "q": q, "act": ACT_OF[q["id"]]})
-    out.append({"id": "p_call", "type": "single", "name": "p_call", "label": CALL["label"], "options": CALL["options"], "act": "wrap",
-                "note": "Say yes and we will ask for your email and a good time. Say no and you can still answer here."})
-    for g in SCHEDULE:   # only shown to people who said yes to a call
-        out.append({"id": "p_" + g["name"], "type": "single", "name": "p_" + g["name"], "label": g["label"], "options": g["options"], "act": "wrap", "needs_call": True})
+                            "options": g["options"], "act": ACT_OF[q["id"]], "only_if": g.get("only_if"), "qid": q["id"], "needs_form": True})
+        out.append({"id": q["id"], "type": "question", "q": q, "act": ACT_OF[q["id"]], "needs_form": True})
     out.append({"id": "finish", "type": "finish", "act": "wrap", "title": "Review and send"})
     return out
