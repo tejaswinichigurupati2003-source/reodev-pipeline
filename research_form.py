@@ -29,6 +29,9 @@ QUESTIONS = [
                  "options": ["Very well", "Fairly well", "Not very well", "Poorly", "We have no setup for this"]}]},
     {"id": "n14", "title": "What is the biggest gap in how you do this today?", "hint": "", "placeholder": "",
      "groups": [{"name": "gap", "label": "What is the biggest gap in how you do this today? (tap any)", "options": ["Data is not accurate", "Missing integrations", "Too much manual work", "Hard to prove results", "Too expensive", "Poor support", "Nothing major", OTHER]}]},
+    {"id": "n15", "title": "When would you think about changing your current tool?", "hint": "", "placeholder": "",
+     "groups": [{"name": "when", "label": "When would you think about changing your current tool?", "kind": "select", "single": True,
+                 "options": ["In the next 3 months", "In the next 6 months", "In the next year", "Only if something changes", "I don’t plan to", "Not sure"]}]},
     {"id": "n4", "title": "If you could change one thing about how you find and act on developer interest, what would it be?", "hint": "", "placeholder": "In a few words", "line": True, "groups": []},
     {"id": "n10", "title": "Who else should we ask?", "hint": "", "placeholder": "", "groups": [], "referrals": True},
 ]
@@ -200,7 +203,7 @@ def build_screens():
     tools = BY_ID["n2"]["groups"][0]
     setup.append(_chips("n2_tools", tools["label"], tools["options"], True))
     working = []
-    for qid, gname in (("n13", "fit"), ("n3", "loss"), ("n14", "gap"), ("n6", "switched")):
+    for qid, gname in (("n13", "fit"), ("n3", "loss"), ("n14", "gap"), ("n6", "switched"), ("n15", "when")):
         g = next(x for x in BY_ID[qid]["groups"] if x["name"] == gname)
         working.append(_chips(f"{qid}_{gname}", g["label"], g["options"], not g.get("single")))
     working.append({"field": "n4", "kind": "line", "label": BY_ID["n4"]["title"], "placeholder": BY_ID["n4"]["placeholder"]})
