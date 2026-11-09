@@ -14,7 +14,7 @@ CR_STATUSES = ["I use it now", "I used it before", "I looked at it", "I have not
 
 OTHER = "Other"
 # Kept short on purpose: people from companies will not write essays for strangers. These are the answers that matter most for
-# segmenting accounts and judging switching risk; everything deeper is asked in a call (see interview.py).
+# segmenting accounts and judging how well today's setup serves them and how likely they are to switch; everything deeper is asked in a call (see interview.py).
 QUESTIONS = [
     {"id": "n2", "title": "Which of these do you use today to spot developer interest?", "hint": "", "placeholder": "",
      "groups": [{"name": "tools", "label": "Tools you use today (tap any)", "options": ["Common Room", "Common Room (used before)", "Pocus", "Clay", "Apollo", "ZoomInfo", "HubSpot", "Spreadsheets", OTHER, "None"]}]},
@@ -24,9 +24,12 @@ QUESTIONS = [
     {"id": "n6", "title": "In the last two years, have you replaced or dropped a similar tool?", "hint": "", "placeholder": "",
      "groups": [{"name": "switched", "label": "In the last two years, have you replaced or dropped a similar tool?", "kind": "select", "single": True,
                  "options": ["Yes, replaced one", "Yes, dropped one without replacing it", "No", "Not sure"]}]},
-    {"id": "n7", "title": "What would make you look at an alternative in the next year?", "hint": "", "placeholder": "",
-     "groups": [{"name": "triggers", "label": "What would make you look at an alternative in the next year? (tap any)", "options": ["Pricing or packaging change", "Missing integration", "Support quality", "Roadmap fit", "Data accuracy", "New team or budget", "Contract renewal", OTHER]}]},
-    {"id": "n4", "title": "What is one thing you would change about your current setup?", "hint": "", "placeholder": "In a few words", "line": True, "groups": []},
+    {"id": "n13", "title": "How well does your setup show you who is ready to buy?", "hint": "", "placeholder": "",
+     "groups": [{"name": "fit", "label": "How well does your current setup show you which developers or companies are ready to buy?", "kind": "select", "single": True,
+                 "options": ["Very well", "Fairly well", "Not very well", "Poorly", "We have no setup for this"]}]},
+    {"id": "n14", "title": "What is the biggest gap in how you do this today?", "hint": "", "placeholder": "",
+     "groups": [{"name": "gap", "label": "What is the biggest gap in how you do this today? (tap any)", "options": ["Data is not accurate", "Missing integrations", "Too much manual work", "Hard to prove results", "Too expensive", "Poor support", "Nothing major", OTHER]}]},
+    {"id": "n4", "title": "If you could change one thing about how you find and act on developer interest, what would it be?", "hint": "", "placeholder": "In a few words", "line": True, "groups": []},
     {"id": "n10", "title": "Who else should we ask?", "hint": "", "placeholder": "", "groups": [], "referrals": True},
 ]
 BY_ID = {q["id"]: q for q in QUESTIONS}
@@ -39,6 +42,7 @@ LEGACY_TITLES = {
     "q6": "How do you currently know which developers or companies are ready to buy?", "q7": "How does the data reach sales or your CRM, and does that work smoothly?",
     "q8": "When does your contract renew, and who decides whether you keep the tool?", "q9": "What would make you evaluate an alternative, and what would stop you?",
     "q10": "Who else should we talk to?",
+    "n7": "What would make you look at an alternative in the next year?",
     "n1": "Tell us about the last time your team used developer activity (sign-ups, GitHub, community) to decide who to contact. What happened?",
     "n5": "After a signal is spotted, who acts, and how does it reach sales?",
     "n8": "How important is it that a tool is built specifically for developer audiences, rather than being a general sales and marketing platform? Why?",
@@ -180,7 +184,7 @@ def flatten(parsed):
 
 
 # ---------------------------------------------------------------- the screens (three short ones)
-ACTS = [("setup", "Your setup", "🧭"), ("switch", "Switching", "🔄"), ("wrap", "Finish", "✅")]
+ACTS = [("setup", "Your setup", "🧭"), ("work", "How it works", "🔄"), ("wrap", "Finish", "✅")]
 SHOWN_PROFILE = ("function", "size", "sells")   # the profile taps shown; the rest stay defined so older responses still display
 
 
@@ -195,14 +199,14 @@ def build_screens():
     setup = [_chips("p_" + n, prof[n]["label"], prof[n]["options"], False) for n in SHOWN_PROFILE]
     tools = BY_ID["n2"]["groups"][0]
     setup.append(_chips("n2_tools", tools["label"], tools["options"], True))
-    switching = []
-    for qid, gname in (("n3", "loss"), ("n6", "switched"), ("n7", "triggers")):
+    working = []
+    for qid, gname in (("n13", "fit"), ("n3", "loss"), ("n14", "gap"), ("n6", "switched")):
         g = next(x for x in BY_ID[qid]["groups"] if x["name"] == gname)
-        switching.append(_chips(f"{qid}_{gname}", g["label"], g["options"], not g.get("single")))
-    switching.append({"field": "n4", "kind": "line", "label": BY_ID["n4"]["title"], "placeholder": BY_ID["n4"]["placeholder"]})
+        working.append(_chips(f"{qid}_{gname}", g["label"], g["options"], not g.get("single")))
+    working.append({"field": "n4", "kind": "line", "label": BY_ID["n4"]["title"], "placeholder": BY_ID["n4"]["placeholder"]})
     return [{"id": "intro", "type": "intro", "act": None},
             {"id": "setup", "type": "taps", "act": "setup", "title": "About you and your tools", "heading": "Your setup", "hint": "Tap what fits. Skip anything.", "groups": setup},
-            {"id": "switching", "type": "taps", "act": "switch", "title": "Switching", "heading": "Staying or switching", "hint": "Tap what fits. Skip anything.", "groups": switching},
+            {"id": "working", "type": "taps", "act": "work", "title": "How it is working", "heading": "How it is working today", "hint": "Tap what fits. Skip anything.", "groups": working},
             {"id": "finish", "type": "finish", "act": "wrap", "title": "Finish"}]
 
 

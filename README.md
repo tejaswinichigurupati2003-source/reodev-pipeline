@@ -80,7 +80,7 @@ A re-sync replaces the `leads` table but never touches your tracker notes.
 ## The research form (`/research`)
 Deliberately short: a welcome and **three screens** (about two minutes), because people from companies will not write essays for strangers. Deep questions belong in a call, which you offer in the invitation message (`interview.py` has the call guide).
 * **Screen 1, your setup (taps):** team, company size, what the company sells, tools used today (Common Room is one chip, "Common Room (used before)" another, so the Common Room status is read from this tap).
-* **Screen 2, staying or switching (taps + one optional line):** how disappointed they would be to lose their main tool, whether they replaced or dropped a similar tool in the last two years, what would make them look at an alternative, and one thing they would change.
+* **Screen 2, how it is working today (taps + one optional line):** how well their setup shows who is ready to buy, how disappointed they would be to lose their main tool, the biggest gap today, whether they replaced or dropped a similar tool in the last two years, and what they would change (one line).
 * **Screen 3, finish:** name, company, email and "someone else we should ask", all optional. An email is required only if they tick "you may email me". There are no call or scheduling questions in the form.
 * **"Other"** on any option reveals a box to say what it is; it is saved as "Other: what they typed". "None" clears the other ticks.
 * Edit the wording and options in `research_form.py`. Answers from earlier, longer versions of the form still display and export.
@@ -102,13 +102,13 @@ The case company, Reo.Dev, is the audience for our strategy document, and the pe
 The public form is a second Vercel project (`mesa-dev-research`) built from the same code with `RESEARCH_ONLY=1`, so that address serves only `/research` (everything else, including `/responses`, returns 404). It writes to the same Neon database, so answers still show up on the private dashboard's `/responses`. On the dashboard project, `RESEARCH_URL` sends `/research` to the new address and is used for the invitation link. To deploy the survey site: copy the repo to a new folder, `vercel link --project mesa-dev-research`, set `DATABASE_URL`, `SECRET_KEY` and `RESEARCH_ONLY=1`, then `vercel deploy --prod`. Redeploy it whenever `research_form.py` or `templates/research.html` change.
 
 ## How the form's answers feed the insight document
-`/responses` has a **Tally of tap answers** (counts per option, out of the people who answered) and a **CSV** with one column per tap group (`n2_tools`, `n3_loss`, `n6_switched`, `n7_triggers`, `n4_text`, ...), plus `p_function`, `p_size`, `p_sells`, `cr_status` and `consent`.
+`/responses` has a **Tally of tap answers** (counts per option, out of the people who answered) and a **CSV** with one column per tap group (`n2_tools`, `n13_fit`, `n3_loss`, `n14_gap`, `n6_switched`, `n4_text`, ...), plus `p_function`, `p_size`, `p_sells`, `cr_status` and `consent`.
 
 | Problem-statement need | Where it comes from |
 |---|---|
 | A. Segment accounts (type, size, current solution) | `p_sells`, `p_size`, `p_function`, `n2_tools`, `cr_status` |
-| A. Likelihood to switch | `n3_loss` (disappointment test), `n6_switched`, `n7_triggers` |
-| B. Concerns and barriers | `n7_triggers`, `n4_text`; the rest comes from calls |
+| A. Unmet need and likelihood to switch | `n13_fit` (how well today's setup works), `n3_loss` (disappointment test), `n14_gap`, `n6_switched` |
+| B. Concerns and barriers | `n14_gap`, `n4_text`; what would trigger an evaluation comes from calls |
 | C. Positioning, proof points and offers | Calls (`interview.py`): focus versus platform, what proof lowers the risk of switching |
 | D. Channels, buying process, timing of renewals | Calls: where they hear about tools, who decides, renewal month |
 | E. Revenue modelling | Not asked in the survey; estimate from size and segment, validate in calls |

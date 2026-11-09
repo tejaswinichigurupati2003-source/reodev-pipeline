@@ -40,7 +40,7 @@ def page(client):
 # ---------------------------------------------------------------- the page: short, light, honest
 def test_the_form_is_a_welcome_and_three_short_screens(client):
     html = page(client)
-    assert re.findall(r'<section class="step[^"]*" data-id="([^"]+)"', html) == ["intro", "setup", "switching", "finish"]
+    assert re.findall(r'<section class="step[^"]*" data-id="([^"]+)"', html) == ["intro", "setup", "working", "finish"]
     assert "Step 1 of 3" in html and "Step 2 of 3" in html and "Step 3 of 3" in html
     assert "<textarea" not in html                                                                 # no long-answer boxes: people will not write essays
     assert html.count('type="text"') <= 9 and 'name="n4"' in html                                   # one optional line of text, plus the contact details
@@ -72,9 +72,9 @@ def test_core_questions_are_tool_agnostic_and_never_mention_the_acquisition(clie
 
 def test_the_priority_questions_are_there_as_taps(client):
     html = page(client)
-    for name in ("p_function", "p_size", "p_sells", "n2_tools", "n3_loss", "n6_switched", "n7_triggers"):
+    for name in ("p_function", "p_size", "p_sells", "n2_tools", "n13_fit", "n3_loss", "n14_gap", "n6_switched"):
         assert f'name="{name}"' in html, name
-    for option in ("Marketing", "51 to 200", "A developer tool or API", "Pocus", "Very disappointed", "Yes, replaced one", "Pricing or packaging change"):
+    for option in ("Marketing", "51 to 200", "A developer tool or API", "Pocus", "Very disappointed", "Yes, replaced one", "Fairly well", "Data is not accurate"):
         assert f"<span>{option}</span>" in html, option
     assert "type=\"checkbox\" name=\"n2_tools\"" in html and "type=\"radio\" name=\"n3_loss\"" in html
     for gone in ("p_call", "p_window", "p_zone", "p_seniority", "n11_proof", "n12_channels", "short call"):
@@ -83,7 +83,7 @@ def test_the_priority_questions_are_there_as_taps(client):
 
 def test_every_other_option_has_a_say_what_box(client):
     html = page(client)
-    for name in ("p_function_other", "n2_tools_other", "n7_triggers_other"):
+    for name in ("p_function_other", "n2_tools_other", "n14_gap_other"):
         assert f'name="{name}"' in html, name
     assert "syncOther" in html and "(None|Nothing major)" in html
 
@@ -111,14 +111,14 @@ def test_non_javascript_error_keeps_everything_they_typed(client):
 def test_full_submission_is_stored_and_shown(client):
     data = {**BASE, "p_function": "Marketing", "p_size": "51 to 200", "p_sells": "A developer tool or API",
             "n2_tools": ["Common Room", "Spreadsheets"], "n3_loss": "Very disappointed", "n6_switched": "Yes, replaced one",
-            "n7_triggers": ["Missing integration", "Pricing or packaging change"], "n4": "<script>alert(1)</script> better exports",
+            "n13_fit": "Not very well", "n14_gap": ["Missing integrations", "Too much manual work"], "n4": "<script>alert(1)</script> better exports",
             "ref_name_1": "Ann Lee", "quote_ok": "yes"}
     assert send(client, data).get_json() == {"ok": True}
     row = stored()[0]
     parsed = rf.loads(row["answers"])
     assert parsed["answers"]["n2"]["chips"] == {"tools": ["Common Room", "Spreadsheets"]}
     assert parsed["answers"]["n3"]["chips"] == {"loss": ["Very disappointed"]} and parsed["answers"]["n6"]["chips"] == {"switched": ["Yes, replaced one"]}
-    assert parsed["answers"]["n7"]["chips"] == {"triggers": ["Missing integration", "Pricing or packaging change"]}
+    assert parsed["answers"]["n13"]["chips"] == {"fit": ["Not very well"]} and parsed["answers"]["n14"]["chips"] == {"gap": ["Missing integrations", "Too much manual work"]}
     assert parsed["answers"]["n10"]["referrals"] == [{"name": "Ann Lee", "contact": ""}]
     assert parsed["profile"] == {"function": "Marketing", "size": "51 to 200", "sells": "A developer tool or API"}
     assert parsed["quote_ok"] is True and row["consent"] == "yes"
@@ -161,10 +161,10 @@ def test_made_up_values_are_dropped_and_long_text_is_capped(client):
 
 def test_what_they_typed_for_other_is_saved_shown_and_counted(client):
     send(client, {**BASE, "p_function": "Other", "p_function_other": "Partnerships", "n2_tools": ["Common Room", "Other"], "n2_tools_other": "Our own scripts",
-                  "n7_triggers": ["Other"], "n7_triggers_other": ""})
+                  "n14_gap": ["Other"], "n14_gap_other": ""})
     a = rf.loads(stored()[0]["answers"])
     assert a["profile"]["function"] == "Other: Partnerships" and a["answers"]["n2"]["chips"]["tools"] == ["Common Room", "Other: Our own scripts"]
-    assert a["answers"]["n7"]["chips"]["triggers"] == ["Other"]                                    # ticked Other but typed nothing: still counted
+    assert a["answers"]["n14"]["chips"]["gap"] == ["Other"]                                    # ticked Other but typed nothing: still counted
     client.get("/responses?key=k")
     html = client.get("/responses").get_data(as_text=True)
     assert "Other: Our own scripts" in html and "Other: Partnerships" in html
@@ -175,10 +175,10 @@ def test_what_they_typed_for_other_is_saved_shown_and_counted(client):
 
 def test_text_for_other_is_dropped_when_other_is_not_chosen_and_capped(client):
     send(client, {**BASE, "n2_tools": ["Clay"], "n2_tools_other": "ignored", "p_function": "Marketing", "p_function_other": "ignored",
-                  "n7_triggers": ["Other"], "n7_triggers_other": "x" * 500})
+                  "n14_gap": ["Other"], "n14_gap_other": "x" * 500})
     a = rf.loads(stored()[0]["answers"])
     assert a["answers"]["n2"]["chips"]["tools"] == ["Clay"] and a["profile"]["function"] == "Marketing"
-    assert a["answers"]["n7"]["chips"]["triggers"] == ["Other: " + "x" * 100]
+    assert a["answers"]["n14"]["chips"]["gap"] == ["Other: " + "x" * 100]
 
 
 def test_errors_come_back_as_json_the_page_can_show(client):
@@ -192,13 +192,13 @@ def test_errors_come_back_as_json_the_page_can_show(client):
 # ---------------------------------------------------------------- export, tally, and older data
 def test_csv_has_one_column_per_tap_group_and_neutralises_formulas(client):
     send(client, {**BASE, "company": "=HYPERLINK(1)", "n3_loss": "Very disappointed", "n2_tools": ["Pocus", "Clay"], "n4": "faster sync",
-                  "p_sells": "Data or infrastructure", "n7_triggers": ["Support quality"]})
+                  "p_sells": "Data or infrastructure", "n14_gap": ["Poor support"]})
     client.get("/responses?key=k")
     text = client.get("/responses.csv").get_data(as_text=True)
     rows = list(csv.DictReader(io.StringIO(text.lstrip("﻿"))))
     r = rows[0]
     assert list(r.keys()) == rf.csv_columns()
-    assert r["n3_loss"] == "Very disappointed" and r["n2_tools"] == "Pocus; Clay" and r["n4_text"] == "faster sync" and r["n7_triggers"] == "Support quality"
+    assert r["n3_loss"] == "Very disappointed" and r["n2_tools"] == "Pocus; Clay" and r["n4_text"] == "faster sync" and r["n14_gap"] == "Poor support"
     assert r["p_sells"] == "Data or infrastructure" and "'=HYPERLINK(1)" in text
 
 
@@ -217,13 +217,15 @@ def test_responses_page_tallies_the_tap_answers(client):
 def test_answers_saved_by_earlier_versions_of_the_form_still_display(client):
     send(client, {**BASE, "p_function": "Sales", "n4": "x"})
     old = {"answers": {"q1": {"text": "old story", "chips": {"who": ["Marketing"]}},
-                       "n11": {"text": "we would need a pilot", "chips": {"proof": ["A free pilot on our own data"]}}}, "profile": {"function": "Sales", "call": rf.CALL_YES}}
+                       "n11": {"text": "we would need a pilot", "chips": {"proof": ["A free pilot on our own data"]}},
+                       "n7": {"chips": {"triggers": ["Contract renewal"]}}}, "profile": {"function": "Sales", "call": rf.CALL_YES}}
     with db.connect() as con:
         con.execute("UPDATE research_responses SET answers = ?", [rf.dumps(old)])
     client.get("/responses?key=k")
     html = client.get("/responses").get_data(as_text=True)
     assert "How does your team use Common Room day to day" in html and "old story" in html
     assert "If you did look at another tool, what would you need to see" in html and "we would need a pilot" in html and "A free pilot on our own data" in html
+    assert "What would make you look at an alternative in the next year?" in html and "Contract renewal" in html          # the triggers question that was replaced
 
 
 def test_an_existing_table_is_upgraded_without_losing_rows(tmp_path, monkeypatch):
@@ -277,3 +279,14 @@ def test_the_header_bar_does_not_overflow_the_screen_on_a_phone(client):
     # a negative side margin on the full-width header made every question screen scroll sideways by 18px
     assert not re.search(r"\.bar\{[^}]*margin:0 -18px", css)
     assert re.search(r"\.bar\{[^}]*margin:0 0 22px", css)
+
+
+def test_the_working_screen_asks_how_well_it_works_the_biggest_gap_and_what_they_would_change(client):
+    html = page(client)
+    sec = html.split('data-id="working"', 1)[1].split("</section>", 1)[0]
+    order = [n for n in re.findall(r'name="([a-z0-9_]+)"', sec) if not n.endswith("_other")]
+    firsts = list(dict.fromkeys(order))
+    assert firsts == ["n13_fit", "n3_loss", "n14_gap", "n6_switched", "n4"], firsts              # fit, loss test, gap, behaviour, one line
+    assert "How well does your current setup show you which developers or companies are ready to buy?" in sec
+    assert "If you could change one thing about how you find and act on developer interest" in sec
+    assert "n7_triggers" not in html                                                              # the overlapping triggers list is gone; that is asked in a call
