@@ -303,3 +303,12 @@ def test_the_timing_question_is_a_single_choice_and_counted(client):
     assert sorted(g for g in got if g) == [["In the next 3 months"], ["In the next year"]]
     t = {x["label"]: dict(x["counts"]) for x in rf.tally([rf.loads(r["answers"]) for r in rows], [r["cr_status"] for r in rows])}
     assert t["When would you think about changing your current tool?"]["In the next 3 months"] == 1
+
+
+def test_questions_are_numbered_ticked_when_answered_and_the_next_one_is_highlighted(client):
+    html = page(client)
+    css = html.split("</style>", 1)[0]
+    assert "counter-increment:q" in css and ".grp.answered:before" in css and ".grp.next:before" in css       # numbered badge, green tick, highlighted next question
+    assert re.search(r"\.step \.qcard \.nav\{[^}]*position:sticky", css)                                  # the Next button stays in view
+    assert "markGroups" in html and "scrollNext" in html                                                  # tapping an answer moves on to the next question
+    assert "overflow:visible" in css                                                                      # a clipped card would break the pinned button

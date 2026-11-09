@@ -126,6 +126,25 @@ input[type=text],input[type=email]{border-width:1px;background:var(--card)}input
 .hero .nav .btn{min-width:200px}.hero .nav{margin-bottom:16px}
 .priv summary{color:var(--mut)}
 .done .tick{background:var(--accbg);color:var(--acc)}
+/* ---------- clear questions: numbered, a tick when answered, the next one highlighted, a pinned Next button */
+.qcard{overflow:visible}
+.step .qcard{counter-reset:q}
+.grp{counter-increment:q;position:relative;padding:20px 0 20px 46px;border-top:1px solid var(--line);margin:0}
+.grp:first-of-type{border-top:0}
+.grp:before{content:counter(q);position:absolute;left:0;top:19px;width:30px;height:30px;border-radius:50%;background:var(--soft);color:var(--mut);font-weight:700;font-size:14px;display:grid;place-items:center;transition:all .2s}
+.grp.answered:before{content:"\2713";background:#16a34a;color:#fff}
+.grp.next:before{background:var(--acc);color:#fff;box-shadow:0 0 0 4px var(--accbg)}
+.grp .glabel,.grp>label.f{font-size:16px;font-weight:600;color:var(--fg);margin:3px 0 12px;display:block}
+.grp .chips{gap:10px}
+.chip span{background:var(--soft);border:1px solid #d6d3d1;padding:9px 16px;font-size:15px;color:var(--fg)}
+.chip:hover span{background:var(--card);border-color:var(--acc)}
+.chip input:checked+span{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.chip input:checked+span:before{content:"\2713\00a0"}
+@media(prefers-color-scheme:dark){.chip span{border-color:#44403c}}
+.grp .othr,.grp>input[type=text]{margin-top:2px}
+.step .qcard .nav{position:sticky;bottom:0;margin:6px -4px 0;padding:14px 4px 4px;background:linear-gradient(to top,var(--card) 72%,transparent)}
+.step .qcard .nav .btn.go{min-width:130px}
+@media(max-width:560px){.grp{padding-left:40px}.grp:before{width:27px;height:27px;font-size:13px}}
 .credit{text-align:center;color:var(--mut);font-size:13px;margin-top:22px}
 @media(max-width:640px){.barrow{gap:10px}.acts li .alabel{display:none}.acts li[data-state=current] .alabel{display:inline;max-width:112px;overflow:hidden;text-overflow:ellipsis}
  .acts li+li:before{flex:none;width:8px;margin:0 3px}.ring{width:18px;height:18px}.acts li{gap:6px}}
@@ -207,12 +226,19 @@ input[type=text],input[type=email]{border-width:1px;background:var(--card)}input
    [].forEach.call(grp.querySelectorAll('.chip input'),function(i){if(i.value==='Other'&&i.checked)on=true});box.classList.toggle('show',on);
    if(!on){var f=box.querySelector('input');if(f&&f.value)f.value=''}})}
  function otherFocus(inp){var box=inp.closest('.grp').querySelector('.othr'),f=box&&box.querySelector('input');if(f)setTimeout(function(){try{f.focus({preventScroll:true})}catch(x){}},60)}
+ // ---------- numbered questions: tick when answered, highlight the next one, scroll to it
+ function markGroups(){var act=form.querySelector('.step.active');if(!act)return;var first=true;
+  [].forEach.call(act.querySelectorAll('.grp'),function(g){var done=false;
+   [].forEach.call(g.querySelectorAll('input'),function(i){if((i.type==='checkbox'||i.type==='radio')?i.checked:(i.closest('.othr')?false:!!i.value.trim()))done=true});
+   g.classList.toggle('answered',done);g.classList.toggle('next',!done&&first);if(!done)first=false})}
+ function scrollNext(from){var g=from.closest('.grp'),n=g&&g.nextElementSibling;while(n&&!n.classList.contains('grp'))n=n.nextElementSibling;
+  if(n)setTimeout(function(){try{n.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'})}catch(x){}},220)}
  // ---------- draft saved on this device
  function save(){try{var d={step:cur,at:Date.now(),f:{}};[].forEach.call(form.elements,function(e){if(!e.name||e.name==='website'||e.type==='submit'||e.type==='button')return;
    if(e.type==='checkbox'||e.type==='radio'){if(e.checked)(d.f[e.name]=d.f[e.name]||[]).push(e.value)}else if(e.value)d.f[e.name]=[e.value]});localStorage.setItem(KEY,JSON.stringify(d))}catch(x){}}
  var st=null;function later(){clearTimeout(st);st=setTimeout(save,300)}
  function load(){try{var d=JSON.parse(localStorage.getItem(KEY)||'null');return d&&d.f&&Object.keys(d.f).length?d:null}catch(x){return null}}
- function restore(d){[].forEach.call(form.elements,function(e){if(!e.name||!d.f[e.name])return;if(e.type==='checkbox'||e.type==='radio')e.checked=d.f[e.name].indexOf(e.value)>-1;else e.value=d.f[e.name][0]});syncOther()}
+ function restore(d){[].forEach.call(form.elements,function(e){if(!e.name||!d.f[e.name])return;if(e.type==='checkbox'||e.type==='radio')e.checked=d.f[e.name].indexOf(e.value)>-1;else e.value=d.f[e.name][0]});syncOther();markGroups()}
  // ---------- progress bar
  function updateBar(){var isIntro=steps[cur].dataset.id==='intro';bar.hidden=isIntro;
   fill.style.width=isIntro?'0':Math.round(cur/Math.max(1,steps.length-1)*100)+'%';back.disabled=(cur<=1);
@@ -223,7 +249,7 @@ input[type=text],input[type=email]{border-width:1px;background:var(--card)}input
  acts.forEach(function(li){li.addEventListener('click',function(){if(li.dataset.state==='done')go(+li.dataset.first,true)})});
  function go(i,backDir,noHist){cur=Math.max(0,Math.min(steps.length-1,i));
   steps.forEach(function(s,n){s.classList.remove('active','in-fwd','in-back');if(n===cur)s.classList.add('active','in-'+(backDir?'back':'fwd'))});
-  updateBar();if(!noHist)try{history.pushState({i:cur},'','#'+steps[cur].dataset.id)}catch(x){}
+  updateBar();markGroups();if(!noHist)try{history.pushState({i:cur},'','#'+steps[cur].dataset.id)}catch(x){}
   window.scrollTo({top:0,behavior:reduce?'auto':'smooth'});save()}
  function next(){go(cur+1,false)}function prev(){if(cur>0)go(cur-1,true)}
  function bad(el,on){el.classList.toggle('invalid',on)}
@@ -235,11 +261,11 @@ input[type=text],input[type=email]{border-width:1px;background:var(--card)}input
   if(id==='intro'&&e.key==='Enter'){e.preventDefault();next();return}
   if((e.key==='Enter'&&(e.ctrlKey||e.metaKey))&&id!=='finish'){e.preventDefault();next();return}
   if(e.key==='Enter'&&typing&&id!=='finish'){e.preventDefault();next()}});
- form.addEventListener('input',function(e){later()});
+ form.addEventListener('input',function(e){later();markGroups()});
  form.addEventListener('change',function(e){var x=e.target;
   if(x.type==='checkbox'&&x.checked&&x.closest('.chips')){var none=NONE.test(x.value);[].forEach.call(x.closest('.chips').querySelectorAll('input'),function(o){if(o!==x&&(none||NONE.test(o.value)))o.checked=false})}
   syncOther();if(x.type==='checkbox'&&x.value==='Other'&&x.checked&&x.closest('.chips'))otherFocus(x);
-  if(x.type==='radio'&&x.value==='Other')otherFocus(x);later()});
+  if(x.type==='radio'&&x.value==='Other')otherFocus(x);markGroups();if(x.type==='radio'&&x.value!=='Other')scrollNext(x);later()});
  // ---------- send
  function oops(msg){var b=document.getElementById('sendErr');b.textContent=msg;b.style.display='block';b.scrollIntoView({block:'center'})}
  form.addEventListener('submit',function(e){
