@@ -152,11 +152,10 @@ def invite(lead, form_url, sender, note=""):
     return subject, body, linkedin
 
 
-def invite_short(lead, sender):
-    """(subject, body) of the very short first email. Call first, the survey as the fallback, and no link: a bare first email lands in
-    the inbox more often, and the survey link goes in the reply once the person answers. The fuller details (that the case company is
-    Reo.Dev, that the sender is a student and not an employee, who sees the results) also come in that second message, and are stated on
-    the survey page. Ends with a one-line opt-out."""
+def invite_short(lead, form_url, sender):
+    """(subject, body) of the very short first email: the call first, and the two-minute survey link as the fallback. The fuller details
+    (that the case company is Reo.Dev, that the sender is a student and not an employee, who sees the results) are on the survey page and
+    go in the second message once the person replies."""
     name = lead.get("contact_name") or ""
     first = (name.split() or ["there"])[0]
     company = lead.get("company") or "your company"
@@ -166,9 +165,8 @@ def invite_short(lead, sender):
     body = (f"Hi {first},\n\n"
             "I am a Mesa School of Business student working on a class project about how developer teams use developer activity. "
             f"Would you be open to a quick 20-minute chat about {about}? "
-            "If a call is hard, I can send a two-minute survey instead.\n\n"
-            f"Thank you,\n{sender}\n\n"
-            "If you would rather not hear from me, just say so and I will not write again.")
+            f"If a call is hard, a two-minute survey works too: {form_url}\n\n"
+            f"Thank you,\n{sender}")
     return subject, body
 
 
