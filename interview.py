@@ -152,6 +152,26 @@ def invite(lead, form_url, sender, note=""):
     return subject, body, linkedin
 
 
+def invite_short(lead, sender):
+    """(subject, body) of the very short first email. Call first, the survey as the fallback, and no link: a bare first email lands in
+    the inbox more often, and the survey link goes in the reply once the person answers. The fuller details (that the case company is
+    Reo.Dev, that the sender is a student and not an employee, who sees the results) also come in that second message, and are stated on
+    the survey page. Ends with a one-line opt-out."""
+    name = lead.get("contact_name") or ""
+    first = (name.split() or ["there"])[0]
+    company = lead.get("company") or "your company"
+    role = (lead.get("contact_title") or "").strip()
+    about = f"your work as {role} at {company}" if role and len(role) <= 45 else f"your work at {company}"
+    subject = f"Student research: 20 minutes on developer signals at {company}"
+    body = (f"Hi {first},\n\n"
+            "I am a Mesa School of Business student working on a class project about how developer teams use developer activity. "
+            f"Would you be open to a quick 20-minute chat about {about}? "
+            "If a call is hard, I can send a two-minute survey instead.\n\n"
+            f"Thank you,\n{sender}\n\n"
+            "If you would rather not hear from me, just say so and I will not write again.")
+    return subject, body
+
+
 def to_markdown(guide):
     lines = [f"# Interview guide: {guide['name']}", f"{guide['title']} at {guide['company']}  (persona: {guide['persona']})", ""]
     if guide["context"]:

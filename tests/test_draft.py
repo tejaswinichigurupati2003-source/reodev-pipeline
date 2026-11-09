@@ -63,3 +63,20 @@ def test_the_form_link_can_be_pointed_at_a_neutral_address(tmp_path, monkeypatch
     _prepare(tmp_path, monkeypatch, [])
     monkeypatch.setenv("RESEARCH_FORM_URL", "https://students.example.org/talk")
     assert "https://students.example.org/talk" in s5_draft.run("acme.dev")["drafts"]["dana@acme.dev"]["body"]
+
+
+def test_the_short_first_email_is_short_has_no_link_and_an_opt_out():
+    subject, body = interview.invite_short(LEAD, "Tej")
+    assert subject.startswith("Student research") and "Acme Dev" in subject
+    assert body.startswith("Hi Dana,") and "Mesa School of Business student" in body and "20-minute chat" in body
+    assert "as Head of Developer Relations at Acme Dev" in body and "I can send a two-minute survey instead" in body
+    assert "http" not in body.lower() and "www." not in body.lower()                          # no link: the survey link goes in the reply
+    assert "I will not write again" in body and "Thank you,\nTej" in body
+    assert len(body.split()) < 80
+    low = body.lower()
+    for banned in ("zoom", "acqui", "discount", "nvidia", "langchain", "n8n", "revenue intelligence"):
+        assert banned not in low, banned
+    _, long_title = interview.invite_short({**LEAD, "contact_title": "Dev Success Programs - Staff Community Success Manager and Something Long"}, "Tej")
+    assert "your work at Acme Dev?" in long_title                                             # a very long title is left out rather than quoted
+    _, no_name = interview.invite_short({"company": "Acme Dev"}, "Tej")
+    assert no_name.startswith("Hi there,") and "{" not in no_name
