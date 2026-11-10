@@ -130,7 +130,7 @@ def build_guide(lead, usage=None):
 
 
 def invite(lead, form_url, sender, note=""):
-    """(subject, email_body, linkedin_message). Written by students about a class project: never as Reo.Dev, never a pitch.
+    """(subject, email_body, linkedin_message). Written by students about a project: never as Reo.Dev, never a pitch.
     It is upfront that Reo.Dev is the project's case company, and that the sender is a student and not a Reo.Dev employee."""
     name = lead.get("contact_name") or ""
     first = (name.split() or ["there"])[0]
@@ -139,14 +139,14 @@ def invite(lead, form_url, sender, note=""):
     about = f"your experience as {role} at {company}" if role else f"your experience at {company}"
     subject = f"Student research: 20 minutes on developer signals at {company}"
     body = (f"Hi {first},\n\n"
-            "I am a student at Mesa School of Business working on a class strategy project about how developer-focused companies "
+            "I am a student at Mesa School of Business working on a strategy project about how developer-focused companies "
             "find and act on developer activity (GitHub, docs, community, sign-ups). " + note +
             "The project's case company is Reo.Dev, but I am a student, not a Reo.Dev employee, and this is research, not a sales call.\n\n"
             f"Would you be open to a 20-minute chat about {about}? Just reply with a time that suits you and I will fit around it.\n\n"
             f"If a call is hard, a two-minute survey works too, and you can skip anything: {form_url}\n\n"
             "Results go to our instructors and the case company in combined form only, never by name.\n\n"
             f"Thank you,\n{sender}\nMesa School of Business")
-    linkedin = (f"Hi {first}, I am a Mesa School of Business student working on a class project about how developer-focused companies use "
+    linkedin = (f"Hi {first}, I am a Mesa School of Business student working on a project about how developer-focused companies use "
                 f"developer activity data (the case company is Reo.Dev, but I am a student, not an employee, and this is not a sales call). "
                 f"Could we have a 20-minute chat about your work at {company}? If a call is hard, a two-minute survey works too: {form_url}")
     return subject, body, linkedin
@@ -163,7 +163,7 @@ def invite_short(lead, form_url, sender):
     about = f"your work as {role} at {company}" if role and len(role) <= 45 else f"your work at {company}"
     subject = f"Student research: 20 minutes on developer signals at {company}"
     body = (f"Hi {first},\n\n"
-            "I am a Mesa School of Business student working on a class project about how developer teams use developer activity. "
+            "I am a Mesa School of Business student working on a project about how developer teams use developer activity. "
             f"Would you be open to a quick 20-minute chat about {about}? "
             f"If a call is hard, a two-minute survey works too: {form_url}\n\n"
             f"Thank you,\n{sender}")

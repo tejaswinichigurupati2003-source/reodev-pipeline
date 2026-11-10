@@ -2,7 +2,7 @@
 
 Output: data/<domain>/step5_drafts.json  {"drafts": {email: {subject, body, hook_quote, hook_source_url, flags, needs_review}}}
 
-Who the message is from: STUDENTS doing a class project. It is never written as Reo.Dev, never signed "Reo.Dev", never a pitch.
+Who the message is from: STUDENTS doing a project. It is never written as Reo.Dev, never signed "Reo.Dev", never a pitch.
 It says plainly that Reo.Dev is the project's case company and that the sender is a student, not a Reo.Dev employee.
 The text comes from interview.invite (fixed wording, no model, nothing invented). The only personal touch is one sentence, and only
 when the company's own site really shows a developer community.

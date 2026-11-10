@@ -1,4 +1,4 @@
-"""Invitation drafts: written by students about a class project, never as Reo.Dev, never a pitch, never invented."""
+"""Invitation drafts: written by students about a project, never as Reo.Dev, never a pitch, never invented."""
 import pytest
 
 import interview
@@ -80,3 +80,10 @@ def test_the_short_first_email_is_short_and_has_the_survey_link():
     assert "your work at Acme Dev?" in long_title                                             # a very long title is left out rather than quoted
     _, no_name = interview.invite_short({"company": "Acme Dev"}, url, "Tej")
     assert no_name.startswith("Hi there,") and "{" not in no_name
+
+
+def test_no_message_calls_it_a_class_project():
+    for text in (*interview.invite(LEAD, "u", "Tej"), *interview.invite_short(LEAD, "u", "Tej")):
+        assert "class project" not in text.lower() and "class strategy" not in text.lower(), text
+    _, body = interview.invite_short(LEAD, "u", "Tej")
+    assert "working on a project about how developer teams use developer activity" in body
