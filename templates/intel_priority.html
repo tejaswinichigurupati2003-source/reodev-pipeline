@@ -1,0 +1,16 @@
+{% extends "shell.html" %}
+{% from "_intel.html" import prio, src %}
+{% block title %}Research prioritisation{% endblock %}
+{% block crumb %}Research prioritisation{% endblock %}
+{% block content %}
+<div class="head"><div><h1>Research prioritisation</h1>
+ <div class="sub">Every rating shows its evidence. A criterion with no evidence says Unknown and counts neither for nor against the account.</div></div></div>
+<div class="panel"><p class="mut">How a category is decided: <b>Not assessable</b> means not a verified customer. <b>Needs more research</b> means fewer than four of the six criteria have evidence, or customer health has not been researched. <b>Priority 1</b> needs a good product fit plus at least two switching or product-gap signals; <b>Priority 2</b> needs a good fit plus one; <b>Priority 3</b> is a verified customer with little reason to switch.</p></div>
+{% for cat in order %}{% if groups.get(cat) %}
+<div class="panel" style="overflow:auto"><h2>{{ prio(cat) }} <span class="mut">{{ groups[cat]|length }}</span></h2>
+ <table><tr><th>Company</th><th>Why</th>{% if cat.startswith('Priority') %}<th>Evidence by criterion</th>{% endif %}</tr>
+ {% for a in groups[cat][:60] %}<tr><td><a href="{{ url_for('intel.company', key=a.key) }}">{{ a.name }}</a></td><td class="mut">{{ a.priority.why }}</td>
+  {% if cat.startswith('Priority') %}<td>{% for l in a.priority.lines[1:] %}<div><b>{{ l.name }}</b>: {{ l.level }}. <span class="mut">{{ l.why[:100] }}</span></div>{% endfor %}</td>{% endif %}</tr>{% endfor %}</table>
+ {% if groups[cat]|length > 60 %}<p class="mut">Showing 60 of {{ groups[cat]|length }}. The full list is in the CSV.</p>{% endif %}</div>
+{% endif %}{% endfor %}
+{% endblock %}

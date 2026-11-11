@@ -159,7 +159,7 @@ def test_every_page_shares_the_same_shell(monkeypatch):
         assert r.status_code == 200, url
         assert "class=\"side\"" in html and "Outreach board" in html and "href=\"/interview\"" in html, url
         assert "Tier A" in html and "Added by you" in html, url
-    home = c.get("/", follow_redirects=True)
+    home = c.get("/board", follow_redirects=True)
     assert home.status_code == 200 and "drag a card" in home.get_data(as_text=True)
 
 

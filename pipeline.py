@@ -11,6 +11,7 @@ One failing account never stops the others. Nothing is ever sent: this pipeline 
 """
 import argparse
 import logging
+from datetime import date
 import re
 import sys
 
@@ -19,6 +20,7 @@ import discover
 import pipeline_io as io
 import users
 import export
+import intel
 from steps import s1_scrape, s2_extract, s3_score, s4_contacts, s5_draft
 
 log = logging.getLogger("pipeline")
@@ -85,6 +87,8 @@ def run_all(accounts, max_hunter=40, contacts=True, fresh=False, tiers=("A", "B"
     path, summary = export.write_leads(accounts)
     if db.configured():  # DATABASE_URL set: publish to Neon so the dashboard shows it
         summary += f"; synced {db.sync(export.build_rows(accounts))} rows to Neon"
+        with db.connect() as conn:  # the same run feeds the secondary-research tables: dates, evidence and refreshed profiles
+            summary += f"; research tables: {intel.sync_accounts(conn, accounts, date.today().isoformat())}"
     return path, summary
 
 

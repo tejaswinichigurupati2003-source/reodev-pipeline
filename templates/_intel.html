@@ -1,0 +1,5 @@
+{% macro status(a) %}<span class="badge st-{{ a.status[0]|lower }}" title="{{ a.status_reason }}">{{ a.status }}</span>{% endmacro %}
+{% macro kind(k) %}<span class="badge k-{{ k }}" title="{{ {'fact':'Stated by a public source','ai_interpretation':'A conclusion drawn from sources, check it','hypothesis':'To be tested in interviews, not confirmed','unknown':'We do not know this yet'}[k] }}">{{ {'fact':'Verified fact','ai_interpretation':'AI interpretation','hypothesis':'Research hypothesis','unknown':'Missing'}[k] }}</span>{% endmacro %}
+{% macro src(url) %}{% if url|safe_url %}<a href="{{ url|safe_url }}" target="_blank" rel="noopener noreferrer">source</a>{% else %}<span class="mut">no source</span>{% endif %}{% endmacro %}
+{% macro prio(c) %}<span class="badge pr-{{ c.split()[-1] if c.startswith('Priority') else ('n' if c.startswith('Needs') else 'x') }}">{{ c }}</span>{% endmacro %}
+{% macro bar(n, of) %}<span class="meter"><i style="width:{{ (100 * n / of)|round|int if of else 0 }}%"></i></span>{% endmacro %}

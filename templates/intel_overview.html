@@ -1,0 +1,33 @@
+{% extends "shell.html" %}
+{% from "_intel.html" import status, prio, bar %}
+{% block title %}Research overview{% endblock %}
+{% block crumb %}Research overview{% endblock %}
+{% block css %}.stages{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:0 0 14px}.stage{background:var(--card);border-radius:16px;padding:14px 16px}.stage b{font-size:28px;display:block}.stage span{color:var(--mut);font-size:13px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px;align-items:start}{% endblock %}
+{% block content %}
+<div class="head"><div><h1>Common Room customer research</h1>
+ <div class="sub">Among verified Common Room customers, which have the strongest reason to consider Reo.dev, and why?</div></div>
+ <div class="noprint"><a class="pill" href="{{ url_for('intel.export_csv') }}">Download CSV</a></div></div>
+
+<div class="stages">{% for label, n in stages %}<div class="stage"><b>{{ n }}</b><span>{{ label }}</span></div>{% endfor %}</div>
+
+<div class="two">
+ <div class="panel"><h2>Where the research stands</h2>
+  <p class="mut">The order is fixed: import, verify, enrich, compare products, customer health, switching signals, prioritise, then primary research. An account cannot skip ahead.</p>
+  <table>{% for label, n in stages %}<tr><td>{{ label }}</td><td style="width:42%">{{ bar(n, total) }}</td><td style="text-align:right">{{ n }} / {{ total }}</td></tr>{% endfor %}</table>
+  <p class="mut" style="margin-top:12px">{{ assessed }} verified {{ 'customer has' if assessed == 1 else 'customers have' }} enough evidence to be ranked. The rest say <b>Needs more research</b> instead of getting a made-up score.</p>
+  {% if last_scraped %}<p class="mut">Last scraped: {{ last_scraped }}</p>{% endif %}
+ </div>
+ <div class="panel"><h2>Review queue</h2>
+  <p><b>{{ queue }}</b> {{ 'company is' if queue == 1 else 'companies are' }} not verified yet and are kept out of the confirmed database{% if people %}; {{ people }} of them look like people's names (quoted users on Common Room's customer page), not companies{% endif %}.{% if conflicting %} <b>{{ conflicting }}</b> have conflicting evidence.{% endif %}</p>
+  <a class="btn" href="{{ url_for('intel.companies', view='queue') }}">Open the review queue</a>
+ </div>
+</div>
+
+<div class="panel"><h2>Priority accounts</h2>
+ {% if top %}<table><tr><th>Company</th><th>Priority</th><th>Why</th></tr>
+ {% for a in top %}<tr><td><a href="{{ url_for('intel.company', key=a.key) }}">{{ a.name }}</a></td><td>{{ prio(a.category) }}</td><td class="mut">{{ a.priority.why }}</td></tr>{% endfor %}</table>
+ {% else %}<p class="mut">No account has enough evidence to be prioritised yet. Open a verified company, fill in its profile, add what you find about customer health, and mark that research complete.</p>{% endif %}
+ <a class="btn" href="{{ url_for('intel.priority') }}">See every account</a>
+</div>
+{% endblock %}

@@ -12,6 +12,7 @@ resolved to a website from the page itself, `domain` stays empty and the row is 
 import argparse
 import csv
 import re
+from datetime import date
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -21,7 +22,9 @@ import pipeline_io as io
 from scrapers import own_scraper
 
 START_PAGES = ["https://www.commonroom.io/customers/", "https://www.commonroom.io/case-studies/"]
-FIELDS = ["name", "domain", "status", "how_identified", "source_url", "evidence"]
+SITEMAP = "https://www.commonroom.io/sitemap/sitemap-index.xml"
+LOGO_PAGES = ["https://www.commonroom.io/", "https://www.commonroom.io/pricing/"]
+FIELDS = ["name", "domain", "status", "how_identified", "source_url", "evidence", "first_seen", "last_scraped"]
 # Hosts that are never "the customer's own website".
 IGNORE_HOSTS = ("commonroom.io", "linkedin.com", "twitter.com", "x.com", "facebook.com", "youtube.com", "instagram.com",
                 "github.com", "g2.com", "google.com", "apple.com", "calendly.com", "hubspot.com", "zoom.us", "zoom.com",
@@ -87,9 +90,88 @@ def domain_from_case_study(html, name):
     return None  # a random outbound link is NOT good enough: leave blank for a human
 
 
-def discover(fetch=None):
-    """Scrape Common Room's public customer pages. `fetch(url)` -> own_scraper.fetch_doc-like dict (tests replace it)."""
+def sitemap_urls(fetch_text=None, url=SITEMAP, depth=0):
+    """Every page address listed in a sitemap (following sitemap indexes two levels deep). Same polite fetching as the pages."""
+    fetch_text = fetch_text or own_scraper.fetch_text
+    out = []
+    for loc in re.findall(r"<loc>\s*([^<\s]+)\s*</loc>", fetch_text(url)):
+        if loc.endswith(".xml") and depth < 2:
+            out += sitemap_urls(fetch_text, loc, depth + 1)
+        else:
+            out.append(loc)
+    return out
+
+
+def case_study_urls(urls):
+    return [u for u in urls if re.search(r"commonroom\.io/(customers|case-studies?)/[^/]+/?$", u)]
+
+
+def name_from_slug(url):
+    """A first guess at the company from a case-study address: 'how-dbt-labs-uses-common-room-...' -> 'Dbt Labs', 'zapier-unified-...' -> 'Zapier'.
+    It is only a guess: the row is flagged for a person to confirm when no website can be read from the page."""
+    slug = url.rstrip("/").rsplit("/", 1)[-1]
+    m = re.match(r"how-(.+?)-(?:uses|used|scales|grew|grows|built|turned)-", slug)
+    words = (m.group(1) if m else slug.split("-")[0]).split("-")
+    return " ".join(w.capitalize() for w in words)
+
+
+def stem(name):
+    """The company name without punctuation, '.io'/'.ai'-style endings and 'Labs'/'Inc', for spotting the same company twice."""
+    n = re.sub(r"\.(io|ai|com|dev|co)\b", "", (name or "").split("/")[0].lower())
+    return re.sub(r"\b(labs|inc|hq|technologies)\b", "", re.sub(r"[^a-z0-9 ]", "", n)).replace(" ", "")
+
+
+def discover(fetch=None, fetch_text=None, deep=False):
+    """Scrape Common Room's public customer pages. `fetch(url)` -> own_scraper.fetch_doc-like dict (tests replace it).
+    deep=True also reads the sitemap: every case study it lists, and the logo walls on the home and pricing pages."""
     fetch = fetch or own_scraper.fetch_doc
+    rows, seen = _discover_start_pages(fetch)
+    if deep:
+        rows += _discover_deep(fetch, fetch_text, seen, rows)
+    today = date.today().isoformat()
+    for r in rows:
+        r.setdefault("last_scraped", today)
+    return rows
+
+
+def _discover_deep(fetch, fetch_text, seen, rows):
+    new = []
+    try:
+        urls = sitemap_urls(fetch_text)
+    except Exception as exc:
+        print(f"  could not read the sitemap: {exc}")
+        return new
+    known_urls = {r["source_url"] for r in rows}
+    for u in case_study_urls(urls):
+        name = name_from_slug(u)
+        if u in known_urls or stem(name) in seen:
+            continue
+        try:
+            html = fetch(u)["raw_html"]
+        except Exception:
+            continue
+        seen.add(stem(name))
+        domain = domain_from_case_study(html, name) or ""
+        new.append({"name": name, "domain": domain, "status": "verified_public" if domain else "needs_domain",
+                    "how_identified": "Case study on Common Room's public site (name read from the page address: confirm it)",
+                    "source_url": u, "evidence": f"case study page {u}"})
+    for u in LOGO_PAGES:  # product pages are not read: their logos are integrations and partners, not customers
+        try:
+            html = fetch(u)["raw_html"]
+        except Exception:
+            continue
+        for img in BeautifulSoup(html, "lxml").find_all("img", alt=True):
+            alt = img["alt"].strip()
+            name = clean_name(alt) if re.search(r"\blogo\s*$", alt, re.I) else None
+            if name and stem(name) not in seen and "common room" not in name.lower():
+                seen.add(stem(name))
+                new.append({"name": name, "domain": "", "status": "needs_domain",
+                            "how_identified": "Logo on a Common Room page (the vendor's own claim of a customer)",
+                            "source_url": u, "evidence": f"logo on {u} (alt text '{alt}')"})
+    return new
+
+
+def _discover_start_pages(fetch):
     rows, seen = [], set()
     for start in START_PAGES:
         try:
@@ -98,9 +180,9 @@ def discover(fetch=None):
             print(f"  could not read {start}: {exc}")
             continue
         for c in customers_from_page(doc["raw_html"], start):
-            if c["name"].lower() in seen:
+            if stem(c["name"]) in seen:
                 continue
-            seen.add(c["name"].lower())
+            seen.add(stem(c["name"]))
             domain = ""
             if c["case_study_url"]:
                 try:
@@ -110,7 +192,7 @@ def discover(fetch=None):
             rows.append({"name": c["name"], "domain": domain, "status": "verified_public" if domain else "needs_domain",
                          "how_identified": "Named as a customer on Common Room's public site",
                          "source_url": c["case_study_url"] or start, "evidence": c["evidence"]})
-    return rows
+    return rows, seen
 
 
 USER_FIELDS = ["name", "title", "company", "domain", "quote", "source_url", "status"]
@@ -237,14 +319,26 @@ def read_seed(path):
 
 
 def merge(existing, new):
-    """Keep one row per domain (or per name when the domain is unknown). Verified beats unverified."""
+    """Keep one row per domain (or per name when the domain is unknown). Verified beats unverified. A name-only row is dropped when a row
+    with a website already stands for the same company. The date a company was first seen is kept; the last-scraped date moves forward."""
     rank = {"verified_public": 0, "domain_unconfirmed": 1, "unverified": 2, "needs_domain": 3}
     out = {}
     for r in existing + new:
-        key = r["domain"] or "name:" + r["name"].lower()
-        if key not in out or rank.get(r["status"], 3) < rank.get(out[key]["status"], 3):
+        key = r["domain"] or "name:" + stem(r["name"])
+        cur = out.get(key)
+        if cur is None:
             out[key] = r
-    return list(out.values())
+            continue
+        keep = dict(r if rank.get(r["status"], 3) < rank.get(cur["status"], 3) else cur)
+        first = min([x for x in (cur.get("first_seen"), r.get("first_seen")) if x] or [""])
+        last = max([x for x in (cur.get("last_scraped"), r.get("last_scraped")) if x] or [""])
+        if first:
+            keep["first_seen"] = first
+        if last:
+            keep["last_scraped"] = last
+        out[key] = keep
+    stems = {stem(r["name"]) for r in out.values() if r["domain"]}
+    return [r for r in out.values() if r["domain"] or stem(r["name"]) not in stems]
 
 
 def load_accounts():
@@ -270,6 +364,8 @@ def main(argv=None):
     p.add_argument("--seed", help="CSV of accounts you found by hand")
     p.add_argument("--no-scrape", action="store_true", help="only merge --seed, skip commonroom.io")
     p.add_argument("--users", action="store_true", help="extract the named people quoted on Common Room's customers page")
+    p.add_argument("--deep", action="store_true", help="also read the sitemap (every case study) and the logo walls on the home and pricing pages")
+    p.add_argument("--sync-db", action="store_true", help="push the accounts into the secondary-research tables (Neon if DATABASE_URL is set)")
     p.add_argument("--resolve", action="store_true", help="try to find websites for rows with no domain (flagged for review)")
     args = p.parse_args(argv)
     if args.users:
@@ -277,13 +373,22 @@ def main(argv=None):
         print(f"{len(users)} named Common Room users saved to {save_users(users)} "
               f"({sum(1 for u in users if u['status'] == 'matched')} matched to an account with a website)")
         return
-    new = [] if args.no_scrape else discover()
+    new = [] if args.no_scrape else discover(deep=args.deep)
+    today = date.today().isoformat()
+    for r in new:
+        r.setdefault("first_seen", today)
+        r.setdefault("last_scraped", today)
     if args.seed:
         new += read_seed(args.seed)
     rows = merge(load_accounts(), new)
     if args.resolve:
         print(f"resolved {resolve_missing(rows)} domains (status domain_unconfirmed: please review)")
     path = save_accounts(rows)
+    if args.sync_db:
+        import db
+        import intel
+        with db.connect() as conn:
+            print("research tables:", intel.sync_accounts(conn, rows, today))
     by = {}
     for r in rows:
         by[r["status"]] = by.get(r["status"], 0) + 1

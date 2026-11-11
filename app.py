@@ -21,6 +21,7 @@ from werkzeug.exceptions import HTTPException
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 import db
+import intel_views
 import interview
 import research_form
 
@@ -28,6 +29,7 @@ load_dotenv()
 
 app = Flask(__name__)
 app.wsgi_app = ProxyFix(app.wsgi_app, x_proto=1, x_host=1)  # behind Vercel: build correct https links
+app.register_blueprint(intel_views.bp)
 PASSWORD = os.getenv("DASHBOARD_PASSWORD") or ""
 PUBLIC = os.getenv("DASHBOARD_PUBLIC") == "1"
 app.secret_key = os.getenv("SECRET_KEY") or hashlib.sha256(("dash:" + PASSWORD).encode()).hexdigest()
@@ -216,7 +218,7 @@ def logout():
 # ---------------------------------------------------------------- pages
 @app.route("/")
 def home():
-    return redirect(url_for("board"))
+    return redirect(url_for("intel.overview"))
 
 
 def _filters():

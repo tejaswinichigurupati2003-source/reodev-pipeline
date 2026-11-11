@@ -1,0 +1,24 @@
+{% extends "shell.html" %}
+{% block title %}Primary research{% endblock %}
+{% block crumb %}Primary research{% endblock %}
+{% block content %}
+<div class="head"><div><h1>Primary research</h1>
+ <div class="sub">Phase 2. Interviews with Common Room users in marketing operations and growth roles. Nothing is sent from here.</div></div>
+ <div class="noprint"><a class="pill" href="{{ url_for('interview_home') }}">Interview questions</a> <a class="pill" href="{{ url_for('board') }}">Outreach board</a></div></div>
+<div class="panel"><h2>Who to talk to</h2>
+ <p>Marketing Operations Managers, Senior Marketing Operations Managers, Marketing or Growth Managers, Demand Generation Managers, MarTech Managers and marketing operations specialists, mid-level or junior, close to daily use of the tool. We avoid CEOs, founders and very senior executives, CTOs and engineering teams, and developer advocates or community roles unless they also own the tool decision.</p>
+ <p class="mut">Introduce it as a research interview: 15 minutes at their convenience. Outreach is never sent automatically; you copy and send it yourself.</p></div>
+{% if ready %}
+{% for a in ready %}<div class="panel"><h2><a href="{{ url_for('intel.company', key=a.key) }}">{{ a.name }}</a></h2>
+ {% if a.contacts %}<table><tr><th>Name</th><th>Title</th><th>Fit</th><th>Stage</th><th></th></tr>
+ {% for l in a.contacts %}<tr><td>{{ l.contact_name or l.email }}</td><td>{{ l.contact_title or '-' }}</td>
+  <td>{{ {'target':'Target role','possible':'Possible','avoid':'Not a target','other':'Not a target','unknown':'Unknown'}[l.target] }}<div class="mut">{{ l.target_why }}</div></td>
+  <td>{{ l.contact_status }}</td><td><a href="{{ url_for('lead', key=l.key) }}">Open</a> {% if l.linkedin %}<a href="{{ l.linkedin|safe_url }}" target="_blank" rel="noopener noreferrer">LinkedIn</a>{% endif %}</td></tr>{% endfor %}</table>
+ {% else %}<p class="mut">No contacts stored yet. Find marketing operations or growth people at this company and add them from its profile.</p>{% endif %}</div>
+{% endfor %}
+{% else %}
+<div class="panel"><h2>Nothing is open yet</h2>
+ <p>An account opens here only when it is a verified Common Room customer, its profile has enough researched fields, and its customer health research is marked complete. {{ blocked|length }} verified {{ 'customer is' if blocked|length == 1 else 'customers are' }} still being researched.</p>
+ {% for a in blocked[:12] %}<div><a href="{{ url_for('intel.company', key=a.key) }}">{{ a.name }}</a> <span class="mut">{{ a.readiness.missing|length }} {{ 'thing' if a.readiness.missing|length == 1 else 'things' }} left</span></div>{% endfor %}</div>
+{% endif %}
+{% endblock %}

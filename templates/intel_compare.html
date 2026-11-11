@@ -1,0 +1,22 @@
+{% extends "shell.html" %}
+{% from "_intel.html" import kind, src %}
+{% block title %}Competitive intelligence{% endblock %}
+{% block crumb %}Competitive intelligence{% endblock %}
+{% block css %}.panel label{display:block;font-size:12px;color:var(--mut);margin:10px 0 3px}.panel input,.panel select,.panel textarea{width:100%}{% endblock %}
+{% block content %}
+<div class="head"><div><h1>Common Room vs Reo.dev</h1>
+ <div class="sub">Only what a public source can back up. A row without a source link is not accepted as a fact, and nothing is filled in from memory.</div></div></div>
+<div class="panel" style="overflow:auto">
+ {% if rows %}<table><tr><th>Dimension</th><th>Common Room</th><th>Reo.dev</th><th>Kind</th><th>Sources</th><th>Confidence</th></tr>
+ {% for r in rows %}<tr><td><b>{{ r.dimension }}</b></td><td>{{ r.common_room }}</td><td>{{ r.reodev }}</td><td>{{ kind(r.kind) }}</td>
+  <td>{{ src(r.cr_source) }} (Common Room) {{ src(r.reo_source) }} (Reo.dev)</td><td>{{ r.confidence }}</td></tr>{% endfor %}</table>
+ {% else %}<p class="mut">Nothing researched yet. The dimensions to cover are: {{ dimensions|join(', ') }}. Add each one below with its source. Where nothing public exists, enter Unknown.</p>{% endif %}</div>
+<div class="panel"><h2>Add or correct a row</h2>
+ <form method="post" action="{{ url_for('intel.compare') }}"><input type="hidden" name="csrf" value="{{ csrf() }}">
+  <label>Dimension</label><input name="dimension" list="dims" required><datalist id="dims">{% for d in dimensions %}<option value="{{ d }}">{% endfor %}</datalist>
+  <label>Common Room (what a public source says)</label><textarea name="common_room"></textarea><label>Source for Common Room</label><input name="cr_source" placeholder="https://">
+  <label>Reo.dev (what a public source says)</label><textarea name="reodev"></textarea><label>Source for Reo.dev</label><input name="reo_source" placeholder="https://">
+  <label>Kind</label><select name="kind"><option value="fact">Verified fact</option><option value="ai_interpretation">AI interpretation</option><option value="hypothesis">Research hypothesis</option></select>
+  <label>Confidence</label><select name="confidence"><option>high</option><option>medium</option><option selected>low</option></select>
+  <p><button class="btn primary">Save row</button></p></form></div>
+{% endblock %}

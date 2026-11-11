@@ -114,3 +114,25 @@ The public form is a second Vercel project (`mesa-dev-research`) built from the 
 | E. Revenue modelling | Not asked in the survey; estimate from size and segment, validate in calls |
 
 Nothing in the form mentions the acquisition or Zoom, so answers are evidence, not agreement with a hypothesis.
+
+
+## Secondary research workspace (the home page)
+
+The dashboard opens on **Common Room customer research**. Outreach, the board and the interview tools are stage 2 and still work as before.
+
+Workflow: import -> verify -> enrich -> compare products -> customer health -> switching signals -> prioritise -> primary research.
+
+* **Verified, Unverified, Conflicting Evidence.** Computed from evidence rows (link, type, date, confidence, supports or contradicts). A case study on Common Room's site is high confidence; a logo only is medium; a person's name is not evidence that a company is a customer (26+ "customers" in the scraped list are quoted people). Unverified companies sit in the **review queue**, never in the confirmed database, and nothing is deleted.
+* **Four kinds of value, always labelled:** verified fact (has a source link), AI interpretation, research hypothesis, and Unknown. A fact saved without a source link is stored as a low-confidence interpretation.
+* **Nothing is scored without evidence.** Prioritisation shows each criterion with what it is based on, or Unknown. Tenure on Common Room is used only when a source states the start date (under 1.5 years: more friction; over 2 years: more likely to evaluate). These are hypotheses.
+* **Primary research opens per account** only when it is Verified, has at least 6 of 8 core profile fields, and customer health is marked researched. Contacts are classed as target roles (marketing operations, growth, demand generation, martech) or not (very senior, engineering, developer advocates).
+* **Corrections.** Every field on a company profile can be corrected; the old value stays in the history.
+
+### The scraper feeds this directly
+
+```bash
+python discover.py --deep --sync-db      # re-read Common Room's customers page, sitemap case studies and home/pricing logos; update the research tables
+python pipeline.py --fresh               # re-read each company's own pages; refreshed profiles flow to the research tables
+```
+
+`--deep` reads the sitemap through the same polite fetcher (robots.txt, one request a second). Re-running never duplicates a company: matching is by website, then by company-name stem. Each company records when it was first seen, last scraped and last verified. Common Room's own site names only about 100 organisations; reaching more needs other public sources (job posts, reviews, press), which you can add as evidence on a company profile.

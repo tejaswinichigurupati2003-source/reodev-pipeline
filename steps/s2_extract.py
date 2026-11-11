@@ -13,6 +13,8 @@ OUTPUT_FILE = "step2_extracted.json"
 COMPANY_TYPES = ["devtool", "open_source_company", "infrastructure_or_cloud", "data_or_ai_platform", "saas_other",
                  "non_software", "unknown"]
 NULLABLE_BOOL = {"type": ["boolean", "null"]}
+PROFILE_FIELDS = ["employee_count", "headquarters", "geographic_presence", "industry", "sub_industry", "business_model", "company_stage",
+                  "target_customers"]
 SCHEMA = {
     "type": "object",
     "properties": {
@@ -28,6 +30,11 @@ SCHEMA = {
             "type": "object",
             "properties": {"signal": {"type": "string"}, "evidence_quote": {"type": "string"}, "source_url": {"type": "string"}},
             "required": ["signal", "evidence_quote", "source_url"]}},
+        "profile_facts": {"type": "array", "items": {
+            "type": "object",
+            "properties": {"field": {"type": "string", "enum": PROFILE_FIELDS}, "value": {"type": "string"},
+                           "evidence_quote": {"type": "string"}, "source_url": {"type": "string"}},
+            "required": ["field", "value", "evidence_quote", "source_url"]}},
         "missing_info": {"type": "array", "items": {"type": "string"}},
         "reasoning": {"type": "string"},
     },
@@ -43,10 +50,10 @@ def render_pages(raw):
     return "\n\n".join(f"=== PAGE: {url} ===\n{p['text']}" for url, p in raw["pages"].items() if p.get("ok") and p.get("text"))
 
 
-def verify_quotes(extracted, raw):
-    """Drop devrel signals whose quote is not on the cited page. Returns (kept, dropped_count)."""
+def verify_quotes(extracted, raw, key="devrel_signals"):
+    """Drop signals (or profile facts) whose quote is not on the cited page. Returns (kept, dropped_count)."""
     kept, dropped = [], 0
-    for s in extracted.get("devrel_signals") or []:
+    for s in extracted.get(key) or []:
         page = raw["pages"].get(s.get("source_url"))
         if page and _norm(s.get("evidence_quote")) and _norm(s["evidence_quote"]) in _norm(page["text"]):
             kept.append(s)
@@ -68,6 +75,8 @@ def run(domain, fresh=False):
         prompt = re.sub(r"\{(domain|scraped_data)\}", lambda m: values[m.group(1)], io.load_prompt("s2_extract.md"))
         result = {"domain": domain, **llm.generate_json(prompt, SCHEMA, temperature=0.0)}
         result["devrel_signals"], result["dropped_unverified_quotes"] = verify_quotes(result, raw)
+        result["profile_facts"], dropped = verify_quotes(result, raw, "profile_facts")
+        result["dropped_unverified_quotes"] += dropped
     result["github_org"] = raw.get("github_org")
     result["community_links"] = raw.get("community_links", [])
     io.save_json(domain, OUTPUT_FILE, result)

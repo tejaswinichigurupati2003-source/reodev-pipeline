@@ -1,0 +1,98 @@
+{% extends "shell.html" %}
+{% from "_intel.html" import status, kind, src, prio, bar %}
+{% block title %}{{ a.name }}{% endblock %}
+{% block crumb %}<a href="{{ url_for('intel.companies') }}" style="color:inherit">Company database</a> / {{ a.name }}{% endblock %}
+{% block css %}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px;align-items:start}
+.panel label{display:block;font-size:12px;color:var(--mut);margin:10px 0 3px}.panel input,.panel select,.panel textarea{width:100%}
+details summary{cursor:pointer;color:var(--acc)}.hist td{font-size:12px;color:var(--mut)}{% endblock %}
+{% block content %}
+<div class="head"><div><h1>{{ a.name }}</h1>
+ <div class="sub">{{ status(a) }} {{ prio(a.category) }} &middot; {{ a.domain or 'website not found yet' }}
+  {% if a.domain %}<a href="https://{{ a.domain }}" target="_blank" rel="noopener noreferrer">open site</a>{% endif %}</div></div>
+ <div class="noprint"><a class="pill" href="{{ url_for('intel.companies') }}">Back</a></div></div>
+
+<div class="two">
+ <div class="panel"><h2>1. Is it a Common Room customer?</h2>
+  <p>{{ status(a) }} {% if a.status_confidence %}<span class="mut">{{ a.status_confidence }} confidence</span>{% endif %}</p>
+  <p class="mut">{{ a.status_reason }}</p>
+  {% if a.evidence %}<table><tr><th>Evidence</th><th>Type</th><th>Date</th><th>Says</th></tr>
+  {% for e in a.evidence %}<tr><td>{{ src(e.url) }}</td><td>{{ e.evidence_type|replace('_',' ') }}<div class="mut">{{ e.confidence }}</div></td><td>{{ e.evidence_date or '-' }}</td>
+   <td>{{ 'Supports' if e.stance == 'supports' else 'Contradicts' }}<div class="mut">{{ e.note }}</div></td></tr>{% endfor %}</table>{% endif %}
+  <p class="mut">First seen {{ a.first_seen_at or '-' }} &middot; last scraped {{ a.last_scraped_at or '-' }} &middot; last verified {{ a.last_verified_at or 'never' }}</p>
+  <details><summary>Add evidence</summary>
+   <form method="post" action="{{ url_for('intel.save_evidence') }}">
+    <input type="hidden" name="csrf" value="{{ csrf() }}"><input type="hidden" name="key" value="{{ a.key }}">
+    <label>Source link</label><input name="url" required placeholder="https://">
+    <label>Type</label><select name="evidence_type">{% for t in evidence_types %}<option value="{{ t }}">{{ t|replace('_',' ') }}</option>{% endfor %}</select>
+    <label>Evidence date</label><input name="evidence_date" placeholder="2026-11-11">
+    <label>Does it support or contradict?</label><select name="stance"><option value="supports">Supports: they are a customer</option><option value="contradicts">Contradicts: they are not, or no longer</option></select>
+    <label>Confidence</label><select name="confidence"><option>high</option><option>medium</option><option selected>low</option></select>
+    <label>Note</label><input name="note" maxlength="500">
+    <p><button class="btn primary">Add evidence</button></p></form></details>
+ </div>
+
+ <div class="panel"><h2>Research readiness</h2>
+  {% if a.readiness.ready %}<p><span class="badge st-v">Ready for primary research</span></p>
+  {% else %}<p><span class="badge st-u">Not ready</span> Primary research stays closed until:</p><ul>{% for m in a.readiness.missing %}<li>{{ m }}</li>{% endfor %}</ul>{% endif %}
+  <p>Profile: {{ bar(a.known, a.of) }} {{ a.known }} of {{ a.of }} core fields</p>
+  <form method="post" action="{{ url_for('intel.save_health') }}"><input type="hidden" name="csrf" value="{{ csrf() }}"><input type="hidden" name="key" value="{{ a.key }}">
+   <input type="hidden" name="done" value="{{ '' if a.health_done else '1' }}">
+   <button class="btn">{{ 'Mark customer health research as not complete' if a.health_done else 'Mark customer health research complete' }}</button></form>
+  <p class="mut">Only mark it complete once you have looked for reviews, complaints, integration gaps, strategy or team changes and hiring. "None found" is a valid result.</p>
+ </div>
+</div>
+
+<div class="panel"><h2>2. Priority: {{ prio(a.category) }}</h2>
+ <p>{{ a.priority.why }}</p>
+ <table><tr><th>Criterion</th><th>Rating</th><th>Based on</th></tr>
+ {% for l in a.priority.lines %}<tr><td>{{ l.name }}</td><td><b>{{ l.level }}</b></td><td class="mut">{{ l.why }} {% if l.source %}{{ src(l.source) }}{% endif %}</td></tr>{% endfor %}</table>
+ <p class="mut">Tenure is a hypothesis, not a finding: under 1.5 years on Common Room suggests more switching friction, over 2 years suggests it is more likely to be re-evaluated. It is only used when a public source states the start date.</p></div>
+
+<div class="panel"><h2>3. Company profile</h2>
+ <p class="mut">Every value shows what kind of statement it is, where it came from and how sure we are. Missing information stays Unknown.</p>
+ <table><tr><th>Field</th><th>Value</th><th>Kind</th><th>Source</th><th>Confidence</th><th></th></tr>
+ {% for key, label, core in fields %}{% set f = a.live.get(key) %}<tr>
+  <td>{{ label }}{% if core %} <span class="mut">*</span>{% endif %}</td>
+  <td>{{ f.value if f else 'Unknown' }}</td><td>{{ kind(f.kind if f else 'unknown') }}</td><td>{% if f %}{{ src(f.source_url) }}<div class="mut">{{ f.source_date }}</div>{% endif %}</td>
+  <td>{{ f.confidence if f else '' }}</td>
+  <td><details><summary>{{ 'Correct' if f else 'Add' }}</summary>
+   <form method="post" action="{{ url_for('intel.save_fact') }}"><input type="hidden" name="csrf" value="{{ csrf() }}"><input type="hidden" name="key" value="{{ a.key }}"><input type="hidden" name="field" value="{{ key }}">
+    <label>Value</label><input name="value" value="{{ f.value if f else '' }}" required maxlength="1500">
+    <label>Source link (a fact needs one)</label><input name="source_url" placeholder="https://">
+    <label>Source date</label><input name="source_date" placeholder="2026-11-11">
+    <label>Kind</label><select name="kind"><option value="fact">Verified fact</option><option value="ai_interpretation">AI interpretation</option><option value="hypothesis">Research hypothesis</option></select>
+    <label>Confidence</label><select name="confidence"><option>high</option><option>medium</option><option selected>low</option></select>
+    <p><button class="btn primary">Save</button></p></form></details></td></tr>{% endfor %}</table>
+ <p class="mut">* counts toward the "profile complete enough" check. Developer-audience evidence found on the company's own pages:</p>
+ <ul>{% for f in a.facts_all if f.field == 'devrel_signal' %}<li>{{ f.value }} {{ src(f.source_url) }}</li>{% else %}<li class="mut">None stored.</li>{% endfor %}</ul></div>
+
+<div class="panel"><h2>4. Customer health and switching signals</h2>
+ {% if a.signals %}<table><tr><th>Signal</th><th>Date</th><th>Interpretation</th><th>Points toward</th><th>Confidence</th></tr>
+ {% for s in a.signals %}<tr><td><b>{{ signal_categories[s.category] }}</b><div>{{ s.summary }} {{ src(s.source_url) }}</div></td><td>{{ s.signal_date or '-' }}</td>
+  <td class="mut">{{ s.interpretation or '-' }}</td><td>{{ directions[s.direction] }}</td><td>{{ s.confidence }}</td></tr>{% endfor %}</table>
+ {% else %}<p class="mut">No signals recorded. That means nothing has been found or nobody has looked yet, which is why the priority says Unknown for these criteria.</p>{% endif %}
+ <details><summary>Add a signal</summary>
+  <form method="post" action="{{ url_for('intel.save_signal') }}"><input type="hidden" name="csrf" value="{{ csrf() }}"><input type="hidden" name="key" value="{{ a.key }}">
+   <label>Type</label><select name="category">{% for k, v in signal_categories.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select>
+   <label>What did you find?</label><textarea name="summary" required maxlength="600"></textarea>
+   <label>Source link (required)</label><input name="source_url" required placeholder="https://">
+   <label>Date of the source (for tenure, the year or month they started, e.g. 2023-05)</label><input name="signal_date" placeholder="2026-11">
+   <label>Your interpretation</label><input name="interpretation" maxlength="600">
+   <label>Points toward</label><select name="direction">{% for k, v in directions.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select>
+   <label>Confidence</label><select name="confidence"><option>high</option><option>medium</option><option selected>low</option></select>
+   <p><button class="btn primary">Add signal</button></p></form></details></div>
+
+<div class="panel"><h2>5. People we already hold</h2>
+ {% if leads %}<table><tr><th>Name</th><th>Title</th><th>Fit for this research</th><th>Outreach stage</th></tr>
+ {% for l in leads %}{% if l.contact_name %}<tr><td><a href="{{ url_for('lead', key=l.key) }}">{{ l.contact_name }}</a></td><td>{{ l.contact_title or '-' }}</td>
+  <td>{{ {'target':'Target role','possible':'Possible','avoid':'Not a target','other':'Not a target','unknown':'Unknown'}[l.target] }} <span class="mut">{{ l.target_why }}</span></td><td>{{ l.contact_status }}</td></tr>{% endif %}{% endfor %}</table>
+ {% else %}<p class="mut">No contacts stored for this company.</p>{% endif %}
+ <p class="mut">Contacts only move to interview outreach from the Primary research page, and only when this account is ready.</p></div>
+
+<div class="panel"><h2>Research history</h2>
+ <details><summary>{{ a.facts_all|length + a.evidence|length + a.signals|length }} entries, newest first, including values that were later replaced</summary>
+ <table class="hist"><tr><th>When</th><th>What</th><th>Value</th><th>Origin</th></tr>
+ {% for f in (a.facts_all|sort(attribute='created_at', reverse=True)) %}<tr><td>{{ f.created_at[:16] }}</td><td>{{ f.field }}{{ ' (replaced)' if f.superseded }}</td><td>{{ f.value[:140] }}</td><td>{{ f.origin }}</td></tr>{% endfor %}
+ {% for e in a.evidence %}<tr><td>{{ e.created_at[:16] }}</td><td>evidence ({{ e.stance }})</td><td>{{ e.url }}</td><td>{{ e.origin }}</td></tr>{% endfor %}
+ {% for s in a.signals %}<tr><td>{{ s.created_at[:16] }}</td><td>signal</td><td>{{ s.summary[:140] }}</td><td>{{ s.origin }}</td></tr>{% endfor %}</table></details></div>
+{% endblock %}

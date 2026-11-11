@@ -1,0 +1,31 @@
+{% extends "shell.html" %}
+{% from "_intel.html" import status, prio, bar %}
+{% block title %}Company database{% endblock %}
+{% block crumb %}Company database{% endblock %}
+{% block content %}
+<div class="head"><div><h1>Company database</h1>
+ <div class="sub">{% if view == 'queue' %}The review queue: not confirmed as Common Room customers. Nothing here is treated as a customer until evidence is added.{% else %}Confirmed Common Room customers, with what we know and what we do not.{% endif %}</div></div>
+ <div class="noprint"><a class="pill" href="{{ url_for('intel.export_csv', view=view if view != 'all' else None) }}">Download CSV</a></div></div>
+<div class="panel noprint">
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+  {% for v, label in [('verified','Confirmed customers'),('queue','Review queue'),('all','Everything')] %}
+  <a class="pill {{ 'dark' if view == v }}" href="{{ url_for('intel.companies', view=v, sort=sort) }}">{{ label }} ({{ counts[v] }})</a>{% endfor %}</div>
+ <form method="get" style="display:flex;gap:8px;flex-wrap:wrap">
+  <input type="hidden" name="view" value="{{ view }}">
+  <input name="q" value="{{ q }}" placeholder="Search company, site, industry" style="min-width:220px">
+  <input name="geo" value="{{ geo }}" placeholder="Headquarters contains">
+  <input name="industry" value="{{ industry }}" placeholder="Industry contains">
+  <select name="sort" aria-label="Sort by">{% for k, label in sorts.items() %}<option value="{{ k }}" {{ 'selected' if k == sort }}>Sort: {{ label }}</option>{% endfor %}</select>
+  <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" name="ready" value="1" {{ 'checked' if ready }}> Ready for primary research</label>
+  <button class="btn primary">Apply</button></form></div>
+<div class="panel" style="overflow:auto">
+ <table><tr><th>Company</th><th>Customer status</th><th>Size</th><th>Headquarters</th><th>Industry</th><th>Profile</th><th>Priority</th><th>Last scraped</th></tr>
+ {% for a in rows %}<tr>
+  <td><a href="{{ url_for('intel.company', key=a.key) }}"><b>{{ a.name }}</b></a><div class="mut">{{ a.domain or 'no website yet' }}</div></td>
+  <td>{{ status(a) }}{% if a.status_confidence %}<div class="mut">{{ a.status_confidence }} confidence</div>{% endif %}</td>
+  <td>{{ a.live.get('employee_count', {}).get('value') or 'Unknown' }}</td>
+  <td>{{ a.geo or 'Unknown' }}</td><td>{{ a.industry or 'Unknown' }}</td>
+  <td>{{ bar(a.known, a.of) }} <span class="mut">{{ a.known }}/{{ a.of }}</span></td>
+  <td>{{ prio(a.category) }}</td><td class="mut">{{ a.last_scraped_at or '-' }}</td></tr>
+ {% else %}<tr><td colspan="8" class="mut">Nothing matches.</td></tr>{% endfor %}</table></div>
+{% endblock %}

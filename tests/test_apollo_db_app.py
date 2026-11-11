@@ -127,7 +127,7 @@ def test_public_mode_needs_no_sign_in_but_keeps_csrf(monkeypatch):
     assert c.post("/tracker", data={"key": "acme.dev|dana@acme.dev"}).status_code == 400  # edits still need the CSRF token
     assert "noindex" in c.get("/list").headers["X-Robots-Tag"]
     home = c.get("/")
-    assert home.status_code == 302 and home.headers["Location"].endswith("/board")  # the board is the home page
+    assert home.status_code == 302 and home.headers["Location"].endswith("/intel/")  # the research overview is the home page
 
 
 def test_dashboard_disabled_without_password():

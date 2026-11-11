@@ -133,7 +133,7 @@ def allowed_by_robots(url):
     return True if parser is None else parser.can_fetch(USER_AGENT, url)
 
 
-def _fetch_html(url):
+def _fetch_html(url, kinds=("text/html", "application/xhtml+xml", "")):
     """Download one page (following up to 5 redirects by hand, checking each stop). Returns (final_url, html)."""
     current = url
     for _ in range(MAX_REDIRECTS + 1):
@@ -152,7 +152,7 @@ def _fetch_html(url):
         if status >= 400:
             raise OwnScrapeError(f"HTTP {status}", status_code=status, fallback_ok=status in FALLBACK_STATUS)
         kind = headers.get("content-type", "text/html").split(";")[0].strip().lower()
-        if kind not in ("text/html", "application/xhtml+xml", ""):
+        if kind not in kinds:
             raise OwnScrapeError(f"not an HTML page ({kind})")
         charset = re.search(r"charset=([\w-]+)", headers.get("content-type", ""), re.I)
         try:
@@ -161,6 +161,13 @@ def _fetch_html(url):
             html = body.decode("utf-8", errors="replace")
         return current, html
     raise OwnScrapeError("too many redirects")
+
+
+
+def fetch_text(url, kinds=("application/xml", "text/xml", "text/plain", "")):
+    """A public XML or text file (a sitemap) fetched with the same safety and politeness rules as pages: robots.txt, public hosts only,
+    one request a second, redirects checked. Returns the text."""
+    return _fetch_html(url, kinds=kinds)[1]
 
 
 # ---------------------------------------------------------------- reading the page

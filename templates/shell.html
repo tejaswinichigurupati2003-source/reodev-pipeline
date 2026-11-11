@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{% block title %}Reo.Dev outreach{% endblock %}</title>
+<title>{% block title %}Reo.Dev research{% endblock %}</title>
 <style>
 :root{--bg1:#e9edf2;--bg2:#f3f1e4;--fg:#151513;--mut:#7a7a74;--card:#fff;--line:#e6e6e1;--side:#fff;--dark:#161614;--acc:#2f5bea;--a:#1b7f4d;--b:#a86a00;--c:#7a7a74;--warn:#a2362b;
  --s0:#eef2f8;--s1:#f3effa;--s2:#fdf6e1;--s3:#fdeceb;--s4:#e8edfc;--s5:#e6f4ea;--s6:#f1f1ee;--s7:#f6efe8;
@@ -44,6 +44,11 @@ button:disabled,.btn[aria-disabled=true]{opacity:.55;cursor:progress}
 #nprog.go{opacity:1;width:85%;transition:width 8s cubic-bezier(.1,.7,.2,1)}
 .rolefit{display:inline-block;font-size:11px;font-weight:700;padding:1px 9px;border-radius:99px;margin:2px 0 4px;cursor:help}
 .rf-4,.rf-3{background:var(--s5);color:var(--h5)}.rf-2{background:var(--s2);color:var(--h2)}.rf-1{background:var(--s6);color:var(--h6)}.rf-0{background:var(--s3);color:var(--h3)}.rf--1{background:var(--s6);color:var(--mut);font-weight:500}
+.badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 9px;border-radius:99px;background:var(--s6);color:var(--h6);white-space:nowrap}
+.st-v,.k-fact,.pr-1{background:var(--s5);color:var(--h5)}.st-u,.k-ai_interpretation,.pr-n{background:var(--s2);color:var(--h2)}.st-c{background:var(--s3);color:var(--h3)}
+.k-hypothesis,.pr-2{background:var(--s1);color:var(--h1)}.k-unknown,.pr-x,.pr-3{background:var(--s6);color:var(--mut)}
+.meter{display:inline-block;width:70px;height:8px;border-radius:9px;background:var(--s6);vertical-align:middle;overflow:hidden}.meter i{display:block;height:100%;background:var(--acc)}
+td .meter{width:100%}
 .err-inline{background:var(--s3);color:var(--h3);border-radius:10px;padding:8px 12px;margin:8px 0;display:none}
 @media(max-width:860px){.app{grid-template-columns:1fr}.side{position:static;max-height:none}h1{font-size:28px}}
 @media print{.side,.top,.noprint{display:none!important}.app{display:block;padding:0}body{background:#fff;color:#000}.panel{box-shadow:none;border:0}}
@@ -51,7 +56,17 @@ button:disabled,.btn[aria-disabled=true]{opacity:.55;cursor:progress}
 </style></head><body><div class="app">
 <aside class="side">
  <div class="brand"><span class="logo">R</span>Reo.Dev</div>
- <div class="sec">Workspace</div>
+ <div class="sec">Secondary research</div>
+ <nav class="nav">
+  <a href="{{ url_for('intel.overview') }}" class="{{ 'on' if active=='overview' }}">Overview</a>
+  <a href="{{ url_for('intel.companies') }}" class="{{ 'on' if active=='companies' }}">Company database</a>
+  <a href="{{ url_for('intel.compare') }}" class="{{ 'on' if active=='compare' }}">Competitive intelligence</a>
+  <a href="{{ url_for('intel.health') }}" class="{{ 'on' if active=='health' }}">Customer health &amp; signals</a>
+  <a href="{{ url_for('intel.priority') }}" class="{{ 'on' if active=='priority' }}">Prioritisation</a></nav>
+ <div class="sec">Primary research (phase 2)</div>
+ <nav class="nav">
+  <a href="{{ url_for('intel.primary') }}" class="{{ 'on' if active=='primary' }}">Interview contacts</a></nav>
+ <div class="sec">Outreach tools</div>
  <nav class="nav">
   <a href="{{ url_for('board') }}" class="{{ 'on' if active=='board' }}">Outreach board <span class="n">{{ nav().values()|sum }}</span></a>
   <a href="{{ url_for('index') }}" class="{{ 'on' if active=='list' }}">List view</a>
@@ -62,14 +77,14 @@ button:disabled,.btn[aria-disabled=true]{opacity:.55;cursor:progress}
   {% for t,label in [('MY','Added by you'),('A','Tier A'),('B','Tier B'),('C','Tier C')] %}
   <a href="{{ url_for('board', tier=t) }}" class="{{ 'on' if active=='board' and tier==t }}">{{ label }} <span class="n">{{ nav().get(t,0) }}</span></a>{% endfor %}
  </nav>
- <div class="sec">Research</div>
+ <div class="sec">Interview material</div>
  <nav class="nav"><a href="{{ url_for('interview_home') }}" class="{{ 'on' if active=='interview' }}">Interview questions</a>
   <a href="{{ url_for('research') }}" target="_blank" rel="noopener">Research form (to send)</a>
   <a href="{{ url_for('responses') }}" class="{{ 'on' if active=='responses' }}">Form responses</a></nav>
  {% if not public %}<form method="post" action="{{ url_for('logout') }}" style="margin-top:18px"><input type="hidden" name="csrf" value="{{ csrf() }}"><button class="pill">Sign out</button></form>{% endif %}
 </aside>
 <main>
- <div class="top"><span>Workspace / <b>{% block crumb %}{% endblock %}</b></span><span>Reo.Dev &middot; Common Room switch campaign</span></div>
+ <div class="top"><span>Workspace / <b>{% block crumb %}{% endblock %}</b></span><span>Reo.Dev &middot; Common Room customer intelligence</span></div>
  {% for cat, msg in flashes() %}<div class="flash {{ cat }}" role="{{ 'alert' if cat=='error' else 'status' }}"><span>{{ msg }}</span><button type="button" aria-label="Dismiss" onclick="this.parentNode.remove()">&times;</button></div>{% endfor %}
  {% block content %}{% endblock %}
 </main></div>
