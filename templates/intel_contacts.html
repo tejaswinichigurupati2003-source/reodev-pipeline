@@ -1,0 +1,25 @@
+{% extends "shell.html" %}
+{% from "_intel.html" import src %}
+{% block title %}Contact discovery{% endblock %}
+{% block crumb %}Contact discovery{% endblock %}
+{% block content %}
+<div class="head"><div><h1>Contact discovery</h1>
+ <div class="sub">People close to Common Room's daily use at verified customers: marketing operations first, then growth and demand generation. Two or three per company.</div></div></div>
+<div class="panel"><p class="mut">Working at a customer does not make someone a Common Room user. Involvement stays <b>Unknown</b> until a public source shows it, and without that source a person is never called a confirmed user. A senior title is a flag to check involvement, not a rejection. Emails are stored only when a public page shows them.</p>
+ <form method="get" style="display:flex;gap:8px;flex-wrap:wrap">
+  <input name="q" value="{{ f.q }}" placeholder="Search name, title, company">
+  <select name="priority"><option value="">Any role priority</option><option value="1" {{ 'selected' if f.priority=='1' }}>1: Marketing operations</option><option value="2" {{ 'selected' if f.priority=='2' }}>2: Growth and demand gen</option><option value="3" {{ 'selected' if f.priority=='3' }}>3: Adjacent</option><option value="0" {{ 'selected' if f.priority=='0' }}>Deprioritised</option></select>
+  <select name="seniority"><option value="">Any seniority</option>{% for s in seniorities %}<option {{ 'selected' if s == f.seniority }}>{{ s }}</option>{% endfor %}</select>
+  <select name="involvement"><option value="">Any involvement</option>{% for k, v in involvement.items() %}<option value="{{ k }}" {{ 'selected' if k == f.involvement }}>{{ v }}</option>{% endfor %}</select>
+  <button class="btn primary">Filter</button></form></div>
+{% if need %}<div class="panel"><h2>Companies that still need contacts</h2>
+ <p class="mut">Research qualified, with fewer than two relevant people identified.</p>
+ {% for a in need %}<div><a href="{{ url_for('intel.company', key=a.key) }}">{{ a.name }}</a> <span class="mut">{{ a.relevant_contacts|length }} relevant so far</span></div>{% endfor %}</div>{% endif %}
+<div class="panel" style="overflow:auto"><table><tr><th>Person</th><th>Company</th><th>Role fit</th><th>Seniority</th><th>Involvement</th><th>Evidence</th><th>Stage</th></tr>
+ {% for c in rows %}<tr><td><b>{{ c.name }}</b><div class="mut">{{ c.title or '-' }}</div>{% if c.linkedin %}<a href="{{ c.linkedin|safe_url }}" target="_blank" rel="noopener noreferrer">LinkedIn</a>{% endif %}</td>
+  <td><a href="{{ url_for('intel.company', key=c.company_key) }}">{{ c.company }}</a></td>
+  <td>{{ c.priority_label }}<div class="mut">{{ c.role.note }}</div></td><td>{{ c.role.seniority }}</td>
+  <td><b>{{ c.involvement_label }}</b><div class="mut">{{ c.screening_note }}</div></td>
+  <td>{% if c.evidence_url %}{{ src(c.evidence_url) }} <span class="mut">{{ c.involvement_evidence }}</span>{% else %}<span class="mut">none</span>{% endif %}</td><td>{{ c.stage_label }}</td></tr>
+ {% else %}<tr><td colspan="7" class="mut">No contacts match.</td></tr>{% endfor %}</table></div>
+{% endblock %}

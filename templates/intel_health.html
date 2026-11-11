@@ -1,16 +1,18 @@
 {% extends "shell.html" %}
 {% from "_intel.html" import src %}
-{% block title %}Customer health{% endblock %}
-{% block crumb %}Customer health and switching signals{% endblock %}
+{% block title %}Health &amp; switching signals{% endblock %}
+{% block crumb %}Customer health &amp; switching signals{% endblock %}
 {% block content %}
-<div class="head"><div><h1>Customer health and switching signals</h1>
- <div class="sub">Public signals that could point to satisfaction, dissatisfaction or an evaluation of alternatives. These are research hypotheses, not confirmed switching intent.</div></div></div>
-<div class="panel"><p><b>{{ researched }}</b> of {{ rows|length }} verified customers are marked as researched.
- {% if cats %}Signals so far: {% for k, n in cats.items() %}{{ categories[k] }} ({{ n }}){% if not loop.last %}, {% endif %}{% endfor %}.{% else %}No signals have been recorded yet.{% endif %}</p>
- <p class="mut">Tenure rule used for hypotheses: under 1.5 years on Common Room suggests more switching friction; over 2 years suggests more likely to evaluate alternatives. If no source states when they started, tenure stays Unknown.</p></div>
-<div class="panel" style="overflow:auto"><table><tr><th>Company</th><th>Researched</th><th>Tenure</th><th>Signals</th></tr>
- {% for a in rows %}<tr><td><a href="{{ url_for('intel.company', key=a.key) }}">{{ a.name }}</a></td><td>{{ 'Yes' if a.health_done else 'Not yet' }}</td>
-  <td>{{ a.live.get('cr_started', {}).get('value') or 'Unknown' }}</td>
-  <td>{% for s in a.signals %}<div><b>{{ categories[s.category] }}</b>: {{ s.summary[:110] }} <span class="mut">({{ directions[s.direction] }}, {{ s.confidence }})</span> {{ src(s.source_url) }}</div>{% else %}<span class="mut">None recorded</span>{% endfor %}</td></tr>
+<div class="head"><div><h1>Customer health &amp; switching signals</h1>
+ <div class="sub">Two questions kept apart: how is the product working for them, and is there evidence they might look at an alternative?</div></div></div>
+<div class="panel"><p><b>{{ researched }}</b> of {{ rows|length }} verified customers are marked as researched.</p>
+ <p class="mut"><b>No negative evidence is not satisfaction.</b> Common Room's own case studies and quotes are self-reported, so they are shown but never counted as independent evidence. Long tenure is not dissatisfaction. Switching readiness uses initial research weights, not a validated model: {% for k, w in weights.items() %}{{ labels[k] }} {{ w }}%{% if not loop.last %}, {% endif %}{% endfor %}.</p></div>
+<div class="panel" style="overflow:auto"><table><tr><th>Company</th><th>Product health</th><th>Switching readiness</th><th>Signals (source, date, retrieved, evidence type, confidence)</th></tr>
+ {% for a in rows %}<tr><td><a href="{{ url_for('intel.company', key=a.key) }}"><b>{{ a.name }}</b></a><div class="mut">{{ 'Researched' if a.health_done else 'Not yet researched' }}</div></td>
+  <td><b>{{ a.product_health.label }}</b><div class="mut">{{ a.product_health.positive }} positive, {{ a.product_health.negative }} negative; {{ a.product_health.vendor_published }} vendor-published</div></td>
+  <td><b>{{ a.switching.category }}</b><div class="mut">{{ a.switching.points }} of 100 points; weight with evidence: {{ a.switching.coverage }}%</div></td>
+  <td>{% for s in a.signals %}<div><b>{{ types.get(s.signal_type, s.category) }}</b> ({{ polarity.get(s.polarity, 'Neutral') }}, {{ basis.get(s.basis, 'Inference') }}): {{ s.summary[:130] }}
+   {{ src(s.source_url) }} <span class="mut">published {{ s.signal_date or 'unknown' }}, read {{ s.retrieved_at or '-' }}, {{ s.confidence }}{{ ', vendor-published' if s.vendor_hosted }}</span>
+   {% if s.relevance %}<div class="mut">Relevance to Reo.dev: {{ s.relevance }}</div>{% endif %}</div>{% else %}<span class="mut">None recorded</span>{% endfor %}</td></tr>
  {% else %}<tr><td colspan="4" class="mut">No verified customers yet.</td></tr>{% endfor %}</table></div>
 {% endblock %}

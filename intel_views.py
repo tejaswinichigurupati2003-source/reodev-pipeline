@@ -5,8 +5,11 @@ Primary research is only opened for an account that is a verified customer with 
 """
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 
+import contacts
 import db
+import health
 import intel
+import tenure
 
 bp = Blueprint("intel", __name__, url_prefix="/intel")
 
@@ -69,9 +72,28 @@ def companies():
         rows = [a for a in rows if request.args["industry"].lower() in a["industry"].lower()]
     if ready:
         rows = [a for a in rows if a["readiness"]["ready"]]
+    f = {k: request.args.get(k, "") for k in ("tenure", "conf", "health", "switching", "seniority", "function", "involvement", "size")}
+    if f["tenure"]:
+        rows = [a for a in rows if a["tenure"]["bucket"] == f["tenure"]]
+    if f["conf"]:
+        rows = [a for a in rows if a["status_confidence"] == f["conf"]]
+    if f["health"]:
+        rows = [a for a in rows if a["product_health"]["label"] == f["health"]]
+    if f["switching"]:
+        rows = [a for a in rows if a["switching"]["category"] == f["switching"]]
+    if f["seniority"]:
+        rows = [a for a in rows if any(c["role"]["seniority"] == f["seniority"] for c in a["contacts"])]
+    if f["function"]:
+        rows = [a for a in rows if any(f["function"].lower() in c["role"]["function"].lower() for c in a["contacts"])]
+    if f["involvement"]:
+        rows = [a for a in rows if any(c["involvement"] == f["involvement"] for c in a["contacts"])]
+    if f["size"]:
+        lo, hi = {"small": (0, 200), "mid": (200, 1000), "large": (1000, 10 ** 9)}.get(f["size"], (0, 10 ** 9))
+        rows = [a for a in rows if a["size"] and lo <= a["size"] < hi]
     counts = {"verified": sum(1 for a in accounts if a["status"] == "Verified"), "queue": sum(1 for a in accounts if a["status"] != "Verified"), "all": len(accounts)}
     return render_template("intel_companies.html", rows=_sort(rows, sort), view=view, sort=sort, sorts=SORTS, q=q, ready=ready, counts=counts,
-                           geo=request.args.get("geo", ""), industry=request.args.get("industry", ""), active="companies")
+                           geo=request.args.get("geo", ""), industry=request.args.get("industry", ""), active="companies", f=f,
+                           tenure_buckets=list(tenure.BUCKETS), involvement=contacts.INVOLVEMENT)
 
 
 @bp.route("/company")
@@ -80,8 +102,11 @@ def company():
     leads = [l for l in db.all_leads(light=True) if a["domain"] and l.get("domain") == a["domain"] and not l.get("archived")]
     for l in leads:
         l["target"], l["target_why"] = intel.target_role(l.get("contact_title"))
-    return render_template("intel_company.html", a=a, leads=leads, fields=intel.FIELDS, kinds=intel.KIND_LABEL, signal_categories=intel.SIGNAL_CATEGORIES,
-                           directions=intel.DIRECTIONS, evidence_types=intel.EVIDENCE_TYPES, active="companies")
+    for c in a["contacts"]:
+        c["draft"] = contacts.draft(c, a["name"])
+    return render_template("intel_company.html", a=a, leads=leads, fields=intel.FIELDS, kinds=intel.KIND_LABEL, evidence_types=intel.EVIDENCE_TYPES, active="companies",
+                           tclasses=tenure.CLASSES, ttypes=tenure.EVIDENCE_TYPES, ptypes=health.PRODUCT_TYPES, stypes=health.SWITCH_TYPES, ctypes=health.CONTEXT_TYPES,
+                           polarity=health.POLARITY, basis=health.BASIS, involvement=contacts.INVOLVEMENT, stages=contacts.STAGES, all_types=health.ALL_TYPES)
 
 
 def _back(key):
@@ -122,13 +147,64 @@ def save_signal():
     key = request.form.get("key", "")
     try:
         with db.connect() as conn:
-            intel.add_signal(conn, key, request.form.get("category", ""), request.form.get("summary", ""), request.form.get("source_url", ""),
-                             request.form.get("signal_date", ""), request.form.get("interpretation", ""), request.form.get("confidence", "low"),
-                             request.form.get("direction", "neutral"), "manual")
+            intel.init(conn)
+            health.add_signal(conn, key, request.form.get("signal_type", ""), request.form.get("summary", ""), request.form.get("source_url", ""),
+                              request.form.get("published", ""), request.form.get("polarity", "neutral"), request.form.get("basis", "inference"),
+                              request.form.get("confidence", "low"), request.form.get("relevance", ""), request.form.get("interpretation", ""),
+                              request.form.get("retrieved_at", ""), "manual")
         flash("Signal added.", "ok")
     except ValueError as e:
         flash(str(e), "error")
     return _back(key)
+
+
+@bp.post("/company/tenure")
+def save_tenure():
+    _csrf_ok()
+    key = request.form.get("key", "")
+    try:
+        with db.connect() as conn:
+            intel.init(conn)
+            months = request.form.get("stated_duration_months", "").strip()
+            tenure.add(conn, key, request.form.get("classification", ""), request.form.get("source_url", ""), request.form.get("adoption_date", ""),
+                       request.form.get("usage_date", ""), request.form.get("source_published", ""), int(months) if months.isdigit() else None,
+                       request.form.get("evidence_type", "other"), request.form.get("quote", ""), request.form.get("confidence", "low"), request.form.get("retrieved_at", ""), "manual")
+        flash("Tenure evidence saved.", "ok")
+    except ValueError as e:
+        flash(str(e), "error")
+    return _back(key)
+
+
+@bp.post("/company/contact")
+def save_contact():
+    _csrf_ok()
+    key = request.form.get("key", "")
+    try:
+        with db.connect() as conn:
+            intel.init(conn)
+            if request.form.get("id"):
+                contacts.update_contact(conn, request.form["id"], request.form)
+            else:
+                f = request.form
+                contacts.add_contact(conn, key, f.get("name"), f.get("title"), f.get("linkedin", ""), f.get("email", ""), f.get("email_source", ""), f.get("employment_verification", ""),
+                                     f.get("involvement", "unknown"), f.get("involvement_evidence", ""), f.get("evidence_url", ""), f.get("workflows", ""), f.get("interview_relevance", ""),
+                                     origin="manual")
+        flash("Contact saved.", "ok")
+    except ValueError as e:
+        flash(str(e), "error")
+    return redirect(request.form.get("next") or url_for("intel.company", key=key))
+
+
+@bp.post("/contact/stage")
+def contact_stage():
+    _csrf_ok()
+    try:
+        with db.connect() as conn:
+            intel.init(conn)
+            contacts.set_stage(conn, request.form.get("id", ""), request.form.get("stage", ""))
+    except ValueError as e:
+        flash(str(e), "error")
+    return redirect(request.form.get("next") or url_for("intel.outreach"))
 
 
 @bp.post("/company/health")
@@ -166,16 +242,12 @@ COMPARE_DIMENSIONS = ["Product capabilities", "Feature differences", "Customer b
                       "Positioning and differentiation"]
 
 
-@bp.route("/health")
-def health():
+@bp.route("/health", endpoint="health")
+def health_page():
     accounts = [a for a in _accounts() if a["status"] == "Verified"]
     rows = sorted(accounts, key=lambda a: (not a["signals"], a["name"].lower()))
-    cats = {}
-    for a in accounts:
-        for s in a["signals"]:
-            cats[s["category"]] = cats.get(s["category"], 0) + 1
-    return render_template("intel_health.html", rows=rows, cats=cats, categories=intel.SIGNAL_CATEGORIES, directions=intel.DIRECTIONS, active="health",
-                           researched=sum(1 for a in accounts if a["health_done"]))
+    return render_template("intel_health.html", rows=rows, types=health.ALL_TYPES, active="health", weights=health.WEIGHTS, labels=health.WEIGHT_LABEL,
+                           researched=sum(1 for a in accounts if a["health_done"]), polarity=health.POLARITY, basis=health.BASIS)
 
 
 @bp.route("/priority")
@@ -189,18 +261,7 @@ def priority():
 
 @bp.route("/primary")
 def primary():
-    accounts = _accounts()
-    ready = [a for a in accounts if a["readiness"]["ready"]]
-    blocked = [a for a in accounts if a["status"] == "Verified" and not a["readiness"]["ready"]]
-    leads = db.all_leads(light=True)
-    by_domain = {}
-    for l in leads:
-        if not l.get("archived") and (l.get("contact_name") or l.get("email")):
-            l["target"], l["target_why"] = intel.target_role(l.get("contact_title"))
-            by_domain.setdefault(l.get("domain"), []).append(l)
-    for a in ready:
-        a["contacts"] = sorted(by_domain.get(a["domain"], []), key=lambda l: {"target": 0, "possible": 1, "other": 2, "unknown": 3, "avoid": 4}[l["target"]])
-    return render_template("intel_primary.html", ready=ready, blocked=blocked, statuses=db.STATUSES, active="primary")
+    return redirect(url_for("intel.outreach"))
 
 
 @bp.route("/export.csv")
@@ -213,3 +274,65 @@ def export_csv():
     elif view == "queue":
         accounts = [a for a in accounts if a["status"] != "Verified"]
     return app_module._csv(list(intel.csv_rows(accounts)), intel.csv_columns(), "common-room-customers.csv")
+
+
+@bp.route("/verification")
+def verification():
+    accounts = _sort(_accounts(), "status")
+    return render_template("intel_verification.html", rows=accounts, active="verification",
+                           counts={k: sum(1 for a in accounts if a["status"] == k) for k in intel.STATUS_ORDER})
+
+
+@bp.route("/tenure")
+def tenure_page():
+    accounts = [a for a in _accounts() if a["status"] == "Verified"]
+    bucket = request.args.get("bucket", "")
+    cls = request.args.get("classification", "")
+    rows = [a for a in accounts if (not bucket or a["tenure"]["bucket"] == bucket) and (not cls or a["tenure"]["classification"] == cls)]
+    rows.sort(key=lambda a: (a["tenure"]["classification"] == "Unknown", -(a["tenure"].get("years_since") or 0), a["name"].lower()))
+    return render_template("intel_tenure.html", rows=rows, active="tenure", buckets=list(tenure.BUCKETS), classes=list(tenure.CLASSES.values()) + ["Unknown"], bucket=bucket, cls=cls,
+                           found=sum(1 for a in accounts if a["tenure"]["classification"] != "Unknown"), total=len(accounts), hypotheses=tenure.BUCKETS)
+
+
+@bp.route("/contacts")
+def contacts_page():
+    accounts = [a for a in _accounts() if a["status"] == "Verified"]
+    f = {k: request.args.get(k, "") for k in ("priority", "seniority", "involvement", "q")}
+    rows = []
+    for a in accounts:
+        for c in a["contacts"]:
+            c = dict(c, company=a["name"], company_key=a["key"], qualified=a["readiness"]["qualified"])
+            if f["priority"] and str(c["role"]["priority"]) != f["priority"]:
+                continue
+            if f["seniority"] and c["role"]["seniority"] != f["seniority"]:
+                continue
+            if f["involvement"] and c["involvement"] != f["involvement"]:
+                continue
+            if f["q"] and f["q"].lower() not in (c["name"] + " " + (c["title"] or "") + " " + a["name"]).lower():
+                continue
+            rows.append(c)
+    rows.sort(key=lambda c: ({1: 0, 2: 1, 3: 2, None: 3, 0: 4}[c["role"]["priority"]], c["company"].lower()))
+    need = [a for a in accounts if a["readiness"]["qualified"] and len(a["relevant_contacts"]) < 2]
+    return render_template("intel_contacts.html", rows=rows, need=need, f=f, active="contacts", involvement=contacts.INVOLVEMENT,
+                           seniorities=["Individual contributor", "Manager", "Senior leader", "Executive or founder", "Unknown"])
+
+
+@bp.route("/outreach")
+def outreach():
+    accounts = _accounts()
+    cols = {s: [] for s, _ in contacts.STAGES}
+    for a in accounts:
+        if not a["readiness"]["qualified"]:
+            continue
+        live = [c for c in a["contacts"] if c["stage"] != "disqualified"]
+        if not live:
+            cols["research_qualified"].append({"kind": "company", "a": a})
+        elif len(a["relevant_contacts"]) < 2:
+            cols["contact_discovery"].append({"kind": "company", "a": a})
+    for a in accounts:
+        if a["status"] != "Verified":
+            continue
+        for c in a["contacts"]:
+            cols[c["stage"] if c["stage"] in cols else "contact_qualification"].append({"kind": "contact", "c": c, "a": a, "draft": contacts.draft(c, a["name"])})
+    return render_template("intel_outreach.html", cols=cols, stages=contacts.STAGES, stage_keys=contacts.CONTACT_STAGES, active="outreach",
+                           blocked=[a for a in accounts if a["status"] == "Verified" and not a["readiness"]["qualified"]])

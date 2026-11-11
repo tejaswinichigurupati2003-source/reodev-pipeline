@@ -56,19 +56,15 @@ td .meter{width:100%}
 </style></head><body><div class="app">
 <aside class="side">
  <div class="brand"><span class="logo">R</span>Reo.Dev</div>
- <div class="sec">Secondary research</div>
+ <div class="sec">Research</div>
  <nav class="nav">
-  <a href="{{ url_for('intel.overview') }}" class="{{ 'on' if active=='overview' }}">Overview</a>
-  <a href="{{ url_for('intel.companies') }}" class="{{ 'on' if active=='companies' }}">Company database</a>
-  <a href="{{ url_for('intel.compare') }}" class="{{ 'on' if active=='compare' }}">Competitive intelligence</a>
-  <a href="{{ url_for('intel.health') }}" class="{{ 'on' if active=='health' }}">Customer health &amp; signals</a>
-  <a href="{{ url_for('intel.priority') }}" class="{{ 'on' if active=='priority' }}">Prioritisation</a></nav>
- <div class="sec">Primary research (phase 2)</div>
+  {% for ep, key, label in [('intel.overview','overview','Overview'),('intel.companies','companies','Company database'),('intel.verification','verification','Customer verification'),
+     ('intel.compare','compare','Competitive intelligence'),('intel.tenure_page','tenure','Adoption &amp; tenure'),('intel.health','health','Health &amp; switching signals'),
+     ('intel.priority','priority','Account prioritisation'),('intel.contacts_page','contacts','Contact discovery'),('intel.outreach','outreach','Primary research / outreach')] %}
+  <a href="{{ url_for(ep) }}" class="{{ 'on' if active==key }}">{{ label|safe }}</a>{% endfor %}</nav>
+ <div class="sec">Earlier outreach tools</div>
  <nav class="nav">
-  <a href="{{ url_for('intel.primary') }}" class="{{ 'on' if active=='primary' }}">Interview contacts</a></nav>
- <div class="sec">Outreach tools</div>
- <nav class="nav">
-  <a href="{{ url_for('board') }}" class="{{ 'on' if active=='board' }}">Outreach board <span class="n">{{ nav().values()|sum }}</span></a>
+  <a href="{{ url_for('board') }}" class="{{ 'on' if active=='board' }}">Old lead board <span class="n">{{ nav().values()|sum }}</span></a>
   <a href="{{ url_for('index') }}" class="{{ 'on' if active=='list' }}">List view</a>
   <a href="{{ url_for('export_csv') }}">Download CSV</a></nav>
  <div class="sec">Filter the board</div>

@@ -1,0 +1,14 @@
+{% extends "shell.html" %}
+{% from "_intel.html" import status, src %}
+{% block title %}Customer verification{% endblock %}
+{% block crumb %}Customer verification{% endblock %}
+{% block content %}
+<div class="head"><div><h1>Customer verification</h1>
+ <div class="sub">Only verified Common Room customers enter the confirmed database. Everything else waits in the review queue with the reason.</div></div></div>
+<div class="panel"><p>{% for k, n in counts.items() %}<b>{{ n }}</b> {{ k }}{% if not loop.last %} &middot; {% endif %}{% endfor %}</p>
+ <p class="mut">A case study or a named testimonial counts as high confidence on its own. A logo alone, or one mention, stays Unverified until a second independent source agrees. A person's name is not evidence that a company is a customer. Evidence that contradicts moves a company to Conflicting Evidence.</p></div>
+<div class="panel" style="overflow:auto"><table><tr><th>Company</th><th>Status</th><th>Evidence</th><th>Last scraped</th><th>Last verified</th><th>Why</th></tr>
+ {% for a in rows %}<tr><td><a href="{{ url_for('intel.company', key=a.key) }}"><b>{{ a.name }}</b></a></td><td>{{ status(a) }}<div class="mut">{{ a.status_confidence }}</div></td>
+  <td>{% for e in a.evidence %}<div>{{ src(e.url) }} <span class="mut">{{ e.evidence_type|replace('_',' ') }}, {{ e.confidence }}, {{ e.evidence_date or 'no date' }}{{ ', contradicts' if e.stance == 'contradicts' }}</span></div>{% else %}<span class="mut">none</span>{% endfor %}</td>
+  <td class="mut">{{ a.last_scraped_at or '-' }}</td><td class="mut">{{ a.last_verified_at or 'never' }}</td><td class="mut">{{ a.status_reason }}</td></tr>{% endfor %}</table></div>
+{% endblock %}

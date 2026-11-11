@@ -17,15 +17,23 @@
   <input name="industry" value="{{ industry }}" placeholder="Industry contains">
   <select name="sort" aria-label="Sort by">{% for k, label in sorts.items() %}<option value="{{ k }}" {{ 'selected' if k == sort }}>Sort: {{ label }}</option>{% endfor %}</select>
   <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" name="ready" value="1" {{ 'checked' if ready }}> Ready for primary research</label>
+  <select name="tenure" aria-label="Tenure category"><option value="">Any tenure</option>{% for b in tenure_buckets %}<option {{ 'selected' if b == f.tenure }}>{{ b }}</option>{% endfor %}</select>
+  <select name="conf" aria-label="Evidence confidence"><option value="">Any evidence confidence</option>{% for c in ['high','medium','low'] %}<option {{ 'selected' if c == f.conf }}>{{ c }}</option>{% endfor %}</select>
+  <select name="health" aria-label="Product health"><option value="">Any product health</option>{% for h in ['Insufficient independent evidence','Positive evidence','Mixed evidence','Negative evidence'] %}<option {{ 'selected' if h == f.health }}>{{ h }}</option>{% endfor %}</select>
+  <select name="switching" aria-label="Switching readiness"><option value="">Any switching readiness</option>{% for h in ['Insufficient evidence','Low','Medium','High'] %}<option {{ 'selected' if h == f.switching }}>{{ h }}</option>{% endfor %}</select>
+  <select name="size" aria-label="Company size"><option value="">Any size</option><option value="small" {{ 'selected' if f.size == 'small' }}>Under 200</option><option value="mid" {{ 'selected' if f.size == 'mid' }}>200 to 999</option><option value="large" {{ 'selected' if f.size == 'large' }}>1,000+</option></select>
+  <select name="seniority" aria-label="Contact seniority"><option value="">Any contact seniority</option>{% for s in ['Individual contributor','Manager','Senior leader','Executive or founder'] %}<option {{ 'selected' if s == f.seniority }}>{{ s }}</option>{% endfor %}</select>
+  <input name="function" value="{{ f.function }}" placeholder="Contact function contains">
+  <select name="involvement" aria-label="Common Room involvement"><option value="">Any involvement</option>{% for k, v in involvement.items() %}<option value="{{ k }}" {{ 'selected' if k == f.involvement }}>{{ v }}</option>{% endfor %}</select>
   <button class="btn primary">Apply</button></form></div>
 <div class="panel" style="overflow:auto">
- <table><tr><th>Company</th><th>Customer status</th><th>Size</th><th>Headquarters</th><th>Industry</th><th>Profile</th><th>Priority</th><th>Last scraped</th></tr>
+ <table><tr><th>Company</th><th>Customer status</th><th>Size</th><th>Headquarters</th><th>Industry</th><th>Profile</th><th>Tenure</th><th>Switching</th><th>Priority</th><th>Last scraped</th></tr>
  {% for a in rows %}<tr>
   <td><a href="{{ url_for('intel.company', key=a.key) }}"><b>{{ a.name }}</b></a><div class="mut">{{ a.domain or 'no website yet' }}</div></td>
   <td>{{ status(a) }}{% if a.status_confidence %}<div class="mut">{{ a.status_confidence }} confidence</div>{% endif %}</td>
   <td>{{ a.live.get('employee_count', {}).get('value') or 'Unknown' }}</td>
   <td>{{ a.geo or 'Unknown' }}</td><td>{{ a.industry or 'Unknown' }}</td>
   <td>{{ bar(a.known, a.of) }} <span class="mut">{{ a.known }}/{{ a.of }}</span></td>
-  <td>{{ prio(a.category) }}</td><td class="mut">{{ a.last_scraped_at or '-' }}</td></tr>
- {% else %}<tr><td colspan="8" class="mut">Nothing matches.</td></tr>{% endfor %}</table></div>
+  <td>{{ a.tenure.bucket }}</td><td>{{ a.switching.category }}</td><td>{{ prio(a.category) }}</td><td class="mut">{{ a.last_scraped_at or '-' }}</td></tr>
+ {% else %}<tr><td colspan="10" class="mut">Nothing matches.</td></tr>{% endfor %}</table></div>
 {% endblock %}

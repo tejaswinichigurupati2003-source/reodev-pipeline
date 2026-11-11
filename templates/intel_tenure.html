@@ -1,0 +1,18 @@
+{% extends "shell.html" %}
+{% from "_intel.html" import src %}
+{% block title %}Adoption &amp; tenure{% endblock %}
+{% block crumb %}Adoption &amp; tenure research{% endblock %}
+{% block content %}
+<div class="head"><div><h1>Adoption &amp; tenure research</h1>
+ <div class="sub">How long have they demonstrably been using Common Room? {{ found }} of {{ total }} verified customers have any tenure evidence.</div></div></div>
+<div class="panel"><p><b>Usage by a date is not an adoption date.</b> If a source from June 2024 shows them using Common Room, we know they were using it by then, not that they started then. An adoption date is shown only when a source states a start or rollout. Employee start dates, company founding and unrelated events are never used. No evidence means Unknown.</p>
+ <p class="mut">Initial hypotheses, not findings: below 1.5 years, potentially higher switching friction; 1.5 to 2 years, an intermediate evaluation window; above 2 years, potentially more likely to evaluate alternatives; Unknown, no tenure-based conclusion.</p>
+ <form method="get" style="display:flex;gap:8px;flex-wrap:wrap"><select name="classification"><option value="">Any classification</option>{% for c in classes %}<option {{ 'selected' if c == cls }}>{{ c }}</option>{% endfor %}</select>
+  <select name="bucket"><option value="">Any tenure category</option>{% for b in buckets %}<option {{ 'selected' if b == bucket }}>{{ b }}</option>{% endfor %}</select><button class="btn primary">Filter</button></form></div>
+<div class="panel" style="overflow:auto"><table><tr><th>Company</th><th>Classification</th><th>Stated adoption</th><th>Earliest / latest usage shown</th><th>Minimum known tenure</th><th>Estimate</th><th>Category</th><th>Confidence, type</th><th>Source</th></tr>
+ {% for a in rows %}{% set t = a.tenure %}<tr><td><a href="{{ url_for('intel.company', key=a.key) }}"><b>{{ a.name }}</b></a></td><td>{{ t.classification }}</td>
+  <td>{{ t.explicit_adoption or 'Unknown' }}</td><td>{{ t.earliest_usage or 'Unknown' }}{% if t.latest_usage and t.latest_usage != t.earliest_usage %} / {{ t.latest_usage }}{% endif %}</td>
+  <td>{{ (t.min_known_years ~ ' years') if t.min_known_years is not none else 'Unknown' }}</td><td>{{ t.estimate or 'Unknown' }}</td>
+  <td><b>{{ t.bucket }}</b><div class="mut">{{ t.hypothesis }}</div></td><td>{{ t.confidence or '-' }}<div class="mut">{{ (t.evidence_type or '')|replace('_',' ') }}{{ ', published ' ~ t.source_published if t.source_published }}</div></td>
+  <td>{% if t.source_url %}{{ src(t.source_url) }}{% endif %}{% for n in t.notes %}<div class="mut">{{ n }}</div>{% endfor %}</td></tr>{% endfor %}</table></div>
+{% endblock %}

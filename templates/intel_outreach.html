@@ -1,0 +1,33 @@
+{% extends "shell.html" %}
+{% from "_intel.html" import prio %}
+{% block title %}Primary research / outreach{% endblock %}
+{% block crumb %}Primary research / outreach{% endblock %}
+{% block css %}.cols{display:grid;grid-template-columns:repeat(9,minmax(230px,1fr));gap:10px;overflow-x:auto;padding-bottom:10px}
+.col{background:var(--s6);border-radius:14px;padding:10px;min-height:120px}.col h3{margin:0 0 8px;font-size:13px}
+.card{background:var(--card);border-radius:12px;padding:10px;margin-bottom:8px;font-size:13px}.card small{color:var(--mut);display:block}
+.card form{display:flex;gap:4px;margin-top:6px}.card select{font-size:12px;padding:4px;width:100%}.card .btn{padding:4px 8px;font-size:12px}
+details.d summary{cursor:pointer;color:var(--acc);margin-top:6px}details.d pre{font-size:12px}{% endblock %}
+{% block content %}
+<div class="head"><div><h1>Primary research / outreach</h1>
+ <div class="sub">Company first. A company appears here once it is verified, enriched and researched. Nothing is ever sent from this page: drafts are for you to copy.</div></div></div>
+<div class="panel"><p class="mut">The people we want are the ones closest to the tool: marketing operations and growth, mid-level and junior, who can describe real workflows, limits, integrations, data quality and ROI. Move a person along with the menu on their card.</p>
+ {% if blocked %}<p class="mut">{{ blocked|length }} verified {{ 'company is' if blocked|length == 1 else 'companies are' }} not research qualified yet and not shown here. See each profile for what is missing.</p>{% endif %}</div>
+<div class="cols">
+{% for key, label in stages %}<div class="col"><h3>{{ loop.index }}. {{ label }} <span class="mut">{{ cols[key]|length }}</span></h3>
+ {% for it in cols[key] %}
+  {% if it.kind == 'company' %}<div class="card"><a href="{{ url_for('intel.company', key=it.a.key) }}"><b>{{ it.a.name }}</b></a>
+   <small>{{ prio(it.a.category) }}</small><small>{{ it.a.relevant_contacts|length }} relevant contact{{ '' if it.a.relevant_contacts|length == 1 else 's' }} so far</small>
+   <small>Tenure: {{ it.a.tenure.bucket }}</small></div>
+  {% else %}{% set c = it.c %}<div class="card"><b>{{ c.name }}</b><small>{{ c.title or '-' }} &middot; <a href="{{ url_for('intel.company', key=it.a.key) }}">{{ it.a.name }}</a></small>
+   <small>{{ c.priority_label }}; {{ c.role.seniority }}</small>
+   <small><b>{{ c.involvement_label }}</b>{% if not c.confirmed_user %} (not a confirmed user){% endif %}</small>
+   <small>Why: {{ c.role.note or 'Role fits the research target.' }}</small><small>We want to learn: {{ c.interview_relevance }}</small>
+   {% if key in ('contact_qualification','ready') %}<details class="d"><summary>Draft (never sent)</summary><pre>Subject: {{ it.draft.subject }}
+
+{{ it.draft.body }}</pre><pre>LinkedIn note: {{ it.draft.linkedin_note }}</pre></details>{% endif %}
+   <form method="post" action="{{ url_for('intel.contact_stage') }}"><input type="hidden" name="csrf" value="{{ csrf() }}"><input type="hidden" name="id" value="{{ c.id }}">
+    <select name="stage" aria-label="Move to stage">{% for sk, sl in stages[2:] %}<option value="{{ sk }}" {{ 'selected' if sk == key }}>{{ sl }}</option>{% endfor %}</select><button class="btn">Move</button></form></div>
+  {% endif %}
+ {% else %}<div class="mut">Nothing here.</div>{% endfor %}</div>{% endfor %}
+</div>
+{% endblock %}

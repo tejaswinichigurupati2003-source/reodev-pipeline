@@ -1,0 +1,79 @@
+"""Small helpers shared by the research modules (intel, tenure, health, contacts)."""
+import re
+import uuid
+from datetime import date, datetime, timezone
+from urllib.parse import urlparse
+
+CONFIDENCE = ("high", "medium", "low")
+
+
+def now():
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def today():
+    return date.today().isoformat()
+
+
+def new_id():
+    return uuid.uuid4().hex[:16]
+
+
+def slug(text):
+    return re.sub(r"[^a-z0-9]+", "-", (text or "").lower()).strip("-")[:80]
+
+
+def need_url(url, what="This"):
+    url = (url or "").strip()[:500]
+    if not url.lower().startswith(("http://", "https://")):
+        raise ValueError(f"{what} needs a source link starting with http:// or https://")
+    return url
+
+
+def host(url):
+    h = (urlparse(url or "").hostname or "").lower()
+    return h[4:] if h.startswith("www.") else h
+
+
+def vendor_hosted(url):
+    """Published by Common Room itself (its blog, case studies, quotes page). Self-reported, so never independent evidence of satisfaction."""
+    return host(url) == "commonroom.io" or host(url).endswith(".commonroom.io")
+
+
+def parse_ym(text):
+    """(year, month, precision) from '2025', '2025-02', '2025-02-14' or '2025-Q1'. Month defaults to 6 for a bare year so ranges stay honest;
+    precision tells the caller how much to trust the month. None when it holds no year."""
+    t = (text or "").strip()
+    m = re.search(r"(\d{4})-?Q([1-4])", t, re.I)
+    if m:
+        return int(m.group(1)), int(m.group(2)) * 3 - 1, "quarter"
+    m = re.search(r"(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?", t)
+    if not m:
+        return None
+    y = int(m.group(1))
+    if not 2015 <= y <= 2100:
+        return None
+    return y, int(m.group(2)) if m.group(2) else 6, ("day" if m.group(3) else "month") if m.group(2) else "year"
+
+
+def years_between(a, b):
+    """Years from a to b, both (year, month, precision)."""
+    return round(((b[0] * 12 + b[1]) - (a[0] * 12 + a[1])) / 12, 1)
+
+
+def ym_now():
+    t = date.today()
+    return t.year, t.month, "day"
+
+
+def ensure_columns(db, table, cols):
+    """Add columns that are missing from an existing table. Never touches existing rows."""
+    have = None
+    for col, ctype in cols.items():
+        if db.pg:
+            db.execute(f"ALTER TABLE {table} ADD COLUMN IF NOT EXISTS {col} {ctype}")
+        else:
+            if have is None:
+                have = [r["name"] for r in db.rows(f"PRAGMA table_info({table})")]
+            if col not in have:
+                db.execute(f"ALTER TABLE {table} ADD COLUMN {col} {ctype}")

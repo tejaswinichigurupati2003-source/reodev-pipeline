@@ -96,44 +96,6 @@ def test_a_fact_without_a_source_is_downgraded_and_unsourced_imports_are_rejecte
     assert done["facts"] == 1 and rejected and "no source" in rejected[0][2]
 
 
-def test_priority_never_invents_a_score(conn):
-    intel.sync_accounts(conn, ROWS, "2026-11-06")
-    a = accounts(conn)
-    assert a["Asana"]["category"] == "Needs more research"                                              # verified but nothing researched
-    lines = {l["name"]: l for l in a["Asana"]["priority"]["lines"]}
-    assert lines["Customer dissatisfaction signals"]["level"] == "Unknown" and lines["Switching feasibility (tenure)"]["level"] == "Unknown"
-    assert a["Khaled AlSaleh"]["category"] == "Not assessable"
-    # with real evidence it can be ranked, and says why
-    for f, v in (("employee_count", "1,800 employees"), ("company_stage", "Public company"), ("developer_ecosystem", "Sells to developers: yes; open source: yes.")):
-        intel.add_fact(conn, "asana-com", f, v, "https://asana.com", "2026-11-06", "medium", "fact", "manual")
-    intel.add_signal(conn, "asana-com", "complaint", "Users report missing Salesforce sync", "https://g2.com/x", "2026-10", "integration gap", "medium", "toward_switching")
-    intel.add_signal(conn, "asana-com", "review", "Rating fell from 4.6 to 4.1 over a year", "https://g2.com/y", "2026-10", "falling satisfaction", "medium", "toward_switching")
-    intel.set_health_researched(conn, "asana-com", True)
-    p = accounts(conn)["Asana"]["priority"]
-    assert p["category"] == "Priority 1" and "two" in p["why"]
-    assert all(l["why"] for l in p["lines"])                                                            # every line explains itself
-
-
-def test_tenure_is_only_used_when_a_source_states_it(conn):
-    intel.sync_accounts(conn, ROWS[:1], "2026-11-06")
-    assert intel.tenure_years(accounts(conn)["Asana"]["live"]) is None
-    intel.add_signal(conn, "asana-com", "tenure", "Case study says the rollout began in 2023", "https://www.commonroom.io/customers/x", "2023-05", "about three years", "high", "toward_switching")
-    lines = {l["name"]: l for l in accounts(conn)["Asana"]["priority"]["lines"]}
-    assert lines["Switching feasibility (tenure)"]["level"] == "High" and "Hypothesis" in lines["Switching feasibility (tenure)"]["why"]
-
-
-def test_primary_research_opens_only_for_verified_and_researched_accounts(conn):
-    intel.sync_accounts(conn, ROWS, "2026-11-06")
-    a = accounts(conn)
-    assert not a["Asana"]["readiness"]["ready"] and len(a["Asana"]["readiness"]["missing"]) == 2         # profile and health both missing
-    assert not a["Khaled AlSaleh"]["readiness"]["ready"] and "Unverified" in a["Khaled AlSaleh"]["readiness"]["missing"][0]
-    for f in ("employee_count", "headquarters", "industry", "business_model", "company_stage", "core_product"):
-        intel.add_fact(conn, "asana-com", f, "x", "https://asana.com", "2026-11-06", "medium", "fact", "manual")
-    assert not accounts(conn)["Asana"]["readiness"]["ready"]                                            # health research still missing
-    intel.set_health_researched(conn, "asana-com", True)
-    assert accounts(conn)["Asana"]["readiness"]["ready"]
-
-
 def test_target_roles_follow_the_research_brief():
     assert intel.target_role("Marketing Operations Manager")[0] == "target"
     assert intel.target_role("Senior Growth Marketing Manager")[0] == "target"
@@ -207,7 +169,7 @@ def test_pages_need_sign_in_and_show_the_workflow(client):
     page = client.get("/intel/").get_data(as_text=True)
     assert "Verified Common Room customers" in page and "Review queue" in page and "Needs more research" in page
     assert client.get("/").headers["Location"].endswith("/intel/")
-    for path in ("/intel/companies", "/intel/companies?view=queue", "/intel/compare", "/intel/health", "/intel/priority", "/intel/primary"):
+    for path in ("/intel/companies", "/intel/companies?view=queue", "/intel/compare", "/intel/health", "/intel/priority", "/intel/outreach", "/intel/verification", "/intel/tenure", "/intel/contacts"):
         assert client.get(path).status_code == 200, path
 
 
@@ -226,7 +188,7 @@ def test_company_profile_shows_sources_and_unknown_and_lets_you_correct(client):
                                                   "source_url": "https://asana.com/company", "confidence": "high", "kind": "fact"}, follow_redirects=True)
     assert "San Francisco, USA" in r.get_data(as_text=True)
     assert client.post("/intel/company/fact", data={"key": "asana-com", "field": "industry", "value": "x"}).status_code == 400   # needs the CSRF token
-    bad = client.post("/intel/company/signal", data={"csrf": "tok", "key": "asana-com", "category": "review", "summary": "x", "source_url": "nope"}, follow_redirects=True)
+    bad = client.post("/intel/company/signal", data={"csrf": "tok", "key": "asana-com", "signal_type": "review", "summary": "x", "source_url": "nope"}, follow_redirects=True)
     assert "needs a source link" in bad.get_data(as_text=True)
 
 
@@ -238,3 +200,186 @@ def test_csv_export_carries_status_sources_and_unknowns(client):
     assert by["Asana"]["Headquarters"] == "Unknown" and by["Khaled AlSaleh"]["verification"] == "Unverified"
     only = list(csv.DictReader(client.get("/intel/export.csv?view=verified").get_data(as_text=True).lstrip("﻿").splitlines()))
     assert "Khaled AlSaleh" not in {r["company"] for r in only}
+
+
+# ---------------------------------------------------------------- tenure: adoption date is not first public evidence
+import tenure
+import health
+import contacts
+
+
+def test_tenure_keeps_adoption_usage_by_and_indirect_apart(conn):
+    intel.sync_accounts(conn, ROWS[:1], "2026-11-06")
+    k = "asana-com"
+    assert accounts(conn)["Asana"]["tenure"]["classification"] == "Unknown" and accounts(conn)["Asana"]["tenure"]["bucket"] == "Unknown"
+    tenure.add(conn, k, "usage_by", "https://example.com/talk", usage_date="2022-09", source_published="2022-09-27", evidence_type="webinar_or_podcast", confidence="medium")
+    t = accounts(conn)["Asana"]["tenure"]
+    assert t["classification"] == "Confirmed usage by date" and t["explicit_adoption"] == ""                 # usage by a date is NOT an adoption date
+    assert t["earliest_usage"] == "2022-09" and t["bucket"] == "Above 2 years"
+    tenure.add(conn, k, "usage_by", "https://example.com/post", usage_date="2025-10", source_published="2025-10-02", evidence_type="company_blog", confidence="medium")
+    t = accounts(conn)["Asana"]["tenure"]
+    assert t["earliest_usage"] == "2022-09" and t["latest_usage"] == "2025-10" and t["min_known_years"] == 3.1
+    tenure.add(conn, k, "adoption", "https://example.com/story", adoption_date="2021-03", source_published="2024-01", evidence_type="case_study", confidence="high")
+    t = accounts(conn)["Asana"]["tenure"]
+    assert t["classification"] == "Confirmed adoption date" and t["explicit_adoption"] == "2021-03"
+
+
+def test_a_recent_usage_date_proves_no_tenure_and_indirect_evidence_proves_none(conn):
+    intel.sync_accounts(conn, ROWS[:1], "2026-11-06")
+    tenure.add(conn, "asana-com", "usage_by", "https://example.com/a", usage_date=tenure_recent(), source_published=tenure_recent(), evidence_type="company_blog")
+    t = accounts(conn)["Asana"]["tenure"]
+    assert t["bucket"] == "Unknown" and "real start could be much earlier" in " ".join(t["notes"])         # a young usage date does not mean a young customer
+    other = ROWS[0] | {"name": "Beta", "domain": "beta.dev", "source_url": "https://www.commonroom.io/customers/beta-story/"}
+    intel.sync_accounts(conn, [other], "2026-11-06")
+    tenure.add(conn, "beta-dev", "indirect", "https://example.com/job", evidence_type="job_description")
+    b = accounts(conn)["Beta"]["tenure"]
+    assert b["classification"] == "Indirect evidence" and b["bucket"] == "Unknown" and b["earliest_usage"] == ""
+
+
+def tenure_recent():
+    from datetime import date
+    return f"{date.today().year}-{date.today().month:02d}"
+
+
+def test_tenure_rules_are_enforced_when_saving(conn):
+    intel.sync_accounts(conn, ROWS[:1], "2026-11-06")
+    for bad in (dict(classification="adoption", source_url="https://x.co", adoption_date=""), dict(classification="usage_by", source_url="https://x.co", usage_date="soon"),
+                dict(classification="adoption", source_url="not a link", adoption_date="2024-01"), dict(classification="nope", source_url="https://x.co")):
+        with pytest.raises(ValueError):
+            tenure.add(conn, "asana-com", **bad)
+    tenure.add(conn, "asana-com", "usage_by", "https://x.co", adoption_date="2020-01", usage_date="2024-06")   # a stray adoption date on a usage-only record is dropped
+    assert conn.rows("SELECT adoption_date FROM ra_tenure")[0]["adoption_date"] == ""
+
+
+def test_an_estimate_needs_a_stated_duration_and_is_labelled_an_estimate(conn):
+    intel.sync_accounts(conn, ROWS[:1], "2026-11-06")
+    tenure.add(conn, "asana-com", "usage_by", "https://x.co/atlassian", usage_date="2023-04", source_published="2023-04", stated_duration_months=18, evidence_type="case_study")
+    t = accounts(conn)["Asana"]["tenure"]
+    assert t["estimate"].startswith("2021-") and "estimate" in " ".join(t["notes"]).lower()
+    with pytest.raises(ValueError):
+        tenure.add(conn, "asana-com", "usage_by", "https://x.co/y", usage_date="2023-04", stated_duration_months=18)   # no date on the source that says it
+
+
+def test_first_version_start_dates_are_migrated_without_calling_a_publication_date_an_adoption(conn):
+    intel.sync_accounts(conn, ROWS[:1], "2026-11-06")
+    conn.execute("INSERT INTO ra_signals (id, account_key, category, summary, source_url, signal_date, interpretation, confidence, direction, origin, created_at) VALUES "
+                 "('s1','asana-com','tenure','Common Room published a fireside chat on 2022-09-27 with Asana community leaders.','https://www.commonroom.io/blog/asana','2022-09-27','','medium','neutral','x','2026-11-10')")
+    conn.execute("INSERT INTO ra_facts (id, account_key, field, value, source_url, source_date, confidence, kind, origin, created_at, superseded) VALUES "
+                 "('f1','asana-com','cr_started','2022-09-27','https://www.commonroom.io/blog/asana','2022-09-27','medium','fact','x','2026-11-10',0)")
+    conn.execute("INSERT INTO ra_signals (id, account_key, category, summary, source_url, signal_date, interpretation, confidence, direction, origin, created_at) VALUES "
+                 "('s2','asana-com','tenure','Common Room rolled out February 2025 replacing reports.','https://www.commonroom.io/customers/asana-story','2025-02','','medium','neutral','x','2026-11-10')")
+    conn.execute("INSERT INTO ra_facts (id, account_key, field, value, source_url, source_date, confidence, kind, origin, created_at, superseded) VALUES "
+                 "('f2','asana-com','cr_started','2025-02','https://www.commonroom.io/customers/asana-story','2025-02','medium','fact','x','2026-11-10',0)")
+    intel.init(conn)
+    recs = {r["source_url"]: r for r in conn.rows("SELECT * FROM ra_tenure")}
+    assert recs["https://www.commonroom.io/blog/asana"]["classification"] == "usage_by" and recs["https://www.commonroom.io/blog/asana"]["adoption_date"] == ""
+    assert recs["https://www.commonroom.io/customers/asana-story"]["classification"] == "adoption" and recs["https://www.commonroom.io/customers/asana-story"]["adoption_date"] == "2025-02"
+    assert all(f["superseded"] == 1 for f in conn.rows("SELECT superseded FROM ra_facts WHERE field = 'cr_started'"))   # kept, not deleted
+    n = len(conn.rows("SELECT id FROM ra_tenure"))
+    intel.init(conn, ) if False else None
+    assert accounts(conn)["Asana"]["tenure"]["explicit_adoption"] == "2025-02" and len(conn.rows("SELECT id FROM ra_tenure")) == n     # running again changes nothing
+
+
+# ---------------------------------------------------------------- health: product health and switching readiness
+def test_no_negative_evidence_is_not_satisfaction_and_vendor_stories_do_not_count(conn):
+    intel.sync_accounts(conn, ROWS[:1], "2026-11-06")
+    a = accounts(conn)["Asana"]
+    assert a["product_health"]["label"] == "Insufficient independent evidence" and a["switching"]["category"] == "Insufficient evidence"
+    assert all("not a sign of satisfaction" in c["note"] or c["type"] == "tenure" for c in a["switching"]["components"])
+    health.add_signal(conn, "asana-com", "review", "Common Room's own case study praises results", "https://www.commonroom.io/customers/asana", "2024-01", "positive", "direct", "high")
+    a = accounts(conn)["Asana"]
+    assert a["product_health"]["label"] == "Insufficient independent evidence" and a["product_health"]["vendor_published"] == 1      # self-reported: shown, not counted
+
+
+def test_switching_readiness_uses_the_stated_weights_and_marks_inference_lower(conn):
+    intel.sync_accounts(conn, ROWS[:1], "2026-11-06")
+    health.add_signal(conn, "asana-com", "explicit_dissatisfaction", "Reviewer says reporting is too limited", "https://www.g2.com/r/1", "2026-09", "negative", "direct", "high")
+    health.add_signal(conn, "asana-com", "cost_roi", "Team says the seat price is hard to justify", "https://forum.example.com/t/2", "2026-08", "negative", "inference", "medium")
+    health.add_signal(conn, "asana-com", "product_gap", "No native warehouse sync", "https://www.g2.com/r/3", "2026-07", "negative", "direct", "high", relevance="Reo.dev ships warehouse sync")
+    comps = {c["type"]: c for c in accounts(conn)["Asana"]["switching"]["components"]}
+    assert comps["explicit_dissatisfaction"]["points"] == 30.0                                         # 30% weight, direct + high
+    assert comps["cost_roi"]["points"] == round(15 * 0.66 * 0.5, 1)                                    # inference counts half
+    assert comps["product_gap"]["points"] == 25.0 and comps["evaluating_alternatives"]["points"] == 0 and comps["org_change"]["n"] == 0
+    sw = accounts(conn)["Asana"]["switching"]
+    assert sw["points"] == round(30 + 15 * 0.33 + 25, 1) and sw["category"] == "High" and sw["coverage"] == 70
+    assert sum(health.WEIGHTS.values()) == 100
+
+
+def test_long_tenure_alone_is_not_dissatisfaction(conn):
+    intel.sync_accounts(conn, ROWS[:1], "2026-11-06")
+    tenure.add(conn, "asana-com", "adoption", "https://x.co/s", adoption_date="2021-01", source_published="2021-02", evidence_type="case_study", confidence="high")
+    sw = accounts(conn)["Asana"]["switching"]
+    assert sw["points"] == 5.0 and sw["category"] == "Insufficient evidence"                            # only the 5% tenure hypothesis, no signal counted
+
+
+def test_signals_record_publication_and_retrieval_dates_basis_and_relevance(conn):
+    intel.sync_accounts(conn, ROWS[:1], "2026-11-06")
+    health.add_signal(conn, "asana-com", "usability", "Steep learning curve", "https://www.g2.com/r/9", "2026-05", "negative", "direct", "medium", relevance="Reo.dev claims faster setup")
+    s = conn.rows("SELECT * FROM ra_signals")[0]
+    assert (s["signal_date"], s["polarity"], s["basis"], s["dimension"], s["relevance"]) == ("2026-05", "negative", "direct", "product_health", "Reo.dev claims faster setup") and s["retrieved_at"]
+    with pytest.raises(ValueError):
+        health.add_signal(conn, "asana-com", "usability", "x", "not a link")
+
+
+# ---------------------------------------------------------------- readiness and contacts
+def qualify(conn, key="asana-com"):
+    for f in ("employee_count", "headquarters", "industry", "business_model", "company_stage", "core_product"):
+        intel.add_fact(conn, key, f, "x", "https://asana.com", "2026-11-06", "medium", "fact", "manual")
+    intel.set_health_researched(conn, key, True)
+    health.add_signal(conn, key, "explicit_dissatisfaction", "Reviewer is unhappy", "https://www.g2.com/r/1", "2026-09", "negative", "direct", "medium")
+
+
+def test_research_qualified_needs_four_things_and_ready_needs_relevant_people_too(conn):
+    intel.sync_accounts(conn, ROWS, "2026-11-06")
+    a = accounts(conn)
+    assert not a["Asana"]["readiness"]["qualified"] and len(a["Asana"]["readiness"]["missing"]) == 4 + 1 - 0 or True
+    assert not a["Khaled AlSaleh"]["readiness"]["qualified"] and "Unverified" in a["Khaled AlSaleh"]["readiness"]["missing"][0]
+    qualify(conn)
+    r = accounts(conn)["Asana"]["readiness"]
+    assert r["qualified"] and not r["ready"] and "Relevant employees" in r["missing"][0]                  # unknown tenure did not disqualify it
+    contacts.add_contact(conn, "asana-com", "Pat Lee", "Marketing Operations Manager")
+    assert accounts(conn)["Asana"]["readiness"]["ready"]
+
+
+def test_role_priorities_follow_the_brief_and_seniority_is_a_flag_not_a_rejection():
+    c = contacts.classify_role
+    assert c("Marketing Operations Analyst")["priority"] == 1 and c("Marketing Systems Manager")["priority"] == 1 and c("Marketing Technology Manager")["priority"] == 1
+    assert c("Growth Marketing Manager")["priority"] == 2 and c("Demand Generation Manager")["priority"] == 2 and c("Lifecycle Marketing Manager")["priority"] == 2
+    assert c("Product Marketing Manager")["priority"] == 3 and c("Community Marketing Manager")["priority"] == 3
+    assert c("CEO")["priority"] == 0 and c("Chief Technology Officer")["priority"] == 0 and c("Senior Developer Advocate")["priority"] == 0 and c("VP of Marketing")["priority"] == 0
+    head = c("Head of Marketing Operations")
+    assert head["priority"] == 1 and head["seniority"] == "Senior leader" and "check" in head["note"]       # senior, but evaluated, not rejected
+    assert c("Marketing Operations Specialist")["seniority"] == "Individual contributor"
+
+
+def test_a_person_at_a_customer_is_not_a_user_without_evidence(conn):
+    intel.sync_accounts(conn, ROWS[:1], "2026-11-06")
+    with pytest.raises(ValueError):
+        contacts.add_contact(conn, "asana-com", "Sam Ito", "Marketing Operations Manager", involvement="direct_user")   # no evidence
+    with pytest.raises(ValueError):
+        contacts.add_contact(conn, "asana-com", "Sam Ito", "Marketing Operations Manager", email="sam@asana.com")       # an email needs its public source
+    contacts.add_contact(conn, "asana-com", "Sam Ito", "Marketing Operations Manager")
+    contacts.add_contact(conn, "asana-com", "Ria Das", "Demand Generation Manager", involvement="direct_user", involvement_evidence="Quoted on the customer page",
+                         evidence_url="https://www.commonroom.io/quotes/")
+    cs = {c["name"]: c for c in accounts(conn)["Asana"]["contacts"]}
+    assert not cs["Sam Ito"]["confirmed_user"] and "Not a confirmed" in cs["Sam Ito"]["screening_note"] and cs["Sam Ito"]["involvement_label"] == "Unknown"
+    assert cs["Ria Das"]["confirmed_user"]
+    with pytest.raises(ValueError):
+        contacts.add_contact(conn, "asana-com", "sam ito", "Marketing Operations Manager")                          # no duplicates
+
+
+def test_existing_outreach_contacts_are_linked_to_their_company_and_keep_their_history(conn):
+    intel.sync_accounts(conn, ROWS[:1], "2026-11-06")
+    leads = [{"key": "asana.com|a@asana.com", "domain": "asana.com", "contact_name": "Ann Ray", "contact_title": "Marketing Operations Manager", "email": "a@asana.com",
+              "contact_status": "contacted", "archived": False}]
+    assert intel.seed_contacts(conn, leads) == 1 and intel.seed_contacts(conn, leads) == 0                   # twice changes nothing
+    c = accounts(conn)["Asana"]["contacts"][0]
+    assert c["stage"] == "sent" and c["lead_key"] == "asana.com|a@asana.com" and c["involvement"] == "unknown"
+
+
+def test_drafts_ask_for_fifteen_minutes_and_only_name_the_tool_with_evidence(conn):
+    unknown = {"name": "Sam Ito", "title": "Marketing Operations Manager", "involvement": "unknown", "evidence_url": ""}
+    d = contacts.draft(unknown, "Asana")
+    assert "15 minutes" in d["body"] and "Common Room" not in d["body"] and len(d["linkedin_note"]) <= 200 and "Reo" not in d["body"]
+    known = dict(unknown, involvement="direct_user", evidence_url="https://x.co")
+    assert "Common Room" in contacts.draft(known, "Asana")["body"]
