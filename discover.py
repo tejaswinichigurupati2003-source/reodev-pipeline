@@ -19,6 +19,7 @@ from urllib.parse import urlparse
 from bs4 import BeautifulSoup
 
 import pipeline_io as io
+from ra_common import stem
 from scrapers import own_scraper
 
 START_PAGES = ["https://www.commonroom.io/customers/", "https://www.commonroom.io/case-studies/"]
@@ -48,7 +49,7 @@ def clean_name(name):
     if m:
         name = m.group(1).strip()
     name = re.sub(r"\s*(logo|case study)\s*$", "", name, flags=re.I).strip()
-    if not (1 < len(name) <= 40) or re.search(r"\d|%|(more|faster|booked|pipeline|meetings|title card)", name, re.I):
+    if not (1 < len(name) <= 40) or re.search(r"\d|%|\b(more|faster|booked|pipeline|meetings|title card)\b", name, re.I):
         return None
     return name
 
@@ -113,12 +114,6 @@ def name_from_slug(url):
     m = re.match(r"how-(.+?)-(?:uses|used|scales|grew|grows|built|turned)-", slug)
     words = (m.group(1) if m else slug.split("-")[0]).split("-")
     return " ".join(w.capitalize() for w in words)
-
-
-def stem(name):
-    """The company name without punctuation, '.io'/'.ai'-style endings and 'Labs'/'Inc', for spotting the same company twice."""
-    n = re.sub(r"\.(io|ai|com|dev|co)\b", "", (name or "").split("/")[0].lower())
-    return re.sub(r"\b(labs|inc|hq|technologies)\b", "", re.sub(r"[^a-z0-9 ]", "", n)).replace(" ", "")
 
 
 def discover(fetch=None, fetch_text=None, deep=False):

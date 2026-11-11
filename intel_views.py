@@ -368,8 +368,7 @@ def _canonical(a):
 
 
 def discover_stem(name):
-    import discover
-    return "stem:" + discover.stem(name)
+    return "stem:" + ra_common.stem(name)
 
 
 def board_rows(accounts):

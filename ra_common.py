@@ -90,3 +90,9 @@ def months_ago(text):
         return None
     n = ym_now()
     return (n[0] * 12 + n[1]) - (d[0] * 12 + d[1])
+
+
+def stem(name):
+    """The company name without punctuation, '.io'/'.ai'-style endings and 'Labs'/'Inc', for spotting the same company twice."""
+    n = re.sub(r"\.(io|ai|com|dev|co)\b", "", (name or "").split("/")[0].lower())
+    return re.sub(r"\b(labs|inc|hq|technologies)\b", "", re.sub(r"[^a-z0-9 ]", "", n)).replace(" ", "")
