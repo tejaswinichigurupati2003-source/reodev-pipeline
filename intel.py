@@ -97,7 +97,8 @@ def _migrate_tenure(db):
     olds = db.rows("SELECT * FROM ra_facts WHERE field = 'cr_started' AND COALESCE(superseded, 0) = 0")
     for f in olds:
         sigs = db.rows("SELECT * FROM ra_signals WHERE account_key = ? AND source_url = ?", [f["account_key"], f["source_url"]])
-        text = sigs[0]["summary"] if sigs else ""
+        texts = sorted((g["summary"] or "" for g in sigs), key=lambda x: not _ROLLOUT.search(x))   # a signal that states the rollout wins
+        text = texts[0] if texts else ""
         stated = _date_in_text(text) if _ROLLOUT.search(text) else ""
         if stated:
             tenure.add(db, f["account_key"], "adoption", f["source_url"], adoption_date=stated, source_published=f["source_date"] if f["source_date"] != "unknown" else "",
