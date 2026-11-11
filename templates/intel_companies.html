@@ -27,7 +27,7 @@
   <select name="involvement" aria-label="Common Room involvement"><option value="">Any involvement</option>{% for k, v in involvement.items() %}<option value="{{ k }}" {{ 'selected' if k == f.involvement }}>{{ v }}</option>{% endfor %}</select>
   <button class="btn primary">Apply</button></form></div>
 <div class="panel" style="overflow:auto">
- <table><tr><th>Company</th><th>Customer status</th><th>Size</th><th>Headquarters</th><th>Industry</th><th>Profile</th><th>Tenure</th><th>Switching</th><th>Priority</th><th>Last scraped</th></tr>
+ <table><tr><th>Company</th><th style="min-width:160px">Customer status</th><th style="min-width:120px">Size</th><th>Headquarters</th><th>Industry</th><th>Profile</th><th>Tenure</th><th>Switching</th><th style="min-width:170px">Category</th><th>Last scraped</th></tr>
  {% for a in rows %}<tr>
   <td><a href="{{ url_for('intel.company', key=a.key) }}"><b>{{ a.name }}</b></a><div class="mut">{{ a.domain or 'no website yet' }}</div></td>
   <td>{{ status(a) }}{% if a.status_confidence %}<div class="mut">{{ a.status_confidence }} confidence</div>{% endif %}</td>
