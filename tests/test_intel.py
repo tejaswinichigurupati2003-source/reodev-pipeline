@@ -38,7 +38,9 @@ def test_scraped_accounts_are_classified_by_their_evidence_not_assumed(conn):
     intel.sync_accounts(conn, ROWS, "2026-11-06")
     a = accounts(conn)
     assert a["Asana"]["status"] == "Verified" and a["Asana"]["status_confidence"] == "high"          # a case study page names them
-    assert a["Otter AI"]["status"] == "Verified" and a["Otter AI"]["status_confidence"] == "medium"   # only a logo on the customers page
+    assert a["Otter AI"]["status"] == "Unverified" and "second independent source" in a["Otter AI"]["status_reason"]   # only a logo: a claim, not yet confirmed
+    intel.add_evidence(conn, "otter-ai", "https://otter.ai/careers/marketing-ops", "job_post", "2026-11-10", "medium", "supports", "job post asks for Common Room experience")
+    assert accounts(conn)["Otter AI"]["status"] == "Verified"                                           # two independent medium sources agree
     assert a["Khaled AlSaleh"]["status"] == "Unverified" and a["Khaled AlSaleh"]["looks_like_person"]   # a quoted person is not a company
     assert "person" in a["Khaled AlSaleh"]["status_reason"]
     assert a["Asana"]["evidence"][0]["evidence_date"] == "2026-11-06" and a["Asana"]["evidence"][0]["url"].startswith("https://www.commonroom.io")

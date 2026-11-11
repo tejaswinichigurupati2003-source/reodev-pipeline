@@ -78,27 +78,31 @@ def verification_status(evidence):
     con = [e for e in evidence if e.get("stance") == "contradicts"]
     if con:
         return "Conflicting Evidence"
-    if any(e.get("confidence") in ("high", "medium") for e in sup):
-        return "Verified"
-    return "Unverified"
+    if any(e.get("confidence") == "high" for e in sup):
+        return "Verified"                    # a case study or testimonial that names the company
+    if len({e.get("url") for e in sup if e.get("confidence") == "medium"}) >= 2:
+        return "Verified"                    # two independent medium sources agree
+    return "Unverified"                      # one logo or mention is a claim worth checking, not yet a confirmed customer
 
 
 def verification_confidence(evidence):
     sup = [e for e in evidence if e.get("stance") == "supports"]
-    for level in ("high", "medium", "low"):
-        if any(e.get("confidence") == level for e in sup):
-            return level
-    return ""
+    if any(e.get("confidence") == "high" for e in sup):
+        return "high"
+    return "medium" if len({e.get("url") for e in sup if e.get("confidence") == "medium"}) >= 2 else ("low" if sup else "")
 
 
 def verification_reason(status, evidence, account):
     if status == "Verified":
-        best = next((e for e in evidence if e.get("stance") == "supports" and e.get("confidence") in ("high", "medium")), None)
-        return f"Public evidence: {best['evidence_type'].replace('_', ' ')} ({best['confidence']} confidence)." if best else "Public evidence on file."
+        best = next((e for e in evidence if e.get("stance") == "supports" and e.get("confidence") == "high"), None)
+        return (f"Public evidence: {best['evidence_type'].replace('_', ' ')} (high confidence)." if best
+                else "Two independent public sources agree (medium confidence each).")
     if status == "Conflicting Evidence":
         return "Some evidence says this is a customer and some says it is not. A person needs to resolve it."
     if account.get("looks_like_person"):
         return "The name looks like a person (probably a quoted user on Common Room's customer page), not a company. Identify the company first."
+    if any(e.get("stance") == "supports" for e in evidence):
+        return "Only one medium-confidence source so far (for example a logo on Common Room's page). It needs a second independent source or a case study before it counts as a confirmed customer."
     return "No supporting public evidence is stored yet."
 
 
