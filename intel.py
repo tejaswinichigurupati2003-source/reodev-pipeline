@@ -808,7 +808,7 @@ def _import_usage(db, it, origin):
     if not quote:
         raise ValueError("no quote from the source")
     conf = it.get("confidence", "low")
-    if not parse_ym(pub) and not parse_ym(adopt) and not (parse_ym(use) and re.search(r"20\d{2}", quote)):
+    if not parse_ym(pub) and not parse_ym(adopt) and not (parse_ym(use) and re.search(r"\b20\d{2}\b", quote)):
         use = ""   # nothing in the source fixes the date: it cannot establish when
     add_evidence(db, it["account_key"], it.get("source_url"), _EV_TYPE.get(st, "other"), pub, conf, "supports", quote[:300], origin, use or "")
     if adopt and parse_ym(adopt):
