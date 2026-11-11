@@ -35,9 +35,13 @@ def host(url):
     return h[4:] if h.startswith("www.") else h
 
 
+VENDOR_DERIVED = ("usedby.ai",)   # trackers that restate Common Room's own pages: not independent either
+
+
 def vendor_hosted(url):
-    """Published by Common Room itself (its blog, case studies, quotes page). Self-reported, so never independent evidence of satisfaction."""
-    return host(url) == "commonroom.io" or host(url).endswith(".commonroom.io")
+    """Published by Common Room itself (its blog, case studies, quotes page), or a tracker that only restates those pages. Self-reported, so never independent evidence."""
+    h = host(url)
+    return h == "commonroom.io" or h.endswith(".commonroom.io") or h in VENDOR_DERIVED
 
 
 def parse_ym(text):
