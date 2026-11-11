@@ -77,3 +77,12 @@ def ensure_columns(db, table, cols):
                 have = [r["name"] for r in db.rows(f"PRAGMA table_info({table})")]
             if col not in have:
                 db.execute(f"ALTER TABLE {table} ADD COLUMN {col} {ctype}")
+
+
+def months_ago(text):
+    """Whole months between a date string (YYYY, YYYY-MM, YYYY-MM-DD, YYYY-Q1) and today. None when it cannot be read."""
+    d = parse_ym(text)
+    if not d:
+        return None
+    n = ym_now()
+    return (n[0] * 12 + n[1]) - (d[0] * 12 + d[1])

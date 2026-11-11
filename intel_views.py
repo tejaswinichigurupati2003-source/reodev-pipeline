@@ -45,15 +45,16 @@ def _sort(rows, how):
 @bp.route("/")
 def overview():
     accounts = _accounts()
-    ver = [a for a in accounts if a["status"] == "Verified"]
+    ver = [a for a in accounts if a["confirmed"]]
     stages = intel.funnel(accounts)
-    top = _sort([a for a in accounts if a["category"] in ("Priority 1", "Priority 2")], "priority")[:8]
-    queue = [a for a in accounts if a["status"] != "Verified"]
+    top = _sort([a for a in accounts if a["category"] != "Insufficient evidence"], "priority")[:10]
+    queue = [a for a in accounts if not a["confirmed"]]
     return render_template("intel_overview.html", stages=stages, total=len(accounts), verified=len(ver), queue=len(queue),
-                           conflicting=sum(1 for a in accounts if a["status"] == "Conflicting Evidence"),
+                           current=sum(1 for a in accounts if a["status"] == intel.CURRENT), historical=sum(1 for a in accounts if a["status"] == intel.HISTORICAL),
+                           conflicting=sum(1 for a in accounts if a["status"] == intel.CONFLICT),
                            people=sum(1 for a in queue if a.get("looks_like_person")), top=top, active="overview",
                            last_scraped=max([a.get("last_scraped_at") or "" for a in accounts] or [""]),
-                           assessed=sum(1 for a in ver if a["category"] not in ("Needs more research", "Not assessable")))
+                           assessed=sum(1 for a in ver if a["category"] != "Insufficient evidence"))
 
 
 @bp.route("/companies")
@@ -63,7 +64,7 @@ def companies():
     view = request.args.get("view") if request.args.get("view") in ("verified", "queue", "all") else "verified"
     sort = request.args.get("sort") if request.args.get("sort") in SORTS else "priority"
     ready = request.args.get("ready") == "1"
-    rows = [a for a in accounts if (view == "all" or (view == "verified" and a["status"] == "Verified") or (view == "queue" and a["status"] != "Verified"))]
+    rows = [a for a in accounts if (view == "all" or (view == "verified" and a["confirmed"]) or (view == "queue" and not a["confirmed"]))]
     if q:
         rows = [a for a in rows if q in " ".join([a["name"], a["domain"] or "", a["industry"], a["geo"]]).lower()]
     if request.args.get("geo"):
@@ -90,7 +91,7 @@ def companies():
     if f["size"]:
         lo, hi = {"small": (0, 200), "mid": (200, 1000), "large": (1000, 10 ** 9)}.get(f["size"], (0, 10 ** 9))
         rows = [a for a in rows if a["size"] and lo <= a["size"] < hi]
-    counts = {"verified": sum(1 for a in accounts if a["status"] == "Verified"), "queue": sum(1 for a in accounts if a["status"] != "Verified"), "all": len(accounts)}
+    counts = {"verified": sum(1 for a in accounts if a["confirmed"]), "queue": sum(1 for a in accounts if not a["confirmed"]), "all": len(accounts)}
     return render_template("intel_companies.html", rows=_sort(rows, sort), view=view, sort=sort, sorts=SORTS, q=q, ready=ready, counts=counts,
                            geo=request.args.get("geo", ""), industry=request.args.get("industry", ""), active="companies", f=f,
                            tenure_buckets=list(tenure.BUCKETS), involvement=contacts.INVOLVEMENT)
@@ -104,9 +105,12 @@ def company():
         l["target"], l["target_why"] = intel.target_role(l.get("contact_title"))
     for c in a["contacts"]:
         c["draft"] = contacts.draft(c, a["name"])
+    with db.connect() as conn:
+        history = conn.rows("SELECT * FROM ra_status_history WHERE account_key = ? ORDER BY at DESC", [a["key"]])
     return render_template("intel_company.html", a=a, leads=leads, fields=intel.FIELDS, kinds=intel.KIND_LABEL, evidence_types=intel.EVIDENCE_TYPES, active="companies",
                            tclasses=tenure.CLASSES, ttypes=tenure.EVIDENCE_TYPES, ptypes=health.PRODUCT_TYPES, stypes=health.SWITCH_TYPES, ctypes=health.CONTEXT_TYPES,
-                           polarity=health.POLARITY, basis=health.BASIS, involvement=contacts.INVOLVEMENT, stages=contacts.STAGES, all_types=health.ALL_TYPES)
+                           polarity=health.POLARITY, basis=health.BASIS, involvement=contacts.INVOLVEMENT, stages=contacts.STAGES, all_types=health.ALL_TYPES, history=history,
+                           about=health.ABOUT, classes=health.CLASS_OF, coverage_dims=health.COVERAGE_DIMS, date_bases=tenure.DATE_BASES)
 
 
 def _back(key):
@@ -134,7 +138,7 @@ def save_evidence():
     try:
         with db.connect() as conn:
             intel.add_evidence(conn, key, request.form.get("url", ""), request.form.get("evidence_type", ""), request.form.get("evidence_date", ""),
-                               request.form.get("confidence", "low"), request.form.get("stance", ""), request.form.get("note", ""), "manual")
+                               request.form.get("confidence", "low"), request.form.get("stance", ""), request.form.get("note", ""), "manual", request.form.get("usage_date") or None)
         flash("Evidence added. The verification status was recalculated.", "ok")
     except ValueError as e:
         flash(str(e), "error")
@@ -151,7 +155,7 @@ def save_signal():
             health.add_signal(conn, key, request.form.get("signal_type", ""), request.form.get("summary", ""), request.form.get("source_url", ""),
                               request.form.get("published", ""), request.form.get("polarity", "neutral"), request.form.get("basis", "inference"),
                               request.form.get("confidence", "low"), request.form.get("relevance", ""), request.form.get("interpretation", ""),
-                              request.form.get("retrieved_at", ""), "manual")
+                              request.form.get("retrieved_at", ""), "manual", request.form.get("about", ""), request.form.get("workflow", ""), request.form.get("validate_question", ""))
         flash("Signal added.", "ok")
     except ValueError as e:
         flash(str(e), "error")
@@ -168,7 +172,8 @@ def save_tenure():
             months = request.form.get("stated_duration_months", "").strip()
             tenure.add(conn, key, request.form.get("classification", ""), request.form.get("source_url", ""), request.form.get("adoption_date", ""),
                        request.form.get("usage_date", ""), request.form.get("source_published", ""), int(months) if months.isdigit() else None,
-                       request.form.get("evidence_type", "other"), request.form.get("quote", ""), request.form.get("confidence", "low"), request.form.get("retrieved_at", ""), "manual")
+                       request.form.get("evidence_type", "other"), request.form.get("quote", ""), request.form.get("confidence", "low"), request.form.get("retrieved_at", ""), "manual",
+                       request.form.get("date_basis", ""))
         flash("Tenure evidence saved.", "ok")
     except ValueError as e:
         flash(str(e), "error")
@@ -205,6 +210,36 @@ def contact_stage():
     except ValueError as e:
         flash(str(e), "error")
     return redirect(request.form.get("next") or url_for("intel.outreach"))
+
+
+@bp.post("/company/coverage")
+def save_coverage():
+    _csrf_ok()
+    key = request.form.get("key", "")
+    try:
+        with db.connect() as conn:
+            intel.init(conn)
+            health.log_coverage(conn, key, request.form.get("dimension", ""), request.form.get("outcome", ""), request.form.get("sources", ""), request.form.get("note", ""), "manual")
+        flash("Research angle recorded.", "ok")
+    except ValueError as e:
+        flash(str(e), "error")
+    return _back(key)
+
+
+@bp.post("/theme")
+def save_theme():
+    _csrf_ok()
+    try:
+        f = request.form
+        with db.connect() as conn:
+            intel.init(conn)
+            health.add_theme(conn, f.get("area"), f.get("theme"), f.get("polarity", "neutral"), f.get("summary"), f.get("source_url"), f.get("source_type", "review_site"),
+                             f.get("published", ""), f.get("confidence", "low"), f.get("basis", "inference"), f.get("workflow", ""), f.get("relevance", ""),
+                             f.get("validate_question", ""), int(f.get("evidence_count") or 1), "", "manual")
+        flash("Product finding saved.", "ok")
+    except ValueError as e:
+        flash(str(e), "error")
+    return redirect(url_for("intel.health"))
 
 
 @bp.post("/company/health")
@@ -244,10 +279,14 @@ COMPARE_DIMENSIONS = ["Product capabilities", "Feature differences", "Customer b
 
 @bp.route("/health", endpoint="health")
 def health_page():
-    accounts = [a for a in _accounts() if a["status"] == "Verified"]
+    accounts = [a for a in _accounts() if a["confirmed"]]
     rows = sorted(accounts, key=lambda a: (not a["signals"], a["name"].lower()))
+    with db.connect() as conn:
+        intel.init(conn)
+        themes = conn.rows("SELECT * FROM ra_themes ORDER BY independent DESC, area, created_at DESC")
     return render_template("intel_health.html", rows=rows, types=health.ALL_TYPES, active="health", weights=health.WEIGHTS, labels=health.WEIGHT_LABEL,
-                           researched=sum(1 for a in accounts if a["health_done"]), polarity=health.POLARITY, basis=health.BASIS)
+                           researched=sum(1 for a in accounts if a["health_done"]), polarity=health.POLARITY, basis=health.BASIS, themes=themes, areas=health.THEME_AREAS,
+                           classes=health.CLASS_OF)
 
 
 @bp.route("/priority")
@@ -270,9 +309,9 @@ def export_csv():
     accounts = _sort(_accounts(), "priority")
     view = request.args.get("view")
     if view == "verified":
-        accounts = [a for a in accounts if a["status"] == "Verified"]
+        accounts = [a for a in accounts if a["confirmed"]]
     elif view == "queue":
-        accounts = [a for a in accounts if a["status"] != "Verified"]
+        accounts = [a for a in accounts if not a["confirmed"]]
     return app_module._csv(list(intel.csv_rows(accounts)), intel.csv_columns(), "common-room-customers.csv")
 
 
@@ -285,7 +324,7 @@ def verification():
 
 @bp.route("/tenure")
 def tenure_page():
-    accounts = [a for a in _accounts() if a["status"] == "Verified"]
+    accounts = [a for a in _accounts() if a["confirmed"]]
     bucket = request.args.get("bucket", "")
     cls = request.args.get("classification", "")
     rows = [a for a in accounts if (not bucket or a["tenure"]["bucket"] == bucket) and (not cls or a["tenure"]["classification"] == cls)]
@@ -296,7 +335,7 @@ def tenure_page():
 
 @bp.route("/contacts")
 def contacts_page():
-    accounts = [a for a in _accounts() if a["status"] == "Verified"]
+    accounts = [a for a in _accounts() if a["confirmed"]]
     f = {k: request.args.get(k, "") for k in ("priority", "seniority", "involvement", "q")}
     rows = []
     for a in accounts:
@@ -330,9 +369,9 @@ def outreach():
         elif len(a["relevant_contacts"]) < 2:
             cols["contact_discovery"].append({"kind": "company", "a": a})
     for a in accounts:
-        if a["status"] != "Verified":
+        if not a["confirmed"]:
             continue
         for c in a["contacts"]:
             cols[c["stage"] if c["stage"] in cols else "contact_qualification"].append({"kind": "contact", "c": c, "a": a, "draft": contacts.draft(c, a["name"])})
     return render_template("intel_outreach.html", cols=cols, stages=contacts.STAGES, stage_keys=contacts.CONTACT_STAGES, active="outreach",
-                           blocked=[a for a in accounts if a["status"] == "Verified" and not a["readiness"]["qualified"]])
+                           blocked=[a for a in accounts if a["confirmed"] and not a["readiness"]["qualified"]])

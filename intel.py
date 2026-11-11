@@ -18,8 +18,10 @@ import contacts
 import health
 import pipeline_io as pio
 import tenure
+from ra_common import ensure_columns, months_ago, parse_ym, today, vendor_hosted
 
 KINDS = ("fact", "ai_interpretation", "hypothesis")
+DATED_USE_TYPES = ("case_study", "company_site_mention", "press_or_blog", "job_post", "review_site", "testimonial")
 KIND_LABEL = {"fact": "Verified fact", "ai_interpretation": "AI interpretation", "hypothesis": "Research hypothesis", "unknown": "Missing"}
 CONFIDENCE = ("high", "medium", "low")
 EVIDENCE_TYPES = ("case_study", "customer_page_logo", "company_site_mention", "testimonial", "press_or_blog", "job_post", "review_site", "other")
@@ -37,9 +39,12 @@ FIELDS = [  # (key, label, counts toward "enrichment complete")
     ("likely_use_cases", "Likely use cases for Common Room", True), ("cr_teams", "Publicly identifiable teams using customer or community intelligence tools", False)]
 FIELD_LABEL = {k: l for k, l, _ in FIELDS}
 CORE = [k for k, _, core in FIELDS if core]
-ENRICH_MIN = 6      # of the 8 core fields must be known before secondary research counts as complete
-STATUS_ORDER = {"Verified": 0, "Conflicting Evidence": 1, "Unverified": 2}
-PRIORITY_ORDER = {"Priority 1": 0, "Priority 2": 1, "Priority 3": 2, "Needs more research": 3, "Not assessable": 4}
+ENRICH_MIN = 5      # of the 8 core fields must be known for a basic understanding of the business
+CURRENT, HISTORICAL, UNVERIFIED, CONFLICT = "Confirmed current customer", "Confirmed historical customer", "Unverified", "Conflicting evidence"
+STATUS_ORDER = {CURRENT: 0, HISTORICAL: 1, CONFLICT: 2, UNVERIFIED: 3}
+CURRENT_MONTHS = 18   # dated evidence of use within this many months counts as current use
+PRIORITY_ORDER = {"Potential switching opportunity": 0, "Interesting product gap to investigate": 1, "High research priority": 2,
+                  "Valuable customer for primary research": 3, "Insufficient evidence": 4}
 
 
 def now():
@@ -72,6 +77,7 @@ def init(db):
     health.init(db)
     contacts.init(db)
     _migrate_tenure(db)
+    _migrate_v2(db)
     for stmt in ("CREATE INDEX IF NOT EXISTS ra_ver_acct ON ra_verification (account_key)", "CREATE INDEX IF NOT EXISTS ra_fact_acct ON ra_facts (account_key)",
                  "CREATE INDEX IF NOT EXISTS ra_sig_acct ON ra_signals (account_key)"):
         db.execute(stmt)
@@ -104,9 +110,13 @@ def _migrate_tenure(db):
             tenure.add(db, f["account_key"], "adoption", f["source_url"], adoption_date=stated, source_published=f["source_date"] if f["source_date"] != "unknown" else "",
                        evidence_type="case_study", quote=text[:300], confidence=f["confidence"], origin="migrated from the first tenure field (the source states the rollout)")
         else:
-            tenure.add(db, f["account_key"], "usage_by", f["source_url"], usage_date=f["value"], source_published=f["value"] if re.fullmatch(r"\d{4}(-\d{2}(-\d{2})?)?", f["value"] or "") else "",
-                       evidence_type="case_study" if "commonroom.io" in f["source_url"] else "other", quote=text[:300], confidence=f["confidence"],
-                       origin="migrated: the date is when the source was published, so it shows usage by then, not when they started")
+            try:
+                tenure.add(db, f["account_key"], "usage_by", f["source_url"], usage_date=f["value"], source_published=f["value"] if re.fullmatch(r"\d{4}(-\d{2}(-\d{2})?)?", f["value"] or "") else "",
+                           evidence_type="case_study" if "commonroom.io" in f["source_url"] else "other", quote=text[:300], confidence=f["confidence"],
+                           origin="migrated: the date is when the source was published, so it shows usage by then, not when they started")
+            except ValueError:   # the source gave no publication date: it cannot establish tenure
+                tenure.add(db, f["account_key"], "indirect", f["source_url"], evidence_type="case_study" if "commonroom.io" in f["source_url"] else "other", quote=text[:300],
+                           confidence=f["confidence"], origin="migrated: an undated source cannot establish tenure")
         db.execute("UPDATE ra_facts SET superseded = 1 WHERE id = ?", [f["id"]])
     have = {(r["account_key"], r["source_url"]) for r in db.rows("SELECT account_key, source_url FROM ra_tenure")}
     for sg in db.rows("SELECT * FROM ra_signals WHERE category = 'tenure'"):
@@ -116,8 +126,30 @@ def _migrate_tenure(db):
             have.add((sg["account_key"], sg["source_url"]))
 
 
+def _migrate_v2(db):
+    """Additive upgrade for the quality audit. Nothing is deleted or overwritten:
+      evidence rows gain a publication date, a retrieval date and a last-confirmed-usage date. The scraper stored the date it READ a page in
+      evidence_date, which is not a publication date, so it is moved to retrieved_at and the publication date stays blank.
+      a status-history table records every classification, starting with the one the older rule gave."""
+    ensure_columns(db, "ra_verification", {"published_at": "TEXT", "retrieved_at": "TEXT", "usage_date": "TEXT"})
+    db.execute("CREATE TABLE IF NOT EXISTS ra_status_history (id TEXT PRIMARY KEY, account_key TEXT, old_status TEXT, new_status TEXT, reason TEXT, basis TEXT, at TEXT)")
+    db.execute("CREATE INDEX IF NOT EXISTS ra_hist_acct ON ra_status_history (account_key)")
+    for e in db.rows("SELECT id, origin, evidence_type, evidence_date, stance FROM ra_verification WHERE published_at IS NULL"):
+        scraped = (e["origin"] or "") in ("scraper", "backfill:accounts.csv") or (e["origin"] or "").startswith("scraper")
+        pub = "" if scraped or (e["evidence_date"] or "") in ("", "unknown") else e["evidence_date"]
+        use = pub if (pub and parse_ym(pub) and e["evidence_type"] in DATED_USE_TYPES and e["stance"] == "supports") else ""
+        db.execute("UPDATE ra_verification SET published_at = ?, retrieved_at = ?, usage_date = ? WHERE id = ?",
+                   [pub, e["evidence_date"] if scraped else "", use, e["id"]])
+    if not db.rows("SELECT id FROM ra_status_history LIMIT 1"):
+        ev = _group(db.rows("SELECT * FROM ra_verification"))
+        for a in db.rows("SELECT key, name FROM ra_accounts"):
+            legacy = verification_status_v1(ev.get(a["key"], []))
+            db.execute("INSERT INTO ra_status_history (id, account_key, old_status, new_status, reason, basis, at) VALUES (?,?,?,?,?,?,?)",
+                       [new_id(), a["key"], "", legacy, "Classification given by the first rule (before the quality audit)", "legacy rule", now()])
+
+
 # ---------------------------------------------------------------- verification rules
-def verification_status(evidence):
+def verification_status_v1(evidence):
     """Verified / Unverified / Conflicting Evidence from the evidence rows. Evidence that contradicts always wins attention:
     a company with both supporting and contradicting evidence is Conflicting until a person resolves it."""
     sup = [e for e in evidence if e.get("stance") == "supports"]
@@ -138,18 +170,47 @@ def verification_confidence(evidence):
     return "medium" if len({e.get("url") for e in sup if e.get("confidence") == "medium"}) >= 2 else ("low" if sup else "")
 
 
-def verification_reason(status, evidence, account):
-    if status == "Verified":
-        best = next((e for e in evidence if e.get("stance") == "supports" and e.get("confidence") == "high"), None)
-        return (f"Public evidence: {best['evidence_type'].replace('_', ' ')} (high confidence)." if best
-                else "Two independent public sources agree (medium confidence each).")
-    if status == "Conflicting Evidence":
-        return "Some evidence says this is a customer and some says it is not. A person needs to resolve it."
-    if account.get("looks_like_person"):
-        return "The name looks like a person (probably a quoted user on Common Room's customer page), not a company. Identify the company first."
-    if any(e.get("stance") == "supports" for e in evidence):
-        return "Only one medium-confidence source so far (for example a logo on Common Room's page). It needs a second independent source or a case study before it counts as a confirmed customer."
-    return "No supporting public evidence is stored yet."
+def assess_relationship(a):
+    """Is it a customer, and is current use established? Two separate questions.
+      documented relationship   a case study or named testimonial, or two independent medium sources, says they use or used Common Room
+      current use established   a DATED source (publication date or a date its text states) shows use within the last 18 months
+    A case study or testimonial documents a relationship; it does not by itself show they use the product today. A logo, an undated page or a search
+    snippet is not strong proof. Contradicting evidence makes it Conflicting until a person resolves it."""
+    evidence, trecs = a["evidence"], a.get("tenure_records", [])
+    sup = [e for e in evidence if e.get("stance") == "supports"]
+    con = [e for e in evidence if e.get("stance") == "contradicts"]
+    documented = any(e.get("confidence") == "high" for e in sup) or len({e.get("url") for e in sup if e.get("confidence") == "medium"}) >= 2
+    dates = []
+    for e in sup:
+        if parse_ym(e.get("usage_date")):
+            dates.append((parse_ym(e["usage_date"]), e["url"], "evidence"))
+    for t in trecs:
+        if tenure.usable(t):
+            d = parse_ym(t["adoption_date"] or t["usage_date"])
+            if d:
+                dates.append((d, t["source_url"], "tenure"))
+    last = max(dates, key=lambda t: t[0][0] * 12 + t[0][1]) if dates else None
+    last_txt = f"{last[0][0]}-{last[0][1]:02d}" if last else ""
+    current = bool(last) and months_ago(last_txt) is not None and months_ago(last_txt) <= CURRENT_MONTHS
+    independent = [e for e in sup if not vendor_hosted(e["url"])] or [t for t in trecs if tenure.usable(t) and not vendor_hosted(t["source_url"])]
+    if con:
+        status, why = CONFLICT, "Some evidence says this is a customer and some says it is not or no longer. A person needs to resolve it."
+    elif documented and current:
+        status, why = CURRENT, f"Relationship documented and use confirmed by a dated source ({last_txt}, within {CURRENT_MONTHS} months)."
+    elif documented:
+        status = HISTORICAL
+        why = ("Relationship documented by a case study, testimonial or two sources, but current use is NOT established: " +
+               (f"the latest dated evidence of use is {last_txt}." if last else "no source with a usable date shows when they used it."))
+    else:
+        status = UNVERIFIED
+        if a.get("looks_like_person"):
+            why = "The name looks like a person (probably a quoted user on Common Room's customer page), not a company. Identify the company first."
+        elif sup:
+            why = "Only a weak claim so far (for example a logo on Common Room's page). It needs a case study, a named testimonial, or a second independent source."
+        else:
+            why = "No supporting public evidence is stored yet."
+    return {"status": status, "documented": documented, "current": current, "last_confirmed_usage": last_txt, "independent": bool(independent),
+            "confidence": verification_confidence(evidence), "reason": why, "vendor_only": bool(sup) and not [e for e in sup if not vendor_hosted(e["url"])]}
 
 
 # ---------------------------------------------------------------- loading
@@ -181,6 +242,7 @@ def load_all(db):
     facts = _group(db.rows("SELECT * FROM ra_facts ORDER BY created_at"))
     sigs = _group(db.rows("SELECT * FROM ra_signals ORDER BY created_at"))
     ten = _group(db.rows("SELECT * FROM ra_tenure ORDER BY created_at"))
+    cov = _group(db.rows("SELECT * FROM ra_coverage ORDER BY searched_at"))
     cons = _group(db.rows("SELECT * FROM ra_contacts ORDER BY created_at"))
     out = []
     for a in accounts:
@@ -190,47 +252,74 @@ def load_all(db):
         a["live"] = current_facts(a["facts_all"])
         a["signals"] = sigs.get(a["key"], [])
         a["tenure_records"] = ten.get(a["key"], [])
-        a["contacts"] = [contacts.decorate(dict(c)) for c in cons.get(a["key"], [])]
+        a["coverage_rows"] = cov.get(a["key"], [])
+        a["contacts"] = [contacts.decorate(dict(c, company=a["name"])) for c in cons.get(a["key"], [])]
         derive(a)
         out.append(a)
     return out
 
 
 def derive(a):
-    a["status"] = verification_status(a["evidence"])
-    a["status_confidence"] = verification_confidence(a["evidence"])
-    a["status_reason"] = verification_reason(a["status"], a["evidence"], a)
+    a["tenure"] = tenure.summarise(a["tenure_records"])
+    rel = assess_relationship(a)
+    a["rel"] = rel
+    a["status"], a["status_confidence"], a["status_reason"] = rel["status"], rel["confidence"], rel["reason"]
+    a["confirmed"] = rel["status"] in (CURRENT, HISTORICAL)
     a["known"], a["of"], a["missing_fields"] = completeness(a["live"])
     a["enriched"] = a["known"] >= ENRICH_MIN
-    a["health_done"] = a.get("health_researched") == "1"
-    a["tenure"] = tenure.summarise(a["tenure_records"])
+    a["coverage"] = health.coverage_summary(a.get("coverage_rows", []))
+    a["legacy_flag"] = a.get("health_researched") == "1"   # set by an agent's claim, not by recorded coverage: shown, never trusted
+    a["health_done"] = a["coverage"]["complete"] or a.get("health_researched") == "manual"
     a["product_health"] = health.product_health(a["signals"])
     a["switching"] = health.switching_readiness(a["signals"], a["tenure"])
+    a["relevant_contacts"] = [c for c in a["contacts"] if contacts.relevant(c) and c["stage"] != "disqualified"]
     a["readiness"] = readiness(a)
     a["priority"] = prioritise(a)
     a["category"] = a["priority"]["category"]
+    a["questions"] = research_questions(a)
     a["size"] = headcount_number(a["live"].get("employee_count", {}).get("value"))
     a["industry"] = (a["live"].get("industry") or {}).get("value") or ""
     a["geo"] = (a["live"].get("headquarters") or {}).get("value") or ""
-    a["relevant_contacts"] = [c for c in a["contacts"] if contacts.relevant(c) and c["stage"] != "disqualified"]
     return a
 
 
 def readiness(a):
-    """A company enters primary research only when it is a verified customer, its profile is complete enough, secondary research has been done, and at
-    least one meaningful hypothesis exists. It is then 'research qualified' and contact discovery can start. It is 'ready' once relevant employees are identified.
-    Unknown tenure never disqualifies a company."""
-    checks = []
-    checks.append(("Common Room customer verified", a["status"] == "Verified", f"status is {a['status']}"))
-    checks.append(("Company profile complete enough", a["known"] >= ENRICH_MIN, f"{a['known']} of {a['of']} core fields known (needs {ENRICH_MIN})"))
-    checks.append(("Secondary research conducted", a["health_done"], "customer health and switching signals have not been marked as researched"))
-    hyp = a["switching"]["signals_counted"] > 0 or a["tenure"]["bucket"] != "Unknown"
-    checks.append(("At least one research hypothesis", hyp, "no signal or tenure finding yet that suggests why they might look at an alternative"))
+    """Primary research opens when the relationship with Common Room is documented, we understand the business well enough, and there is something to
+    validate. Relevant people are needed for outreach, but not to start: a plan to find them is enough. Unknown tenure, health or switching evidence is shown
+    as unknown, never treated as a failure."""
+    checks = [("Relationship with Common Room documented", a["confirmed"], f"status is {a['status']}"),
+              ("Basic understanding of the business", a["known"] >= ENRICH_MIN, f"{a['known']} of {a['of']} core profile fields known (needs {ENRICH_MIN})")]
     qualified = all(ok for _, ok, _ in checks)
-    has_people = bool([c for c in a.get("contacts", []) if contacts.relevant(c) and c["stage"] != "disqualified"])
-    checks.append(("Relevant employees identified", has_people, "no marketing operations, growth or directly involved contact identified yet"))
-    missing = [f"{name}: {why}" for name, ok, why in checks if not ok]
-    return {"ready": qualified and has_people, "qualified": qualified, "missing": missing, "checks": [(n, ok) for n, ok, _ in checks]}
+    people = bool(a["relevant_contacts"])
+    plan = "Contact search needed: no marketing operations or growth person identified yet" if not people else ""
+    missing = [f"{n}: {why}" for n, ok, why in checks if not ok]
+    return {"ready": qualified and people, "qualified": qualified, "missing": missing, "plan": plan, "checks": [(n, ok) for n, ok, _ in checks] + [("Relevant people identified (or a plan to find them)", True)]}
+
+
+def research_questions(a):
+    """What we should validate in interviews, from what is and is not known about this company. Always at least one."""
+    q = []
+    t, sw = a["tenure"], a["switching"]
+    if t["bucket"] == "Unknown":
+        q.append("How long have you used Common Room, and what did you use before it?")
+    elif t["bucket"] == "Above 2 years":
+        q.append("Has the way you use Common Room changed since you adopted it? Is it still meeting your needs after this long?")
+    elif t["bucket"] == "Below 1.5 years":
+        q.append("How was the rollout, and how hard would it be to change tools this soon after adopting it?")
+    for s in a["signals"]:
+        if s.get("validate_question"):
+            q.append(s["validate_question"])
+    if sw["category"] == "No evidence yet":
+        q.append("What works well and what frustrates you about Common Room day to day (data quality, integrations, reporting, ROI)?")
+    if any(s["signal_type"] == "org_change" for s in a["signals"]):
+        q.append("Have recent changes at the company (team or tooling changes, mergers) affected plans for Common Room?")
+    q.append("How do you measure the return on Common Room, and who decides whether to renew?")
+    seen, out = set(), []
+    for x in q:
+        if x not in seen:
+            seen.add(x)
+            out.append(x)
+    return out[:6]
 
 
 def headcount_number(text):
@@ -241,51 +330,58 @@ def headcount_number(text):
 
 # ---------------------------------------------------------------- tenure and priority (research hypotheses, never conclusions)
 def prioritise(a):
-    """A transparent rating. Every line says what it is based on, or says Unknown. No number is invented: a criterion with no evidence is
-    shown as Unknown and does not count for or against the account. Weights are initial research weights, not a validated model."""
-    live = a["live"]
-    lines = []
-
-    def add(name, level, why, source=""):
-        lines.append({"name": name, "level": level, "why": why, "source": source})
-
-    add("Common Room customer verification", "Verified" if a["status"] == "Verified" else a["status"], a["status_reason"])
+    """Three separate questions, each with its evidence. They are never merged into one score, and Unknown is shown as Unknown (never as a low score).
+      A. Customer evidence   how sure are we they use or used Common Room?
+      B. Research value      how useful would speaking to them be for understanding Common Room's workflows, users and limits?
+      C. Switching opportunity  is there credible evidence of a problem or an evaluation that Reo.dev could address?
+    A company can be a strong interview target with no documented dissatisfaction."""
+    live, rel, sw, t = a["live"], a["rel"], a["switching"], a["tenure"]
+    dims = []
+    # A
+    items = [{"name": "Relationship", "state": "yes" if rel["documented"] else "no", "why": rel["reason"], "source": next((e["url"] for e in a["evidence"] if e["stance"] == "supports"), "")},
+             {"name": "Current use established", "state": "yes" if rel["current"] else "unknown", "why": (f"Last dated evidence of use: {rel['last_confirmed_usage']}." if rel["last_confirmed_usage"] else "No source with a usable date shows when they used it."), "source": ""},
+             {"name": "Independently corroborated", "state": "yes" if rel["independent"] else "no", "why": "A source not published by Common Room supports it." if rel["independent"] else "All the evidence is published by Common Room itself (self-reported).", "source": ""}]
+    levelA = "Documented, current use confirmed" if rel["status"] == CURRENT else ("Documented, current use not established" if rel["status"] == HISTORICAL else rel["status"])
+    dims.append({"key": "A", "title": "Customer evidence", "level": levelA, "items": items})
+    # B
     dev = live.get("developer_ecosystem") or {}
-    signals = [f for f in a["facts_all"] if f["field"] == "devrel_signal" and not f.get("superseded")]
-    if dev.get("value") or signals:
-        strong = bool(signals) and "sells to developers: yes" in (dev.get("value") or "").lower()
-        add("Reo.dev product fit", "High" if strong else "Medium", ((dev.get("value") or "") + (f" {len(signals)} public developer-audience signals found." if signals else "")).strip(),
-            dev.get("source_url") or (signals[0]["source_url"] if signals else ""))
-    else:
-        add("Reo.dev product fit", "Unknown", "No developer-audience evidence stored yet.")
     size = headcount_number((live.get("employee_count") or {}).get("value"))
-    stage = (live.get("company_stage") or {}).get("value")
-    if size or stage:
-        add("Company and ICP fit", "High" if (size or 0) >= 200 else "Medium", f"Size: {(live.get('employee_count') or {}).get('value') or 'Unknown'}. Stage: {stage or 'Unknown'}.",
-            (live.get("employee_count") or live.get("company_stage") or {}).get("source_url", ""))
+    involved = [c for c in a["contacts"] if c["involvement"] in ("direct_user", "workflow_owner", "tool_evaluator") and c["evidence_url"]]
+    targets = [c for c in a["contacts"] if c["role"]["priority"] in (1, 2)]
+    hiring = [s for s in a["signals"] if s["signal_type"] == "hiring"]
+    factors = [
+        ("A documented workflow", "yes" if any(e["evidence_type"] == "case_study" for e in a["evidence"]) else "unknown", "A case study describes how they use Common Room." if any(e["evidence_type"] == "case_study" for e in a["evidence"]) else "No case study describing their workflow."),
+        ("A named person with evidenced involvement", "yes" if involved else "unknown", f"{involved[0]['name']} ({involved[0]['involvement_label']})" if involved else "No named user, owner or evaluator found yet."),
+        ("A marketing operations or growth contact", "yes" if targets else "unknown", f"{targets[0]['name']}, {targets[0]['title']}" if targets else "None identified yet."),
+        ("Marketing operations or growth hiring", "yes" if hiring else "unknown", hiring[0]["summary"][:100] if hiring else "No hiring evidence recorded."),
+        ("Sells to developers (Reo.dev's focus)", "yes" if "sells to developers: yes" in (dev.get("value") or "").lower() else ("unknown" if not dev else "no"), dev.get("value") or "Not known."),
+        ("Team large enough to have specialists", "yes" if (size or 0) >= 200 else ("unknown" if not size else "no"), f"About {size} employees." if size else "Company size not known.")]
+    yes = sum(1 for _, st, _ in factors if st == "yes")
+    levelB = "High" if yes >= 4 else ("Medium" if yes >= 2 else "Low")
+    dims.append({"key": "B", "title": "Research value", "level": levelB, "items": [{"name": n, "state": st, "why": w, "source": ""} for n, st, w in factors]})
+    # C
+    comps = [c for c in sw["components"] if c["n"]]
+    itemsC = [{"name": c["label"], "state": "yes", "why": f"{c['points']} of {c['weight']} points. {c['note']}", "source": ""} for c in comps]
+    if not itemsC:
+        itemsC = [{"name": "Signals about Common Room", "state": "unknown", "why": ("Searched on every angle and nothing found." if a["coverage"]["complete"] else f"Not enough searched yet ({a['coverage']['searched']} of {a['coverage']['of']} angles). Nothing found is not satisfaction."), "source": ""}]
+    levelC = sw["category"] if sw["category"] != "No evidence yet" or not a["coverage"]["complete"] else "Searched, none found"
+    dims.append({"key": "C", "title": "Switching opportunity", "level": levelC, "items": itemsC})
+    # the category: the first that applies, with the reason
+    strong = [l for l in sw["direct"] if l in ("Explicit dissatisfaction", "Cost or ROI concern", "Alternative evaluation or migration")]
+    hypothesis = sw["category"] == "Hypothesis only" or t["bucket"] != "Unknown"
+    if not a["confirmed"]:
+        cat, why = "Insufficient evidence", "The relationship with Common Room is not documented, so the company is not ranked."
+    elif strong:
+        cat, why = "Potential switching opportunity", f"Independent evidence about Common Room: {', '.join(strong)}."
+    elif sw["direct"]:
+        cat, why = "Interesting product gap to investigate", f"Independent evidence of a product gap or limitation: {', '.join(sw['direct'])}."
+    elif levelB == "High" and hypothesis:
+        cat, why = "High research priority", "Strong value for primary research (" + f"{yes} of 6 factors" + ") and a hypothesis worth testing (tenure or organisational change)."
+    elif levelB in ("High", "Medium"):
+        cat, why = "Valuable customer for primary research", f"Useful to interview ({yes} of 6 research-value factors). No documented dissatisfaction, which is not a reason to skip them."
     else:
-        add("Company and ICP fit", "Unknown", "Size and stage are not known yet.")
-    ph = a["product_health"]
-    add("Product health", ph["label"], f"{ph['positive']} positive, {ph['negative']} negative independent signals; {ph['vendor_published']} vendor-published (self-reported, not counted). {ph['note']}".strip())
-    sw = a["switching"]
-    add("Switching readiness", sw["category"], f"{sw['points']} of 100 evidence points; evidence found for {sw['coverage']}% of the weight. " +
-        "; ".join(f"{c['label']} {c['points']}/{c['weight']}" for c in sw["components"] if c["n"]) if sw["signals_counted"] else "No switching signals found yet. That is not a sign of satisfaction.")
-    t = a["tenure"]
-    add("Tenure hypothesis", t["bucket"], f"{t['classification']}. {t['hypothesis']} " + (f"Since {t['explicit_adoption'] or t['earliest_usage']}." if t["bucket"] != "Unknown" else "") , t["source_url"])
-    add("Potential value to Reo.dev", ("High" if size >= 1000 else "Medium" if size >= 200 else "Low") if size else "Unknown",
-        f"Based on company size ({(live.get('employee_count') or {}).get('value')})." if size else "Company size is not known yet.", (live.get("employee_count") or {}).get("source_url", ""))
-    fit_ok = next(l for l in lines if l["name"] == "Reo.dev product fit")["level"] in ("High", "Medium")
-    if a["status"] != "Verified":
-        cat, why = "Not assessable", "Not a verified Common Room customer, so it is not ranked."
-    elif sw["category"] == "Insufficient evidence" or not a["health_done"]:
-        cat, why = "Needs more research", f"Switching readiness has {'no' if sw['category'] == 'Insufficient evidence' else 'some'} evidence and customer health is {'researched' if a['health_done'] else 'not researched'}."
-    elif fit_ok and sw["category"] == "High":
-        cat, why = "Priority 1", f"Good product fit and high switching-readiness evidence ({sw['points']} of 100 points)."
-    elif fit_ok and sw["category"] == "Medium":
-        cat, why = "Priority 2", f"Good product fit and moderate switching-readiness evidence ({sw['points']} of 100 points)."
-    else:
-        cat, why = "Priority 3", "Verified customer, but little evidence of a reason to switch so far."
-    return {"category": cat, "why": why, "lines": lines}
+        cat, why = "Insufficient evidence", "Too little known about this company's use or team to judge its research value."
+    return {"category": cat, "why": why, "dims": dims, "lines": []}
 
 
 # ---------------------------------------------------------------- roles for primary research
@@ -401,10 +497,10 @@ def sync_accounts(db, rows, scraped_at=None, origin="scraper"):
         if url and not person:  # a person's name is not evidence that a company is a customer
             case_study = bool(re.search(r"commonroom\.io/(customers|case-studies?)/[^/]+", url))
             if not _evidence_exists(db, key, url):
-                db.execute("INSERT INTO ra_verification (id, account_key, url, evidence_type, evidence_date, confidence, stance, note, origin, created_at) "
-                           "VALUES (?,?,?,?,?,?,?,?,?,?)",
+                db.execute("INSERT INTO ra_verification (id, account_key, url, evidence_type, evidence_date, confidence, stance, note, origin, created_at, published_at, retrieved_at, usage_date) "
+                           "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
                            [new_id(), key, url, "case_study" if case_study else "customer_page_logo", scraped, "high" if case_study else "medium", "supports",
-                            (row.get("evidence") or "") + f". Retrieved {scraped}; the page's own publication date is not recorded.", origin, now()])
+                            (row.get("evidence") or "") + f". Retrieved {scraped}; the page's own publication date is not recorded.", origin, now(), "", scraped, ""])
                 counts["evidence_added"] += 1
             db.execute("UPDATE ra_accounts SET last_verified_at = ? WHERE key = ?", [scraped, key])  # the page naming them was read again today
         if domain and not person:
@@ -422,9 +518,9 @@ def _company_site_mentions(db, key, domain, day):
         text = page.get("text") or ""
         m = re.search(r".{0,80}\bcommon ?room\b.{0,80}", text, re.I)
         if m and not _evidence_exists(db, key, url):
-            db.execute("INSERT INTO ra_verification (id, account_key, url, evidence_type, evidence_date, confidence, stance, note, origin, created_at) "
-                       "VALUES (?,?,?,?,?,?,?,?,?,?)",
-                       [new_id(), key, url, "company_site_mention", day, "medium", "supports", "The company's own page says: " + m.group(0).strip(), "scraper", now()])
+            db.execute("INSERT INTO ra_verification (id, account_key, url, evidence_type, evidence_date, confidence, stance, note, origin, created_at, published_at, retrieved_at, usage_date) "
+                       "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                       [new_id(), key, url, "company_site_mention", day, "medium", "supports", "The company's own page says: " + m.group(0).strip(), "scraper", now(), "", day, ""])
             n += 1
     return n
 
@@ -502,16 +598,22 @@ def add_fact(db, key, field, value, source_url="", source_date="", confidence="l
                "VALUES (?,?,?,?,?,?,?,?,?,?,0)", [new_id(), key, field, value, source_url, (source_date or "")[:20], confidence, kind, origin, now()])
 
 
-def add_evidence(db, key, url, evidence_type, evidence_date, confidence, stance, note="", origin="manual"):
+def add_evidence(db, key, url, evidence_type, evidence_date, confidence, stance, note="", origin="manual", usage_date=None, retrieved_at=""):
+    """Evidence that a company uses (or used) Common Room. evidence_date is the source's PUBLICATION date, not the day we read it (that is retrieved_at).
+    usage_date is the date the source shows them using the product; it defaults to the publication date for a source that describes their use."""
     url = (url or "").strip()[:500]
     if not url.lower().startswith(("http://", "https://")):
         raise ValueError("Evidence needs a web link starting with http:// or https://")
     if stance not in ("supports", "contradicts"):
         raise ValueError("Choose whether the evidence supports or contradicts customer status")
-    db.execute("INSERT INTO ra_verification (id, account_key, url, evidence_type, evidence_date, confidence, stance, note, origin, created_at) "
-               "VALUES (?,?,?,?,?,?,?,?,?,?)",
-               [new_id(), key, url, evidence_type if evidence_type in EVIDENCE_TYPES else "other", (evidence_date or "")[:20],
-                confidence if confidence in CONFIDENCE else "low", stance, (note or "")[:500], origin, now()])
+    evidence_type = {"company_blog": "company_site_mention", "webinar_or_podcast": "press_or_blog", "conference_talk": "press_or_blog", "job_description": "job_post",
+                     "linkedin_post": "company_site_mention"}.get(evidence_type, evidence_type)   # the tenure vocabulary, mapped
+    etype = evidence_type if evidence_type in EVIDENCE_TYPES else "other"
+    pub = "" if (evidence_date or "") in ("unknown",) else (evidence_date or "")[:20]
+    use = usage_date if usage_date is not None else (pub if (pub and parse_ym(pub) and etype in DATED_USE_TYPES and stance == "supports") else "")
+    db.execute("INSERT INTO ra_verification (id, account_key, url, evidence_type, evidence_date, confidence, stance, note, origin, created_at, published_at, retrieved_at, usage_date) "
+               "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
+               [new_id(), key, url, etype, pub, confidence if confidence in CONFIDENCE else "low", stance, (note or "")[:500], origin, now(), pub, (retrieved_at or today())[:20], (use or "")[:20]])
 
 
 def add_signal(db, key, category, summary, source_url, signal_date, interpretation="", confidence="low", direction="neutral", origin="manual", **new):
@@ -520,11 +622,11 @@ def add_signal(db, key, category, summary, source_url, signal_date, interpretati
     stype = category if category in health.ALL_TYPES else {"strategy": "org_change", "announcement": "org_change", "other": "context", "tenure": "context"}.get(category, "context")
     polarity = new.get("polarity") or {"toward_switching": "negative", "against_switching": "positive"}.get(direction, "neutral")
     health.add_signal(db, key, stype, summary, source_url, signal_date, polarity, new.get("basis", "inference"), confidence, new.get("relevance", ""), interpretation,
-                      new.get("retrieved_at", ""), origin)
+                      new.get("retrieved_at", ""), origin, new.get("about", ""), new.get("workflow", ""), new.get("validate_question", ""))
 
 
 def set_health_researched(db, key, done):
-    db.execute("UPDATE ra_accounts SET health_researched = ? WHERE key = ?", ["1" if done else "", key])
+    db.execute("UPDATE ra_accounts SET health_researched = ? WHERE key = ?", ["manual" if done else "", key])   # set by a person; recorded coverage also counts
 
 
 def add_compare(db, dimension, common_room, reodev, cr_source, reo_source, confidence, kind, origin="manual"):
@@ -542,29 +644,35 @@ def add_compare(db, dimension, common_room, reodev, cr_source, reo_source, confi
 
 # ---------------------------------------------------------------- views of the whole set
 def funnel(accounts):
-    ver = [a for a in accounts if a["status"] == "Verified"]
-    return [("Imported from the scraped list", len(accounts)), ("Verified Common Room customers", len(ver)),
-            ("Profile complete enough", sum(1 for a in ver if a["enriched"])),
-            ("Tenure evidence found", sum(1 for a in ver if a["tenure"]["classification"] != "Unknown")),
-            ("Customer health researched", sum(1 for a in ver if a["health_done"])),
+    conf = [a for a in accounts if a["confirmed"]]
+    return [("Imported from the scraped list", len(accounts)),
+            ("Confirmed current customers", sum(1 for a in accounts if a["status"] == CURRENT)),
+            ("Confirmed historical (current use not established)", sum(1 for a in accounts if a["status"] == HISTORICAL)),
+            ("Profile understood (5+ core fields)", sum(1 for a in conf if a["enriched"])),
+            ("Dated tenure evidence", sum(1 for a in conf if a["tenure"]["dated"])),
+            ("All research angles searched", sum(1 for a in conf if a["coverage"]["complete"])),
             ("Research qualified", sum(1 for a in accounts if a["readiness"]["qualified"])),
             ("With relevant contacts", sum(1 for a in accounts if a["readiness"]["ready"]))]
 
 
 def csv_rows(accounts):
     for a in accounts:
-        t, sw, ph = a["tenure"], a["switching"], a["product_health"]
-        row = {"company": a["name"], "website": a["domain"], "verification": a["status"], "verification_confidence": a["status_confidence"],
+        t, sw, ph, rel = a["tenure"], a["switching"], a["product_health"], a["rel"]
+        dims = {d["key"]: d["level"] for d in a["priority"]["dims"]}
+        row = {"company": a["name"], "website": a["domain"], "status": a["status"], "status_confidence": a["status_confidence"], "status_reason": a["status_reason"],
+               "relationship_documented": "yes" if rel["documented"] else "no", "current_use_established": "yes" if rel["current"] else "no",
+               "last_confirmed_usage": rel["last_confirmed_usage"] or "Unknown", "independently_corroborated": "yes" if rel["independent"] else "no",
                "verification_source": next((e["url"] for e in a["evidence"] if e["stance"] == "supports"), ""),
                "evidence_retrieved": a["retrieved_at"], "first_seen": a.get("first_seen_at"), "last_scraped": a.get("last_scraped_at"), "last_verified": a.get("last_verified_at"),
-               "priority": a["category"], "priority_reason": a["priority"]["why"],
-               "profile_fields_known": f"{a['known']}/{a['of']}", "customer_health_researched": "yes" if a["health_done"] else "no",
+               "category": a["category"], "category_reason": a["priority"]["why"], "customer_evidence": dims["A"], "research_value": dims["B"], "switching_opportunity": dims["C"],
+               "profile_fields_known": f"{a['known']}/{a['of']}", "research_angles_searched": f"{a['coverage']['searched']}/{a['coverage']['of']}",
                "tenure_classification": t["classification"], "tenure_explicit_adoption": t["explicit_adoption"] or "Unknown", "tenure_earliest_usage": t["earliest_usage"] or "Unknown",
                "tenure_latest_usage": t["latest_usage"] or "Unknown", "tenure_min_known_years": t["min_known_years"] if t["min_known_years"] is not None else "Unknown",
                "tenure_estimate": t["estimate"] or "Unknown", "tenure_category": t["bucket"], "tenure_confidence": t["confidence"], "tenure_source": t["source_url"],
-               "product_health": ph["label"], "switching_readiness": sw["category"], "switching_points_of_100": sw["points"], "signals": len(a["signals"]),
+               "product_experience": ph["label"], "switching_evidence": sw["category"], "signals": len(a["signals"]),
                "contacts": len(a["contacts"]), "relevant_contacts": len(a["relevant_contacts"]),
-               "research_qualified": "yes" if a["readiness"]["qualified"] else "no", "ready_for_primary_research": "yes" if a["readiness"]["ready"] else "no"}
+               "research_qualified": "yes" if a["readiness"]["qualified"] else "no", "ready_for_primary_research": "yes" if a["readiness"]["ready"] else "no",
+               "questions_to_validate": " | ".join(a["questions"])}
         for k, label, _ in FIELDS:
             f = a["live"].get(k)
             row[label] = f["value"] if f else "Unknown"
@@ -574,10 +682,11 @@ def csv_rows(accounts):
 
 
 def csv_columns():
-    cols = ["company", "website", "verification", "verification_confidence", "verification_source", "evidence_retrieved", "first_seen", "last_scraped", "last_verified",
-            "priority", "priority_reason", "profile_fields_known", "customer_health_researched", "tenure_classification", "tenure_explicit_adoption", "tenure_earliest_usage",
-            "tenure_latest_usage", "tenure_min_known_years", "tenure_estimate", "tenure_category", "tenure_confidence", "tenure_source", "product_health",
-            "switching_readiness", "switching_points_of_100", "signals", "contacts", "relevant_contacts", "research_qualified", "ready_for_primary_research"]
+    cols = ["company", "website", "status", "status_confidence", "status_reason", "relationship_documented", "current_use_established", "last_confirmed_usage",
+            "independently_corroborated", "verification_source", "evidence_retrieved", "first_seen", "last_scraped", "last_verified", "category", "category_reason",
+            "customer_evidence", "research_value", "switching_opportunity", "profile_fields_known", "research_angles_searched", "tenure_classification", "tenure_explicit_adoption",
+            "tenure_earliest_usage", "tenure_latest_usage", "tenure_min_known_years", "tenure_estimate", "tenure_category", "tenure_confidence", "tenure_source",
+            "product_experience", "switching_evidence", "signals", "contacts", "relevant_contacts", "research_qualified", "ready_for_primary_research", "questions_to_validate"]
     for _, label, _ in FIELDS:
         cols += [label, label + " (source)", label + " (confidence/kind)"]
     return cols
@@ -593,7 +702,8 @@ def import_research(db, payload, origin="agent"):
         try:
             if it["account_key"] not in keys:
                 raise ValueError("unknown account " + it["account_key"])
-            add_evidence(db, it["account_key"], it.get("url"), it.get("evidence_type"), it.get("evidence_date"), it.get("confidence"), it.get("stance"), it.get("note", ""), origin)
+            add_evidence(db, it["account_key"], it.get("url"), it.get("evidence_type"), it.get("evidence_date") or it.get("published"), it.get("confidence"), it.get("stance"), it.get("note", ""), origin,
+                         it.get("usage_date"), it.get("retrieved_at", ""))
             done["evidence"] += 1
         except (ValueError, KeyError) as e:
             rejected.append(("evidence", str(it)[:120], str(e)))
@@ -615,7 +725,8 @@ def import_research(db, payload, origin="agent"):
                 raise ValueError("unknown account " + it["account_key"])
             if it.get("signal_type"):   # the current shape
                 health.add_signal(db, it["account_key"], it["signal_type"], it.get("summary"), it.get("source_url"), it.get("published", ""), it.get("polarity", "neutral"),
-                                  it.get("basis", "inference"), it.get("confidence", "low"), it.get("relevance", ""), it.get("interpretation", ""), it.get("retrieved_at", ""), origin)
+                                  it.get("basis", "inference"), it.get("confidence", "low"), it.get("relevance", ""), it.get("interpretation", ""), it.get("retrieved_at", ""), origin,
+                                  it.get("about", ""), it.get("workflow", ""), it.get("validate_question", ""))
             else:
                 add_signal(db, it["account_key"], it.get("category"), it.get("summary"), it.get("source_url"), it.get("signal_date", ""), it.get("interpretation", ""),
                            it.get("confidence", "low"), it.get("direction", "neutral"), origin)
@@ -647,8 +758,37 @@ def import_research(db, payload, origin="agent"):
             done["compare"] += 1
         except ValueError as e:
             rejected.append(("compare", str(it)[:120], str(e)))
-    for k in payload.get("health_researched", []):
-        if k in keys:
-            set_health_researched(db, k, True)
-            done["health"] += 1
+    for it in payload.get("coverage", []):
+        try:
+            if it["account_key"] not in keys:
+                raise ValueError("unknown account " + it["account_key"])
+            health.log_coverage(db, it["account_key"], it.get("dimension"), it.get("outcome"), it.get("sources", ""), it.get("note", ""), origin)
+            done["coverage"] = done.get("coverage", 0) + 1
+        except (ValueError, KeyError) as e:
+            rejected.append(("coverage", str(it)[:120], str(e)))
+    for it in payload.get("themes", []):
+        try:
+            health.add_theme(db, it.get("area"), it.get("theme"), it.get("polarity", "neutral"), it.get("summary"), it.get("source_url"), it.get("source_type", "review_site"),
+                             it.get("published", ""), it.get("confidence", "low"), it.get("basis", "inference"), it.get("workflow", ""), it.get("relevance", ""),
+                             it.get("validate_question", ""), it.get("evidence_count", 1), it.get("retrieved_at", ""), origin)
+            done["themes"] = done.get("themes", 0) + 1
+        except (ValueError, KeyError) as e:
+            rejected.append(("theme", str(it)[:120], str(e)))
+    if payload.get("health_researched"):
+        rejected.append(("health_researched", str(payload["health_researched"])[:120], "an agent's own 'researched' claim is not accepted: record coverage per angle instead"))
     return done, rejected
+
+
+def log_status_changes(db, accounts, reason="Reclassified under the current rules"):
+    """Append a history row whenever an account's classification differs from the last one recorded. Never edits or deletes earlier rows."""
+    init(db)
+    last = {}
+    for r in db.rows("SELECT account_key, new_status, at FROM ra_status_history ORDER BY at"):
+        last[r["account_key"]] = r["new_status"]
+    n = 0
+    for a in accounts:
+        if last.get(a["key"]) != a["status"]:
+            db.execute("INSERT INTO ra_status_history (id, account_key, old_status, new_status, reason, basis, at) VALUES (?,?,?,?,?,?,?)",
+                       [new_id(), a["key"], last.get(a["key"], ""), a["status"], f"{reason}: {a['status_reason']}"[:400], "current rules", now()])
+            n += 1
+    return n

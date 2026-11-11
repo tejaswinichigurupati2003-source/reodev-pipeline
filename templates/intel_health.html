@@ -2,17 +2,39 @@
 {% from "_intel.html" import src %}
 {% block title %}Health &amp; switching signals{% endblock %}
 {% block crumb %}Customer health &amp; switching signals{% endblock %}
+{% block css %}.panel label{display:block;font-size:12px;color:var(--mut);margin:10px 0 3px}.panel input,.panel select,.panel textarea{width:100%}{% endblock %}
 {% block content %}
 <div class="head"><div><h1>Customer health &amp; switching signals</h1>
- <div class="sub">Two questions kept apart: how is the product working for them, and is there evidence they might look at an alternative?</div></div></div>
-<div class="panel"><p><b>{{ researched }}</b> of {{ rows|length }} verified customers are marked as researched.</p>
- <p class="mut"><b>No negative evidence is not satisfaction.</b> Common Room's own case studies and quotes are self-reported, so they are shown but never counted as independent evidence. Long tenure is not dissatisfaction. Switching readiness uses initial research weights, not a validated model: {% for k, w in weights.items() %}{{ labels[k] }} {{ w }}%{% if not loop.last %}, {% endif %}{% endfor %}.</p></div>
-<div class="panel" style="overflow:auto"><table><tr><th>Company</th><th>Product health</th><th>Switching readiness</th><th>Signals (source, date, retrieved, evidence type, confidence)</th></tr>
- {% for a in rows %}<tr><td><a href="{{ url_for('intel.company', key=a.key) }}"><b>{{ a.name }}</b></a><div class="mut">{{ 'Researched' if a.health_done else 'Not yet researched' }}</div></td>
-  <td><b>{{ a.product_health.label }}</b><div class="mut">{{ a.product_health.positive }} positive, {{ a.product_health.negative }} negative; {{ a.product_health.vendor_published }} vendor-published</div></td>
-  <td><b>{{ a.switching.category }}</b><div class="mut">{{ a.switching.points }} of 100 points; weight with evidence: {{ a.switching.coverage }}%</div></td>
-  <td>{% for s in a.signals %}<div><b>{{ types.get(s.signal_type, s.category) }}</b> ({{ polarity.get(s.polarity, 'Neutral') }}, {{ basis.get(s.basis, 'Inference') }}): {{ s.summary[:130] }}
-   {{ src(s.source_url) }} <span class="mut">published {{ s.signal_date or 'unknown' }}, read {{ s.retrieved_at or '-' }}, {{ s.confidence }}{{ ', vendor-published' if s.vendor_hosted }}</span>
-   {% if s.relevance %}<div class="mut">Relevance to Reo.dev: {{ s.relevance }}</div>{% endif %}</div>{% else %}<span class="mut">None recorded</span>{% endfor %}</td></tr>
- {% else %}<tr><td colspan="4" class="mut">No verified customers yet.</td></tr>{% endfor %}</table></div>
+ <div class="sub">What users like and dislike about Common Room, where the gaps are, and whether anyone has a reason to look elsewhere.</div></div></div>
+<div class="panel"><p class="mut"><b>Nothing found is not satisfaction.</b> A complaint about a company in general or about a product category is not a complaint about Common Room. Common Room's own case studies and quotes are self-reported and never count as independent evidence. Long tenure is not dissatisfaction. Switching readiness uses initial research weights, not a validated model: {% for k, w in weights.items() %}{{ labels[k] }} {{ w }}%{% if not loop.last %}, {% endif %}{% endfor %}.</p></div>
+
+<div class="panel" style="overflow:auto"><h2>Product experience: what many users say about Common Room</h2>
+ <p class="mut">Product-level findings from reviews, forums, comparison pages and discussions. Independent sources are shown first. {{ themes|length }} recorded.</p>
+ {% if themes %}<table><tr><th>Area</th><th>Finding</th><th>Sentiment</th><th>Source</th><th>Why it matters to Reo.dev / what to validate</th></tr>
+ {% for t in themes %}<tr><td>{{ areas.get(t.area, t.area) }}</td><td><b>{{ t.theme }}</b><div>{{ t.summary }}</div><div class="mut">{{ t.evidence_count }} mention{{ '' if t.evidence_count == 1 else 's' }}{% if t.workflow %}; workflow: {{ t.workflow }}{% endif %}</div></td>
+  <td>{{ polarity.get(t.polarity, 'Neutral') }}<div class="mut">{{ basis.get(t.basis, 'Inference') }}, {{ t.confidence }}</div></td>
+  <td>{{ src(t.source_url) }}<div class="mut">{{ t.source_type|replace('_',' ') }}{{ ', independent' if t.independent else ', vendor-published' }}<br>published {{ t.published or 'not stated' }}, read {{ t.retrieved_at }}</div></td>
+  <td class="mut">{{ t.relevance }}{% if t.validate_question %}<div>Validate: {{ t.validate_question }}</div>{% endif %}</td></tr>{% endfor %}</table>
+ {% else %}<p class="mut">No product-level findings recorded yet.</p>{% endif %}
+ <details><summary>Add a product finding</summary><form method="post" action="{{ url_for('intel.save_theme') }}"><input type="hidden" name="csrf" value="{{ csrf() }}">
+  <label>Area</label><select name="area">{% for k, v in areas.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select>
+  <label>Finding (a short title)</label><input name="theme" required maxlength="160"><label>What the source says</label><textarea name="summary" required maxlength="700"></textarea>
+  <label>Source link (required)</label><input name="source_url" required placeholder="https://"><label>Source type</label><input name="source_type" value="review_site">
+  <label>Published</label><input name="published"><label>Sentiment</label><select name="polarity">{% for k, v in polarity.items() %}<option value="{{ k }}" {{ 'selected' if k == 'neutral' }}>{{ v }}</option>{% endfor %}</select>
+  <label>Direct evidence or inference</label><select name="basis">{% for k, v in basis.items() %}<option value="{{ k }}" {{ 'selected' if k == 'inference' }}>{{ v }}</option>{% endfor %}</select>
+  <label>Confidence</label><select name="confidence"><option>high</option><option>medium</option><option selected>low</option></select><label>Number of mentions</label><input name="evidence_count" value="1">
+  <label>Workflow it relates to</label><input name="workflow"><label>Why it could matter to Reo.dev</label><input name="relevance"><label>Question to validate in an interview</label><input name="validate_question">
+  <p><button class="btn primary">Save</button></p></form></details></div>
+
+<div class="panel"><p><b>{{ researched }}</b> of {{ rows|length }} confirmed customers have every research angle searched and recorded.</p></div>
+<div class="panel" style="overflow:auto"><table><tr><th>Company</th><th>Angles searched</th><th>Product experience</th><th>Switching evidence</th><th>Signals about Common Room, then company context</th></tr>
+ {% for a in rows %}<tr><td><a href="{{ url_for('intel.company', key=a.key) }}"><b>{{ a.name }}</b></a></td>
+  <td>{{ a.coverage.searched }} of {{ a.coverage.of }}</td>
+  <td><b>{{ a.product_health.label }}</b><div class="mut">{{ a.product_health.positive }} positive, {{ a.product_health.negative }} negative independent; {{ a.product_health.vendor_published }} vendor-published</div></td>
+  <td><b>{{ a.switching.category }}</b><div class="mut">{{ a.switching.points }} of 100 points</div></td>
+  <td>{% for s in a.signals if s.about == 'common_room' %}<div><b>{{ classes.get(s.signal_type, types.get(s.signal_type, s.category)) }}</b> ({{ polarity.get(s.polarity, 'Neutral') }}, {{ basis.get(s.basis, 'Inference') }}): {{ s.summary[:120] }}
+   {{ src(s.source_url) }} <span class="mut">published {{ s.signal_date or 'unknown' }}, read {{ s.retrieved_at or '-' }}, {{ s.confidence }}{{ ', vendor-published' if s.vendor_hosted }}</span>{% if s.validate_question %}<div class="mut">Validate: {{ s.validate_question }}</div>{% endif %}</div>{% endfor %}
+   {% set ctx = a.signals|selectattr('about', 'ne', 'common_room')|list %}{% if ctx %}<div class="mut">{{ ctx|length }} about the company itself (context, not product evidence)</div>{% endif %}
+   {% if not a.signals %}<span class="mut">None recorded</span>{% endif %}</td></tr>
+ {% else %}<tr><td colspan="5" class="mut">No confirmed customers yet.</td></tr>{% endfor %}</table></div>
 {% endblock %}

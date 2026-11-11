@@ -11,44 +11,34 @@ details summary{cursor:pointer;color:var(--acc)}.hist td{font-size:12px;color:va
   {% if a.domain %}<a href="https://{{ a.domain }}" target="_blank" rel="noopener noreferrer">open site</a>{% endif %}</div></div>
  <div class="noprint"><a class="pill" href="{{ url_for('intel.companies') }}">Back</a></div></div>
 
-<div class="two">
- <div class="panel"><h2>1. Is it a Common Room customer?</h2>
-  <p>{{ status(a) }} {% if a.status_confidence %}<span class="mut">{{ a.status_confidence }} confidence</span>{% endif %}</p>
-  <p class="mut">{{ a.status_reason }}</p>
-  {% if a.evidence %}<table><tr><th>Evidence</th><th>Type</th><th>Date</th><th>Says</th></tr>
-  {% for e in a.evidence %}<tr><td>{{ src(e.url) }}</td><td>{{ e.evidence_type|replace('_',' ') }}<div class="mut">{{ e.confidence }}</div></td><td>{{ e.evidence_date or '-' }}</td>
-   <td>{{ 'Supports' if e.stance == 'supports' else 'Contradicts' }}<div class="mut">{{ e.note }}</div></td></tr>{% endfor %}</table>{% endif %}
-  <p class="mut">First seen {{ a.first_seen_at or '-' }} &middot; last scraped {{ a.last_scraped_at or '-' }} &middot; last verified {{ a.last_verified_at or 'never' }}</p>
-  <details><summary>Add evidence</summary>
-   <form method="post" action="{{ url_for('intel.save_evidence') }}">
-    <input type="hidden" name="csrf" value="{{ csrf() }}"><input type="hidden" name="key" value="{{ a.key }}">
-    <label>Source link</label><input name="url" required placeholder="https://">
-    <label>Type</label><select name="evidence_type">{% for t in evidence_types %}<option value="{{ t }}">{{ t|replace('_',' ') }}</option>{% endfor %}</select>
-    <label>Evidence date</label><input name="evidence_date" placeholder="2026-11-11">
-    <label>Does it support or contradict?</label><select name="stance"><option value="supports">Supports: they are a customer</option><option value="contradicts">Contradicts: they are not, or no longer</option></select>
-    <label>Confidence</label><select name="confidence"><option>high</option><option>medium</option><option selected>low</option></select>
-    <label>Note</label><input name="note" maxlength="500">
-    <p><button class="btn primary">Add evidence</button></p></form></details>
- </div>
+<div class="panel"><h2>1. Customer verification</h2>
+ <p>{{ status(a) }} <span class="mut">{{ a.status_confidence }} confidence</span></p>
+ <p class="mut">{{ a.status_reason }}</p>
+ <dl style="display:grid;grid-template-columns:230px 1fr;gap:4px 12px;margin:0">
+  <dt class="mut">Relationship documented</dt><dd>{{ 'Yes' if a.rel.documented else 'No' }}</dd>
+  <dt class="mut">Current use established</dt><dd>{{ 'Yes, dated evidence within 18 months' if a.rel.current else 'No. A case study or testimonial documents a relationship; it does not show use today.' }}</dd>
+  <dt class="mut">Last confirmed usage</dt><dd>{{ a.rel.last_confirmed_usage or 'Unknown' }}</dd>
+  <dt class="mut">Independently corroborated</dt><dd>{{ 'Yes' if a.rel.independent else 'No: everything on file is published by Common Room (self-reported)' }}</dd></dl>
+ {% if a.evidence %}<table><tr><th>Evidence</th><th>Type, confidence</th><th>Published</th><th>Shows use on</th><th>Read on</th><th>Says</th></tr>
+ {% for e in a.evidence %}<tr><td>{{ src(e.url) }}{{ ' (Common Room)' if 'commonroom.io' in e.url }}</td><td>{{ e.evidence_type|replace('_',' ') }}<div class="mut">{{ e.confidence }}</div></td>
+  <td>{{ e.published_at or 'not stated' }}</td><td>{{ e.usage_date or '-' }}</td><td class="mut">{{ e.retrieved_at or '-' }}</td>
+  <td>{{ 'Supports' if e.stance == 'supports' else 'Contradicts' }}<div class="mut">{{ e.note }}</div></td></tr>{% endfor %}</table>{% endif %}
+ <p class="mut">First seen {{ a.first_seen_at or '-' }} &middot; last scraped {{ a.last_scraped_at or '-' }} &middot; last verified {{ a.last_verified_at or 'never' }}</p>
+ {% if history %}<details><summary>Classification history ({{ history|length }})</summary><table class="hist"><tr><th>When</th><th>Was</th><th>Became</th><th>Why</th></tr>
+  {% for h in history %}<tr><td>{{ h.at[:10] }}</td><td>{{ h.old_status or '-' }}</td><td>{{ h.new_status }}</td><td>{{ h.basis }}: {{ h.reason }}</td></tr>{% endfor %}</table></details>{% endif %}
+ <details><summary>Add evidence</summary>
+  <form method="post" action="{{ url_for('intel.save_evidence') }}">
+   <input type="hidden" name="csrf" value="{{ csrf() }}"><input type="hidden" name="key" value="{{ a.key }}">
+   <label>Source link</label><input name="url" required placeholder="https://">
+   <label>Type</label><select name="evidence_type">{% for t in evidence_types %}<option value="{{ t }}">{{ t|replace('_',' ') }}</option>{% endfor %}</select>
+   <label>Publication date of the source (leave empty if the page shows none)</label><input name="evidence_date" placeholder="2025-06-12">
+   <label>Date the source shows them using Common Room (if different)</label><input name="usage_date" placeholder="2025-06">
+   <label>Does it support or contradict?</label><select name="stance"><option value="supports">Supports: they use or used it</option><option value="contradicts">Contradicts: they do not, or no longer</option></select>
+   <label>Confidence</label><select name="confidence"><option>high</option><option>medium</option><option selected>low</option></select>
+   <label>Note (quote the source)</label><input name="note" maxlength="500">
+   <p><button class="btn primary">Add evidence</button></p></form></details></div>
 
- <div class="panel"><h2>Research readiness</h2>
-  {% if a.readiness.ready %}<p><span class="badge st-v">Ready for primary research</span></p>{% elif a.readiness.qualified %}<p><span class="badge st-v">Research qualified</span> Contact discovery can start.</p>
-  {% else %}<p><span class="badge st-u">Not ready</span> Still needed:</p><ul>{% for m in a.readiness.missing %}<li>{{ m }}</li>{% endfor %}</ul>{% endif %}
-  <p>Profile: {{ bar(a.known, a.of) }} {{ a.known }} of {{ a.of }} core fields</p>
-  <form method="post" action="{{ url_for('intel.save_health') }}"><input type="hidden" name="csrf" value="{{ csrf() }}"><input type="hidden" name="key" value="{{ a.key }}">
-   <input type="hidden" name="done" value="{{ '' if a.health_done else '1' }}">
-   <button class="btn">{{ 'Mark customer health research as not complete' if a.health_done else 'Mark customer health research complete' }}</button></form>
-  <p class="mut">Only mark it complete once you have looked for reviews, complaints, missing features, integration limits, cost and ROI concerns, alternatives being evaluated, and organisational changes. "None found" is a valid result.</p>
- </div>
-</div>
-
-<div class="panel"><h2>2. Priority: {{ prio(a.category) }}</h2>
- <p>{{ a.priority.why }}</p>
- <table><tr><th>Criterion</th><th>Rating</th><th>Based on</th></tr>
- {% for l in a.priority.lines %}<tr><td>{{ l.name }}</td><td><b>{{ l.level }}</b></td><td class="mut">{{ l.why }} {% if l.source %}{{ src(l.source) }}{% endif %}</td></tr>{% endfor %}</table>
- <p class="mut">Tenure is a hypothesis, not a finding: under 1.5 years on Common Room suggests more switching friction, over 2 years suggests it is more likely to be re-evaluated. It is only used when a public source states the start date.</p></div>
-
-<div class="panel"><h2>3. Company profile</h2>
+<div class="panel"><h2>2. Company profile</h2>
  <p class="mut">Every value shows what kind of statement it is, where it came from and how sure we are. Missing information stays Unknown.</p>
  <table><tr><th>Field</th><th>Value</th><th>Kind</th><th>Source</th><th>Confidence</th><th></th></tr>
  {% for key, label, core in fields %}{% set f = a.live.get(key) %}<tr>
@@ -66,7 +56,7 @@ details summary{cursor:pointer;color:var(--acc)}.hist td{font-size:12px;color:va
  <p class="mut">* counts toward the "profile complete enough" check. Developer-audience evidence found on the company's own pages:</p>
  <ul>{% for f in a.facts_all if f.field == 'devrel_signal' %}<li>{{ f.value }} {{ src(f.source_url) }}</li>{% else %}<li class="mut">None stored.</li>{% endfor %}</ul></div>
 
-<div class="panel"><h2>4. Adoption and tenure</h2>
+<div class="panel"><h2>3. Common Room usage and tenure</h2>
  {% set t = a.tenure %}
  <p><b>{{ t.classification }}</b> &middot; category <b>{{ t.bucket }}</b> <span class="mut">{{ t.hypothesis }} (a hypothesis, not a finding)</span></p>
  <dl style="display:grid;grid-template-columns:200px 1fr;gap:4px 12px;margin:0">
@@ -74,6 +64,7 @@ details summary{cursor:pointer;color:var(--acc)}.hist td{font-size:12px;color:va
   <dt class="mut">Earliest usage shown</dt><dd>{{ t.earliest_usage or 'Unknown' }}</dd><dt class="mut">Latest usage shown</dt><dd>{{ t.latest_usage or 'Unknown' }}</dd>
   <dt class="mut">Minimum known tenure</dt><dd>{{ (t.min_known_years ~ ' years between the earliest and latest evidence') if t.min_known_years is not none else 'Unknown' }}</dd>
   <dt class="mut">Is it still in use?</dt><dd>{{ t.currency or 'Unknown' }}</dd>
+  <dt class="mut">Dated evidence</dt><dd>{{ t.dated }} dated, {{ t.undated }} undated or not stated by the source, {{ t.indirect }} indirect or unusable; {{ t.independent }} not published by Common Room</dd>
   <dt class="mut">Estimate</dt><dd>{{ t.estimate or 'Unknown (none is stated by a source)' }}</dd><dt class="mut">Confidence</dt><dd>{{ t.confidence or '-' }}</dd></dl>
  {% for n in t.notes %}<p class="mut">{{ n }}</p>{% endfor %}
  {% if a.tenure_records %}<table><tr><th>Source</th><th>Classification</th><th>Dates</th><th>Type, confidence</th><th>Quote</th></tr>
@@ -89,17 +80,18 @@ details summary{cursor:pointer;color:var(--acc)}.hist td{font-size:12px;color:va
    <label>Source published</label><input name="source_published" placeholder="2024-06-12">
    <label>Stated duration in months (e.g. "for a year and a half" = 18; needs the published date)</label><input name="stated_duration_months" inputmode="numeric">
    <label>Evidence type</label><select name="evidence_type">{% for t in ttypes %}<option>{{ t }}</option>{% endfor %}</select>
+   <label>Where does the date come from?</label><select name="date_basis"><option value="">Work it out</option>{% for k, v in date_bases.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select>
    <label>Quote from the source</label><input name="quote" maxlength="500"><label>Confidence</label><select name="confidence"><option>high</option><option>medium</option><option selected>low</option></select>
    <p><button class="btn primary">Save</button></p></form></details></div>
 
-<div class="panel"><h2>5. Product health and switching readiness</h2>
- <p><b>Product health:</b> {{ a.product_health.label }} <span class="mut">({{ a.product_health.positive }} positive, {{ a.product_health.negative }} negative independent; {{ a.product_health.vendor_published }} vendor-published, self-reported and not counted). {{ a.product_health.note }}</span></p>
+<div class="panel"><h2>4 and 5. Product experience, competitive and switching signals</h2>
+ <p><b>Product experience:</b> {{ a.product_health.label }} <span class="mut">({{ a.product_health.positive }} positive, {{ a.product_health.negative }} negative independent; {{ a.product_health.vendor_published }} vendor-published, self-reported and not counted). {{ a.product_health.note }}</span></p>
  <p><b>Switching readiness:</b> {{ a.switching.category }} <span class="mut">{{ a.switching.points }} of 100 evidence points. Initial research weights, not a validated score.</span></p>
  <table><tr><th>Signal type</th><th>Weight</th><th>Points</th><th>Based on</th></tr>
  {% for c in a.switching.components %}<tr><td>{{ c.label }}</td><td>{{ c.weight }}%</td><td>{{ c.points }}</td><td class="mut">{{ c.note }}</td></tr>{% endfor %}</table>
- {% if a.signals %}<h3>Signals</h3><table><tr><th>Signal</th><th>Source</th><th>Dates</th><th>Class</th><th>Relevance to Reo.dev</th></tr>
+ {% if a.signals %}<h3>Signals</h3><table><tr><th>Signal</th><th>Source</th><th>Dates</th><th>Class</th><th>About, workflow, why it matters, what to validate</th></tr>
  {% for s in a.signals %}<tr><td><b>{{ all_types.get(s.signal_type, s.category) }}</b><div>{{ s.summary }}</div><div class="mut">{{ s.interpretation }}</div></td><td>{{ src(s.source_url) }}{{ ' (vendor-published)' if s.vendor_hosted }}</td>
-  <td class="mut">published {{ s.signal_date or 'unknown' }}<br>read {{ s.retrieved_at or '-' }}</td><td>{{ polarity.get(s.polarity, 'Neutral') }}<br>{{ basis.get(s.basis, 'Inference') }}<br>{{ s.confidence }}</td><td class="mut">{{ s.relevance or '-' }}</td></tr>{% endfor %}</table>
+  <td class="mut">published {{ s.signal_date or 'unknown' }}<br>read {{ s.retrieved_at or '-' }}</td><td>{{ polarity.get(s.polarity, 'Neutral') }}<br>{{ basis.get(s.basis, 'Inference') }}<br>{{ s.confidence }}</td><td class="mut"><b>{{ about.get(s.about, '') }}</b>{% if s.workflow %}<div>Workflow: {{ s.workflow }}</div>{% endif %}<div>{{ s.relevance or '-' }}</div>{% if s.validate_question %}<div>Validate: {{ s.validate_question }}</div>{% endif %}</td></tr>{% endfor %}</table>
  {% else %}<p class="mut">No signals recorded. Nothing found is not the same as satisfied.</p>{% endif %}
  <details><summary>Add a signal</summary>
   <form method="post" action="{{ url_for('intel.save_signal') }}"><input type="hidden" name="csrf" value="{{ csrf() }}"><input type="hidden" name="key" value="{{ a.key }}">
@@ -111,10 +103,19 @@ details summary{cursor:pointer;color:var(--acc)}.hist td{font-size:12px;color:va
    <label>Positive, negative or neutral</label><select name="polarity">{% for k, v in polarity.items() %}<option value="{{ k }}" {{ 'selected' if k == 'neutral' }}>{{ v }}</option>{% endfor %}</select>
    <label>Direct evidence or inference</label><select name="basis">{% for k, v in basis.items() %}<option value="{{ k }}" {{ 'selected' if k == 'inference' }}>{{ v }}</option>{% endfor %}</select>
    <label>Confidence</label><select name="confidence"><option>high</option><option>medium</option><option selected>low</option></select>
+   <label>What is it about?</label><select name="about">{% for k, v in about.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select>
+   <label>Which product or workflow does it relate to?</label><input name="workflow" maxlength="200">
+   <label>Question to validate in an interview</label><input name="validate_question" maxlength="300">
    <label>Relevance to Reo.dev (how could Reo.dev address it?)</label><input name="relevance" maxlength="400"><label>Your interpretation</label><input name="interpretation" maxlength="600">
    <p><button class="btn primary">Add signal</button></p></form></details></div>
 
-<div class="panel"><h2>6. People to interview</h2>
+<div class="panel"><h2>6. Account prioritisation: {{ prio(a.category) }}</h2>
+ <p>{{ a.priority.why }}</p>
+ <p class="mut">Three separate questions, never merged into one score. Unknown stays Unknown. A company can be a strong interview target with no documented dissatisfaction.</p>
+ <div class="two">{% for d in a.priority.dims %}<div><h3>{{ d.key }}. {{ d.title }}: {{ d.level }}</h3>
+  <table>{% for i in d['items'] %}<tr><td>{{ i.name }}</td><td><b>{{ {'yes':'Yes','no':'No','unknown':'Unknown'}[i.state] }}</b></td><td class="mut">{{ i.why }} {% if i.source %}{{ src(i.source) }}{% endif %}</td></tr>{% endfor %}</table></div>{% endfor %}</div></div>
+
+<div class="panel"><h2>7. Relevant employees and contacts</h2>
  <p class="mut">Target: marketing operations and growth people close to the tool. Not everyone at a customer uses Common Room, so involvement stays Unknown until a source shows it.</p>
  {% if a.contacts %}<table><tr><th>Person</th><th>Role fit</th><th>Involvement</th><th>Why relevant / what we want to learn</th><th>Stage</th></tr>
  {% for c in a.contacts %}<tr><td><b>{{ c.name }}</b><div class="mut">{{ c.title or '-' }} &middot; {{ c.role.seniority }}</div>{% if c.linkedin %}<a href="{{ c.linkedin|safe_url }}" target="_blank" rel="noopener noreferrer">LinkedIn</a>{% endif %}
@@ -141,6 +142,23 @@ details summary{cursor:pointer;color:var(--acc)}.hist td{font-size:12px;color:va
   <label>Public professional email (optional)</label><input name="email"><label>Public page it appeared on (required with an email)</label><input name="email_source">
   <label>Employment verification</label><input name="employment_verification"><label>Likely workflows</label><input name="workflows">
   <p><button class="btn primary">Add person</button></p></form></details></div>
+
+<div class="panel"><h2>8. Primary research status</h2>
+ {% if a.readiness.ready %}<p><span class="badge st-v">Ready for primary research</span> Relevant people are identified.</p>
+ {% elif a.readiness.qualified %}<p><span class="badge st-v">Research qualified</span> {{ a.readiness.plan }}</p>
+ {% else %}<p><span class="badge st-u">Not yet</span> Still needed:</p><ul>{% for m in a.readiness.missing %}<li>{{ m }}</li>{% endfor %}</ul>{% endif %}
+ <h3>Questions to validate in interviews</h3><ol>{% for q in a.questions %}<li>{{ q }}</li>{% endfor %}</ol>
+ <h3>Research coverage ({{ a.coverage.searched }} of {{ a.coverage.of }} angles searched)</h3>
+ <p class="mut">"Researched" is earned by recording that each angle was searched and where. An agent finishing is not enough. {% if a.legacy_flag %}An earlier agent flagged this company as researched, but no coverage was recorded, so it does not count.{% endif %}</p>
+ <table><tr><th>Angle</th><th>Outcome</th><th>Sources checked</th></tr>
+ {% for g in a.coverage.angles %}<tr><td>{{ g.label }}</td><td><b>{{ {'found':'Evidence found','none_found':'Searched, none found','blocked':'Blocked','not_searched':'Not searched yet'}[g.outcome] }}</b></td><td class="mut">{{ g.sources or '-' }} {{ g.searched_at }}</td></tr>{% endfor %}</table>
+ <details><summary>Record a searched angle</summary><form method="post" action="{{ url_for('intel.save_coverage') }}"><input type="hidden" name="csrf" value="{{ csrf() }}"><input type="hidden" name="key" value="{{ a.key }}">
+  <label>Angle</label><select name="dimension">{% for k, v in coverage_dims.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select>
+  <label>Outcome</label><select name="outcome"><option value="found">Evidence found</option><option value="none_found">Searched, none found</option><option value="blocked">Blocked (could not reach sources)</option></select>
+  <label>Sources checked (required)</label><input name="sources" placeholder="G2, Reddit, job boards"><label>Note</label><input name="note">
+  <p><button class="btn primary">Record</button></p></form></details>
+ <form method="post" action="{{ url_for('intel.save_health') }}"><input type="hidden" name="csrf" value="{{ csrf() }}"><input type="hidden" name="key" value="{{ a.key }}"><input type="hidden" name="done" value="{{ '' if a.health_done else '1' }}">
+  <p><button class="btn">{{ 'Remove my manual "researched" mark' if a.health_done and not a.coverage.complete else 'Mark customer health research complete myself' }}</button></p></form></div>
 
 <div class="panel"><h2>Research history</h2>
  <details><summary>{{ a.facts_all|length + a.evidence|length + a.signals|length }} entries, newest first, including values that were later replaced</summary>

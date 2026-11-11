@@ -15,11 +15,11 @@
 {% if need %}<div class="panel"><h2>Companies that still need contacts</h2>
  <p class="mut">Research qualified, with fewer than two relevant people identified.</p>
  {% for a in need %}<div><a href="{{ url_for('intel.company', key=a.key) }}">{{ a.name }}</a> <span class="mut">{{ a.relevant_contacts|length }} relevant so far</span></div>{% endfor %}</div>{% endif %}
-<div class="panel" style="overflow:auto"><table><tr><th>Person</th><th>Company</th><th>Role fit</th><th>Seniority</th><th>Involvement</th><th>Evidence</th><th>Stage</th></tr>
- {% for c in rows %}<tr><td><b>{{ c.name }}</b><div class="mut">{{ c.title or '-' }}</div>{% if c.linkedin %}<a href="{{ c.linkedin|safe_url }}" target="_blank" rel="noopener noreferrer">LinkedIn</a>{% endif %}</td>
+<div class="panel" style="overflow:auto"><table><tr><th>Person</th><th>Company</th><th>Role fit</th><th>Interview fit</th><th>Seniority</th><th>Involvement</th><th>Evidence</th><th>Stage</th></tr>
+ {% for c in rows %}<tr><td><b>{{ c.name }}</b><div class="mut">{{ c.title or '-' }}</div>{% if c.linkedin %}<a href="{{ c.linkedin|safe_url }}" target="_blank" rel="noopener noreferrer">LinkedIn profile</a>{% else %}<a href="{{ c.linkedin_search|safe_url }}" target="_blank" rel="noopener noreferrer">search LinkedIn</a> <span class="mut">(no profile URL yet)</span>{% endif %}</td>
   <td><a href="{{ url_for('intel.company', key=c.company_key) }}">{{ c.company }}</a></td>
-  <td>{{ c.priority_label }}<div class="mut">{{ c.role.note }}</div></td><td>{{ c.role.seniority }}</td>
+  <td>{{ c.priority_label }}<div class="mut">{{ c.role.note }}</div></td><td><b>{{ c.interview_fit }}</b><div class="mut">{{ c.interview_fit_why }}</div></td><td>{{ c.role.seniority }}</td>
   <td><b>{{ c.involvement_label }}</b><div class="mut">{{ c.screening_note }}</div></td>
   <td>{% if c.evidence_url %}{{ src(c.evidence_url) }} <span class="mut">{{ c.involvement_evidence }}</span>{% else %}<span class="mut">none</span>{% endif %}</td><td>{{ c.stage_label }}</td></tr>
- {% else %}<tr><td colspan="7" class="mut">No contacts match.</td></tr>{% endfor %}</table></div>
+ {% else %}<tr><td colspan="8" class="mut">No contacts match.</td></tr>{% endfor %}</table></div>
 {% endblock %}

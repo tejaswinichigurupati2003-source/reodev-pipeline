@@ -8,7 +8,7 @@
  <div class="noprint"><a class="pill" href="{{ url_for('intel.export_csv', view=view if view != 'all' else None) }}">Download CSV</a></div></div>
 <div class="panel noprint">
  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
-  {% for v, label in [('verified','Confirmed customers'),('queue','Review queue'),('all','Everything')] %}
+  {% for v, label in [('verified','Confirmed customers (current or historical)'),('queue','Review queue'),('all','Everything')] %}
   <a class="pill {{ 'dark' if view == v }}" href="{{ url_for('intel.companies', view=v, sort=sort) }}">{{ label }} ({{ counts[v] }})</a>{% endfor %}</div>
  <form method="get" style="display:flex;gap:8px;flex-wrap:wrap">
   <input type="hidden" name="view" value="{{ view }}">
@@ -20,7 +20,7 @@
   <select name="tenure" aria-label="Tenure category"><option value="">Any tenure</option>{% for b in tenure_buckets %}<option {{ 'selected' if b == f.tenure }}>{{ b }}</option>{% endfor %}</select>
   <select name="conf" aria-label="Evidence confidence"><option value="">Any evidence confidence</option>{% for c in ['high','medium','low'] %}<option {{ 'selected' if c == f.conf }}>{{ c }}</option>{% endfor %}</select>
   <select name="health" aria-label="Product health"><option value="">Any product health</option>{% for h in ['Insufficient independent evidence','Positive evidence','Mixed evidence','Negative evidence'] %}<option {{ 'selected' if h == f.health }}>{{ h }}</option>{% endfor %}</select>
-  <select name="switching" aria-label="Switching readiness"><option value="">Any switching readiness</option>{% for h in ['Insufficient evidence','Low','Medium','High'] %}<option {{ 'selected' if h == f.switching }}>{{ h }}</option>{% endfor %}</select>
+  <select name="switching" aria-label="Switching readiness"><option value="">Any switching readiness</option>{% for h in ['No evidence yet','Hypothesis only','Credible evidence'] %}<option {{ 'selected' if h == f.switching }}>{{ h }}</option>{% endfor %}</select>
   <select name="size" aria-label="Company size"><option value="">Any size</option><option value="small" {{ 'selected' if f.size == 'small' }}>Under 200</option><option value="mid" {{ 'selected' if f.size == 'mid' }}>200 to 999</option><option value="large" {{ 'selected' if f.size == 'large' }}>1,000+</option></select>
   <select name="seniority" aria-label="Contact seniority"><option value="">Any contact seniority</option>{% for s in ['Individual contributor','Manager','Senior leader','Executive or founder'] %}<option {{ 'selected' if s == f.seniority }}>{{ s }}</option>{% endfor %}</select>
   <input name="function" value="{{ f.function }}" placeholder="Contact function contains">

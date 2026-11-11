@@ -1,16 +1,15 @@
 {% extends "shell.html" %}
 {% from "_intel.html" import prio, src %}
-{% block title %}Research prioritisation{% endblock %}
-{% block crumb %}Research prioritisation{% endblock %}
+{% block title %}Account prioritisation{% endblock %}
+{% block crumb %}Account prioritisation{% endblock %}
 {% block content %}
-<div class="head"><div><h1>Research prioritisation</h1>
- <div class="sub">Every rating shows its evidence. A criterion with no evidence says Unknown and counts neither for nor against the account.</div></div></div>
-<div class="panel"><p class="mut">How a category is decided: <b>Not assessable</b> means not a verified customer. <b>Needs more research</b> means fewer than four of the six criteria have evidence, or customer health has not been researched. <b>Priority 1</b> needs a good product fit plus at least two switching or product-gap signals; <b>Priority 2</b> needs a good fit plus one; <b>Priority 3</b> is a verified customer with little reason to switch.</p></div>
+<div class="head"><div><h1>Account prioritisation</h1>
+ <div class="sub">Three questions, kept separate: how sure are we they use Common Room, how useful would talking to them be, and is there credible evidence of a reason to switch?</div></div></div>
+<div class="panel"><p class="mut">A company can be a high-value interview target even with no documented dissatisfaction, and unknown tenure, health or switching evidence never disqualifies it. <b>Potential switching opportunity</b>: independent evidence about Common Room of dissatisfaction, a cost or ROI concern, or an alternative being evaluated. <b>Interesting product gap</b>: independent evidence of a gap or limitation. <b>High research priority</b>: strong research value plus a hypothesis worth testing (tenure or organisational change). <b>Valuable customer for primary research</b>: worth interviewing for how they use the tool. <b>Insufficient evidence</b>: the relationship is not documented, or too little is known.</p></div>
 {% for cat in order %}{% if groups.get(cat) %}
 <div class="panel" style="overflow:auto"><h2>{{ prio(cat) }} <span class="mut">{{ groups[cat]|length }}</span></h2>
- <table><tr><th>Company</th><th>Why</th>{% if cat.startswith('Priority') %}<th>Evidence by criterion</th>{% endif %}</tr>
- {% for a in groups[cat][:60] %}<tr><td><a href="{{ url_for('intel.company', key=a.key) }}">{{ a.name }}</a></td><td class="mut">{{ a.priority.why }}</td>
-  {% if cat.startswith('Priority') %}<td>{% for l in a.priority.lines[1:] %}<div><b>{{ l.name }}</b>: {{ l.level }}. <span class="mut">{{ l.why[:100] }}</span></div>{% endfor %}</td>{% endif %}</tr>{% endfor %}</table>
- {% if groups[cat]|length > 60 %}<p class="mut">Showing 60 of {{ groups[cat]|length }}. The full list is in the CSV.</p>{% endif %}</div>
+ <table><tr><th>Company</th><th>A. Customer evidence</th><th>B. Research value</th><th>C. Switching opportunity</th><th>Why</th></tr>
+ {% for a in groups[cat][:80] %}{% set d = a.priority.dims %}<tr><td><a href="{{ url_for('intel.company', key=a.key) }}"><b>{{ a.name }}</b></a></td><td>{{ d[0].level }}</td><td>{{ d[1].level }}</td><td>{{ d[2].level }}</td><td class="mut">{{ a.priority.why }}</td></tr>{% endfor %}</table>
+ {% if groups[cat]|length > 80 %}<p class="mut">Showing 80 of {{ groups[cat]|length }}. The full list is in the CSV.</p>{% endif %}</div>
 {% endif %}{% endfor %}
 {% endblock %}

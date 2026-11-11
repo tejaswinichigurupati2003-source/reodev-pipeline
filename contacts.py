@@ -5,6 +5,7 @@ A person at a customer is not automatically a user: involvement is its own field
 A senior title is a flag to check involvement, never an automatic rejection.
 """
 import re
+from urllib.parse import quote_plus
 
 from ra_common import need_url, new_id, now, today
 
@@ -23,9 +24,12 @@ LEARN = {1: "How the data and workflows run day to day, integration and data-qua
 _EXEC = re.compile(r"\b(ceo|cto|cmo|coo|cro|cfo|chief|founder|co-?founder|president|owner)\b", re.I)
 _LEADER = re.compile(r"\b(svp|evp|vp|vice president|head of|head,|director|general manager)\b", re.I)
 _TECH = re.compile(r"\b(engineer|developer|devrel|advocate|advocacy|evangelist|architect|sre|scientist)\b", re.I)
-_P1 = re.compile(r"marketing operations|marketing ops|marketing technolog|martech|marketing systems|marketing automation|marketing analytics operations", re.I)
-_P2 = re.compile(r"growth marketing|marketing growth|growth manager|growth operations|growth ops|demand gen|lifecycle|growth specialist|growth analyst|growth lead", re.I)
-_P3 = re.compile(r"developer marketing|product marketing|community marketing|community manager|revenue operations|revops|gtm operations|gtm systems|sales operations|sales development", re.I)
+_P1 = re.compile(r"marketing operations|marketing ops|marketing technolog|martech|marketing systems|marketing automation|marketing analytics operations|mops", re.I)
+_P2 = re.compile(r"growth marketing|marketing growth|growth manager|growth operations|growth ops|demand gen|lifecycle|growth specialist|growth analyst|growth lead|abm|account.based marketing|revenue operations.{0,30}(marketing|martech|tool|system)|(marketing|martech|tool|system).{0,30}revenue operations|revops.{0,30}(marketing|martech)|(marketing|martech).{0,30}revops", re.I)
+_P3 = re.compile(r"developer marketing|product marketing|community marketing", re.I)
+_SALES = re.compile(r"sales development|business development|\bsdr\b|\bbdr\b|account executive|account manager|sales manager|customer success|sales operations|enablement", re.I)
+_COMMUNITY = re.compile(r"community|ecosystem|advocate|advocacy", re.I)
+_REVOPS = re.compile(r"revenue operations|revops|gtm operations|gtm systems|go-to-market (operations|systems)", re.I)
 _IC = re.compile(r"\b(analyst|specialist|associate|coordinator|executive|representative|engineer)\b", re.I)
 _MGR = re.compile(r"\b(manager|lead|principal|owner)\b", re.I)
 
@@ -56,6 +60,12 @@ def classify_role(title):
         return {"priority": 1, "seniority": sen, "function": "Marketing operations", "note": "Senior leader: check hands-on involvement" if sen == "Senior leader" else ""}
     if _P2.search(t):
         return {"priority": 2, "seniority": sen, "function": "Growth and demand generation", "note": "Senior leader: check hands-on involvement" if sen == "Senior leader" else ""}
+    if _SALES.search(t) and not mkt:
+        return {"priority": None, "seniority": sen, "function": "Sales or customer-facing", "note": "Sales role: not a marketing operations or growth role"}
+    if _REVOPS.search(t) and not mkt:
+        return {"priority": 3, "seniority": sen, "function": "Revenue or GTM operations", "note": "Include only if they own marketing tooling (check involvement)"}
+    if _COMMUNITY.search(t) and not _P3.search(t):
+        return {"priority": None, "seniority": sen, "function": "Community", "note": "Community role, not marketing operations or growth unless they also own the tooling"}
     if _P3.search(t):
         return {"priority": 3, "seniority": sen, "function": "Adjacent (product, developer or community marketing, GTM operations)", "note": "Include only with evidence of direct Common Room use"}
     return {"priority": None, "seniority": sen, "function": "Other", "note": "Not a marketing operations or growth role"}
@@ -129,8 +139,35 @@ def decorate(c):
     confirmed = c.get("involvement") == "direct_user" and bool(c.get("evidence_url"))
     c["confirmed_user"] = confirmed
     c["screening_note"] = "" if confirmed else "Not a confirmed Common Room user. Screen involvement on the call."
+    c["interview_fit"], c["interview_fit_why"] = interview_fit(c, role)
+    c["linkedin_search"] = "https://www.linkedin.com/search/results/people/?keywords=" + quote_plus(f"{c.get('name', '')} {c.get('company', '')}".strip())
     c["stage_label"] = STAGE_LABEL.get(c.get("stage"), "Contact Qualification")
     return c
+
+
+def interview_fit(c, role):
+    """How useful this person would be for a 15-minute interview, with the reasons. Strong needs a target role AND evidence they work with the tool."""
+    hands_on = c.get("involvement") in ("direct_user", "workflow_owner", "tool_evaluator") and bool(c.get("evidence_url"))
+    p, sen = role["priority"], role["seniority"]
+    reasons = []
+    if p in (1, 2):
+        reasons.append("marketing operations or growth role" if p == 1 else "growth or demand generation role")
+    elif p == 3:
+        reasons.append("adjacent role")
+    elif p == 0:
+        reasons.append("deprioritised role")
+    else:
+        reasons.append("not a marketing operations or growth role")
+    if sen in ("Individual contributor", "Manager"):
+        reasons.append("hands-on seniority")
+    elif sen in ("Senior leader", "Executive or founder"):
+        reasons.append("senior: check day-to-day involvement")
+    reasons.append("involvement evidenced" if hands_on else "involvement not evidenced")
+    if p in (1, 2) and hands_on:
+        return "Strong", "; ".join(reasons)
+    if (p in (1, 2)) or (hands_on and p in (3, None) and sen not in ("Executive or founder",)):
+        return "Possible", "; ".join(reasons)
+    return "Weak", "; ".join(reasons)
 
 
 def relevant(c):
