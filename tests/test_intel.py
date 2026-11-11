@@ -446,6 +446,12 @@ def test_contact_roles_follow_the_brief_and_sales_and_community_are_not_targets(
     assert contacts.classify_role("Head of Marketing Operations")["note"].startswith("Senior leader")
 
 
+def test_head_of_growth_is_a_growth_role_but_a_technical_growth_architect_is_not():
+    c = contacts.classify_role
+    assert c("Head of Growth")["priority"] == 2 and "check hands-on" in c("Head of Growth")["note"]
+    assert c("Senior Technical Architect, Growth")["priority"] == 0 and c("Account Manager - Growth Businesses")["priority"] is None
+
+
 def test_interview_fit_needs_the_right_role_and_evidence_of_hands_on_use():
     def fit(title, **kw):
         c = contacts.decorate({"name": "A B", "title": title, "stage": "contact_qualification", "involvement": "unknown", "evidence_url": "", **kw})

@@ -34,6 +34,7 @@ _P3 = re.compile(r"developer marketing|product marketing|community marketing", r
 _SALES = re.compile(r"sales development|business development|\bsdr\b|\bbdr\b|account executive|account manager|sales manager|customer success|sales operations|enablement", re.I)
 _COMMUNITY = re.compile(r"community|ecosystem|advocate|advocacy", re.I)
 _REVOPS = re.compile(r"revenue operations|revops|gtm operations|gtm systems|go-to-market (operations|systems)", re.I)
+_GROWTH = re.compile(r"(?<![a-z])growth(?![a-z])", re.I)
 _IC = re.compile(r"\b(analyst|specialist|associate|coordinator|executive|representative|engineer)\b", re.I)
 _MGR = re.compile(r"\b(manager|lead|principal|owner)\b", re.I)
 
@@ -62,6 +63,8 @@ def classify_role(title):
         return {"priority": 0, "seniority": sen, "function": "Senior leadership", "note": "Very senior marketing or business leader; evaluate actual involvement"}
     if _P1.search(t):
         return {"priority": 1, "seniority": sen, "function": "Marketing operations", "note": "Senior leader: check hands-on involvement" if sen == "Senior leader" else ""}
+    if _GROWTH.search(t) and not _TECH.search(t) and not _SALES.search(t) and not _P1.search(t) and not _P2.search(t):
+        return {"priority": 2, "seniority": sen, "function": "Growth", "note": ("Senior leader: check hands-on involvement. " if sen == "Senior leader" else "") + "A growth role: confirm it covers marketing tooling"}
     if _P2.search(t):
         return {"priority": 2, "seniority": sen, "function": "Growth and demand generation", "note": "Senior leader: check hands-on involvement" if sen == "Senior leader" else ""}
     if _SALES.search(t) and not mkt:

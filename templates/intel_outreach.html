@@ -15,7 +15,7 @@
 #panel{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;min-width:0}
 #panel h2{margin:0 0 4px;overflow-wrap:anywhere}#panel h3{margin:16px 0 6px;font-size:14px}#panel table{font-size:13px}#panel td,#panel th{overflow-wrap:anywhere}
 .k{display:grid;grid-template-columns:120px minmax(0,1fr);gap:3px 10px;font-size:13px;margin:0}.k dt{color:var(--mut)}.k dd{margin:0;overflow-wrap:anywhere}
-.dim td:first-child{width:36%}.assumed{color:var(--mut);font-style:italic}
+.dim td:first-child{width:30%}.dim th{white-space:nowrap}.dim td:nth-child(2),.dim td:nth-child(3){white-space:nowrap;vertical-align:top}.assumed{color:var(--mut);font-style:italic}
 .cc{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0}.cc label{display:block;font-size:12px;color:var(--mut);margin:8px 0 2px}.cc input,.cc select,.cc textarea{width:100%}
 .cc textarea{min-height:60px}pre{font-size:12px;overflow-wrap:anywhere}
 .badge{white-space:normal;max-width:100%;line-height:1.35;text-align:left}
@@ -91,8 +91,9 @@
 
   <h3>Primary research: who to speak to</h3>
   <p class="mut">Marketing operations and growth people close to the tool. Working at a customer does not mean someone uses Common Room.</p>
+  {% set other = a.contacts|rejectattr('role.priority', 'in', [1,2,3])|list %}{% if other and not a.relevant_contacts %}<p class="mut"><b>{{ other|length }} other contact{{ '' if other|length == 1 else 's' }} recorded</b> (not marketing operations or growth roles), so this company still counts as needing contact discovery. Outreach already sent to {{ other|selectattr('stage', 'in', ['sent','replied','scheduled','completed'])|list|length }} of them.</p>{% endif %}
   {% for c in a.contacts %}<div class="cc"><b>{{ c.name }}</b> <span class="stage">{{ c.stage_label }}</span>
-   <div class="sm">{{ c.title or 'no title' }} &middot; {{ c.department }} &middot; {{ c.role.seniority }}</div>
+   <div class="sm">{{ c.title or 'no title' }} &middot; {{ c.role.function }} &middot; {{ c.role.seniority }}</div>
    <div class="sm">{{ c.priority_label }} &middot; interview fit <b>{{ c.interview_fit }}</b> ({{ c.interview_fit_why }})</div>
    <div class="sm">Involvement: <b>{{ c.involvement_label }}</b>{% if c.evidence_url %} {{ src(c.evidence_url) }} {{ c.involvement_evidence }}{% else %} (no evidence){% endif %}</div>
    <div class="sm">Employment: {{ c.employment_verification or 'not verified' }}</div>
