@@ -237,3 +237,9 @@ def test_password_mode_still_protects_the_dashboard_but_not_the_form(tmp_path, m
         assert c.get(url).status_code == 302, url
     assert c.post("/tracker/status", json={"key": "x", "status": "queued"}).status_code == 302
     assert c.get("/research").status_code == 200 and c.get("/favicon.ico").status_code == 204
+
+
+def test_board_survives_a_stage_stamp_saved_without_a_timezone(client):
+    db.set_status(key(1), "contacted", "2026-11-10")                 # a bare date, as a script once wrote it
+    r = client.get("/board")
+    assert r.status_code == 200 and "Company 01" in r.get_data(as_text=True)

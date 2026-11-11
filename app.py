@@ -267,8 +267,11 @@ def board():
     cols = {s: [] for s in db.STATUSES}
     for l in leads:
         try:
-            l["days"] = (now - datetime.fromisoformat(l["updated_at"])).days if l.get("updated_at") else None
-        except ValueError:
+            stamp = datetime.fromisoformat(l["updated_at"]) if l.get("updated_at") else None
+            if stamp and stamp.tzinfo is None:
+                stamp = stamp.replace(tzinfo=timezone.utc)   # a stamp saved without a timezone must not break the whole board
+            l["days"] = (now - stamp).days if stamp else None
+        except (ValueError, TypeError):
             l["days"] = None
         cols[l["contact_status"]].append(l)
     if request.headers.get("X-Requested-With") == "fetch":
