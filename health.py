@@ -115,7 +115,7 @@ def add_theme(db, area, theme, polarity, summary, source_url, source_type="revie
     db.execute("INSERT INTO ra_themes (id, area, theme, polarity, summary, source_url, source_type, published, retrieved_at, independent, confidence, basis, workflow, relevance, "
                "validate_question, evidence_count, origin, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                [new_id(), area if area in THEME_AREAS else "other", theme.strip()[:160], polarity if polarity in POLARITY else "neutral", summary.strip()[:700], source_url,
-                source_type[:40], (published or "")[:20], (retrieved_at or today())[:20], 0 if vendor_hosted(source_url) else 1, confidence if confidence in CONF else "low",
+                source_type[:40], (published or "")[:20], (retrieved_at or today())[:20], 0 if (vendor_hosted(source_url) or source_type in ("vendor", "comparison_page", "partner_page", "competitor")) else 1, confidence if confidence in CONF else "low",
                 basis if basis in BASIS else "inference", (workflow or "")[:200], (relevance or "")[:400], (validate_question or "")[:300], int(evidence_count or 1), origin, now()])
 
 

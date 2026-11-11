@@ -7,6 +7,7 @@
 details summary{cursor:pointer;color:var(--acc)}.hist td{font-size:12px;color:var(--mut)}{% endblock %}
 {% block content %}
 <div class="head"><div><h1>{{ a.name }}</h1>
+ {% if a.notes %}<div class="mut" style="margin:4px 0">{{ a.notes }}</div>{% endif %}
  <div class="sub">{{ status(a) }} {{ prio(a.category) }} &middot; {{ a.domain or 'website not found yet' }}
   {% if a.domain %}<a href="https://{{ a.domain }}" target="_blank" rel="noopener noreferrer">open site</a>{% endif %}</div></div>
  <div class="noprint"><a class="pill" href="{{ url_for('intel.companies') }}">Back</a></div></div>
