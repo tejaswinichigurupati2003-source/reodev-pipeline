@@ -34,9 +34,6 @@ PASSWORD = os.getenv("DASHBOARD_PASSWORD") or ""
 PUBLIC = os.getenv("DASHBOARD_PUBLIC") == "1"
 app.secret_key = os.getenv("SECRET_KEY") or hashlib.sha256(("dash:" + PASSWORD).encode()).hexdigest()
 app.config.update(SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax", SESSION_COOKIE_SECURE=bool(os.getenv("VERCEL")))
-PAGE_SIZE = 25
-BOARD_CAP = 30   # cards drawn per column; the column header always shows the true count
-TIERS = ("A", "B", "C", "SKIP", "MY")
 PUBLIC_ENDPOINTS = ("login", "static", "research", "research_thanks", "favicon")
 
 
@@ -109,40 +106,6 @@ def _check_csrf():
         abort(400, "Your page was out of date. Please reload it and try again.")
 
 
-def _everyone():
-    """All leads (without the long text columns), loaded at most once per request."""
-    if not hasattr(g, "everyone"):
-        g.everyone = db.all_leads()
-    return g.everyone
-
-
-def _nav():
-    """Leads per tier for the sidebar. Called by the sidebar itself, so pages without one (the public research form, login)
-    never pay for it. A database hiccup must never break a page."""
-    try:
-        if hasattr(g, "everyone"):  # the page already loaded every lead: count in memory
-            counts = {}
-            for l in g.everyone:
-                if not l["archived"]:
-                    counts[l["tier"]] = counts.get(l["tier"], 0) + 1
-            return counts
-        if not hasattr(g, "nav_counts"):  # a page that does not need the leads: let the database count them, once
-            g.nav_counts = db.nav_counts()
-        return g.nav_counts
-    except Exception:
-        return {}
-
-
-def _best_count():
-    """How many leads are DevRel, community, developer-marketing or growth people (only known once the leads are loaded)."""
-    try:
-        return sum(1 for l in g.everyone if not l["archived"] and l["role_score"] >= 3) if hasattr(g, "everyone") else ""
-    except Exception:
-        return ""
-
-
-app.jinja_env.globals["nav"] = _nav
-app.jinja_env.globals["best_count"] = _best_count
 app.jinja_env.globals["flashes"] = lambda: get_flashed_messages(with_categories=True)
 
 
@@ -161,7 +124,7 @@ def _wants_json():
     return request.headers.get("X-Requested-With") == "fetch" or request.path == "/tracker/status"
 
 
-def _back(default="board"):
+def _back(default="intel.outreach"):
     """Where to return after a form: the page the form was on, but only if it is on this site."""
     target = request.form.get("next") or request.referrer or ""
     p = urlparse(target)
@@ -197,13 +160,13 @@ def favicon():
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if PUBLIC:
-        return redirect(url_for("board"))
+        return redirect(url_for("intel.outreach"))
     error = None
     if request.method == "POST":
         if PASSWORD and hmac.compare_digest(request.form.get("password", "").encode(), PASSWORD.encode()):
             session.clear()
             session["ok"] = True
-            return redirect(url_for("board"))
+            return redirect(url_for("intel.outreach"))
         error = "Wrong password."
     return render_template("login.html", error=error)
 
@@ -221,68 +184,11 @@ def home():
     return redirect(url_for("intel.overview"))
 
 
-def _filters():
-    """The filters in the address bar, validated. Returns (dict for filtering, dict of non-empty values for building links)."""
-    tier = request.args.get("tier") if request.args.get("tier") in TIERS else None
-    status = request.args.get("status") if request.args.get("status") in db.STATUSES else None
-    sort = request.args.get("sort") if request.args.get("sort") in db.SORTS else "interview"
-    fit = request.args.get("fit") if request.args.get("fit") in ("best", "hide") else None
-    search = (request.args.get("q") or "").strip()[:80]
-    only_email = request.args.get("email") == "1"
-    archived = request.args.get("archived") == "1"
-    f = dict(tier=tier, search=search or None, only_email=only_email, status=status, archived=archived, sort=sort, fit=fit)
-    keep = {k: v for k, v in {"tier": tier, "status": status, "q": search or None, "email": "1" if only_email else None,
-                              "archived": "1" if archived else None, "fit": fit, "sort": sort if sort != "interview" else None}.items() if v}
-    return f, keep
-
-
-@app.route("/list")
-def index():
-    f, keep = _filters()
-    live = [l for l in _everyone() if not l["archived"]]
-    rows = db.filter_leads(_everyone(), **f)
-    pages = max(1, -(-len(rows) // PAGE_SIZE))
-    try:
-        page = min(max(int(request.args.get("page", 1)), 1), pages)
-    except ValueError:
-        page = 1
-    counts = {}
-    for l in live:
-        counts[l["tier"]] = counts.get(l["tier"], 0) + 1
-    stage_counts = {s: sum(1 for l in live if l["contact_status"] == s) for s in db.STATUSES}
-    stats = {"rows": len(live), "with_email": sum(1 for l in live if l.get("email")),
-             "contacted": stage_counts["contacted"], "replied": stage_counts["replied"]}
-    template = "_results.html" if request.headers.get("X-Requested-With") == "fetch" else "index.html"
-    return render_template(template, leads=rows[(page - 1) * PAGE_SIZE: page * PAGE_SIZE], total=len(rows), page=page, pages=pages,
-                           keep=keep, base={k: v for k, v in keep.items() if k != "tier"}, tier=f["tier"], q=f["search"] or "", counts=counts, statuses=db.STATUSES, only_email=f["only_email"],
-                           status=f["status"], sort=f["sort"], sorts=db.SORTS, archived=f["archived"], stats=stats, fit=f["fit"],
-                           stage_counts=stage_counts, archived_count=sum(1 for l in _everyone() if l["archived"]))
-
-
 @app.route("/board")
-def board():
-    f, keep = _filters()
-    f["status"] = None  # the board shows every stage; a stage filter makes no sense here
-    f["sort"] = "interview"
-    leads = db.filter_leads(_everyone(), **f)
-    now = datetime.now(timezone.utc)
-    cols = {s: [] for s in db.STATUSES}
-    for l in leads:
-        try:
-            stamp = datetime.fromisoformat(l["updated_at"]) if l.get("updated_at") else None
-            if stamp and stamp.tzinfo is None:
-                stamp = stamp.replace(tzinfo=timezone.utc)   # a stamp saved without a timezone must not break the whole board
-            l["days"] = (now - stamp).days if stamp else None
-        except (ValueError, TypeError):
-            l["days"] = None
-        cols[l["contact_status"]].append(l)
-    if request.headers.get("X-Requested-With") == "fetch":
-        resp = app.make_response(render_template("_columns.html", cols=cols, statuses=db.STATUSES, tier=f["tier"], only_email=f["only_email"],
-                                                 q=f["search"] or "", cap=BOARD_CAP, total=len(leads), fit=f["fit"]))
-        resp.headers["X-Total-Count"] = str(len(leads))
-        return resp
-    return render_template("board.html", cols=cols, statuses=db.STATUSES, tier=f["tier"], only_email=f["only_email"], q=f["search"] or "",
-                           archived=f["archived"], total=len(leads), cap=BOARD_CAP, fit=f["fit"])
+@app.route("/list")
+def legacy_board():
+    """The earlier person-first board and list are gone. Old links and bookmarks land on the one board."""
+    return redirect(url_for("intel.outreach"), 301)
 
 
 @app.route("/lead")
@@ -318,7 +224,7 @@ def lead_archive():
     except KeyError:
         abort(404, "We could not find that lead.")
     flash("Lead archived. You can restore it from the list view." if flag else "Lead restored.", "ok")
-    return redirect(url_for("board") if flag else url_for("lead", key=key))
+    return redirect(url_for("intel.outreach") if flag else url_for("lead", key=key))
 
 
 @app.post("/contacts/add")
@@ -331,11 +237,11 @@ def contacts_add():
         if _wants_json():
             return jsonify({"ok": False, "error": str(exc)}), 400
         flash(str(exc), "error")
-        return redirect(url_for("board"))
+        return redirect(url_for("intel.outreach"))
     flash("Contact added.", "ok")
     if _wants_json():
         return jsonify({"ok": True, "key": key})
-    return redirect(url_for("board"))
+    return redirect(url_for("intel.outreach"))
 
 
 @app.post("/contacts/delete")
@@ -346,22 +252,7 @@ def contacts_delete():
     except KeyError:
         abort(404, "Only contacts you added yourself can be deleted. Synced leads can be archived instead.")
     flash("Contact removed.", "ok")
-    return redirect(url_for("board"))
-
-
-@app.post("/tracker/status")
-def tracker_status():
-    """JSON endpoint for drag-and-drop and the stage menus: {key, status}. Changes only the stage, never the notes."""
-    if not hmac.compare_digest(request.headers.get("X-CSRF", ""), session.get("csrf", "x")):
-        abort(400, "Your page was out of date. Please reload it and try again.")
-    data = request.get_json(silent=True) or {}
-    try:
-        db.set_status(str(data.get("key", "")), str(data.get("status", "")), now_iso())
-    except KeyError:
-        abort(404, "We could not find that lead. Reload the page.")
-    except ValueError:
-        abort(400, "That is not a valid stage.")
-    return {"ok": True}
+    return redirect(url_for("intel.outreach"))
 
 
 @app.post("/tracker")
@@ -375,7 +266,7 @@ def tracker():
         flash(str(exc), "error")
     except KeyError:
         abort(404, "We could not find that lead.")
-    return redirect(_back("index"))
+    return redirect(_back("intel.outreach"))
 
 
 # ---------------------------------------------------------------- interview + research
@@ -493,8 +384,8 @@ def responses_csv():
 def export_csv():
     """Download what is currently filtered, as CSV (text that a spreadsheet could run as a formula is neutralised)."""
     import export as _export
-    f, _ = _filters()
-    return _csv(db.filter_leads(db.all_leads(light=False), **f), list(_export.COLUMNS) + ["archived"], "reodev-leads.csv")
+    return _csv(db.filter_leads(db.all_leads(light=False), tier=None, search=None, only_email=False, status=None, archived="all", sort="rank", fit=None),
+                list(_export.COLUMNS) + ["archived"], "reodev-leads.csv")
 
 
 if __name__ == "__main__":

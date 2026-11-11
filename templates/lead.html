@@ -1,7 +1,7 @@
 {% extends "shell.html" %}
-{% set active = 'board' %}
+{% set active = 'outreach' %}
 {% block title %}{{ l.company }}{% endblock %}
-{% block crumb %}<a href="{{ url_for('board') }}" style="color:inherit">Outreach board</a> / {{ l.company }}{% endblock %}
+{% block crumb %}<a href="{{ url_for('intel.outreach') }}" style="color:inherit">Outreach board</a> / {{ l.company }}{% endblock %}
 {% block css %}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;align-items:start}
 .panel label{display:block;font-size:12px;color:var(--mut);margin:12px 0 3px}.panel input,.panel select,.panel textarea{width:100%}
@@ -13,7 +13,7 @@ dl{display:grid;grid-template-columns:130px 1fr;gap:6px 12px;margin:0}dt{color:v
 <div class="head"><div><h1>{{ l.company }}</h1>
  <div class="sub"><span class="tag t-{{ l.tier }}">{{ 'Added by you' if l.tier=='MY' else 'Tier ' ~ l.tier }}</span>
   {{ l.domain }}{% if l.score is not none %} &middot; fit score {{ l.score }}{% endif %}{% if l.archived %} &middot; <b>archived</b>{% endif %}</div></div>
- <div class="noprint"><a class="pill" href="{{ url_for('board') }}">Back to board</a>
+ <div class="noprint"><a class="pill" href="{{ url_for('intel.outreach') }}">Back to the board</a>
   <a class="pill" href="{{ url_for('interview_guide', key=l.key) }}">Interview guide</a>
   <form method="post" action="{{ url_for('lead_archive') }}" style="display:inline"><input type="hidden" name="csrf" value="{{ csrf() }}"><input type="hidden" name="key" value="{{ l.key }}">
    <input type="hidden" name="archive" value="{{ '' if l.archived else '1' }}"><button class="pill">{{ 'Restore' if l.archived else 'Archive' }}</button></form></div></div>

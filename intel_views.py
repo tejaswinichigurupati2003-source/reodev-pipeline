@@ -3,12 +3,15 @@
 Order of the workflow: import -> verify -> enrich -> compare products -> customer health -> switching signals -> prioritise -> primary research.
 Primary research is only opened for an account that is a verified customer with enough secondary research behind it.
 """
+from urllib.parse import urlencode
+
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 
 import contacts
 import db
 import health
 import intel
+import ra_common
 import tenure
 
 bp = Blueprint("intel", __name__, url_prefix="/intel")
@@ -291,11 +294,7 @@ def health_page():
 
 @bp.route("/priority")
 def priority():
-    accounts = _sort(_accounts(), "priority")
-    groups = {}
-    for a in accounts:
-        groups.setdefault(a["category"], []).append(a)
-    return render_template("intel_priority.html", groups=groups, order=list(intel.PRIORITY_ORDER), active="priority")
+    return redirect(url_for("intel.outreach"))
 
 
 @bp.route("/primary")
@@ -356,22 +355,175 @@ def contacts_page():
                            seniorities=["Individual contributor", "Manager", "Senior leader", "Executive or founder", "Unknown"])
 
 
+ALIASES = {"grammarly-com": "superhuman-com"}   # Grammarly renamed itself Superhuman (Engadget, 2025-10-29): one organisation, two scraped rows
+BOARD_SORTS = {"priority": "Secondary research priority", "evidence": "Customer evidence", "tenure": "Tenure evidence", "readiness": "Interview readiness"}
+
+
+def _canonical(a):
+    if a["key"] in ALIASES:
+        return ALIASES[a["key"]]
+    if a["key"] in ALIASES.values():
+        return a["key"]
+    return discover_stem(a["name"])
+
+
+def discover_stem(name):
+    import discover
+    return "stem:" + discover.stem(name)
+
+
+def board_rows(accounts):
+    """Confirmed companies only (the review queue is separate), with duplicate rows of one organisation folded into a single row. The row kept is the one with
+    the better score; the others are listed on it as 'also recorded as' and stay in the database."""
+    groups = {}
+    for a in accounts:
+        if a["confirmed"]:
+            groups.setdefault(_canonical(a), []).append(a)
+    rows = []
+    for g in groups.values():
+        g.sort(key=lambda a: (a["key"] not in ALIASES, a["score"], len(a["facts_all"])), reverse=True)   # an alias row never leads its own organisation
+        top = dict(g[0])
+        top["also"] = [{"key": x["key"], "name": x["name"], "domain": x["domain"]} for x in g[1:]]
+        if top["also"]:
+            top["contacts"] = list(g[0]["contacts"]) + [c for x in g[1:] for c in x["contacts"]]
+            top["relevant_contacts"] = [c for c in top["contacts"] if contacts.relevant(c) and c["stage"] != "disqualified"]
+            top["mops_contacts"] = [c for c in top["relevant_contacts"] if c["role"]["priority"] == 1]
+            top["growth_contacts"] = [c for c in top["relevant_contacts"] if c["role"]["priority"] == 2]
+            top["readiness"] = dict(g[0]["readiness"], qualified=any(x["readiness"]["qualified"] for x in g))
+            top["outreach_stage"] = intel.company_stage(top)
+        rows.append(top)
+    return rows
+
+
+def _filter_rows(rows, f):
+    out = []
+    for a in rows:
+        if f["status"] == "current" and a["status"] != intel.CURRENT:
+            continue
+        if f["status"] == "historical" and a["status"] != intel.HISTORICAL:
+            continue
+        if f["category"] and a["category"] != f["category"]:
+            continue
+        if f["gaps"] and not next(d for d in a["priority"]["dims"] if d["key"] == "gaps")["known"]:
+            continue
+        if f["mops"] and not a["mops_contacts"]:
+            continue
+        if f["growth"] and not a["growth_contacts"]:
+            continue
+        if f["incomplete"] and not (a["known"] < intel.ENRICH_MIN or len(a["priority"]["unknown"]) >= 3):
+            continue
+        if f["stage"] and a["outreach_stage"] != f["stage"]:
+            continue
+        if f["q"] and f["q"].lower() not in " ".join([a["name"], a["domain"] or "", a["industry"], a["geo"]]).lower():
+            continue
+        out.append(a)
+    return out
+
+
+def _board_sort(rows, how):
+    keys = {"priority": lambda a: (-a["score"], -a["confidence"], a["name"].lower()),
+            "evidence": lambda a: (intel.STATUS_ORDER[a["status"]], not a["rel"]["independent"], -next(d for d in a["priority"]["dims"] if d["key"] == "usage")["points"], a["name"].lower()),
+            "tenure": lambda a: (a["tenure"]["bucket"] == "Unknown", -(a["tenure"].get("years_since") or 0), -a["score"]),
+            "readiness": lambda a: (-a["readiness_rank"], -a["score"], a["name"].lower())}
+    return sorted(rows, key=keys.get(how, keys["priority"]))
+
+
+def _sources(a):
+    """Every source behind a company's profile, with who published it, so a reader can see how much rests on Common Room's own pages."""
+    seen, out = set(), []
+    def add(url, kind, date):
+        if url and url not in seen and url.lower().startswith("http"):
+            seen.add(url)
+            out.append({"url": url, "kind": kind, "date": date or "", "vendor": ra_common.vendor_hosted(url), "host": ra_common.host(url)})
+    for e in a["evidence"]:
+        add(e["url"], "customer evidence: " + e["evidence_type"].replace("_", " "), e.get("published_at"))
+    for t in a["tenure_records"]:
+        add(t["source_url"], "tenure: " + t["classification"].replace("_", " "), t.get("source_published"))
+    for s in a["signals"]:
+        add(s["source_url"], "signal: " + (s.get("signal_type") or "").replace("_", " "), s.get("signal_date"))
+    for f in a["live"].values():
+        add(f.get("source_url"), "profile: " + f["field"].replace("_", " "), f.get("source_date"))
+    return out
+
+
 @bp.route("/outreach")
 def outreach():
+    """The one board. Companies, ranked by secondary research; contacts and outreach sit inside each company."""
     accounts = _accounts()
-    cols = {s: [] for s, _ in contacts.STAGES}
-    for a in accounts:
-        if not a["readiness"]["qualified"]:
-            continue
-        live = [c for c in a["contacts"] if c["stage"] != "disqualified"]
-        if not live:
-            cols["research_qualified"].append({"kind": "company", "a": a})
-        elif len(a["relevant_contacts"]) < 2:
-            cols["contact_discovery"].append({"kind": "company", "a": a})
-    for a in accounts:
+    rows = board_rows(accounts)
+    f = {k: request.args.get(k, "") for k in ("status", "category", "stage", "q")}
+    for k in ("gaps", "mops", "growth", "incomplete"):
+        f[k] = request.args.get(k) == "1"
+    sort = request.args.get("sort") if request.args.get("sort") in BOARD_SORTS else "priority"
+    shown = _board_sort(_filter_rows(rows, f), sort)
+    by_key = {a["key"]: a for a in rows}
+    for a in rows:
+        for x in a.get("also", []):
+            by_key.setdefault(x["key"], a)
+    open_key = request.args.get("open", "")
+    sel = by_key.get(open_key) or (shown[0] if shown else None)
+    detail = None
+    if sel:
+        sel = dict(sel)
+        for c in sel["contacts"]:
+            c["draft"] = contacts.draft(c, sel["name"])
+        detail = {"a": sel, "sources": _sources(sel), "alternatives": [s for s in sel["signals"] if s["signal_type"] in ("evaluating_alternatives", "tooling_change")],
+                  "reo_relevance": [s for s in sel["signals"] if s.get("relevance")]}
+    counts = {"all": len(rows), "current": sum(1 for a in rows if a["status"] == intel.CURRENT), "historical": sum(1 for a in rows if a["status"] == intel.HISTORICAL),
+              "mops": sum(1 for a in rows if a["mops_contacts"]), "growth": sum(1 for a in rows if a["growth_contacts"]),
+              "gaps": sum(1 for a in rows if next(d for d in a["priority"]["dims"] if d["key"] == "gaps")["known"]),
+              "incomplete": sum(1 for a in rows if a["known"] < intel.ENRICH_MIN or len(a["priority"]["unknown"]) >= 3),
+              "queue": sum(1 for a in accounts if not a["confirmed"]), "cats": {c: sum(1 for a in rows if a["category"] == c) for c in intel.PRIORITY_ORDER}}
+    keep = {k: v for k, v in {**{k: f[k] for k in ("status", "category", "stage", "q")}, **{k: "1" for k in ("gaps", "mops", "growth", "incomplete") if f[k]}, "sort": sort if sort != "priority" else ""}.items() if v}
+    def qs_with(k, v):
+        d = dict(keep)
+        d[k] = v
+        return urlencode(d)
+
+    def qs_without(k):
+        return urlencode({x: y for x, y in keep.items() if x != k})
+
+    def qs_toggle(k):
+        d = dict(keep)
+        d.pop(k) if k in d else d.__setitem__(k, "1")
+        return urlencode(d)
+
+    return render_template("intel_outreach.html", qs_with=qs_with, qs_without=qs_without, qs_toggle=qs_toggle, shown=shown, total=len(rows), f=f, sort=sort, sorts=BOARD_SORTS, counts=counts, detail=detail, keep=keep, active="outreach",
+                           categories=list(intel.PRIORITY_ORDER), stages=contacts.COMPANY_STAGES, stage_label=contacts.COMPANY_STAGE_LABEL, contact_stages=contacts.STAGES[2:],
+                           involvement=contacts.INVOLVEMENT, open_key=sel["key"] if sel else "", weights=intel.RANK_WEIGHTS, thresholds=(intel.HIGH_SCORE, intel.USEFUL_SCORE, intel.MIN_CONFIDENCE),
+                           kinds=intel.KIND_LABEL)
+
+
+@bp.post("/contact/outreach")
+def contact_outreach():
+    """Qualification, message, response and interview notes for one contact, plus its outreach stage. Nothing is sent from here."""
+    _csrf_ok()
+    key = request.form.get("key", "")
+    try:
+        with db.connect() as conn:
+            intel.init(conn)
+            cid = request.form.get("id", "")
+            contacts.update_contact(conn, cid, {k: request.form.get(k, "") for k in ("involvement", "involvement_evidence", "evidence_url", "outreach_message", "response", "interview_notes", "notes")})
+            if request.form.get("stage"):
+                contacts.set_stage(conn, cid, request.form["stage"])
+        flash("Saved.", "ok")
+    except ValueError as e:
+        flash(str(e), "error")
+    return redirect(url_for("intel.outreach", open=key, **{k: v for k, v in request.args.items() if k != "open"}) + "#panel")
+
+
+@bp.route("/contacts.csv")
+def contacts_csv():
+    import app as app_module
+    rows = []
+    for a in _accounts():
         if not a["confirmed"]:
             continue
         for c in a["contacts"]:
-            cols[c["stage"] if c["stage"] in cols else "contact_qualification"].append({"kind": "contact", "c": c, "a": a, "draft": contacts.draft(c, a["name"])})
-    return render_template("intel_outreach.html", cols=cols, stages=contacts.STAGES, stage_keys=contacts.CONTACT_STAGES, active="outreach",
-                           blocked=[a for a in accounts if a["confirmed"] and not a["readiness"]["qualified"]])
+            rows.append({"company": a["name"], "company_status": a["status"], "name": c["name"], "title": c["title"], "department": c["department"], "seniority": c["role"]["seniority"],
+                         "role_priority": c["priority_label"], "interview_fit": c["interview_fit"], "involvement": c["involvement_label"], "involvement_evidence": c["involvement_evidence"],
+                         "evidence_url": c["evidence_url"], "linkedin": c["linkedin"], "employment_verification": c["employment_verification"], "stage": c["stage_label"],
+                         "workflows": c["workflows"], "why_interview": c["interview_relevance"], "response": c.get("response") or "", "interview_notes": c.get("interview_notes") or ""})
+    cols = ["company", "company_status", "name", "title", "department", "seniority", "role_priority", "interview_fit", "involvement", "involvement_evidence", "evidence_url",
+            "linkedin", "employment_verification", "stage", "workflows", "why_interview", "response", "interview_notes"]
+    return app_module._csv(rows, cols, "research-contacts.csv")

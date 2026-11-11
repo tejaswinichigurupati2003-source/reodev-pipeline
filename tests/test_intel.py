@@ -1,5 +1,6 @@
 """Secondary research: verification, enrichment, scraper feed, prioritisation, readiness gate and the pages."""
 import csv
+import re
 import importlib
 import json
 
@@ -403,24 +404,6 @@ def test_research_is_earned_by_recorded_coverage_not_by_an_agent_finishing(conn)
     assert not accounts(conn)["Asana"]["coverage"]["complete"]                                                                    # blocked angles are visible and do not count
 
 
-def test_prioritisation_keeps_three_dimensions_and_never_penalises_unknowns(conn):
-    prime(conn)
-    p = accounts(conn)["Asana"]["priority"]
-    assert [d["key"] for d in p["dims"]] == ["A", "B", "C"] and p["dims"][0]["level"] == "Documented, current use not established"
-    assert p["dims"][2]["level"] in ("No evidence yet", "Searched, none found", "Hypothesis only")
-    contacts.add_contact(conn, "asana-com", "Pat Lee", "Marketing Operations Manager", involvement="direct_user", involvement_evidence="Case study quote", evidence_url="https://www.commonroom.io/quotes/")
-    intel.add_evidence(conn, "asana-com", "https://asana.com/jobs/mops", "job_post", "2026-08-01", "medium", "supports", "Marketing Ops Manager, tools: Common Room")
-    health.add_signal(conn, "asana-com", "hiring", "Marketing Operations Manager role naming Common Room", "https://asana.com/jobs/mops", "2026-08", "neutral", "direct", "medium")
-    a = accounts(conn)["Asana"]
-    assert a["category"] in ("High research priority", "Valuable customer for primary research")                                  # valuable to interview with no documented dissatisfaction
-    assert a["priority"]["dims"][1]["level"] in ("High", "Medium") and a["switching"]["category"] == "No evidence yet"
-    health.add_signal(conn, "asana-com", "explicit_dissatisfaction", "Reviewer is unhappy with reporting", "https://www.g2.com/r/9", "2026-09", "negative", "direct", "high", validate_question="What would you change about reporting?")
-    a = accounts(conn)["Asana"]
-    assert a["category"] == "Potential switching opportunity" and "What would you change about reporting?" in a["questions"]
-    unver = accounts(conn)["Khaled AlSaleh"] if "Khaled AlSaleh" in accounts(conn) else None
-    assert unver is None or unver["category"] == "Insufficient evidence"
-
-
 def test_primary_research_needs_a_documented_relationship_and_a_basic_profile_not_known_tenure_or_health(conn):
     intel.sync_accounts(conn, ROWS, "2026-11-06")
     a = accounts(conn)
@@ -480,7 +463,8 @@ def test_pages_need_sign_in_and_show_the_workflow(client):
     page = client.get("/intel/").get_data(as_text=True)
     assert "Confirmed current customers" in page and "Review queue" in page and "Insufficient evidence" in page
     assert client.get("/").headers["Location"].endswith("/intel/")
-    for path in ("/intel/companies", "/intel/companies?view=queue", "/intel/compare", "/intel/health", "/intel/priority", "/intel/outreach", "/intel/verification", "/intel/tenure", "/intel/contacts"):
+    assert client.get("/intel/priority").headers["Location"].endswith("/intel/outreach")                                         # the ranking lives on the one board
+    for path in ("/intel/companies", "/intel/companies?view=queue", "/intel/compare", "/intel/health", "/intel/outreach", "/intel/verification", "/intel/tenure", "/intel/contacts"):
         assert client.get(path).status_code == 200, path
     assert client.get("/intel/companies?tenure=Unknown&conf=high&switching=No+evidence+yet&size=small&seniority=Manager&involvement=unknown").status_code == 200
 
@@ -515,3 +499,124 @@ def test_dated_usage_evidence_feeds_both_status_and_tenure_and_undated_stays_ind
     a = accounts(conn)["Asana"]
     assert a["status"] == intel.CURRENT and a["rel"]["current"] and a["rel"]["independent"]                                       # a dated, independent job post establishes current use
     assert a["tenure"]["dated"] == 1 and a["tenure"]["indirect"] == 1                                                          # the undated blog is indirect: it cannot fix a date
+
+
+# ================================================================ the single company-first board
+def add_company(conn, name, domain, status="historical", size=None, contacts_=(), signals_=()):
+    row = {"name": name, "domain": domain, "status": "verified_public", "how_identified": "x", "evidence": "x", "source_url": f"https://www.commonroom.io/customers/{domain}-story/",
+           "first_seen": "2026-11-01", "last_scraped": "2026-11-06"}
+    intel.sync_accounts(conn, [row], "2026-11-06")
+    key = intel.slug(domain)
+    if status == "current":
+        intel.add_evidence(conn, key, f"https://{domain}/jobs/1", "job_post", "2026-09-01", "medium", "supports", "Common Room listed", usage_date="2026-09")
+    if size:
+        intel.add_fact(conn, key, "employee_count", size, f"https://{domain}/about", "2026-11-01", "medium", "fact", "manual")
+    for n, title in contacts_:
+        contacts.add_contact(conn, key, n, title)
+    for s in signals_:
+        health.add_signal(conn, key, *s)
+    return key
+
+
+def test_ranking_uses_six_dimensions_treats_unknown_as_neutral_and_ignores_outreach(conn):
+    prime(conn)
+    a = accounts(conn)["Asana"]
+    dims = {d["key"]: d for d in a["priority"]["dims"]}
+    assert list(dims) == ["fit", "ecosystem", "usage", "gaps", "switching", "learning"]
+    assert dims["gaps"]["assumed"] and dims["gaps"]["points"] == 7.5 and dims["switching"]["points"] == 7.5       # unknown = neutral 50% of the weight, labelled assumed
+    assert 0 < a["confidence"] < 100 and set(a["priority"]["unknown"]) >= {"Product gaps Reo.dev could address", "Switching or alternative evaluation"}
+    before = (a["score"], a["confidence"], a["category"])
+    contacts.add_contact(conn, "asana-com", "Pat Lee", "Marketing Operations Manager")
+    cid = conn.rows("SELECT id FROM ra_contacts")[0]["id"]
+    contacts.set_stage(conn, cid, "completed")
+    a = accounts(conn)["Asana"]
+    assert (a["score"], a["confidence"], a["category"]) == before and a["outreach_stage"] == "completed"           # outreach progress never moves the ranking
+
+
+def test_a_historical_customer_is_not_scored_as_a_confirmed_current_one(conn):
+    add_company(conn, "Curco", "curco.dev", "current")
+    add_company(conn, "Hisco", "hisco.dev", "historical")
+    a = accounts(conn)
+    use = lambda x: next(d for d in a[x]["priority"]["dims"] if d["key"] == "usage")["strength"]
+    assert use("Curco") > use("Hisco") and a["Curco"]["status"] == intel.CURRENT and a["Hisco"]["status"] == intel.HISTORICAL
+
+
+def test_independent_product_gap_and_switching_evidence_set_the_category_missing_evidence_does_not(conn):
+    prime(conn)
+    assert accounts(conn)["Asana"]["category"] in (intel.HIGH, intel.USEFUL, intel.INSUFF)                          # no documented dissatisfaction: still rankable
+    health.add_signal(conn, "asana-com", "integration", "HubSpot sync fails often", "https://www.g2.com/r/1", "2026-08", "negative", "direct", "high")
+    assert accounts(conn)["Asana"]["category"] == intel.GAP
+    health.add_signal(conn, "asana-com", "explicit_dissatisfaction", "Reviewer is unhappy", "https://www.g2.com/r/2", "2026-09", "negative", "direct", "high")
+    assert accounts(conn)["Asana"]["category"] == intel.STRONG
+
+
+def test_the_board_ranks_by_secondary_research_filters_and_shows_the_reasoning(client):
+    with db.connect() as conn:
+        add_company(conn, "Bigco", "bigco.dev", "current", size="5,000 employees", contacts_=[("Ann Ops", "Marketing Operations Manager"), ("Gus Growth", "Growth Marketing Manager")])
+        add_company(conn, "Smallco", "smallco.dev", "historical", size="20 employees")
+        add_company(conn, "Nocontact", "nocontact.dev", "historical", size="900 employees")
+    page = client.get("/intel/outreach").get_data(as_text=True)
+    order = [page.index(f'class="nm">{n}<') for n in ("Bigco", "Nocontact", "Smallco")]
+    assert order == sorted(order)                                                                                      # default order is the research score, not contacts
+    assert "Old lead board" not in page and "Why it ranks here" in page
+    assert "Product gaps Reo.dev could address" in page and "unknown (50% assumed)" in page
+    cur = client.get("/intel/outreach?status=current").get_data(as_text=True)
+    assert 'class="nm">Bigco<' in cur and 'class="nm">Smallco<' not in cur
+    mops = client.get("/intel/outreach?mops=1").get_data(as_text=True)
+    assert 'class="nm">Bigco<' in mops and 'class="nm">Nocontact<' not in mops
+    growth = client.get("/intel/outreach?growth=1").get_data(as_text=True)
+    assert 'class="nm">Bigco<' in growth and 'class="nm">Smallco<' not in growth
+    opened = client.get("/intel/outreach?open=smallco-dev").get_data(as_text=True)
+    assert "<h2>Smallco</h2>" in opened and "Contact discovery needed" in opened                                      # a ranked company with no contacts is still shown
+    research = client.get("/intel/outreach?stage=research").get_data(as_text=True)                                       # profiles are thin, so these are still at the research stage
+    assert 'class="nm">Smallco<' in research and 'class="stage">Research' in research
+    assert 'class="nm">Smallco<' not in client.get("/intel/outreach?stage=ready").get_data(as_text=True)
+    ready = client.get("/intel/outreach?sort=readiness").get_data(as_text=True)
+    assert ready.index('class="nm">Bigco<') < ready.index('class="nm">Nocontact<')                                    # interview readiness is its own sort
+
+
+def test_moving_a_contact_through_outreach_never_changes_the_companys_rank_or_links(client):
+    with db.connect() as conn:
+        key = add_company(conn, "Bigco", "bigco.dev", "current", size="5,000 employees", contacts_=[("Ann Ops", "Marketing Operations Manager")])
+        cid = conn.rows("SELECT id FROM ra_contacts")[0]["id"]
+    first = client.get("/intel/outreach?open=bigco-dev").get_data(as_text=True)
+    score = re.search(r'class="sc"><b>(\d+)</b>', first).group(1)
+    r = client.post("/intel/contact/outreach", data={"csrf": "tok", "key": key, "id": cid, "stage": "replied", "outreach_message": "Hi Ann", "response": "Happy to talk", "interview_notes": "n/a"}, follow_redirects=True)
+    assert r.status_code == 200 and "Happy to talk" in r.get_data(as_text=True)
+    after = client.get("/intel/outreach?open=bigco-dev").get_data(as_text=True)
+    assert re.search(r'class="sc"><b>(\d+)</b>', after).group(1) == score and 'class="stage">Replied' in after          # the stage moved; the ranking did not
+    with db.connect() as conn:
+        c = conn.rows("SELECT * FROM ra_contacts")[0]
+    assert c["account_key"] == "bigco-dev" and c["stage"] == "replied" and c["response"] == "Happy to talk"             # still linked to its company
+    bad = client.post("/intel/contact/outreach", data={"csrf": "tok", "key": key, "id": cid, "involvement": "direct_user"}, follow_redirects=True)
+    assert "needs the source that shows it" in bad.get_data(as_text=True)                                              # involvement still needs evidence
+
+
+def test_duplicate_organisations_are_folded_into_one_row_and_both_records_are_kept(client):
+    with db.connect() as conn:
+        add_company(conn, "Grammarly", "grammarly.com", "current", size="1,000 employees")
+        add_company(conn, "Superhuman", "superhuman.com", "current", size="1,000 employees")
+        add_company(conn, "Semgrep", "semgrep.dev", "historical")
+        add_company(conn, "Semgrep", "semgrep.com", "historical")
+    page = client.get("/intel/outreach").get_data(as_text=True)
+    assert page.count('class="nm">Superhuman<') + page.count('class="nm">Grammarly<') == 1 and page.count('class="nm">Semgrep<') == 1
+    assert "Also recorded as" in client.get("/intel/outreach?open=superhuman-com").get_data(as_text=True)
+    with db.connect() as conn:
+        assert len(conn.rows("SELECT key FROM ra_accounts WHERE key IN ('grammarly-com','superhuman-com','semgrep-dev','semgrep-com')")) == 4   # nothing deleted
+
+
+def test_only_target_role_contacts_count_as_relevant_and_a_sales_voice_does_not_make_a_company_ready(conn):
+    prime(conn)
+    contacts.add_contact(conn, "asana-com", "Sam Sales", "Sales Development Manager", involvement="direct_user", involvement_evidence="quoted", evidence_url="https://www.commonroom.io/quotes/")
+    a = accounts(conn)["Asana"]
+    assert not a["relevant_contacts"] and not a["readiness"]["ready"] and a["outreach_stage"] == "contact_discovery"   # useful voice, not a target role
+    contacts.add_contact(conn, "asana-com", "Lena Lifecycle", "Lifecycle Marketing Manager")
+    a = accounts(conn)["Asana"]
+    assert len(a["growth_contacts"]) == 1 and a["readiness"]["ready"] and a["outreach_stage"] == "contact_qualification"
+
+
+def test_old_board_and_list_are_gone_but_their_addresses_and_exports_still_work(client):
+    assert client.get("/board").headers["Location"].endswith("/intel/outreach") and client.get("/list").headers["Location"].endswith("/intel/outreach")
+    assert client.get("/export.csv").status_code == 200 and client.get("/intel/contacts.csv").status_code == 200
+    html = client.get("/intel/").get_data(as_text=True)
+    assert "Old lead board" not in html and "List view" not in html and "Best interview targets" not in html

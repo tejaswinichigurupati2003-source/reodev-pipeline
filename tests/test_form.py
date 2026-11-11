@@ -271,7 +271,7 @@ def test_dashboard_sends_the_form_to_the_neutral_address(tmp_path, monkeypatch):
     r = c.get("/research")
     assert r.status_code == 302 and r.headers["Location"] == "https://students.example.org/research"
     assert c.get("/research/thanks").headers["Location"] == "https://students.example.org/research/thanks"
-    assert c.get("/list").status_code == 200
+    assert c.get("/intel/").status_code == 200
 
 
 def test_the_header_bar_does_not_overflow_the_screen_on_a_phone(client):

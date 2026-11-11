@@ -43,8 +43,9 @@ ENRICH_MIN = 5      # of the 8 core fields must be known for a basic understandi
 CURRENT, HISTORICAL, UNVERIFIED, CONFLICT = "Confirmed current customer", "Confirmed historical customer", "Unverified", "Conflicting evidence"
 STATUS_ORDER = {CURRENT: 0, HISTORICAL: 1, CONFLICT: 2, UNVERIFIED: 3}
 CURRENT_MONTHS = 18   # dated evidence of use within this many months counts as current use
-PRIORITY_ORDER = {"Potential switching opportunity": 0, "Interesting product gap to investigate": 1, "High research priority": 2,
-                  "Valuable customer for primary research": 3, "Insufficient evidence": 4}
+STRONG, GAP, HIGH, USEFUL, INSUFF = ("Strong switching opportunity", "Interesting product gap", "High-value research account", "Useful customer to interview", "Insufficient evidence")
+PRIORITY_ORDER = {STRONG: 0, GAP: 1, HIGH: 2, USEFUL: 3, INSUFF: 4}
+HIGH_SCORE, USEFUL_SCORE, MIN_CONFIDENCE = 60, 48, 40   # initial thresholds, shown to the reader
 
 
 def now():
@@ -273,8 +274,16 @@ def derive(a):
     a["product_health"] = health.product_health(a["signals"])
     a["switching"] = health.switching_readiness(a["signals"], a["tenure"])
     a["relevant_contacts"] = [c for c in a["contacts"] if contacts.relevant(c) and c["stage"] != "disqualified"]
+    a["mops_contacts"] = [c for c in a["relevant_contacts"] if c["role"]["priority"] == 1]
+    a["growth_contacts"] = [c for c in a["relevant_contacts"] if c["role"]["priority"] == 2]
     a["readiness"] = readiness(a)
     a["priority"] = prioritise(a)
+    a["score"], a["confidence"] = a["priority"]["score"], a["priority"]["confidence"]
+    a["outreach_stage"] = company_stage(a)
+    a["interview_readiness"] = ("Ready: marketing operations and growth contacts identified" if a["mops_contacts"] and a["growth_contacts"] else
+                                "Ready: a marketing operations contact identified" if a["mops_contacts"] else "Ready: a growth or demand-generation contact identified" if a["growth_contacts"] else
+                                "Partly: a target-role contact with evidence of involvement" if a["relevant_contacts"] else "Contact discovery needed")
+    a["readiness_rank"] = (2 if a["mops_contacts"] else 0) + (2 if a["growth_contacts"] else 0) + (1 if a["relevant_contacts"] else 0)
     a["category"] = a["priority"]["category"]
     a["questions"] = research_questions(a)
     a["size"] = headcount_number(a["live"].get("employee_count", {}).get("value"))
@@ -329,59 +338,106 @@ def headcount_number(text):
 
 
 # ---------------------------------------------------------------- tenure and priority (research hypotheses, never conclusions)
+GAP_TYPES = ("product_gap", "missing_feature", "integration", "usability", "data_quality", "reporting")
+SWITCH_TYPES_SCORED = ("explicit_dissatisfaction", "cost_roi", "roi_pricing", "evaluating_alternatives", "tooling_change")
+RANK_WEIGHTS = [("fit", "ICP and company fit", 15), ("ecosystem", "Developer ecosystem and use-case relevance", 15), ("usage", "Evidence of Common Room usage", 20),
+                ("gaps", "Product gaps Reo.dev could address", 15), ("switching", "Switching or alternative evaluation", 15), ("learning", "Value of learning from this company", 10)]
+RANK_TOTAL = sum(w for _, _, w in RANK_WEIGHTS)
+
+
 def prioritise(a):
-    """Three separate questions, each with its evidence. They are never merged into one score, and Unknown is shown as Unknown (never as a low score).
-      A. Customer evidence   how sure are we they use or used Common Room?
-      B. Research value      how useful would speaking to them be for understanding Common Room's workflows, users and limits?
-      C. Switching opportunity  is there credible evidence of a problem or an evaluation that Reo.dev could address?
-    A company can be a strong interview target with no documented dissatisfaction."""
+    """The secondary-research ranking. Six separate dimensions, each with its own weight, evidence and confidence; nothing is hidden inside one number.
+    A dimension with no evidence is UNKNOWN: it counts as a neutral 50% (labelled 'assumed') so that missing information neither raises nor lowers a company, and it
+    is listed separately. Confidence is the share of the weight that rests on evidence. Outreach progress and the number of contacts play no part in the score.
+    Interview readiness (are there relevant people to talk to?) is shown beside it, never inside it. Weights and thresholds are initial research settings."""
     live, rel, sw, t = a["live"], a["rel"], a["switching"], a["tenure"]
+    sigs = a["signals"]
     dims = []
-    # A
-    items = [{"name": "Relationship", "state": "yes" if rel["documented"] else "no", "why": rel["reason"], "source": next((e["url"] for e in a["evidence"] if e["stance"] == "supports"), "")},
-             {"name": "Current use established", "state": "yes" if rel["current"] else "unknown", "why": (f"Last dated evidence of use: {rel['last_confirmed_usage']}." if rel["last_confirmed_usage"] else "No source with a usable date shows when they used it."), "source": ""},
-             {"name": "Independently corroborated", "state": "yes" if rel["independent"] else "no", "why": "A source not published by Common Room supports it." if rel["independent"] else "All the evidence is published by Common Room itself (self-reported).", "source": ""}]
-    levelA = "Documented, current use confirmed" if rel["status"] == CURRENT else ("Documented, current use not established" if rel["status"] == HISTORICAL else rel["status"])
-    dims.append({"key": "A", "title": "Customer evidence", "level": levelA, "items": items})
-    # B
-    dev = live.get("developer_ecosystem") or {}
+
+    def put(key, strength, why, source="", note=""):
+        label, w = next((l, w) for k, l, w in RANK_WEIGHTS if k == key)
+        known = strength is not None
+        s_eff = strength if known else 0.5
+        dims.append({"key": key, "title": label, "weight": w, "known": known, "strength": round(s_eff, 2), "points": round(w * s_eff, 1), "assumed": not known,
+                     "why": why, "source": source, "note": note})
+
+    # fit
     size = headcount_number((live.get("employee_count") or {}).get("value"))
-    involved = [c for c in a["contacts"] if c["involvement"] in ("direct_user", "workflow_owner", "tool_evaluator") and c["evidence_url"]]
-    targets = [c for c in a["contacts"] if c["role"]["priority"] in (1, 2)]
-    hiring = [s for s in a["signals"] if s["signal_type"] == "hiring"]
-    factors = [
-        ("A documented workflow", "yes" if any(e["evidence_type"] == "case_study" for e in a["evidence"]) else "unknown", "A case study describes how they use Common Room." if any(e["evidence_type"] == "case_study" for e in a["evidence"]) else "No case study describing their workflow."),
-        ("A named person with evidenced involvement", "yes" if involved else "unknown", f"{involved[0]['name']} ({involved[0]['involvement_label']})" if involved else "No named user, owner or evaluator found yet."),
-        ("A marketing operations or growth contact", "yes" if targets else "unknown", f"{targets[0]['name']}, {targets[0]['title']}" if targets else "None identified yet."),
-        ("Marketing operations or growth hiring", "yes" if hiring else "unknown", hiring[0]["summary"][:100] if hiring else "No hiring evidence recorded."),
-        ("Sells to developers (Reo.dev's focus)", "yes" if "sells to developers: yes" in (dev.get("value") or "").lower() else ("unknown" if not dev else "no"), dev.get("value") or "Not known."),
-        ("Team large enough to have specialists", "yes" if (size or 0) >= 200 else ("unknown" if not size else "no"), f"About {size} employees." if size else "Company size not known.")]
-    yes = sum(1 for _, st, _ in factors if st == "yes")
-    levelB = "High" if yes >= 4 else ("Medium" if yes >= 2 else "Low")
-    dims.append({"key": "B", "title": "Research value", "level": levelB, "items": [{"name": n, "state": st, "why": w, "source": ""} for n, st, w in factors]})
-    # C
-    comps = [c for c in sw["components"] if c["n"]]
-    itemsC = [{"name": c["label"], "state": "yes", "why": f"{c['points']} of {c['weight']} points. {c['note']}", "source": ""} for c in comps]
-    if not itemsC:
-        itemsC = [{"name": "Signals about Common Room", "state": "unknown", "why": ("Searched on every angle and nothing found." if a["coverage"]["complete"] else f"Not enough searched yet ({a['coverage']['searched']} of {a['coverage']['of']} angles). Nothing found is not satisfaction."), "source": ""}]
-    levelC = sw["category"] if sw["category"] != "No evidence yet" or not a["coverage"]["complete"] else "Searched, none found"
-    dims.append({"key": "C", "title": "Switching opportunity", "level": levelC, "items": itemsC})
-    # the category: the first that applies, with the reason
-    strong = [l for l in sw["direct"] if l in ("Explicit dissatisfaction", "Cost or ROI concern", "Alternative evaluation or migration")]
-    hypothesis = sw["category"] == "Hypothesis only" or t["bucket"] != "Unknown"
-    if not a["confirmed"]:
-        cat, why = "Insufficient evidence", "The relationship with Common Room is not documented, so the company is not ranked."
-    elif strong:
-        cat, why = "Potential switching opportunity", f"Independent evidence about Common Room: {', '.join(strong)}."
-    elif sw["direct"]:
-        cat, why = "Interesting product gap to investigate", f"Independent evidence of a product gap or limitation: {', '.join(sw['direct'])}."
-    elif levelB == "High" and hypothesis:
-        cat, why = "High research priority", "Strong value for primary research (" + f"{yes} of 6 factors" + ") and a hypothesis worth testing (tenure or organisational change)."
-    elif levelB in ("High", "Medium"):
-        cat, why = "Valuable customer for primary research", f"Useful to interview ({yes} of 6 research-value factors). No documented dissatisfaction, which is not a reason to skip them."
+    stage = ((live.get("company_stage") or {}).get("value") or "")
+    if size or stage:
+        s_ = (1.0 if size >= 1000 else 0.85 if size >= 200 else 0.6 if size >= 50 else 0.3) if size else (0.9 if re.search(r"enterprise|public", stage, re.I) else 0.8 if re.search(r"growth", stage, re.I) else 0.5)
+        put("fit", s_, f"Size: {(live.get('employee_count') or {}).get('value') or 'unknown'}. Stage: {stage or 'unknown'}. Industry: {(live.get('industry') or {}).get('value') or 'unknown'}.",
+            (live.get("employee_count") or live.get("company_stage") or {}).get("source_url", ""))
     else:
-        cat, why = "Insufficient evidence", "Too little known about this company's use or team to judge its research value."
-    return {"category": cat, "why": why, "dims": dims, "lines": []}
+        put("fit", None, "Size and stage are not known yet.")
+    # developer ecosystem and use cases
+    dev = (live.get("developer_ecosystem") or {}).get("value") or ""
+    devsig = [f for f in a["facts_all"] if f["field"] == "devrel_signal" and not f.get("superseded")]
+    if dev or devsig:
+        low = dev.lower()
+        s_ = (0.2 if "sells to developers: no" in low else 0.5 if "sells to developers: yes" in low else 0.3) + (0.2 if "open source: yes" in low else 0) + (0.2 if devsig else 0) + (0.1 if live.get("likely_use_cases") else 0)
+        put("ecosystem", min(1.0, s_), (dev or "") + (f" {len(devsig)} public developer-audience signals." if devsig else ""), (live.get("developer_ecosystem") or {}).get("source_url", "") or (devsig[0]["source_url"] if devsig else ""))
+    else:
+        put("ecosystem", None, "No developer-audience evidence stored yet.")
+    # usage
+    base = 1.0 if rel["status"] == CURRENT else (0.6 if rel["status"] == HISTORICAL else None)
+    if base is None:
+        put("usage", None, "Not a confirmed customer.")
+    else:
+        s_ = min(1.0, base + (0.15 if rel["independent"] else 0) + (0.1 if t["dated"] else 0))
+        put("usage", s_, f"{rel['status']}. " + ("Current use is dated" + (f" ({rel['last_confirmed_usage']})" if rel["last_confirmed_usage"] else "") + "." if rel["current"] else "Current use is not established.") +
+            (" A source Common Room does not own supports it." if rel["independent"] else " All evidence is published by Common Room."), next((e["url"] for e in a["evidence"] if e["stance"] == "supports"), ""))
+    # product gaps: only independent signals that are about Common Room itself
+    gap = [s for s in sigs if s.get("signal_type") in GAP_TYPES and s.get("polarity") == "negative" and health.counts(s)]
+    if gap:
+        put("gaps", min(1.0, max(health.strength(s) for s in gap)), "; ".join(g["summary"][:90] for g in gap[:2]), gap[0]["source_url"])
+    else:
+        put("gaps", None, "No independent product gap about Common Room recorded for this company. Product-level findings are on the Health page.")
+    # switching
+    sw_hits = [s for s in sigs if s.get("signal_type") in SWITCH_TYPES_SCORED and s.get("polarity") == "negative" and health.counts(s)]
+    org = [s for s in sigs if s.get("signal_type") == "org_change" and not s.get("vendor_hosted")]
+    if sw_hits:
+        put("switching", min(1.0, max(health.strength(s) for s in sw_hits)), "; ".join(g["summary"][:90] for g in sw_hits[:2]), sw_hits[0]["source_url"])
+    elif org:
+        put("switching", 0.3, f"Hypothesis only: {org[0]['summary'][:110]}", org[0]["source_url"], "Organisational change about the company, not evidence about Common Room.")
+    else:
+        put("switching", None, "No switching or alternative-evaluation evidence yet. That is not a sign of satisfaction.")
+    # value of learning
+    involved = [c for c in a["contacts"] if contacts.involved(c)]
+    factors = [("a documented workflow", any(e["evidence_type"] == "case_study" for e in a["evidence"])), ("a named person with evidenced involvement", bool(involved)),
+               ("marketing operations or growth hiring evidence", any(s["signal_type"] == "hiring" for s in sigs)), ("a team large enough to have specialists", (size or 0) >= 200)]
+    yes = [n for n, ok in factors if ok]
+    put("learning", (len(yes) / 4) if yes else None, ("Present: " + ", ".join(yes) + ".") if yes else "No evidence yet of how they use it or who could explain it.")
+
+    known_w = sum(d["weight"] for d in dims if d["known"])
+    score = round(100 * sum(d["points"] for d in dims) / RANK_TOTAL)
+    confidence = round(100 * known_w / RANK_TOTAL)
+    unknown = [d["title"] for d in dims if not d["known"]]
+    strong = [s for s in sw_hits if s["signal_type"] != "tooling_change" or health.strength(s) >= 0.33]
+    if not a["confirmed"]:
+        cat, why = INSUFF, "The relationship with Common Room is not documented, so the company is not ranked."
+    elif strong:
+        cat, why = STRONG, "Independent evidence about Common Room: " + ", ".join(sorted({health.ALL_TYPES.get(s["signal_type"], s["signal_type"]).lower() for s in strong})) + "."
+    elif gap:
+        cat, why = GAP, "Independent evidence of a product gap or limitation Reo.dev could address."
+    elif score >= HIGH_SCORE and confidence >= MIN_CONFIDENCE:
+        cat, why = HIGH, f"Score {score} with {confidence}% of the weight resting on evidence."
+    elif score >= USEFUL_SCORE and confidence >= 20:
+        cat, why = USEFUL, f"Worth interviewing for how they use the tool (score {score}, confidence {confidence}%). No documented dissatisfaction, which is not a reason to skip them."
+    else:
+        cat, why = INSUFF, f"Too little known to judge (score {score}, confidence {confidence}%)."
+    return {"category": cat, "why": why, "dims": dims, "lines": [], "score": score, "confidence": confidence, "unknown": unknown,
+            "assumption": "Unknown dimensions count as a neutral 50% so missing evidence neither raises nor lowers the score."}
+
+
+def company_stage(a):
+    """Where outreach has got to for a company: the furthest stage reached by any of its target contacts. It never feeds the research ranking."""
+    if not a["readiness"]["qualified"]:
+        return "research"
+    live = [c for c in a["contacts"] if contacts.relevant(c) and c["stage"] in contacts.PROGRESS]
+    if not live:
+        return "contact_discovery"
+    return max((c["stage"] for c in live), key=contacts.PROGRESS.index)
 
 
 # ---------------------------------------------------------------- roles for primary research
@@ -658,13 +714,16 @@ def funnel(accounts):
 def csv_rows(accounts):
     for a in accounts:
         t, sw, ph, rel = a["tenure"], a["switching"], a["product_health"], a["rel"]
-        dims = {d["key"]: d["level"] for d in a["priority"]["dims"]}
+        dims = {d["key"]: ("unknown" if d["assumed"] else f"{round(d['strength'] * 100)}%") for d in a["priority"]["dims"]}
         row = {"company": a["name"], "website": a["domain"], "status": a["status"], "status_confidence": a["status_confidence"], "status_reason": a["status_reason"],
                "relationship_documented": "yes" if rel["documented"] else "no", "current_use_established": "yes" if rel["current"] else "no",
                "last_confirmed_usage": rel["last_confirmed_usage"] or "Unknown", "independently_corroborated": "yes" if rel["independent"] else "no",
                "verification_source": next((e["url"] for e in a["evidence"] if e["stance"] == "supports"), ""),
                "evidence_retrieved": a["retrieved_at"], "first_seen": a.get("first_seen_at"), "last_scraped": a.get("last_scraped_at"), "last_verified": a.get("last_verified_at"),
-               "category": a["category"], "category_reason": a["priority"]["why"], "customer_evidence": dims["A"], "research_value": dims["B"], "switching_opportunity": dims["C"],
+               "category": a["category"], "category_reason": a["priority"]["why"], "research_score": a["score"], "research_confidence_pct": a["confidence"],
+               "unknown_dimensions": "; ".join(a["priority"]["unknown"]), "rank_fit": dims["fit"], "rank_ecosystem": dims["ecosystem"], "rank_usage": dims["usage"],
+               "rank_gaps": dims["gaps"], "rank_switching": dims["switching"], "rank_learning": dims["learning"], "outreach_stage": a["outreach_stage"],
+               "interview_readiness": a["interview_readiness"],
                "profile_fields_known": f"{a['known']}/{a['of']}", "research_angles_searched": f"{a['coverage']['searched']}/{a['coverage']['of']}",
                "tenure_classification": t["classification"], "tenure_explicit_adoption": t["explicit_adoption"] or "Unknown", "tenure_earliest_usage": t["earliest_usage"] or "Unknown",
                "tenure_latest_usage": t["latest_usage"] or "Unknown", "tenure_min_known_years": t["min_known_years"] if t["min_known_years"] is not None else "Unknown",
@@ -684,7 +743,8 @@ def csv_rows(accounts):
 def csv_columns():
     cols = ["company", "website", "status", "status_confidence", "status_reason", "relationship_documented", "current_use_established", "last_confirmed_usage",
             "independently_corroborated", "verification_source", "evidence_retrieved", "first_seen", "last_scraped", "last_verified", "category", "category_reason",
-            "customer_evidence", "research_value", "switching_opportunity", "profile_fields_known", "research_angles_searched", "tenure_classification", "tenure_explicit_adoption",
+            "research_score", "research_confidence_pct", "unknown_dimensions", "rank_fit", "rank_ecosystem", "rank_usage", "rank_gaps", "rank_switching", "rank_learning",
+            "outreach_stage", "interview_readiness", "profile_fields_known", "research_angles_searched", "tenure_classification", "tenure_explicit_adoption",
             "tenure_earliest_usage", "tenure_latest_usage", "tenure_min_known_years", "tenure_estimate", "tenure_category", "tenure_confidence", "tenure_source",
             "product_experience", "switching_evidence", "signals", "contacts", "relevant_contacts", "research_qualified", "ready_for_primary_research", "questions_to_validate"]
     for _, label, _ in FIELDS:

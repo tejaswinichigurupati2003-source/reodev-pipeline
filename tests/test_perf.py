@@ -55,44 +55,6 @@ def qcount(r):
     return int(re.search(r'desc="(\d+) queries"', r.headers["Server-Timing"]).group(1))
 
 
-def test_list_page_is_small_and_fast_with_5000_leads(big):
-    r, ms = timed(big, "/list")
-    assert r.status_code == 200 and ms < 2500, ms
-    assert len(r.data) < 140_000, len(r.data)          # 25 rows, not 5,000 (it was 306 KB for 71 rows before)
-    assert r.get_data(as_text=True).count('class="row"') == 25
-    assert "Page 1 of 200" in r.get_data(as_text=True)
-    r, ms = timed(big, "/list?page=200")
-    assert r.get_data(as_text=True).count('class="row"') == 25 and ms < 2500
-
-
-def test_board_draws_a_capped_number_of_cards_but_counts_everything(big):
-    r, ms = timed(big, "/board")
-    html = r.get_data(as_text=True)
-    assert r.status_code == 200 and ms < 2500, ms
-    assert html.count('class="card"') == 30                           # one column holds all 5,000: only 30 are drawn
-    assert f'data-total="{N}"' in html and f'class="count">{N}<' in html     # the header still tells the truth
-    assert f"Show all {N} in the list view" in html
-    assert len(r.data) < 120_000, len(r.data)
-
-
-def test_search_is_fast_and_exact_at_volume(big):
-    r, ms = timed(big, "/list?q=c4321.dev")
-    html = r.get_data(as_text=True)
-    assert ms < 2500 and html.count('class="row"') == 1 and "Company 04321" in html
-    r, ms = timed(big, "/list?q=zzzz-nothing")
-    assert "No leads match" in r.get_data(as_text=True) and ms < 2500
-
-
-def test_partial_responses_carry_only_the_results(big):
-    full, _ = timed(big, "/list?q=person+12")
-    part, _ = timed(big, "/list?q=person+12", headers={"X-Requested-With": "fetch"})
-    assert b"<html" not in part.data and b'class="side"' not in part.data and b'class="row"' in part.data
-    assert len(part.data) < len(full.data)
-    b, _ = timed(big, "/board?q=company+00007", headers={"X-Requested-With": "fetch"})
-    assert b"<html" not in b.data and b.headers["X-Total-Count"] == "1"
-    assert b.get_data(as_text=True).count('class="card"') == 1
-
-
 def test_query_counts_stay_small_and_tables_are_not_rechecked(big):
     big.get("/board")                                                # warm: tables already checked in this process
     assert qcount(big.get("/board")) <= 4                            # leads, tracker, edits, manual
@@ -115,14 +77,6 @@ def test_lists_leave_out_the_long_text_but_the_profile_has_it(big):
     assert "Hello Hello" in csv                                       # the export still has every column
 
 
-def test_no_stale_data_after_a_write(big):
-    big.post("/tracker/status", json={"key": "c10.dev|p10@c10.dev", "status": "replied"}, headers={"X-CSRF": "tok"})
-    assert "Company 00010" in big.get("/list?status=replied").get_data(as_text=True)
-    assert "Company 00010" not in big.get("/list?status=queued").get_data(as_text=True)
-    big.post("/tracker/status", json={"key": "c10.dev|p10@c10.dev", "status": "not contacted"}, headers={"X-CSRF": "tok"})
-    assert "Company 00010" not in big.get("/list?status=replied").get_data(as_text=True)
-
-
 # ---------------------------------------------------------------- concurrent edits
 def test_two_people_saving_the_same_lead_cannot_silently_overwrite_each_other(big):
     k = "c20.dev|p20@c20.dev"
@@ -143,7 +97,7 @@ def test_stage_change_between_open_and_save_is_detected_but_stage_menus_never_cl
     k = "c21.dev|p21@c21.dev"
     big.post("/tracker", data={"csrf": "tok", "key": k, "contact_status": "contacted", "notes": "keep me"})
     v = db.get_lead(k)["updated_at"]
-    big.post("/tracker/status", json={"key": k, "status": "replied"}, headers={"X-CSRF": "tok"})   # someone drags the card
+    db.set_status(k, "replied", "2026-11-01T00:00:00+00:00")                                      # someone else changes the stage
     big.post("/tracker", data={"csrf": "tok", "key": k, "contact_status": "contacted", "notes": "stale", "v": v})
     l = db.get_lead(k)
     assert (l["contact_status"], l["notes"]) == ("replied", "keep me")           # the stale form lost; nothing was overwritten

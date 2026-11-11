@@ -1,33 +1,119 @@
 {% extends "shell.html" %}
-{% from "_intel.html" import prio %}
-{% block title %}Primary research / outreach{% endblock %}
-{% block crumb %}Primary research / outreach{% endblock %}
-{% block css %}.cols{display:grid;grid-template-columns:repeat(9,minmax(230px,1fr));gap:10px;overflow-x:auto;padding-bottom:10px}
-.col{background:var(--s6);border-radius:14px;padding:10px;min-height:120px}.col h3{margin:0 0 8px;font-size:13px}
-.card{background:var(--card);border-radius:12px;padding:10px;margin-bottom:8px;font-size:13px}.card small{color:var(--mut);display:block}
-.card form{display:flex;gap:4px;margin-top:6px}.card select{font-size:12px;padding:4px;width:100%}.card .btn{padding:4px 8px;font-size:12px}
-details.d summary{cursor:pointer;color:var(--acc);margin-top:6px}details.d pre{font-size:12px}{% endblock %}
+{% from "_intel.html" import status, prio, src, kind %}
+{% block title %}Outreach board{% endblock %}
+{% block crumb %}Outreach board{% endblock %}
+{% block css %}
+.bw{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;align-items:start}
+@media(max-width:1180px){.bw{grid-template-columns:1fr}}
+.bl .row{display:grid;grid-template-columns:30px minmax(0,1.5fr) minmax(0,1fr) 92px;gap:10px;align-items:start;padding:10px 6px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--fg);border-radius:10px}
+.bl .row:hover{background:var(--s0);text-decoration:none}.bl .row.sel{background:var(--s4);outline:2px solid var(--acc);outline-offset:-2px}
+.bl .rk{font-weight:700;color:var(--mut)}.bl .nm{font-weight:700;overflow-wrap:anywhere}.bl .sm{font-size:12px;color:var(--mut);overflow-wrap:anywhere}
+.sc{text-align:right}.sc b{font-size:22px;display:block;line-height:1}.sc span{font-size:11px;color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.chip{padding:3px 10px;border-radius:99px;border:1px solid var(--line);font-size:12px;text-decoration:none;color:var(--fg);background:var(--card)}
+.chip.on{background:var(--dark);color:var(--bg1);border-color:var(--dark)}
+.stage{display:inline-block;font-size:11px;padding:1px 8px;border-radius:99px;background:var(--s6);color:var(--h6);overflow-wrap:anywhere}
+#panel{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;min-width:0}
+#panel h2{margin:0 0 4px;overflow-wrap:anywhere}#panel h3{margin:16px 0 6px;font-size:14px}#panel table{font-size:13px}#panel td,#panel th{overflow-wrap:anywhere}
+.k{display:grid;grid-template-columns:120px minmax(0,1fr);gap:3px 10px;font-size:13px;margin:0}.k dt{color:var(--mut)}.k dd{margin:0;overflow-wrap:anywhere}
+.dim td:first-child{width:36%}.assumed{color:var(--mut);font-style:italic}
+.cc{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0}.cc label{display:block;font-size:12px;color:var(--mut);margin:8px 0 2px}.cc input,.cc select,.cc textarea{width:100%}
+.cc textarea{min-height:60px}pre{font-size:12px;overflow-wrap:anywhere}
+.badge{white-space:normal;max-width:100%;line-height:1.35;text-align:left}
+{% endblock %}
 {% block content %}
-<div class="head"><div><h1>Primary research / outreach</h1>
- <div class="sub">Company first. A company appears here once it is verified, enriched and researched. Nothing is ever sent from this page: drafts are for you to copy.</div></div></div>
-<div class="panel"><p class="mut">The people we want are the ones closest to the tool: marketing operations and growth, mid-level and junior, who can describe real workflows, limits, integrations, data quality and ROI. Move a person along with the menu on their card.</p>
- {% if blocked %}<p class="mut">{{ blocked|length }} verified {{ 'company is' if blocked|length == 1 else 'companies are' }} not research qualified yet and not shown here. See each profile for what is missing.</p>{% endif %}</div>
-<div class="cols">
-{% for key, label in stages %}<div class="col"><h3>{{ loop.index }}. {{ label }} <span class="mut">{{ cols[key]|length }}</span></h3>
- {% for it in cols[key] %}
-  {% if it.kind == 'company' %}<div class="card"><a href="{{ url_for('intel.company', key=it.a.key) }}"><b>{{ it.a.name }}</b></a>
-   <small>{{ prio(it.a.category) }}</small><small>{{ it.a.relevant_contacts|length }} relevant contact{{ '' if it.a.relevant_contacts|length == 1 else 's' }} so far</small>
-   <small>Tenure: {{ it.a.tenure.bucket }}</small></div>
-  {% else %}{% set c = it.c %}<div class="card"><b>{{ c.name }}</b><small>{{ c.title or '-' }} &middot; <a href="{{ url_for('intel.company', key=it.a.key) }}">{{ it.a.name }}</a></small>
-   <small>{{ c.priority_label }}; {{ c.role.seniority }}</small>
-   <small><b>{{ c.involvement_label }}</b>{% if not c.confirmed_user %} (not a confirmed user){% endif %}</small>
-   <small>Why: {{ c.role.note or 'Role fits the research target.' }}</small><small>We want to learn: {{ c.interview_relevance }}</small>
-   {% if key in ('contact_qualification','ready') %}<details class="d"><summary>Draft (never sent)</summary><pre>Subject: {{ it.draft.subject }}
+<div class="head"><div><h1>Outreach board</h1>
+ <div class="sub">Common Room customers ranked by secondary research. Open a company to see why it ranks where it does, who to speak to and where outreach stands. Outreach never changes the ranking.</div></div>
+ <div class="noprint"><a class="pill" href="{{ url_for('intel.export_csv', view='verified') }}">Companies CSV</a> <a class="pill" href="{{ url_for('intel.contacts_csv') }}">Contacts CSV</a> <a class="pill" href="{{ url_for('intel.contacts_page') }}">All contacts</a></div></div>
 
-{{ it.draft.body }}</pre><pre>LinkedIn note: {{ it.draft.linkedin_note }}</pre></details>{% endif %}
-   <form method="post" action="{{ url_for('intel.contact_stage') }}"><input type="hidden" name="csrf" value="{{ csrf() }}"><input type="hidden" name="id" value="{{ c.id }}">
-    <select name="stage" aria-label="Move to stage">{% for sk, sl in stages[2:] %}<option value="{{ sk }}" {{ 'selected' if sk == key }}>{{ sl }}</option>{% endfor %}</select><button class="btn">Move</button></form></div>
-  {% endif %}
- {% else %}<div class="mut">Nothing here.</div>{% endfor %}</div>{% endfor %}
+<div class="panel noprint">
+ <div class="chips">
+  <a class="chip {{ 'on' if not f.status }}" href="?{{ qs_without('status') }}">All confirmed {{ counts.all }}</a>
+  <a class="chip {{ 'on' if f.status == 'current' }}" href="?{{ qs_with('status', 'current') }}">Confirmed current {{ counts.current }}</a>
+  <a class="chip {{ 'on' if f.status == 'historical' }}" href="?{{ qs_with('status', 'historical') }}">Confirmed historical {{ counts.historical }}</a>
+  <a class="chip {{ 'on' if f.mops }}" href="?{{ qs_toggle('mops') }}">Marketing Ops contacts {{ counts.mops }}</a>
+  <a class="chip {{ 'on' if f.growth }}" href="?{{ qs_toggle('growth') }}">Growth / Demand Gen contacts {{ counts.growth }}</a>
+  <a class="chip {{ 'on' if f.gaps }}" href="?{{ qs_toggle('gaps') }}">Product gaps identified {{ counts.gaps }}</a>
+  <a class="chip {{ 'on' if f.incomplete }}" href="?{{ qs_toggle('incomplete') }}">Research incomplete {{ counts.incomplete }}</a>
+ </div>
+ <form method="get" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+  {% for k, v in keep.items() if k not in ('category','stage','q','sort') %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
+  <input name="q" value="{{ f.q }}" placeholder="Search company, industry, place" style="min-width:200px">
+  <select name="category" aria-label="Category"><option value="">Any category</option>{% for c in categories %}<option {{ 'selected' if c == f.category }}>{{ c }} ({{ counts.cats[c] }})</option>{% endfor %}</select>
+  <select name="stage" aria-label="Outreach stage"><option value="">Any outreach stage</option>{% for k, l in stages %}<option value="{{ k }}" {{ 'selected' if k == f.stage }}>{{ l }}</option>{% endfor %}</select>
+  <select name="sort" aria-label="Sort by">{% for k, l in sorts.items() %}<option value="{{ k }}" {{ 'selected' if k == sort }}>Sort: {{ l }}</option>{% endfor %}</select>
+  <button class="btn primary">Apply</button>{% if keep %}<a href="{{ url_for('intel.outreach') }}">Clear</a>{% endif %}</form>
+ <p class="mut" style="margin:8px 0 0">{{ shown|length }} of {{ total }} confirmed companies. {{ counts.queue }} more are in the <a href="{{ url_for('intel.verification') }}">review queue</a> (not yet confirmed customers).</p></div>
+
+<div class="bw">
+ <div class="panel bl" style="margin:0">
+  {% for a in shown %}<a class="row {{ 'sel' if a.key == open_key }}" href="?{{ qs_with('open', a.key) }}#panel">
+   <span class="rk">{{ loop.index }}</span>
+   <span><span class="nm">{{ a.name }}</span> <span class="sm">{{ a.domain or '' }}</span>
+    <span class="sm" style="display:block">{{ a.live.get('employee_count', {}).get('value') or 'size unknown' }} &middot; {{ a.geo or 'place unknown' }} &middot; {{ a.industry or 'industry unknown' }}</span>
+    <span style="display:block;margin-top:4px">{{ status(a) }}</span>
+    <span class="sm" style="display:block">Tenure: {{ a.tenure.bucket }} &middot; product: {{ a.product_health.label|replace('Insufficient independent evidence','no independent evidence') }}</span></span>
+   <span><span style="display:block">{{ prio(a.category) }}</span>
+    <span class="sm" style="display:block;margin-top:4px">{{ a.priority.why }}</span>
+    <span class="sm" style="display:block;margin-top:4px">Marketing ops {{ a.mops_contacts|length }} &middot; growth {{ a.growth_contacts|length }}</span>
+    <span class="stage">{{ stage_label[a.outreach_stage] }}</span></span>
+   <span class="sc"><b>{{ a.score }}</b><span>score</span><span style="display:block">{{ a.confidence }}% on evidence</span></span></a>
+  {% else %}<p class="mut">No company matches these filters.</p>{% endfor %}</div>
+
+ <div class="panel" id="panel" style="margin:0">
+ {% if detail %}{% set a = detail.a %}
+  <h2>{{ a.name }}</h2>
+  <p>{{ status(a) }} {{ prio(a.category) }}</p>
+  {% if a.also %}<p class="mut">Also recorded as {% for x in a.also %}<a href="{{ url_for('intel.company', key=x.key) }}">{{ x.name }} ({{ x.domain }})</a>{{ ', ' if not loop.last }}{% endfor %}: the same organisation, kept as separate records.</p>{% endif %}
+  {% if a.notes %}<p class="mut">{{ a.notes }}</p>{% endif %}
+  <p><a class="btn" href="{{ url_for('intel.company', key=a.key) }}">Full company profile</a></p>
+
+  <h3>Why it ranks here: score {{ a.score }}, {{ a.confidence }}% on evidence</h3>
+  <p class="mut">Six separate dimensions. A dimension with no evidence is shown as unknown and counts as a neutral 50%, so missing information neither helps nor hurts. Outreach progress and contact counts are not part of the score. Weights are initial research settings.</p>
+  <table class="dim"><tr><th>Dimension</th><th>Weight</th><th>Strength</th><th>Based on</th></tr>
+  {% for d in a.priority.dims %}<tr class="{{ 'assumed' if d.assumed }}"><td>{{ d.title }}</td><td>{{ d.weight }}</td>
+   <td>{{ 'unknown (50% assumed)' if d.assumed else ((d.strength * 100)|round|int ~ '%') }}</td><td>{{ d.why }} {% if d.source %}{{ src(d.source) }}{% endif %}{% if d.note %}<div class="mut">{{ d.note }}</div>{% endif %}</td></tr>{% endfor %}</table>
+  <p class="mut">Category: {{ a.priority.why }} High-value research account needs a score of {{ thresholds[0] }}+ with at least {{ thresholds[2] }}% on evidence; useful customer to interview needs {{ thresholds[1] }}+.</p>
+  {% if a.priority.unknown %}<p class="mut"><b>Unknown:</b> {{ a.priority.unknown|join('; ') }}.</p>{% endif %}
+  <p><b>Interview readiness</b> (separate from the score): {{ a.interview_readiness }}.</p>
+
+  <h3>Secondary research</h3>
+  <dl class="k">
+   <dt>Profile</dt><dd>{{ a.live.get('employee_count', {}).get('value') or 'size unknown' }}; {{ a.geo or 'place unknown' }}; {{ a.industry or 'industry unknown' }}; {{ a.live.get('company_stage', {}).get('value') or 'stage unknown' }}; {{ a.live.get('business_model', {}).get('value') or 'business model unknown' }}</dd>
+   <dt>Product</dt><dd>{{ a.live.get('core_product', {}).get('value') or 'Unknown' }}</dd>
+   <dt>Use cases</dt><dd>{{ a.live.get('likely_use_cases', {}).get('value') or 'Unknown' }} {% if a.live.get('likely_use_cases') %}{{ kind(a.live['likely_use_cases'].kind) }}{% endif %}</dd>
+   <dt>Customer verification</dt><dd>{{ a.status }} ({{ a.status_confidence or 'no' }} confidence). {{ a.status_reason }}</dd>
+   <dt>Tenure</dt><dd><b>{{ a.tenure.classification }}</b>{% if a.tenure.explicit_adoption %}, adoption {{ a.tenure.explicit_adoption }}{% endif %}{% if a.tenure.earliest_usage %}, usage shown from {{ a.tenure.earliest_usage }}{% endif %}. Category: {{ a.tenure.bucket }} ({{ a.tenure.hypothesis }}) {% for n in a.tenure.notes %}<div class="mut">{{ n }}</div>{% endfor %}</dd>
+   <dt>Product experience</dt><dd>{{ a.product_health.label }} ({{ a.product_health.positive }} positive, {{ a.product_health.negative }} negative independent; {{ a.product_health.vendor_published }} vendor-published). Product-level findings are on the <a href="{{ url_for('intel.health') }}">Health page</a>.</dd>
+   <dt>Switching signals</dt><dd>{{ a.switching.category }}{% for s in a.signals if s.signal_type in ('explicit_dissatisfaction','cost_roi','evaluating_alternatives','product_gap','org_change','tooling_change') %}<div>{{ s.summary[:140] }} {{ src(s.source_url) }} <span class="mut">{{ s.confidence }}, published {{ s.signal_date or 'unknown' }}</span></div>{% endfor %}</dd>
+   <dt>Competitor relevance</dt><dd>{% for s in detail.alternatives %}<div>{{ s.summary[:140] }} {{ src(s.source_url) }}</div>{% else %}None recorded for this company. {% endfor %}See <a href="{{ url_for('intel.compare') }}">Common Room vs Reo.dev</a>.{% for s in detail.reo_relevance %}<div class="mut">Reo.dev relevance: {{ s.relevance }}</div>{% endfor %}</dd></dl>
+  <details><summary>Research sources ({{ detail.sources|length }}; {{ detail.sources|selectattr('vendor')|list|length }} from Common Room itself)</summary>
+   <table>{% for s in detail.sources %}<tr><td>{{ src(s.url) }}</td><td>{{ s.host }}{{ ' (vendor)' if s.vendor }}</td><td class="mut">{{ s.kind }}</td><td class="mut">{{ s.date }}</td></tr>{% endfor %}</table></details>
+
+  <h3>Primary research: who to speak to</h3>
+  <p class="mut">Marketing operations and growth people close to the tool. Working at a customer does not mean someone uses Common Room.</p>
+  {% for c in a.contacts %}<div class="cc"><b>{{ c.name }}</b> <span class="stage">{{ c.stage_label }}</span>
+   <div class="sm">{{ c.title or 'no title' }} &middot; {{ c.department }} &middot; {{ c.role.seniority }}</div>
+   <div class="sm">{{ c.priority_label }} &middot; interview fit <b>{{ c.interview_fit }}</b> ({{ c.interview_fit_why }})</div>
+   <div class="sm">Involvement: <b>{{ c.involvement_label }}</b>{% if c.evidence_url %} {{ src(c.evidence_url) }} {{ c.involvement_evidence }}{% else %} (no evidence){% endif %}</div>
+   <div class="sm">Employment: {{ c.employment_verification or 'not verified' }}</div>
+   <div class="sm">{% if c.linkedin %}<a href="{{ c.linkedin|safe_url }}" target="_blank" rel="noopener noreferrer">LinkedIn profile</a>{% else %}<a href="{{ c.linkedin_search|safe_url }}" target="_blank" rel="noopener noreferrer">Search LinkedIn</a> (no profile URL yet){% endif %}</div>
+   <div class="sm">Why useful: {{ c.interview_relevance }}{% if c.workflows %} Workflows: {{ c.workflows }}{% endif %}</div>
+   <details><summary>Qualify, message, response and interview notes</summary>
+    <form method="post" action="{{ url_for('intel.contact_outreach') }}"><input type="hidden" name="csrf" value="{{ csrf() }}"><input type="hidden" name="key" value="{{ a.key }}"><input type="hidden" name="id" value="{{ c.id }}">
+     <label>Outreach stage</label><select name="stage">{% for sk, sl in contact_stages %}<option value="{{ sk }}" {{ 'selected' if sk == c.stage }}>{{ sl }}</option>{% endfor %}</select>
+     <label>Common Room involvement</label><select name="involvement">{% for k, v in involvement.items() %}<option value="{{ k }}" {{ 'selected' if k == c.involvement }}>{{ v }}</option>{% endfor %}</select>
+     <label>Evidence link (needed for anything but Unknown or Indirect)</label><input name="evidence_url" value="{{ c.evidence_url or '' }}"><label>What the evidence shows</label><input name="involvement_evidence" value="{{ c.involvement_evidence or '' }}">
+     <label>Outreach message (a draft is below; nothing is sent from here)</label><textarea name="outreach_message">{{ c.outreach_message or c.draft.body }}</textarea>
+     <label>Response</label><textarea name="response">{{ c.response or '' }}</textarea><label>Interview notes</label><textarea name="interview_notes">{{ c.interview_notes or '' }}</textarea>
+     <label>Other notes</label><input name="notes" value="{{ c.notes or '' }}"><p><button class="btn primary">Save</button></p></form>
+    <pre>LinkedIn note: {{ c.draft.linkedin_note }}</pre></details></div>
+  {% else %}<p class="mut"><b>Contact discovery needed.</b> No one is recorded yet. Search LinkedIn for a Marketing Operations, Marketing Technology, Growth Marketing or Demand Generation person at {{ a.name }}, then add them below.</p>{% endfor %}
+  <details><summary>Add a person</summary><form method="post" action="{{ url_for('intel.save_contact') }}" class="cc"><input type="hidden" name="csrf" value="{{ csrf() }}"><input type="hidden" name="key" value="{{ a.key }}"><input type="hidden" name="next" value="{{ url_for('intel.outreach', open=a.key) }}#panel">
+   <label>Name</label><input name="name" required><label>Current job title</label><input name="title"><label>LinkedIn profile (a real URL only)</label><input name="linkedin" placeholder="https://">
+   <label>Employment verification (where you saw it)</label><input name="employment_verification"><label>Involvement with Common Room</label><select name="involvement">{% for k, v in involvement.items() %}<option value="{{ k }}" {{ 'selected' if k == 'unknown' }}>{{ v }}</option>{% endfor %}</select>
+   <label>Evidence link (required unless Unknown or Indirect)</label><input name="evidence_url"><label>What it shows</label><input name="involvement_evidence">
+   <p><button class="btn primary">Add person</button></p></form></details>
+  <h3>Research questions to validate</h3><ol>{% for q in a.questions %}<li>{{ q }}</li>{% endfor %}</ol>
+ {% else %}<p class="mut">No company selected.</p>{% endif %}</div>
 </div>
 {% endblock %}

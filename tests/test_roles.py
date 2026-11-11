@@ -104,36 +104,6 @@ def order(client, url):
     return [int(n) for n in dict.fromkeys(re.findall(r"Company (\d\d)", html))]
 
 
-def test_default_order_puts_the_best_roles_first_whatever_the_company_score(client):
-    got = order(client, "/list")
-    assert got[:2] == [4, 8]                                   # DevRel and Community first, even though their companies score lowest
-    assert got.index(3) == 2 and got.index(5) == 3             # then growth, then operations
-    assert set(got[4:8]) == {1, 2, 6, 7} and got[-1] == 9      # sales VP, events, recruiter, founder after; no contact last
-    assert order(client, "/list?sort=rank")[0] != 4            # the old company-fit order is still available
-
-
-def test_best_targets_and_hide_unlikely_filters(client):
-    assert set(order(client, "/list?fit=best")) == {3, 4, 8}
-    shown = set(order(client, "/list?fit=hide"))
-    assert shown == {3, 4, 5, 8, 9} and not shown & {1, 2, 6, 7}
-    assert set(order(client, "/board?fit=best")) == {3, 4, 8}
-    assert set(order(client, "/board?fit=best&tier=C")) == {8}
-
-
-def test_every_card_and_row_shows_the_role_label_and_reason(client):
-    board = client.get("/board").get_data(as_text=True)
-    assert "rolefit rf-4" in board and "rolefit rf-0" in board and "Best fit" in board and "Unlikely" in board
-    assert 'title="Senior sales leader: busy and rarely the daily user"' in board
-    assert "Executive or founder at a larger company" in board
-    profile = client.get("/lead?key=c1.dev%7Cp1%40c1.dev").get_data(as_text=True)
-    assert "Interview fit" in profile and "Senior sales leader" in profile
-
-
-def test_sidebar_shows_how_many_best_targets_exist(client):
-    html = client.get("/list").get_data(as_text=True)
-    assert re.search(r'Best interview targets <span class="n">3</span>', html)
-
-
 def test_editing_a_title_changes_the_fit_immediately(client):
     key = "c1.dev|p1@c1.dev"
     assert db.get_lead(key)["role_score"] == 0

@@ -79,16 +79,6 @@ def test_interview_pages_and_markdown(monkeypatch):
     assert c.get("/interview/guide?key=nope|x").status_code == 404
 
 
-def test_board_sidebar_links_never_carry_the_email_filter(monkeypatch):
-    c = make_client(monkeypatch, DASHBOARD_PUBLIC="1")
-    html = c.get("/board?tier=B&email=1").get_data(as_text=True)
-    side = html.split("</aside>")[0]
-    for href in re.findall(r'href="(/board[^"]*)"', side):
-        assert "email=1" not in href          # a sidebar click always changes the view, whatever filters were on
-    assert "Only with email: on" in html and "Clear filters" in html
-    assert "Interview guide" in c.get("/board").get_data(as_text=True)
-
-
 # ---------------------------------------------------------------- research form
 def test_form_is_public_even_when_the_dashboard_has_a_password(monkeypatch):
     c = make_client(monkeypatch, DASHBOARD_PASSWORD="pw")
@@ -150,17 +140,18 @@ def test_csv_neutralises_formulas(monkeypatch):
     assert "'=HYPERLINK(1)" in c.get("/responses.csv").get_data(as_text=True)
 
 
-def test_every_page_shares_the_same_shell(monkeypatch):
+def test_every_page_shares_the_same_shell_and_there_is_only_one_board(monkeypatch):
     c = make_client(monkeypatch, DASHBOARD_PUBLIC="1", RESPONSES_KEY="k")
     c.get("/responses?key=k")
-    for url in ("/board", "/list", "/interview", "/interview/guide?key=acme.dev|dana@acme.dev", "/responses"):
+    for url in ("/intel/", "/intel/outreach", "/interview", "/interview/guide?key=acme.dev|dana@acme.dev", "/responses"):
         r = c.get(url)
         html = r.get_data(as_text=True)
         assert r.status_code == 200, url
-        assert "class=\"side\"" in html and "Old lead board" in html and "href=\"/interview\"" in html, url
-        assert "Tier A" in html and "Added by you" in html, url
-    home = c.get("/board", follow_redirects=True)
-    assert home.status_code == 200 and "drag a card" in home.get_data(as_text=True)
+        assert "class=\"side\"" in html and "Outreach board" in html and "href=\"/interview\"" in html, url
+        side = html.split("<aside", 1)[1].split("</aside>", 1)[0]
+        assert "Old lead board" not in html and "List view" not in html and side.count('href="/intel/outreach"') == 1, url   # one board, one sidebar entry
+    for old in ("/board", "/list"):
+        assert c.get(old).headers["Location"].endswith("/intel/outreach")                                                 # old links land on the one board
 
 
 def test_page_survives_a_database_hiccup(monkeypatch):

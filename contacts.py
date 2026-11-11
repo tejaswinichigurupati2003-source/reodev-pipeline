@@ -14,6 +14,10 @@ STAGES = [("research_qualified", "Research Qualified"), ("contact_discovery", "C
           ("completed", "Interview Completed"), ("disqualified", "Disqualified / No Response")]
 STAGE_LABEL = dict(STAGES)
 CONTACT_STAGES = [s for s, _ in STAGES[2:]]
+PROGRESS = ["contact_qualification", "ready", "sent", "replied", "scheduled", "completed"]
+COMPANY_STAGES = [("research", "Research"), ("contact_discovery", "Contact Discovery"), ("contact_qualification", "Contact Qualification"), ("ready", "Ready for Outreach"),
+                  ("sent", "Outreach Sent"), ("replied", "Replied"), ("scheduled", "Interview Scheduled"), ("completed", "Interview Completed")]
+COMPANY_STAGE_LABEL = dict(COMPANY_STAGES)
 INVOLVEMENT = {"direct_user": "Direct user", "workflow_owner": "Workflow owner", "tool_evaluator": "Tool evaluator", "indirect": "Indirect stakeholder", "unknown": "Unknown"}
 PRIORITY_LABEL = {1: "Priority 1: Marketing operations", 2: "Priority 2: Growth and demand generation", 3: "Priority 3: Adjacent role", 0: "Deprioritised", None: "Not a target role"}
 LEARN = {1: "How the data and workflows run day to day, integration and data-quality limits, how ROI is measured, and who decides on the tool.",
@@ -75,6 +79,8 @@ def init(db):
     db.execute("CREATE TABLE IF NOT EXISTS ra_contacts (id TEXT PRIMARY KEY, account_key TEXT, name TEXT, title TEXT, department TEXT, seniority TEXT, linkedin TEXT, "
                "email TEXT, email_source TEXT, employment_verification TEXT, involvement TEXT, involvement_evidence TEXT, evidence_url TEXT, workflows TEXT, "
                "interview_relevance TEXT, stage TEXT, notes TEXT, lead_key TEXT, origin TEXT, created_at TEXT, updated_at TEXT)")
+    from ra_common import ensure_columns
+    ensure_columns(db, "ra_contacts", {"response": "TEXT", "interview_notes": "TEXT", "outreach_message": "TEXT"})
     db.execute("CREATE INDEX IF NOT EXISTS ra_contacts_acct ON ra_contacts (account_key)")
 
 
@@ -119,16 +125,17 @@ def update_contact(db, contact_id, fields):
     if not cur:
         raise ValueError("Contact not found")
     c = {**cur[0], **{k: (v or "").strip() for k, v in fields.items() if k in ("name", "title", "linkedin", "email", "email_source", "employment_verification", "involvement",
-                                                                             "involvement_evidence", "evidence_url", "workflows", "interview_relevance", "notes")}}
+                                                                             "involvement_evidence", "evidence_url", "workflows", "interview_relevance", "notes", "response", "interview_notes", "outreach_message")}}
     if c["involvement"] in ("direct_user", "workflow_owner", "tool_evaluator") and not c["evidence_url"]:
         raise ValueError("A direct user, workflow owner or tool evaluator needs the source that shows it.")
     if c["email"] and not c["email_source"]:
         raise ValueError("A professional email needs the public page it came from.")
     role = classify_role(c["title"])
     db.execute("UPDATE ra_contacts SET name=?, title=?, linkedin=?, email=?, email_source=?, employment_verification=?, involvement=?, involvement_evidence=?, evidence_url=?, "
-               "workflows=?, interview_relevance=?, notes=?, seniority=?, department=?, updated_at=? WHERE id=?",
+               "workflows=?, interview_relevance=?, notes=?, seniority=?, department=?, response=?, interview_notes=?, outreach_message=?, updated_at=? WHERE id=?",
                [c["name"], c["title"], c["linkedin"], c["email"], c["email_source"], c["employment_verification"], c["involvement"] if c["involvement"] in INVOLVEMENT else "unknown",
-                c["involvement_evidence"], c["evidence_url"], c["workflows"], c["interview_relevance"] or LEARN[role["priority"]], c["notes"], role["seniority"], role["function"], now(), contact_id])
+                c["involvement_evidence"], c["evidence_url"], c["workflows"], c["interview_relevance"] or LEARN[role["priority"]], c["notes"], role["seniority"], role["function"], c.get("response") or "", c.get("interview_notes") or "",
+                c.get("outreach_message") or "", now(), contact_id])
 
 
 def decorate(c):
@@ -171,9 +178,17 @@ def interview_fit(c, role):
 
 
 def relevant(c):
-    """A contact worth interviewing: a target role (priority 1 to 3), or any role with evidence that they use or run the tool."""
-    r = classify_role(c.get("title"))["priority"]
-    return (r in (1, 2, 3)) or c.get("involvement") in ("direct_user", "workflow_owner", "tool_evaluator")
+    """A target contact: a marketing operations or growth / demand generation role, or an adjacent role (product, developer or community marketing, revenue
+    operations) with evidence that they use, run or evaluate the tool. Someone in sales or customer success with evidence of use is a useful voice, but is
+    not a target-role contact and does not make a company ready for outreach."""
+    p = classify_role(c.get("title"))["priority"]
+    hands_on = c.get("involvement") in ("direct_user", "workflow_owner", "tool_evaluator") and bool(c.get("evidence_url"))
+    return p in (1, 2) or (p == 3 and hands_on)
+
+
+def involved(c):
+    """Has evidence of using, running or evaluating the tool, whatever the role."""
+    return c.get("involvement") in ("direct_user", "workflow_owner", "tool_evaluator") and bool(c.get("evidence_url"))
 
 
 def draft(c, company, sender="Tejaswini", form_url="https://mesa-dev-research.vercel.app/research"):

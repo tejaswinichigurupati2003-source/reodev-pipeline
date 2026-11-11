@@ -110,11 +110,12 @@ details summary{cursor:pointer;color:var(--acc)}.hist td{font-size:12px;color:va
    <label>Relevance to Reo.dev (how could Reo.dev address it?)</label><input name="relevance" maxlength="400"><label>Your interpretation</label><input name="interpretation" maxlength="600">
    <p><button class="btn primary">Add signal</button></p></form></details></div>
 
-<div class="panel"><h2>6. Account prioritisation: {{ prio(a.category) }}</h2>
+<div class="panel"><h2>6. Account prioritisation: {{ prio(a.category) }} (score {{ a.score }}, {{ a.confidence }}% on evidence)</h2>
  <p>{{ a.priority.why }}</p>
- <p class="mut">Three separate questions, never merged into one score. Unknown stays Unknown. A company can be a strong interview target with no documented dissatisfaction.</p>
- <div class="two">{% for d in a.priority.dims %}<div><h3>{{ d.key }}. {{ d.title }}: {{ d.level }}</h3>
-  <table>{% for i in d['items'] %}<tr><td>{{ i.name }}</td><td><b>{{ {'yes':'Yes','no':'No','unknown':'Unknown'}[i.state] }}</b></td><td class="mut">{{ i.why }} {% if i.source %}{{ src(i.source) }}{% endif %}</td></tr>{% endfor %}</table></div>{% endfor %}</div></div>
+ <p class="mut">Six separate dimensions. A dimension with no evidence is unknown and counts as a neutral 50% (shown in italics), so missing information neither raises nor lowers the score. Outreach progress and contacts are not part of it.</p>
+ <table><tr><th>Dimension</th><th>Weight</th><th>Strength</th><th>Based on</th></tr>
+ {% for d in a.priority.dims %}<tr style="{{ 'font-style:italic;color:var(--mut)' if d.assumed }}"><td>{{ d.title }}</td><td>{{ d.weight }}</td><td>{{ 'unknown' if d.assumed else ((d.strength * 100)|round|int ~ '%') }}</td><td class="mut">{{ d.why }} {% if d.source %}{{ src(d.source) }}{% endif %}</td></tr>{% endfor %}</table>
+ <p><b>Interview readiness</b> (separate from the score): {{ a.interview_readiness }}. <b>Outreach stage:</b> {{ a.outreach_stage|replace('_',' ') }}. <a href="{{ url_for('intel.outreach', open=a.key) }}#panel">Open on the board</a></p></div>
 
 <div class="panel"><h2>7. Relevant employees and contacts</h2>
  <p class="mut">Target: marketing operations and growth people close to the tool. Not everyone at a customer uses Common Room, so involvement stays Unknown until a source shows it.</p>

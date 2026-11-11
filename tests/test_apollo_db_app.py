@@ -104,7 +104,7 @@ def test_dashboard_requires_password_and_csrf(monkeypatch):
     assert c.get("/").status_code == 302                      # not signed in: sent to the login page
     assert c.post("/login", data={"password": "bad"}).status_code == 200
     assert c.post("/login", data={"password": "pw123"}).status_code == 302
-    page = c.get("/list").get_data(as_text=True)
+    page = c.get("/lead?key=acme.dev%7Cdana%40acme.dev").get_data(as_text=True)
     assert "dana@acme.dev" in page and "javascript:alert" not in page  # unsafe link never rendered
     assert c.post("/tracker", data={"key": "acme.dev|dana@acme.dev", "contact_status": "queued"}).status_code == 400
     with c.session_transaction() as s:
@@ -120,12 +120,12 @@ def test_public_mode_needs_no_sign_in_but_keeps_csrf(monkeypatch):
     appmod = importlib.reload(appmod)
     _seed_db()
     c = appmod.app.test_client()
-    page = c.get("/list")
+    page = c.get("/lead?key=acme.dev%7Cdana%40acme.dev")
     assert page.status_code == 200 and "dana@acme.dev" in page.get_data(as_text=True)
     assert "Sign out" not in page.get_data(as_text=True)
     assert c.get("/login").status_code == 302                                   # login page just goes back to the dashboard
     assert c.post("/tracker", data={"key": "acme.dev|dana@acme.dev"}).status_code == 400  # edits still need the CSRF token
-    assert "noindex" in c.get("/list").headers["X-Robots-Tag"]
+    assert "noindex" in c.get("/lead?key=acme.dev%7Cdana%40acme.dev").headers["X-Robots-Tag"]
     home = c.get("/")
     assert home.status_code == 302 and home.headers["Location"].endswith("/intel/")  # the research overview is the home page
 
@@ -136,57 +136,3 @@ def test_dashboard_disabled_without_password():
     assert appmod.app.test_client().get("/").status_code == 503
 
 
-def test_filters_csv_and_inline_status(monkeypatch):
-    monkeypatch.setenv("DASHBOARD_PUBLIC", "1")
-    import app as appmod
-    appmod = importlib.reload(appmod)
-    _seed_db()
-    c = appmod.app.test_client()
-    page = c.get("/list?email=1&tier=B").get_data(as_text=True)
-    assert "dana@acme.dev" in page and 'data-copy="dana@acme.dev"' in page and "leads</span>" in page
-    assert "No leads match" in c.get("/list?tier=C").get_data(as_text=True)
-    csvtext = c.get("/export.csv?email=1").get_data(as_text=True)
-    assert csvtext.splitlines()[0].lstrip("﻿").startswith("rank,tier") and "dana@acme.dev" in csvtext
-    with c.session_transaction() as s:
-        s["csrf"] = "tok"
-    c.post("/tracker", data={"csrf": "tok", "key": "acme.dev|dana@acme.dev", "contact_status": "replied"})
-    assert "No leads match" in c.get("/list?status=queued").get_data(as_text=True)
-    assert "dana@acme.dev" in c.get("/list?status=replied").get_data(as_text=True)
-
-
-def test_board_drag_status_and_manual_contacts(monkeypatch):
-    monkeypatch.setenv("DASHBOARD_PUBLIC", "1")
-    import app as appmod
-    appmod = importlib.reload(appmod)
-    _seed_db()
-    c = appmod.app.test_client()
-    page = c.get("/board").get_data(as_text=True)
-    assert "Outreach board" in page and 'data-key="acme.dev|dana@acme.dev"' in page and "+ Add contact" in page
-    with c.session_transaction() as s:
-        s["csrf"] = "tok"
-    ok = lambda **kw: c.post("/tracker/status", json=kw, headers={"X-CSRF": "tok"}).status_code
-    assert c.post("/tracker/status", json={"key": "acme.dev|dana@acme.dev", "status": "replied"}).status_code == 400   # no CSRF
-    db.update_tracker("acme.dev|dana@acme.dev", {"contact_status": "contacted", "notes": "keep me"}, "now")
-    assert ok(key="acme.dev|dana@acme.dev", status="replied") == 200
-    assert ok(key="acme.dev|dana@acme.dev", status="bogus") == 400 and ok(key="nope|x", status="replied") == 404
-    row = [l for l in db.list_leads() if l["email"] == "dana@acme.dev"][0]
-    assert (row["contact_status"], row["notes"]) == ("replied", "keep me")      # drag changes only the stage
-    # manual contacts
-    assert c.post("/contacts/add", data={"company": "Notion", "email": "a@notion.so"}).status_code == 400            # CSRF
-    r = c.post("/contacts/add", data={"csrf": "tok", "company": "Notion", "name": "Erica A", "email": "erica@notion.so", "status": "queued"})
-    assert r.status_code == 302
-    fetch = {"X-Requested-With": "fetch"}
-    assert c.post("/contacts/add", data={"csrf": "tok", "company": "", "email": "x"}, headers=fetch).status_code == 400
-    bad = c.post("/contacts/add", data={"csrf": "tok", "company": "Bad", "email": "not-an-email"}, headers=fetch)
-    assert bad.status_code == 400 and "email" in bad.get_json()["error"]
-    plain = c.post("/contacts/add", data={"csrf": "tok", "company": "Bad", "email": "not-an-email"})   # no JavaScript: message + redirect
-    assert plain.status_code == 302 and "email" in c.get("/board").get_data(as_text=True).lower()
-    mine = [l for l in db.list_leads() if l.get("manual")]
-    assert len(mine) == 1 and mine[0]["contact_status"] == "queued" and mine[0]["tier"] == "MY"
-    assert ok(key=mine[0]["key"], status="contacted") == 200
-    _seed_db()                                                                         # a re-sync keeps manual contacts
-    assert len([l for l in db.list_leads() if l.get("manual")]) == 1
-    assert "Notion" in c.get("/board?tier=MY").get_data(as_text=True)
-    assert c.post("/contacts/delete", data={"csrf": "tok", "key": "acme.dev|dana@acme.dev"}).status_code == 404   # synced leads cannot be deleted
-    assert c.post("/contacts/delete", data={"csrf": "tok", "key": mine[0]["key"]}).status_code == 302
-    assert not [l for l in db.list_leads() if l.get("manual")]

@@ -5,7 +5,7 @@
 {% block content %}
 <div class="head"><div><h1>{{ g.name }}</h1>
  <div class="sub">{{ g.title }}{% if g.title %} at {% endif %}{{ g.company }} &middot; role group: {{ g.persona }}{% if lead.email %} &middot; {{ lead.email }}{% endif %}</div></div>
- <div class="noprint"><a class="pill" href="{{ url_for('board') }}">Back to board</a>
+ <div class="noprint"><a class="pill" href="{{ url_for('intel.outreach') }}">Back to board</a>
   <a class="pill" href="{{ url_for('interview_guide', key=lead.key, format='md') }}">Download .md</a>
   <a class="pill dark" href="#" onclick="window.print();return false">Print</a></div></div>
 {% if g.context %}<div class="panel"><h2>Context (internal, do not read out)</h2><ul>{% for c in g.context %}<li>{{ c }}</li>{% endfor %}</ul></div>{% endif %}
