@@ -309,7 +309,7 @@ def test_long_tenure_alone_is_not_dissatisfaction(conn):
     intel.sync_accounts(conn, ROWS[:1], "2026-11-06")
     tenure.add(conn, "asana-com", "adoption", "https://x.co/s", adoption_date="2021-01", source_published="2021-02", evidence_type="case_study", confidence="high")
     sw = accounts(conn)["Asana"]["switching"]
-    assert sw["points"] == 5.0 and sw["category"] == "Insufficient evidence"                            # only the 5% tenure hypothesis, no signal counted
+    assert sw["points"] == 2.5 and sw["category"] == "Insufficient evidence"                            # only the 5% tenure hypothesis, no signal counted
 
 
 def test_signals_record_publication_and_retrieval_dates_basis_and_relevance(conn):
@@ -383,3 +383,12 @@ def test_drafts_ask_for_fifteen_minutes_and_only_name_the_tool_with_evidence(con
     assert "15 minutes" in d["body"] and "Common Room" not in d["body"] and len(d["linkedin_note"]) <= 200 and "Reo" not in d["body"]
     known = dict(unknown, involvement="direct_user", evidence_url="https://x.co")
     assert "Common Room" in contacts.draft(known, "Asana")["body"]
+
+
+def test_old_usage_evidence_is_flagged_as_not_reconfirmed_and_counted_at_half(conn):
+    intel.sync_accounts(conn, ROWS[:1], "2026-11-06")
+    tenure.add(conn, "asana-com", "usage_by", "https://example.com/old", usage_date="2022-09", source_published="2022-09-27", evidence_type="webinar_or_podcast", confidence="medium")
+    t = accounts(conn)["Asana"]["tenure"]
+    assert t["bucket"] == "Above 2 years" and t["stale"] and "not been re-confirmed" in t["currency"]
+    comps = {c["type"]: c for c in accounts(conn)["Asana"]["switching"]["components"]}
+    assert comps["tenure"]["points"] == 2.5                                                              # 5% weight, halved because current use is not confirmed

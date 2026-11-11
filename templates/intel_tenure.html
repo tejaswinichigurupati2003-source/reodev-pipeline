@@ -13,6 +13,6 @@
  {% for a in rows %}{% set t = a.tenure %}<tr><td><a href="{{ url_for('intel.company', key=a.key) }}"><b>{{ a.name }}</b></a></td><td>{{ t.classification }}</td>
   <td>{{ t.explicit_adoption or 'Unknown' }}</td><td>{{ t.earliest_usage or 'Unknown' }}{% if t.latest_usage and t.latest_usage != t.earliest_usage %} / {{ t.latest_usage }}{% endif %}</td>
   <td>{{ (t.min_known_years ~ ' years') if t.min_known_years is not none else 'Unknown' }}</td><td>{{ t.estimate or 'Unknown' }}</td>
-  <td><b>{{ t.bucket }}</b><div class="mut">{{ t.hypothesis }}</div></td><td>{{ t.confidence or '-' }}<div class="mut">{{ (t.evidence_type or '')|replace('_',' ') }}{{ ', published ' ~ t.source_published if t.source_published }}</div></td>
+  <td><b>{{ t.bucket }}</b><div class="mut">{{ t.hypothesis }}</div>{% if t.stale %}<div class="mut"><b>Current use not re-confirmed.</b></div>{% endif %}</td><td>{{ t.confidence or '-' }}<div class="mut">{{ (t.evidence_type or '')|replace('_',' ') }}{{ ', published ' ~ t.source_published if t.source_published }}</div></td>
   <td>{% if t.source_url %}{{ src(t.source_url) }}{% endif %}{% for n in t.notes %}<div class="mut">{{ n }}</div>{% endfor %}</td></tr>{% endfor %}</table></div>
 {% endblock %}

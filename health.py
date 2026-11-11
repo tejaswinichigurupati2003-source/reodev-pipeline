@@ -75,7 +75,10 @@ def switching_readiness(signals, tenure):
                 comps.append({"type": t, "label": WEIGHT_LABEL[t], "weight": w, "strength": None, "points": 0, "n": 0, "note": "Unknown: no tenure-based conclusion."})
             else:
                 s = {"Above 2 years": 1.0, "1.5 to 2 years": 0.5, "Below 1.5 years": 0.0}[b]
-                comps.append({"type": t, "label": WEIGHT_LABEL[t], "weight": w, "strength": s, "points": round(w * s, 1), "n": 1, "note": f"{b}. {tenure['hypothesis']} (a hypothesis)"})
+                if tenure.get("stale"):
+                    s *= 0.5   # the latest evidence of use is old, so the category rests on an assumption that they still use it
+                comps.append({"type": t, "label": WEIGHT_LABEL[t], "weight": w, "strength": s, "points": round(w * s, 1), "n": 1,
+                              "note": f"{b}. {tenure['hypothesis']} (a hypothesis){' Current use not re-confirmed, so counted at half.' if tenure.get('stale') else ''}"})
             continue
         hits = [s for s in signals if s.get("signal_type") == t and s.get("polarity") == "negative" and not s.get("vendor_hosted")]
         if hits:

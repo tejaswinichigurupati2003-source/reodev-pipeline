@@ -53,7 +53,7 @@ def summarise(records, as_of=None):
     indirect = [r for r in records if r["classification"] == "indirect"]
     out = {"classification": "Unknown", "explicit_adoption": "", "earliest_usage": "", "latest_usage": "", "source_published": "", "evidence_type": "",
            "min_known_years": None, "estimate": "", "confidence": "", "source_url": "", "bucket": "Unknown", "hypothesis": BUCKETS["Unknown"], "notes": [],
-           "records": len(records), "indirect": len(indirect), "vendor_only": False}
+           "records": len(records), "indirect": len(indirect), "vendor_only": False, "stale": False, "currency": ""}
     dated = adopt + usage
     if not dated:
         if indirect:
@@ -86,8 +86,13 @@ def summarise(records, as_of=None):
             out["bucket"] = "Unknown"
             out["notes"].append("Usage was shown only recently. The real start could be much earlier, so no tenure conclusion is drawn.")
     out["hypothesis"] = BUCKETS[out["bucket"]]
-    if years_between(latest[0], as_of) > 1.5 and not first_adopt:
-        out["notes"].append("The latest evidence is more than 18 months old; there is no recent proof it is still in use.")
+    last = out["latest_usage"]
+    if years_between(latest[0], as_of) > 1.5:
+        out["stale"] = True
+        out["currency"] = f"Latest evidence of use is {last}: current use has not been re-confirmed recently"
+        out["notes"].append(f"The latest evidence is from {last}, more than 18 months ago. The category assumes they still use it; that is not confirmed.")
+    else:
+        out["currency"] = f"Latest evidence of use is {last}"
     # an estimated range only where a source states a duration ("using Common Room for a year and a half") and its own date
     est = [(parse_ym(r["source_published"]), r["stated_duration_months"]) for r in records if r.get("stated_duration_months") and parse_ym(r["source_published"])]
     if est:
