@@ -758,6 +758,20 @@ def import_research(db, payload, origin="agent"):
             done["compare"] += 1
         except ValueError as e:
             rejected.append(("compare", str(it)[:120], str(e)))
+    for it in payload.get("usage", []):   # dated usage evidence: stored as verification evidence AND as tenure evidence, each under its own rules
+        try:
+            if it["account_key"] not in keys:
+                raise ValueError("unknown account " + it["account_key"])
+            _import_usage(db, it, origin)
+            done["usage"] = done.get("usage", 0) + 1
+        except (ValueError, KeyError) as e:
+            rejected.append(("usage", str(it)[:120], str(e)))
+    for it in payload.get("stopped", []):
+        try:
+            add_evidence(db, it["account_key"], it.get("source_url"), "press_or_blog", it.get("published", ""), "medium", "contradicts", (it.get("quote") or "")[:300], origin)
+            done["stopped"] = done.get("stopped", 0) + 1
+        except (ValueError, KeyError) as e:
+            rejected.append(("stopped", str(it)[:120], str(e)))
     for it in payload.get("coverage", []):
         try:
             if it["account_key"] not in keys:
@@ -777,6 +791,34 @@ def import_research(db, payload, origin="agent"):
     if payload.get("health_researched"):
         rejected.append(("health_researched", str(payload["health_researched"])[:120], "an agent's own 'researched' claim is not accepted: record coverage per angle instead"))
     return done, rejected
+
+
+_EV_TYPE = {"job_post": "job_post", "company_blog": "company_site_mention", "conference_talk": "press_or_blog", "podcast": "press_or_blog", "archived_page": "company_site_mention",
+            "press": "press_or_blog", "forum": "other", "review": "review_site", "case_study": "case_study", "partner_page": "company_site_mention"}
+_TEN_TYPE = {"job_post": "job_description", "company_blog": "company_blog", "conference_talk": "conference_talk", "podcast": "webinar_or_podcast", "archived_page": "archived_page",
+             "press": "other", "forum": "review_or_discussion", "review": "review_or_discussion", "case_study": "case_study", "partner_page": "other"}
+
+
+def _import_usage(db, it, origin):
+    """One piece of dated usage evidence becomes (a) verification evidence with its usage date and (b) a tenure record. A date counts only if the source published it
+    or its own text states it; otherwise the record is saved as indirect evidence."""
+    st = it.get("source_type", "other")
+    pub, use, adopt = (it.get("published") or "").strip(), (it.get("usage_date") or "").strip(), (it.get("adoption_date") or "").strip()
+    quote = (it.get("quote") or "").strip()
+    if not quote:
+        raise ValueError("no quote from the source")
+    conf = it.get("confidence", "low")
+    if not parse_ym(pub) and not parse_ym(adopt) and not (parse_ym(use) and re.search(r"20\d{2}", quote)):
+        use = ""   # nothing in the source fixes the date: it cannot establish when
+    add_evidence(db, it["account_key"], it.get("source_url"), _EV_TYPE.get(st, "other"), pub, conf, "supports", quote[:300], origin, use or "")
+    if adopt and parse_ym(adopt):
+        tenure.add(db, it["account_key"], "adoption", it["source_url"], adoption_date=adopt, source_published=pub, stated_duration_months=it.get("stated_duration_months"),
+                   evidence_type=_TEN_TYPE.get(st, "other"), quote=quote, confidence=conf, origin=origin, date_basis="stated_in_text")
+    elif use and parse_ym(use):
+        tenure.add(db, it["account_key"], "usage_by", it["source_url"], usage_date=use, source_published=pub, stated_duration_months=it.get("stated_duration_months") if pub else None,
+                   evidence_type=_TEN_TYPE.get(st, "other"), quote=quote, confidence=conf, origin=origin, date_basis="publication" if parse_ym(pub) else "stated_in_text")
+    else:
+        tenure.add(db, it["account_key"], "indirect", it["source_url"], evidence_type=_TEN_TYPE.get(st, "other"), quote=quote, confidence=conf, origin=origin)
 
 
 def log_status_changes(db, accounts, reason="Reclassified under the current rules"):

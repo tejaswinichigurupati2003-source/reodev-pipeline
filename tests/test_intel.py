@@ -503,3 +503,15 @@ def test_csv_export_carries_status_dimensions_and_unknowns(client):
     assert by["Khaled AlSaleh"]["status"] == intel.UNVERIFIED
     only = list(csv.DictReader(client.get("/intel/export.csv?view=verified").get_data(as_text=True).lstrip("\ufeff").splitlines()))
     assert "Khaled AlSaleh" not in {r["company"] for r in only}
+
+
+def test_dated_usage_evidence_feeds_both_status_and_tenure_and_undated_stays_indirect(conn):
+    prime(conn)
+    done, rejected = intel.import_research(conn, {"usage": [
+        {"account_key": "asana-com", "source_url": "https://asana.com/jobs/1", "source_type": "job_post", "published": "2026-09-01", "usage_date": "2026-09", "quote": "Experience with Common Room, Salesforce", "confidence": "medium"},
+        {"account_key": "asana-com", "source_url": "https://asana.com/blog/x", "source_type": "company_blog", "published": "", "usage_date": "2024-05", "quote": "We use Common Room", "confidence": "medium"},
+        {"account_key": "asana-com", "source_url": "https://asana.com/blog/y", "source_type": "company_blog", "quote": "", "confidence": "low"}]})
+    assert done["usage"] == 2 and rejected and "no quote" in rejected[0][2]
+    a = accounts(conn)["Asana"]
+    assert a["status"] == intel.CURRENT and a["rel"]["current"] and a["rel"]["independent"]                                       # a dated, independent job post establishes current use
+    assert a["tenure"]["dated"] == 1 and a["tenure"]["indirect"] == 1                                                          # the undated blog is indirect: it cannot fix a date
