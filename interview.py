@@ -179,3 +179,123 @@ def to_markdown(guide):
     lines += ["## Branch by usage"] + [f"**{k}**\n" + "\n".join(f"- {q}" for q in v) for k, v in guide["branches"].items()] + [""]
     lines += [f"## For their role ({guide['persona']})"] + [f"- {q}" for q in guide["persona_questions"]] + ["", guide["signoff"]]
     return "\n".join(lines)
+
+
+# ================================================================ the primary guide: marketing operations and growth people at Common Room customers
+# Built from the secondary research (see files/common-room-customer-research-notes.md) and the five key questions in the brief:
+#   A. Where is the opportunity?  -> how they find and act on signals, which tools, who owns them, when they review
+#   B. What is likely to change?  -> triggers, barriers, anything that changed, tested WITHOUT leading the person
+#   C. Why choose Reo.Dev?        -> what they would need to see: proof points, pilots, comparisons, migration help
+#   D. How to reach and convert?  -> where they hear about tools, what makes them reply, who else is involved
+#   E. How to turn it into revenue? -> budget owner, renewal timing, how return is measured
+# The ground rule is the same as for the developer guide: never state or imply anything about Zoom, an acquisition or what a vendor will do. Ask about
+# change in general and about the person's own past. What they raise themselves is evidence; what we suggest is not.
+MKT_CORE = [
+    ("1. Warm-up (2 min)", [
+        "Could you walk me through your role and what your team at {company} is responsible for? Who do you work with most closely (sales, RevOps, product, community)?",
+    ]),
+    ("2. How you find and act on interest from accounts (A, 6 min)", [
+        "Tell me about the last time you used a signal about an account or a community to decide who to approach. What was the signal, who acted, and what happened?",
+        "Which signals do you trust, and which do you ignore?",
+        "After a signal is spotted, who acts on it and how does it reach sales? Where does it get lost?",
+        "Which workflows run every day or week, and who owns them? (Listen for: alerts, lead scoring, outbound lists, event follow-up, reporting.)",
+    ]),
+    ("3. Your tools and how they are connected (A and B, 6 min)", [
+        "Which tools do you use for this today? Who owns each one day to day?",
+        "How are they connected to your CRM, your data warehouse, Slack and your ad or email tools? What breaks or needs manual work?",
+        "How did you choose them, who was involved, and what else did you look at?",
+        "How accurate is the data you get, and how would you know? What do you do when a record is wrong?",
+        "What do you still do in spreadsheets, exports or scripts?",
+    ]),
+    ("4. Return, cost and who decides (E, 4 min)", [
+        "How do you show leadership the return on this tool? Which numbers? How easy or hard is that?",
+        "Who owns the budget, and who decides whether it is kept? (Optional: roughly when it renews, if they are comfortable saying.)",
+        "Who else is involved when a tool like this is bought or changed: RevOps, sales leadership, finance, security, engineering?",
+    ]),
+    ("5. Change and switching (B and C, 6 min)", [
+        "Have you replaced, added or dropped a tool for this in the last two years? What triggered it?",
+        "What has kept you with what you have (contracts, integrations, habits, migration effort, time)?",
+        "Has anything changed recently that affects how you think about your tools: in your company, your team, pricing, the product or the vendor? (Let them raise anything. Do not suggest an acquisition or any vendor news.)",
+        "What would make you look at an alternative in the next year, and what would stop you? (Open first; only prompt after they answer.)",
+        "If you did look at another tool, what would you need to see before it was worth your time? (Let them answer first, then prompt: a pilot on your own data, migration help, proof from similar companies, a comparison, security documents.)",
+    ]),
+    ("6. Reaching and convincing people like you (C and D, 4 min)", [
+        "Where do you usually hear about new tools, and which sources do you trust (peers, communities, events, review sites, newsletters, vendors)?",
+        "What makes you reply to a vendor's message, and what makes you ignore it? What would a good first message look like?",
+        "Who would you want to be involved in an evaluation, and what would each of them need to see?",
+    ]),
+    ("7. Close (2 min)", [
+        "Is there anything I did not ask that I should have?",
+        "Who else, at your company or elsewhere, would give me a different view? Would you introduce me?",
+        "May I quote you anonymously in our write-up? May I follow up with a couple of short questions?",
+    ]),
+]
+
+MKT_USAGE = {
+    "uses Common Room now": [
+        "What does your team use it for day to day? Can you give a recent example?",
+        "What would you hate to lose, and where does it fall short?",
+        "How long have you used it, what did you use before, and how was the rollout?",
+        "How deeply is it wired into your CRM, alerts and reporting? How hard would it be to replace?",
+    ],
+    "used it before": ["What made you stop, and what replaced it?", "Looking back, what would have made you stay?"],
+    "looked at it, did not buy": ["What decided it? What did you choose instead?"],
+    "uses other tools or none": ["How do you cover the need today, and what has held you back from a dedicated tool?"],
+}
+
+# What the secondary research suggests customers may find hard. These are hypotheses to TEST, never to suggest. Source and confidence are in the notes file.
+MKT_VALIDATE = [
+    ("CRM and integration setup (a HubSpot sync issue was reported in independent reviews; low to medium confidence)",
+     "How reliable is the data flow between the tool and your CRM? What breaks and who fixes it?"),
+    ("In-app reporting (reviewers said reports needed vendor help; medium confidence)",
+     "Which reports can you build yourself, and which need help? How do you answer 'what is this worth?'"),
+    ("Data quality and record clean-up (reviewers said bad records are hard to remove)",
+     "How do you find and fix wrong or duplicate records? How much time does that take?"),
+    ("How broad the signals are (reviewers described them as broad; organisation versus account overlap)",
+     "How do you decide which signals matter? How well do accounts and organisations line up?"),
+    ("Support responsiveness (mixed in independent reviews)",
+     "When something goes wrong, how long does it take to get an answer, and how does that affect your work?"),
+    ("Cost and renewal (only vendor-side sources describe pricing)",
+     "How did the price compare with what you expected? What happens at renewal?"),
+]
+
+MKT_ROLES = {
+    "Marketing operations": [
+        "Which data fields, integrations and automations do you maintain, and what is the hardest to keep working?",
+        "How do you govern data quality and who is accountable when it is wrong?",
+        "When you evaluate a tool, what do you test first and how long does a proper test take?",
+    ],
+    "Growth and demand generation": [
+        "Which programmes depend on these signals, and how do you tie them to pipeline?",
+        "How do you decide where the next dollar goes, and what evidence would move budget?",
+        "Which part of the journey from first signal to closed deal is hardest to see?",
+    ],
+    "Lifecycle, product marketing, community": [
+        "How do community or product signals reach marketing and sales? What gets lost?",
+        "What would you want to know about an account that you cannot see today?",
+    ],
+    "Revenue operations": [
+        "How does this data reach the CRM, who maintains the pipeline, and what would a migration involve?",
+        "How do reps use the signals and how do you know they do?",
+    ],
+}
+
+
+def build_marketing_guide(account=None):
+    """The primary guide, filled in for one company when its research record is given: what we know, what we do not, and the questions that follow."""
+    company = (account or {}).get("name") or "your company"
+    ctx = {"company": company}
+    g = {"sections": [(h, [_fill(q, ctx) for q in qs]) for h, qs in MKT_CORE], "branches": {k: [_fill(q, ctx) for q in v] for k, v in MKT_USAGE.items()},
+         "validate": MKT_VALIDATE, "roles": MKT_ROLES, "company": (account or {}).get("name") or ""}
+    if account:
+        t, rel = account["tenure"], account["rel"]
+        known = []
+        known.append(f"Customer status: {account['status']}. " + ("Current use is established." if rel["current"] else "Current use is not established, so confirm it first."))
+        known.append("Tenure: " + (f"{t['classification']}; usage shown from {t['earliest_usage']}." if t["earliest_usage"] else "unknown. Ask how long and what they used before."))
+        for s in account["signals"][:6]:
+            if s.get("signal_type") in ("org_change", "evaluating_alternatives", "tooling_change", "hiring", "product_gap", "integration") and not s.get("vendor_hosted"):
+                known.append(f"{s['summary'][:160]} (published {s['signal_date'] or 'unknown'}, {s['confidence']} confidence)")
+        g["context"] = known
+        g["company_questions"] = account["questions"]
+        g["people"] = [(c["name"], c["title"], c["involvement_label"], c["interview_fit"]) for c in account["contacts"] if c["role"]["priority"] in (1, 2, 3)]
+    return g

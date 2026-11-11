@@ -626,3 +626,50 @@ def test_old_board_and_list_are_gone_but_their_addresses_and_exports_still_work(
     assert client.get("/export.csv").status_code == 200 and client.get("/intel/contacts.csv").status_code == 200
     html = client.get("/intel/").get_data(as_text=True)
     assert "Old lead board" not in html and "List view" not in html and "Best interview targets" not in html
+
+
+# ================================================================ interview material: the new primary guide, and the developer one kept below
+def test_primary_interview_guide_follows_the_five_questions_and_never_mentions_the_acquisition(client):
+    page = client.get("/interview/marketing").get_data(as_text=True)
+    for h in ("2. How you find and act on interest from accounts (A", "4. Return, cost and who decides (E", "5. Change and switching (B and C", "6. Reaching and convincing people like you (C and D"):
+        assert h in page
+    assert "Hypotheses from the research to test (do not lead)" in page and "Never mention Zoom, an acquisition" in page
+    import interview
+    asked = " ".join(q for _, qs in interview.MKT_CORE for q in qs)
+    assert "Zoom" not in asked and "Do not suggest an acquisition" in asked                                          # the only mention is an instruction not to raise it
+
+
+def test_company_interview_guide_uses_the_companys_research(client):
+    with db.connect() as conn:
+        key = add_company(conn, "Bigco", "bigco.dev", "current", size="5,000 employees", contacts_=[("Ann Ops", "Marketing Operations Manager")])
+        health.add_signal(conn, key, "explicit_dissatisfaction", "Reviewer is unhappy with reporting", "https://www.g2.com/r/9", "2026-09", "negative", "direct", "high", validate_question="What would you change about reporting?")
+    page = client.get(f"/interview/marketing?company={key}").get_data(as_text=True)
+    assert "Bigco: what the research says" in page and "What would you change about reporting?" in page and "Ann Ops" in page
+    assert "Interview guide for Bigco" in client.get(f"/intel/outreach?open={key}").get_data(as_text=True)
+    assert client.get("/interview/marketing?company=nope").status_code == 200                                         # an unknown company falls back to the general guide
+
+
+def test_sidebar_has_the_new_material_first_and_the_developer_version_collapsed_below(client):
+    side = client.get("/intel/").get_data(as_text=True).split("<aside", 1)[1].split("</aside>", 1)[0]
+    assert side.index("Marketing Ops &amp; Growth: interview guide") < side.index("For developers (earlier version)")
+    assert '<details class="legacy" >' in side                                                                       # collapsed unless you are on a developer page
+    assert "Developer interview questions" in side and "Developer survey" in side
+    dev = client.get("/interview").get_data(as_text=True)
+    assert "earlier version, written for developer teams" in dev and "marketing operations and growth guide" in dev
+    assert 'class="legacy" open' in dev.split("<aside", 1)[1].split("</aside>", 1)[0]                                # on a developer page the section is open
+    outreach = contacts.draft({"name": "Ann Ops", "title": "Marketing Operations Manager", "involvement": "unknown", "evidence_url": ""}, "Bigco")
+    assert "research/marketing" in outreach["body"] and "research/marketing" in outreach["linkedin_note"]            # new outreach points to the new survey
+
+
+def test_research_notes_file_is_written_from_the_records_and_names_what_is_not_known(client, tmp_path, monkeypatch):
+    import make_research_notes as notes
+    with db.connect() as conn:
+        add_company(conn, "Bigco", "bigco.dev", "current", size="5,000 employees", contacts_=[("Ann Ops", "Marketing Operations Manager")])
+    out = tmp_path / "notes.md"
+    monkeypatch.setattr(notes, "OUT", out)
+    notes.main()
+    text = out.read_text(encoding="utf-8")
+    for h in ("## Key question A", "## Key question B", "## Key question C", "## Key question D", "## Key question E", "## Coverage of the six workstreams", "## Appendix B: review queue"):
+        assert h in text
+    assert "Bigco" in text and "confirmed current" in text and "**Not estimated.**" in text and "Do not state, because they are unverified" in text
+    assert "not treated as customers" in text and "quoted on the page" in text                                       # logos and quoted people are described, not counted as customers

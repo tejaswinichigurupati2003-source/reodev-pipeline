@@ -312,3 +312,67 @@ def test_questions_are_numbered_ticked_when_answered_and_the_next_one_is_highlig
     assert re.search(r"\.step \.qcard \.nav\{[^}]*position:sticky", css)                                  # the Next button stays in view
     assert "markGroups" in html and "scrollNext" in html                                                  # tapping an answer moves on to the next question
     assert "overflow:visible" in css                                                                      # a clipped card would break the pinned button
+
+
+# ================================================================ the second form: marketing operations and growth
+def send_mkt(c, data):
+    return c.post("/research/marketing", data=data, headers={"X-Requested-With": "fetch"})
+
+
+def test_two_forms_two_addresses_and_the_developer_form_is_unchanged(client):
+    dev = client.get("/research").get_data(as_text=True)
+    mkt = client.get("/research/marketing").get_data(as_text=True)
+    assert "How do you find your next developer customer?" in dev and 'action="/research"' in dev and 'name="n2_tools"' in dev
+    assert "How does your team decide which accounts to go after?" in mkt and 'action="/research/marketing"' in mkt
+    assert re.findall(r'<section class="step[^"]*" data-id="([^"]+)"', mkt) == ["intro", "setup", "working", "finish"]
+    assert "<textarea" not in mkt and 'name="m1_tools"' in mkt and 'name="m9"' in mkt and 'name="n2_tools"' not in mkt
+    assert "Zoom" not in mkt.replace("ZoomInfo", "") and "acquisition" not in mkt.lower() and "acquired" not in mkt.lower()                  # people are asked about change in general, not led
+    assert "reodev-research-draft-mkt-v1" in mkt and "reodev-research-draft-v3" in dev                             # drafts are saved separately
+    assert client.get("/research/marketing/thanks").status_code == 200
+
+
+def test_marketing_answers_are_stored_with_their_variant_and_read_back(client):
+    r = send_mkt(client, {**BASE, "p_function": "Marketing operations", "p_seniority": "Hands-on specialist", "m1_tools": ["Common Room", "Clay"], "m2_tenure": "1 to 2 years",
+                          "m4_roi": "Hard", "m5_gap": ["Missing integrations", "Other"], "m5_gap_other": "Slack alerts", "m7_trigger": ["A price rise at renewal"], "m9": "Better reporting"})
+    assert r.get_json() == {"ok": True}
+    row = stored()[0]
+    parsed = rf.loads(row["answers"])
+    assert parsed["variant"] == "marketing" and parsed["answers"]["m2"]["chips"]["tenure"] == ["1 to 2 years"]
+    assert parsed["answers"]["m5"]["chips"]["gap"] == ["Missing integrations", "Other: Slack alerts"] and parsed["answers"]["m9"]["text"] == "Better reporting"
+    assert row["cr_status"] == "I use it now"                                                                       # read from the tools they ticked, as in the first form
+    assert [x["id"] for x in rf.qa_list(parsed)] == ["m1", "m2", "m4", "m5", "m7", "m9"] and rf.profile_list(parsed)[0] == ("Which team are you on?", "Marketing operations")
+    send(client, {**BASE, "email": "dev@example.com", "n4": "faster sync"})
+    assert {rf.variant_of(rf.loads(r["answers"])) for r in stored()} == {"marketing", "developers"}                 # older answers count as the developer form
+    assert rf.parse({"n4": "x"}, "developers")["variant"] == "developers" and "m1" not in rf.parse({"m9": "x"}, "developers")["answers"]
+
+
+def test_unknown_options_and_questions_from_the_other_form_are_dropped(client):
+    send_mkt(client, {**BASE, "m2_tenure": "Forever", "m1_tools": ["Nonsense", "Pocus"], "n4": "belongs to the developer form"})
+    parsed = rf.loads(stored()[0]["answers"])
+    assert "m2" not in parsed["answers"] and parsed["answers"]["m1"]["chips"]["tools"] == ["Pocus"] and "n4" not in parsed["answers"]
+
+
+def test_responses_page_and_csv_cover_both_forms_with_a_tally_each(client):
+    send_mkt(client, {**BASE, "m1_tools": ["Common Room"], "m4_roi": "Hard"})
+    send(client, {**BASE, "email": "dev@example.com", "n3_loss": "Very disappointed"})
+    client.get("/responses?key=k")                                                                                 # the key opens the page for this session
+    page = client.get("/responses").get_data(as_text=True)
+    assert "Tally of tap answers: For marketing operations and growth" in page and "Tally of tap answers: For developers" in page
+    body = client.get("/responses.csv").get_data(as_text=True).lstrip("﻿")
+    rows = list(csv.DictReader(body.splitlines()))
+    assert {r["variant"] for r in rows} == {"marketing", "developers"}
+    by = {r["variant"]: r for r in rows}
+    assert by["marketing"]["m4_roi"] == "Hard" and by["developers"]["n3_loss"] == "Very disappointed"
+    t = rf.tally([rf.loads(r["answers"]) for r in stored()], [r["cr_status"] for r in stored()], "marketing")
+    assert any(x["label"].startswith("How easy is it to show the return") and dict(x["counts"])["Hard"] == 1 for x in t)
+
+
+def test_marketing_form_is_served_by_the_public_survey_site_too(tmp_path, monkeypatch):
+    monkeypatch.setattr(pipeline_io, "DATA_DIR", tmp_path)
+    for k in ("DATABASE_URL", "DASHBOARD_PASSWORD", "RESEARCH_URL"):
+        monkeypatch.delenv(k, raising=False)
+    monkeypatch.setenv("RESEARCH_ONLY", "1")
+    import app as appmod
+    c = importlib.reload(appmod).app.test_client()
+    assert c.get("/research/marketing").status_code == 200 and c.get("/research/marketing/thanks").status_code == 200 and c.get("/research").status_code == 200
+    assert c.get("/interview/marketing").status_code == 404 and c.get("/intel/outreach").status_code == 404           # nothing private is on that address

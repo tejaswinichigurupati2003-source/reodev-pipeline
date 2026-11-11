@@ -34,7 +34,7 @@ PASSWORD = os.getenv("DASHBOARD_PASSWORD") or ""
 PUBLIC = os.getenv("DASHBOARD_PUBLIC") == "1"
 app.secret_key = os.getenv("SECRET_KEY") or hashlib.sha256(("dash:" + PASSWORD).encode()).hexdigest()
 app.config.update(SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax", SESSION_COOKIE_SECURE=bool(os.getenv("VERCEL")))
-PUBLIC_ENDPOINTS = ("login", "static", "research", "research_thanks", "favicon")
+PUBLIC_ENDPOINTS = ("login", "static", "research", "research_thanks", "research_marketing", "research_marketing_thanks", "favicon")
 
 
 _last_stamp = [None]
@@ -68,7 +68,7 @@ def headers(resp):
 
 RESEARCH_ONLY = os.getenv("RESEARCH_ONLY") == "1"          # the public survey site: serves the form and nothing else
 RESEARCH_URL = (os.getenv("RESEARCH_URL") or "").rstrip("/")  # on the private dashboard: where the form now lives
-FORM_ENDPOINTS = ("research", "research_thanks", "favicon", "static")
+FORM_ENDPOINTS = ("research", "research_thanks", "research_marketing", "research_marketing_thanks", "favicon", "static")
 
 
 @app.before_request
@@ -79,7 +79,7 @@ def gate():
         if request.path == "/":
             return redirect(url_for("research"))
         abort(404)
-    if RESEARCH_URL and request.method == "GET" and request.endpoint in ("research", "research_thanks"):
+    if RESEARCH_URL and request.method == "GET" and request.endpoint in ("research", "research_thanks", "research_marketing", "research_marketing_thanks"):
         return redirect(RESEARCH_URL + request.path, 302)
     if PUBLIC:  # explicitly opened by the owner: no sign-in at all
         return None
@@ -282,6 +282,16 @@ def interview_home():
     return render_template("interview.html", core=interview.CORE, usage=interview.USAGE, persona=interview.PERSONA)
 
 
+@app.route("/interview/marketing")
+def interview_marketing():
+    """The primary interview guide, for marketing operations and growth people. Add ?company=<key> to fill it in from that company's research."""
+    account = None
+    key = request.args.get("company", "")
+    if key:
+        account = intel_views.account_for(key)
+    return render_template("interview_marketing.html", g=interview.build_marketing_guide(account), account=account, rf_path="/research/marketing")
+
+
 @app.route("/interview/guide")
 def interview_guide():
     lead = _find_lead(request.args.get("key", ""))
@@ -295,35 +305,53 @@ def interview_guide():
     return render_template("guide.html", g=guide, lead=lead, subject=subject, body=body, linkedin=linkedin)
 
 
-def _research_context(form, error=None, thanks=False):
-    return dict(form=form, error=error, thanks=thanks, screens=research_form.build_screens(), acts=research_form.ACTS,
-                refs=research_form.REFERRALS, opt_out=research_form.OPT_OUT, total_q=sum(1 for q in research_form.QUESTIONS if not q.get("followup")),
-                contact=os.getenv("RESEARCH_CONTACT_EMAIL") or "")
+def _research_context(form, error=None, thanks=False, variant="developers"):
+    V = research_form.VARIANTS[variant]
+    return dict(form=form, error=error, thanks=thanks, screens=research_form.build_screens(variant), acts=research_form.ACTS,
+                refs=research_form.REFERRALS, opt_out=research_form.OPT_OUT, total_q=sum(1 for q in V["questions"] if not q.get("followup")),
+                contact=os.getenv("RESEARCH_CONTACT_EMAIL") or "", copy=research_form.COPY[variant], action=V["path"], draft_key=V["ticket"], variant=variant)
 
 
-@app.route("/research", methods=["GET", "POST"])
-def research():
+def _research_form(variant, thanks_endpoint):
     """Public, interactive form we send to the people we want to interview. No sign-in. Works without JavaScript too."""
     from werkzeug.datastructures import ImmutableMultiDict
     if request.method == "GET":
-        return render_template("research.html", **_research_context(ImmutableMultiDict()))
+        return render_template("research.html", **_research_context(ImmutableMultiDict(), variant=variant))
     form, error = request.form, None
     if form.get("website"):  # hidden field: only bots fill it. Pretend it worked.
-        return jsonify({"ok": True}) if _wants_json() else redirect(url_for("research_thanks"))
+        return jsonify({"ok": True}) if _wants_json() else redirect(url_for(thanks_endpoint))
     try:
-        db.add_response(form, now_iso())
-        return jsonify({"ok": True}) if _wants_json() else redirect(url_for("research_thanks"))
+        db.add_response(form, now_iso(), variant)
+        return jsonify({"ok": True}) if _wants_json() else redirect(url_for(thanks_endpoint))
     except ValueError as exc:
         error = str(exc)
     if _wants_json():
         return jsonify({"ok": False, "error": error}), 400
-    return render_template("research.html", **_research_context(form, error)), 400
+    return render_template("research.html", **_research_context(form, error, variant=variant)), 400
+
+
+@app.route("/research", methods=["GET", "POST"])
+def research():
+    """The form written for developer teams (the address already sent to people stays the same)."""
+    return _research_form("developers", "research_thanks")
 
 
 @app.route("/research/thanks")
 def research_thanks():
     from werkzeug.datastructures import ImmutableMultiDict
     return render_template("research.html", **_research_context(ImmutableMultiDict(), thanks=True))
+
+
+@app.route("/research/marketing", methods=["GET", "POST"])
+def research_marketing():
+    """The form for marketing operations and growth people, who run, measure and buy customer-signal tools."""
+    return _research_form("marketing", "research_marketing_thanks")
+
+
+@app.route("/research/marketing/thanks")
+def research_marketing_thanks():
+    from werkzeug.datastructures import ImmutableMultiDict
+    return render_template("research.html", **_research_context(ImmutableMultiDict(), thanks=True, variant="marketing"))
 
 
 def _responses_allowed():
@@ -351,8 +379,12 @@ def responses():
     for r in rows:
         parsed = research_form.loads(r.get("answers"))
         r["qa"], r["profile"], r["quote_ok"] = research_form.qa_list(parsed), research_form.profile_list(parsed), bool(parsed.get("quote_ok"))
-    tally = research_form.tally([research_form.loads(r.get("answers")) for r in rows], [r.get("cr_status") for r in rows]) if rows else []
-    return render_template("responses.html", rows=rows, tally=tally)
+        r["variant"] = research_form.variant_of(parsed)
+        r["variant_label"] = research_form.VARIANTS[r["variant"]]["label"]
+    parsed_all = [research_form.loads(r.get("answers")) for r in rows]
+    tallies = [(research_form.VARIANTS[v]["label"], research_form.tally(parsed_all, [r.get("cr_status") for r in rows], v), sum(1 for r in rows if r["variant"] == v))
+               for v in research_form.VARIANTS]
+    return render_template("responses.html", rows=rows, tallies=[t for t in tallies if t[2]])
 
 
 def _csv(rows, cols, filename):

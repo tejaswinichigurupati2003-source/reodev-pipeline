@@ -194,7 +194,7 @@ def involved(c):
     return c.get("involvement") in ("direct_user", "workflow_owner", "tool_evaluator") and bool(c.get("evidence_url"))
 
 
-def draft(c, company, sender="Tejaswini", form_url="https://mesa-dev-research.vercel.app/research"):
+def draft(c, company, sender="Tejaswini", form_url="https://mesa-dev-research.vercel.app/research/marketing"):
     """A personalised request for 15 minutes. Never sent by the app. It only says they use Common Room when a source shows it."""
     first = (c.get("name") or "there").split()[0]
     role = classify_role(c.get("title"))
@@ -206,7 +206,7 @@ def draft(c, company, sender="Tejaswini", form_url="https://mesa-dev-research.ve
             f"Given your work in {area} at {company}, I'd value your first-hand view on {about}.\n\n"
             f"Could I ask for 15 minutes at a time that suits you? If a call is hard, this short form works too: {form_url}\n\n"
             f"Thank you,\n{sender}")
-    note = f"Hi {first}, I'm working on a project on how companies use customer data tools. Could I ask for 15 minutes on your {area} work at {company}? Or this 2-min form: mesa-dev-research.vercel.app/research"
+    note = f"Hi {first}, I'm working on a project on customer data tools. Could I ask for 15 minutes on your {area} work at {company}? Or this 2-min form: mesa-dev-research.vercel.app/research/marketing"
     if len(note) > 200:
         note = f"Hi {first}, I'm working on a project on how teams use customer data tools. Could I ask for 15 minutes on your work at {company}?"
     return {"subject": subject, "body": body, "linkedin_note": note[:200]}

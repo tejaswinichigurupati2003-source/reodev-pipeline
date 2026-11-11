@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>A short research conversation</title>
+<title>{{ copy.title }}</title>
 <script>document.documentElement.className='js'</script>
 <style>
 :root{--bg:#f6f4ff;--bg2:#fff3ec;--fg:#1a1633;--mut:#6d6a85;--card:#fff;--line:#e4e1f2;--soft:#f1effb;--acc:#5b5bf0;--accbg:#ebebff;--acc2:#ff7a59;--ok:#13a463;--okbg:#e2f6ec;--warn:#d6362b;--warnbg:#fdecea;--bar:#ffffffd9}
@@ -160,7 +160,7 @@ input[type=text],input[type=email]{border-width:1px;background:var(--card)}input
 <main class="wrap" id="main">
 <div class="draft" id="draftbar" hidden><span>We saved your answers on this device<span id="draftwhen"></span>.</span>
  <span><button type="button" class="btn go" id="draftgo" style="padding:9px 18px">Continue where I left off</button> <button type="button" class="link" id="draftno">Start fresh</button></span></div>
-<form id="rf" method="post" action="{{ url_for('research') }}" novalidate>
+<form id="rf" method="post" action="{{ action }}" novalidate>
  {% if error %}<div class="err" role="alert" id="servererr">{{ error }}</div>{% endif %}
  <div class="hp" aria-hidden="true"><label>Leave this empty <input name="website" tabindex="-1" autocomplete="off"></label></div>
 
@@ -169,9 +169,9 @@ input[type=text],input[type=email]{border-width:1px;background:var(--card)}input
  <section class="step hero" data-id="intro" data-title="Welcome">
   <div class="hero-in">
    <div class="brand"><span class="logo" aria-hidden="true"><svg viewBox="0 0 40 40" width="26" height="26"><path d="M3 34V24h5l3-8h7l2 5h4l3-9h6l2 8v14z" fill="#ff7a59"/><path d="M3 34h34v3H3z" fill="#f3d9c9"/></svg></span><span>Mesa School of Business</span></div>
-   <span class="tag">Student research &middot; case company: Reo.Dev</span>
-   <h1>How do you find your next developer customer?</h1>
-   <p class="lead">A few quick taps about the tools your team uses. About two minutes.</p>
+   <span class="tag">{{ copy.tag }}</span>
+   <h1>{{ copy.headline }}</h1>
+   <p class="lead">{{ copy.lead }}</p>
    <p class="note">Research only, not a sales call. We are students, not Reo.Dev employees.</p>
    <ul class="facts"><li><b>2</b><span>minutes</span></li><li><b>Skip</b><span>anything</span></li><li><b>Optional</b><span>name and email</span></li></ul>
    <div class="nav" style="justify-content:center"><button type="button" class="btn go big" data-go="next">Start<span class="enter">press Enter &crarr;</span></button></div>
@@ -216,7 +216,7 @@ input[type=text],input[type=email]{border-width:1px;background:var(--card)}input
 <script>
 (function(){
  var form=document.getElementById('rf');if(!form)return;
- var steps=[].slice.call(form.querySelectorAll('.step')),cur=0,KEY='reodev-research-draft-v3';
+ var steps=[].slice.call(form.querySelectorAll('.step')),cur=0,KEY='{{ draft_key }}';
  var bar=document.getElementById('bar'),fill=document.getElementById('pfill'),back=document.getElementById('backbtn'),where=document.title;
  var acts=[].slice.call(document.querySelectorAll('#acts li')),reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
  var NONE=/^(None|Nothing major)$/;

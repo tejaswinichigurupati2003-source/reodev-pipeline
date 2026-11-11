@@ -18,13 +18,13 @@
  <div class="sub">{{ rows|length }} so far. These are people's personal details: keep this page private and delete what you no longer need.</div></div>
  <div class="noprint"><a class="pill" href="{{ url_for('research') }}" target="_blank" rel="noopener">Open the form</a>
  <a class="pill dark" href="{{ url_for('responses_csv') }}">Download CSV with all answers</a></div></div>
-{% if tally %}<details class="resp tallybox"><summary style="padding:14px 16px;cursor:pointer"><b>Tally of tap answers</b> <span class="mut">counts of each one-tap and chip answer, out of the people who answered that question</span></summary>
+{% for label, tally, count in tallies %}<details class="resp tallybox"><summary style="padding:14px 16px;cursor:pointer"><b>Tally of tap answers: {{ label }}</b> <span class="mut">{{ count }} response{{ '' if count == 1 else 's' }}; counts of each one-tap and chip answer, out of the people who answered that question</span></summary>
  <div class="body">{% for t in tally if t.n %}<div class="q"><b>{{ t.label }}</b> <span class="mut">({{ t.n }} answered)</span>
-  {% for o, c in t.counts %}<div class="bar"><span>{{ o }}</span><span class="bt"><i style="width:{{ c * 100 // t.n }}%"></i></span><span class="bn">{{ c }}</span></div>{% endfor %}</div>{% endfor %}</div></details>{% endif %}
+  {% for o, c in t.counts %}<div class="bar"><span>{{ o }}</span><span class="bt"><i style="width:{{ c * 100 // t.n }}%"></i></span><span class="bn">{{ c }}</span></div>{% endfor %}</div>{% endfor %}</div></details>{% endfor %}
 {% for r in rows %}
 <details class="resp"><summary><span><b>{{ r.name or 'Anonymous' }}</b><br><span class="mut">{{ r.role or 'no title given' }}</span></span>
  <span>{{ r.company or 'no company given' }}<br><span class="mut">{{ r.email or 'no email left' }}</span></span>
- <span class="mut">{{ r.cr_status or 'Common Room: not said' }}<br>{{ r.qa|length }} answer{{ '' if r.qa|length==1 else 's' }}</span>
+ <span class="mut"><span class="chip2">{{ r.variant_label }}</span><br>{{ r.cr_status or 'Common Room: not said' }} &middot; {{ r.qa|length }} answer{{ '' if r.qa|length==1 else 's' }}</span>
  <span class="mut">{{ r.created_at[:16]|replace('T',' ') }} UTC</span></summary>
  <div class="body">
   {% if r.profile %}<div class="prof">{% for label, v in r.profile %}<span class="chip2" title="{{ label }}">{{ v }}</span>{% endfor %}</div>{% endif %}

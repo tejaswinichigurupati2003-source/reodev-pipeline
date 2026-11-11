@@ -438,13 +438,13 @@ CR_STATUSES = research_form.CR_STATUSES
 MAX_RESPONSES_PER_HOUR = 30  # a flood guard for the public form
 
 
-def add_response(f, now):
-    """Save one research-form answer. Raises ValueError with a message that is safe to show the visitor."""
+def add_response(f, now, variant="developers"):
+    """Save one research-form answer (from either form). Raises ValueError with a message that is safe to show the visitor."""
     import re
     import uuid
     from datetime import datetime, timedelta
     clean = {k: (f.get(k) or "").strip() for k in ("name", "email", "company", "role", "cr_status", "tools", "availability")}
-    parsed = research_form.parse(f)
+    parsed = research_form.parse(f, variant)
     contact_ok = f.get("consent") == "yes"
     wants_call = (parsed.get("profile") or {}).get("call") == research_form.CALL_YES
     # Contact details are optional: someone can answer without leaving any. An email is only needed when they ask to be contacted.
@@ -457,7 +457,7 @@ def add_response(f, now):
     for k, n in (("name", 120), ("email", 200), ("company", 120), ("role", 120), ("tools", 500), ("availability", 500)):
         clean[k] = clean[k][:n]
     if not clean["cr_status"]:   # not asked directly any more: read it from the tools they ticked
-        tools = (((parsed["answers"].get("n2") or {}).get("chips")) or {}).get("tools", [])
+        tools = (((parsed["answers"].get(research_form._variant(variant)["tools_qid"]) or {}).get("chips")) or {}).get("tools", [])
         clean["cr_status"] = "I use it now" if "Common Room" in tools else ("I used it before" if "Common Room (used before)" in tools else "")
     if clean["cr_status"] not in CR_STATUSES:
         clean["cr_status"] = ""

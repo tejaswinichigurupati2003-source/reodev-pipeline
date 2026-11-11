@@ -37,6 +37,14 @@ def _one(key):
     abort(404, "We could not find that company.")
 
 
+def account_for(key):
+    """One company's full research record for other pages (the interview guide), or None when the key is unknown."""
+    for a in _accounts():
+        if a["key"] == key:
+            return a
+    return None
+
+
 def _sort(rows, how):
     keys = {"name": lambda a: a["name"].lower(), "size": lambda a: -(a["size"] or 0), "geo": lambda a: (a["geo"] or "~").lower(),
             "industry": lambda a: (a["industry"] or "~").lower(), "status": lambda a: (intel.STATUS_ORDER[a["status"]], a["name"].lower()),

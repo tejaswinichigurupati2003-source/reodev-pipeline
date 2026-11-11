@@ -144,3 +144,9 @@ python pipeline.py --fresh               # re-read each company's own pages; ref
 * **Contacts** (`contacts.py`). Marketing operations first, then growth and demand generation, then adjacent roles with evidence. A senior title is a flag to check involvement, not a rejection. Involvement (direct user, workflow owner, tool evaluator, indirect, unknown) needs a source; nobody is a "confirmed user" without one. Emails are stored only when a public page shows them. Pipeline: Research Qualified, Contact Discovery, Contact Qualification, Ready for Outreach, Outreach Sent, Replied, Interview Scheduled, Interview Completed, Disqualified / No Response. Drafts ask for 15 minutes and are never sent by the app.
 * **Research qualified** needs: verified customer, profile complete enough, secondary research conducted, and at least one research hypothesis. Unknown tenure does not disqualify. It becomes **ready** once relevant employees are identified.
 * Load researched data with `python intel_import.py file.json ...` (keys: `evidence`, `facts`, `signals`, `tenure`, `contacts`, `compare`, `health_researched`). Items without a source link are rejected.
+
+### Interview material: two sets
+
+* **Marketing operations and growth** (primary, in the sidebar): the interview guide at `/interview/marketing` (add `?company=<key>` to fill it in from a company's research) and the survey at `/research/marketing`. Questions follow the five key questions in the brief and never mention Zoom or an acquisition.
+* **For developers (earlier version)**, collapsed below it: `/interview` and `/research`. The address already sent to people stays the same. Both surveys store into one table; the `variant` column in the CSV says which form a row came from.
+* **Research notes:** `python make_research_notes.py` writes `files/common-room-customer-research-notes.md` from the current records (every table and number comes from the database; sections say what is not known).

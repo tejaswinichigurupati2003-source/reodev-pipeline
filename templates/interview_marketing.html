@@ -1,0 +1,37 @@
+{% extends "shell.html" %}
+{% set active = 'interview_mkt' %}
+{% block title %}Interview guide: marketing operations and growth{% endblock %}
+{% block crumb %}Interview guide: marketing operations &amp; growth{% endblock %}
+{% block content %}
+<div class="head"><div><h1>Interview guide: marketing operations and growth{% if account %}: {{ account.name }}{% endif %}</h1>
+ <div class="sub">About 30 minutes with the people who run, measure and buy customer-signal tools. Built from the secondary research on Common Room's customers and the five key questions in the brief.</div></div>
+ <div class="noprint"><a class="pill" href="#" onclick="window.print();return false">Print</a> <a class="pill dark" href="{{ rf_path }}" target="_blank" rel="noopener">Open the survey</a></div></div>
+
+{% if account %}
+<div class="panel"><h2>{{ account.name }}: what the research says (internal, do not read out)</h2>
+ <ul>{% for c in g.context %}<li>{{ c }}</li>{% endfor %}</ul>
+ <h3>Questions to validate for this company</h3><ol>{% for q in g.company_questions %}<li>{{ q }}</li>{% endfor %}</ol>
+ <h3>People we hold</h3>{% if g.people %}<ul>{% for n, t, inv, fit in g.people %}<li>{{ n }}, {{ t or 'no title' }}: {{ inv }}, interview fit {{ fit }}</li>{% endfor %}</ul>{% else %}<p class="mut">No marketing operations or growth contact yet. Contact discovery is the next step.</p>{% endif %}
+ <p><a class="btn" href="{{ url_for('intel.outreach', open=account.key) }}#panel">Back to this company on the board</a></p></div>
+{% else %}
+<div class="panel"><h2>For one company's version</h2><p>Open a company on the <a href="{{ url_for('intel.outreach') }}">Outreach board</a> and choose <b>Interview guide</b>. It adds what the research says about that company and the questions still open.</p></div>
+{% endif %}
+
+<div class="panel"><h2>Ground rules</h2><ul>
+ <li>Never mention Zoom, an acquisition, or what any vendor will do. Ask about change in general and about their own past, so what you hear is evidence, not agreement with our hypothesis.</li>
+ <li>Do not tell people what other customers said or what the research found. The hypotheses below are for you to test, never to suggest.</li>
+ <li>Ask one open question at a time, then stay quiet. Ask "can you give a recent example?"</li>
+ <li>This is research, not a pitch. Ask permission before recording or quoting. Write down their exact words (claim, evidence, so-what).</li></ul></div>
+
+{% for head, qs in g.sections %}<div class="panel"><h2>{{ head }}</h2><ol>{% for q in qs %}<li>{{ q }}</li>{% endfor %}</ol></div>{% endfor %}
+
+<div class="panel"><h2>Branch by usage (after question 3)</h2>
+ {% for k, qs in g.branches.items() %}<h3>{{ k }}</h3><ul>{% for q in qs %}<li>{{ q }}</li>{% endfor %}</ul>{% endfor %}</div>
+
+<div class="panel"><h2>Hypotheses from the research to test (do not lead)</h2>
+ <p class="mut">Each comes from public sources with the confidence noted, and none is confirmed. Ask the open question; listen for whether they raise it themselves.</p>
+ <table><tr><th>What the research suggests</th><th>Open question to ask</th></tr>{% for h, q in g.validate %}<tr><td>{{ h }}</td><td>{{ q }}</td></tr>{% endfor %}</table></div>
+
+<div class="panel"><h2>Add-ons by role</h2>
+ {% for k, qs in g.roles.items() %}<h3>{{ k }}</h3><ul>{% for q in qs %}<li>{{ q }}</li>{% endfor %}</ul>{% endfor %}</div>
+{% endblock %}
