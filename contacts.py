@@ -83,12 +83,13 @@ def init(db):
                "email TEXT, email_source TEXT, employment_verification TEXT, involvement TEXT, involvement_evidence TEXT, evidence_url TEXT, workflows TEXT, "
                "interview_relevance TEXT, stage TEXT, notes TEXT, lead_key TEXT, origin TEXT, created_at TEXT, updated_at TEXT)")
     from ra_common import ensure_columns
-    ensure_columns(db, "ra_contacts", {"response": "TEXT", "interview_notes": "TEXT", "outreach_message": "TEXT"})
+    ensure_columns(db, "ra_contacts", {"response": "TEXT", "interview_notes": "TEXT", "outreach_message": "TEXT", "team": "TEXT", "seniority_band": "TEXT", "why_this_person": "TEXT"})
     db.execute("CREATE INDEX IF NOT EXISTS ra_contacts_acct ON ra_contacts (account_key)")
 
 
 def add_contact(db, key, name, title, linkedin="", email="", email_source="", employment_verification="", involvement="unknown", involvement_evidence="",
-                evidence_url="", workflows="", interview_relevance="", department="", stage="contact_qualification", notes="", lead_key="", origin="manual"):
+                evidence_url="", workflows="", interview_relevance="", department="", stage="contact_qualification", notes="", lead_key="", origin="manual",
+                team="", seniority_band="", why_this_person=""):
     name = (name or "").strip()[:120]
     if not name:
         raise ValueError("A contact needs a name")
@@ -108,12 +109,13 @@ def add_contact(db, key, name, title, linkedin="", email="", email_source="", em
     if dup:
         raise ValueError(f"{name} is already on this company's list")
     db.execute("INSERT INTO ra_contacts (id, account_key, name, title, department, seniority, linkedin, email, email_source, employment_verification, involvement, "
-               "involvement_evidence, evidence_url, workflows, interview_relevance, stage, notes, lead_key, origin, created_at, updated_at) "
-               "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+               "involvement_evidence, evidence_url, workflows, interview_relevance, stage, notes, lead_key, origin, created_at, updated_at, team, seniority_band, why_this_person) "
+               "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                [new_id(), key, name, (title or "").strip()[:160], (department or role["function"])[:120], role["seniority"], (linkedin or "").strip()[:300],
                 (email or "").strip()[:200], (email_source or "").strip()[:300], (employment_verification or "").strip()[:300], involvement,
                 (involvement_evidence or "").strip()[:400], evidence_url or "", (workflows or "").strip()[:400],
-                (interview_relevance or LEARN[role["priority"]])[:500], stage if stage in STAGE_LABEL else "contact_qualification", (notes or "")[:500], lead_key or "", origin, now(), now()])
+                (interview_relevance or LEARN[role["priority"]])[:500], stage if stage in STAGE_LABEL else "contact_qualification", (notes or "")[:500], lead_key or "", origin, now(), now(),
+                (team or "").strip()[:80], seniority_band if seniority_band in ("junior", "mid", "senior") else "", (why_this_person or "")[:400]])
 
 
 def set_stage(db, contact_id, stage):
@@ -159,6 +161,13 @@ def interview_fit(c, role):
     """How useful this person would be for a 15-minute interview, with the reasons. Strong needs a target role AND evidence they work with the tool."""
     hands_on = c.get("involvement") in ("direct_user", "workflow_owner", "tool_evaluator") and bool(c.get("evidence_url"))
     p, sen = role["priority"], role["seniority"]
+    team = (c.get("team") or "").strip()
+    if team:   # picked from the team the research says uses the tool
+        why = [f"on the {team} team", "hands-on seniority" if sen in ("Individual contributor", "Manager", "Unknown") else "senior: check day-to-day involvement",
+               "involvement evidenced" if hands_on else "involvement not evidenced"]
+        if sen == "Executive or founder":
+            return "Weak", "; ".join(why)
+        return ("Strong" if hands_on and sen in ("Individual contributor", "Manager", "Unknown") else "Possible"), "; ".join(why)
     reasons = []
     if p in (1, 2):
         reasons.append("marketing operations or growth role" if p == 1 else "growth or demand generation role")
@@ -184,8 +193,11 @@ def relevant(c):
     """A target contact: a marketing operations or growth / demand generation role, or an adjacent role (product, developer or community marketing, revenue
     operations) with evidence that they use, run or evaluate the tool. Someone in sales or customer success with evidence of use is a useful voice, but is
     not a target-role contact and does not make a company ready for outreach."""
-    p = classify_role(c.get("title"))["priority"]
+    role = classify_role(c.get("title"))
+    p = role["priority"]
     hands_on = c.get("involvement") in ("direct_user", "workflow_owner", "tool_evaluator") and bool(c.get("evidence_url"))
+    if (c.get("team") or "").strip() and role["seniority"] != "Executive or founder":   # picked from the team the research says uses the tool
+        return True
     return p in (1, 2) or (p == 3 and hands_on)
 
 
@@ -198,7 +210,7 @@ def draft(c, company, sender="Tejaswini", form_url="https://mesa-dev-research.ve
     """A personalised request for 15 minutes. Never sent by the app. It only says they use Common Room when a source shows it."""
     first = (c.get("name") or "there").split()[0]
     role = classify_role(c.get("title"))
-    area = {1: "marketing operations", 2: "growth and demand generation", 3: "marketing"}.get(role["priority"], "your team")
+    area = (c.get("team") or "").strip().lower() or {1: "marketing operations", 2: "growth and demand generation", 3: "marketing"}.get(role["priority"], "your team")
     about = (f"how your team uses Common Room at {company}" if c.get("involvement") in ("direct_user", "workflow_owner", "tool_evaluator") and c.get("evidence_url")
              else f"how teams like yours run customer and community intelligence tools")
     subject = f"15 minutes on {area if area != 'your team' else 'how you work'} at {company}?"
@@ -210,3 +222,18 @@ def draft(c, company, sender="Tejaswini", form_url="https://mesa-dev-research.ve
     if len(note) > 200:
         note = f"Hi {first}, I'm working on a project on how teams use customer data tools. Could I ask for 15 minutes on your work at {company}?"
     return {"subject": subject, "body": body, "linkedin_note": note[:200]}
+
+
+def tag_team(db, key, name, team, band="", why="", workflows="", involvement="", involvement_evidence="", evidence_url=""):
+    """A person already on the list: record the team the research points to and why they were picked. Never overwrites a value a person typed, and
+    involvement is only raised when the source for it is supplied."""
+    rows = db.rows("SELECT * FROM ra_contacts WHERE account_key = ? AND lower(name) = ?", [key, (name or "").strip().lower()])
+    if not rows:
+        return False
+    c = rows[0]
+    upd = {"team": (c.get("team") or team or "")[:80], "seniority_band": (c.get("seniority_band") or band or "") if (c.get("seniority_band") or band or "") in ("junior", "mid", "senior") else "",
+           "why_this_person": (c.get("why_this_person") or why or "")[:400], "workflows": (c.get("workflows") or workflows or "")[:400]}
+    if involvement in ("direct_user", "workflow_owner", "tool_evaluator") and evidence_url and c.get("involvement") in (None, "", "unknown", "indirect"):
+        upd.update(involvement=involvement, involvement_evidence=(involvement_evidence or "")[:400], evidence_url=evidence_url)
+    db.execute("UPDATE ra_contacts SET " + ", ".join(k + " = ?" for k in upd) + ", updated_at = ? WHERE id = ?", list(upd.values()) + [now(), c["id"]])
+    return True

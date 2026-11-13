@@ -18,6 +18,7 @@ import contacts
 import health
 import pipeline_io as pio
 import tenure
+import usecases
 from ra_common import ensure_columns, months_ago, parse_ym, today, vendor_hosted
 
 KINDS = ("fact", "ai_interpretation", "hypothesis")
@@ -77,6 +78,7 @@ def init(db):
     tenure.init(db)
     health.init(db)
     contacts.init(db)
+    usecases.init(db)
     _migrate_tenure(db)
     _migrate_v2(db)
     for stmt in ("CREATE INDEX IF NOT EXISTS ra_ver_acct ON ra_verification (account_key)", "CREATE INDEX IF NOT EXISTS ra_fact_acct ON ra_facts (account_key)",
@@ -245,6 +247,8 @@ def load_all(db):
     ten = _group(db.rows("SELECT * FROM ra_tenure ORDER BY created_at"))
     cov = _group(db.rows("SELECT * FROM ra_coverage ORDER BY searched_at"))
     cons = _group(db.rows("SELECT * FROM ra_contacts ORDER BY created_at"))
+    ucs = usecases.load(db)
+    ucn = usecases.load_notes(db)
     out = []
     for a in accounts:
         a = dict(a)
@@ -254,6 +258,8 @@ def load_all(db):
         a["signals"] = sigs.get(a["key"], [])
         a["tenure_records"] = ten.get(a["key"], [])
         a["coverage_rows"] = cov.get(a["key"], [])
+        a["usecases"] = ucs.get(a["key"], [])
+        a["uc_notes"] = ucn.get(a["key"], [])
         a["contacts"] = [contacts.decorate(dict(c, company=a["name"])) for c in cons.get(a["key"], [])]
         derive(a)
         out.append(a)
@@ -848,6 +854,53 @@ def import_research(db, payload, origin="agent"):
             done["themes"] = done.get("themes", 0) + 1
         except (ValueError, KeyError) as e:
             rejected.append(("theme", str(it)[:120], str(e)))
+    for it in payload.get("usecases", []):
+        try:
+            if it["account_key"] not in keys:
+                raise ValueError("unknown account " + it["account_key"])
+            usecases.add(db, it["account_key"], it.get("use_case"), it.get("source_url"), it.get("status"), it.get("team", ""), it.get("team_basis", ""), it.get("team_evidence", ""),
+                         it.get("workflow", ""), it.get("owner_titles", ""), it.get("source_type", "other"), it.get("published", ""), it.get("quote", ""), it.get("independent"),
+                         it.get("confidence", "low"), it.get("retrieved_at", ""), it.get("validate_question", ""), origin)
+            done["usecases"] = done.get("usecases", 0) + 1
+        except (ValueError, KeyError) as e:
+            rejected.append(("usecase", str(it)[:120], str(e)))
+    for it in payload.get("people", []):
+        try:
+            if it["account_key"] not in keys:
+                raise ValueError("unknown account " + it["account_key"])
+            band = it.get("seniority_band") or usecases.band(it.get("title"))
+            contacts.add_contact(db, it["account_key"], it.get("name"), it.get("title"), it.get("linkedin", ""), it.get("email", ""), it.get("email_source", ""),
+                                 it.get("employment_verification", ""), it.get("involvement", "unknown"), it.get("involvement_evidence", ""), it.get("evidence_url", ""),
+                                 it.get("workflows", ""), it.get("interview_relevance", ""), department=it.get("team", ""), origin=origin,
+                                 team=it.get("team", ""), seniority_band=band, why_this_person=it.get("why_this_person", ""))
+            done["people"] = done.get("people", 0) + 1
+        except ValueError as e:
+            if "already on this company" in str(e) and contacts.tag_team(db, it["account_key"], it.get("name"), it.get("team", ""), it.get("seniority_band") or usecases.band(it.get("title")),
+                                                                      it.get("why_this_person", ""), it.get("workflows", ""), it.get("involvement", ""),
+                                                                      it.get("involvement_evidence", ""), it.get("evidence_url", "")):
+                done["people_tagged"] = done.get("people_tagged", 0) + 1
+            else:
+                rejected.append(("person", str(it)[:120], str(e)))
+        except KeyError as e:
+            rejected.append(("person", str(it)[:120], str(e)))
+    for it in payload.get("none_found", []):
+        try:
+            usecases.add_note(db, it["account_key"], "none_found", "Nothing found for " + str(it.get("what", "")) + ". Checked: " + str(it.get("sources_checked", "")), origin)
+            done["notes"] = done.get("notes", 0) + 1
+        except (ValueError, KeyError) as e:
+            rejected.append(("none_found", str(it)[:120], str(e)))
+    for it in payload.get("company_notes", []):
+        try:
+            usecases.add_note(db, it["account_key"], "note", it.get("note"), origin)
+            done["notes"] = done.get("notes", 0) + 1
+        except (ValueError, KeyError) as e:
+            rejected.append(("company_note", str(it)[:120], str(e)))
+    for it in payload.get("also_stopped_or_switched", []):   # a switch is a note to check, not proof they stopped: it may have gone back (Northflank did)
+        try:
+            usecases.add_note(db, it["account_key"], "note", "Source mentions a tool change, check what happened: " + str(it.get("quote") or "")[:300] + " " + str(it.get("source_url") or ""), origin)
+            done["notes"] = done.get("notes", 0) + 1
+        except (ValueError, KeyError) as e:
+            rejected.append(("stopped", str(it)[:120], str(e)))
     if payload.get("health_researched"):
         rejected.append(("health_researched", str(payload["health_researched"])[:120], "an agent's own 'researched' claim is not accepted: record coverage per angle instead"))
     return done, rejected

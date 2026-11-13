@@ -13,6 +13,7 @@ import health
 import intel
 import ra_common
 import tenure
+import usecases
 
 bp = Blueprint("intel", __name__, url_prefix="/intel")
 
@@ -305,6 +306,43 @@ def priority():
     return redirect(url_for("intel.outreach"))
 
 
+@bp.route("/usecases")
+def usecases_page():
+    """Per company: what they use Common Room for, which team, and who on that team to talk to."""
+    team = request.args.get("team", "").strip()
+    only = request.args.get("show", "")
+    rows = []
+    for a in board_rows(_accounts()):
+        ucs = a.get("usecases", [])
+        tm = usecases.teams(ucs)
+        people = [c for c in a["contacts"] if c.get("team") and c["stage"] != "disqualified"]
+        people.sort(key=lambda c: ({"Strong": 0, "Possible": 1}.get(c["interview_fit"], 2), {"junior": 0, "mid": 1, "senior": 2}.get(c.get("seniority_band") or "", 1)))
+        row = dict(a, uc_teams=tm, uc_people=people, uc_documented=[u for u in ucs if u["status"] == "documented"], uc_hyp=[u for u in ucs if u["status"] == "hypothesis"])
+        if team and team.lower() not in [t[0].lower() for t in tm]:
+            continue
+        if only == "people" and not people:
+            continue
+        if only == "documented" and not row["uc_documented"]:
+            continue
+        rows.append(row)
+    all_teams = sorted({t[0] for a in board_rows(_accounts()) for t in usecases.teams(a.get("usecases", []))})
+    rows.sort(key=lambda a: (not a["uc_people"], not a["uc_documented"], a["name"].lower()))
+    researched = sum(1 for a in rows if a["usecases"] or a.get("uc_notes"))
+    return render_template("intel_usecases.html", rows=rows, all_teams=all_teams, team=team, show=only, active="usecases", bands=usecases._BAND, types=usecases.SOURCE_TYPES, researched=researched)
+
+
+@bp.route("/usecases.csv")
+def usecases_csv():
+    import app as app_module
+    rows = []
+    for a in board_rows(_accounts()):
+        for u in a.get("usecases", []):
+            rows.append({"company": a["name"], "use_case": u["use_case"], "status": u["status"], "team": u["team"], "team_basis": u["team_basis"], "workflow": u["workflow"],
+                         "independent_source": "yes" if u["independent"] else "no (vendor self-reported)", "confidence": u["confidence"], "source": u["source_url"], "published": u["published"],
+                         "quote": u["quote"], "validate_question": u["validate_question"]})
+    return app_module._csv(rows, ["company", "use_case", "status", "team", "team_basis", "workflow", "independent_source", "confidence", "source", "published", "quote", "validate_question"], "common-room-use-cases.csv")
+
+
 @bp.route("/primary")
 def primary():
     return redirect(url_for("intel.outreach"))
@@ -530,7 +568,7 @@ def contacts_csv():
             rows.append({"company": a["name"], "company_status": a["status"], "name": c["name"], "title": c["title"], "department": c["department"], "seniority": c["role"]["seniority"],
                          "role_priority": c["priority_label"], "interview_fit": c["interview_fit"], "involvement": c["involvement_label"], "involvement_evidence": c["involvement_evidence"],
                          "evidence_url": c["evidence_url"], "linkedin": c["linkedin"], "employment_verification": c["employment_verification"], "stage": c["stage_label"],
-                         "workflows": c["workflows"], "why_interview": c["interview_relevance"], "response": c.get("response") or "", "interview_notes": c.get("interview_notes") or ""})
-    cols = ["company", "company_status", "name", "title", "department", "seniority", "role_priority", "interview_fit", "involvement", "involvement_evidence", "evidence_url",
+                         "team": c.get("team") or "", "level": c.get("seniority_band") or "", "why_this_person": c.get("why_this_person") or "", "workflows": c["workflows"], "why_interview": c["interview_relevance"], "response": c.get("response") or "", "interview_notes": c.get("interview_notes") or ""})
+    cols = ["company", "company_status", "name", "title", "team", "level", "why_this_person", "department", "seniority", "role_priority", "interview_fit", "involvement", "involvement_evidence", "evidence_url",
             "linkedin", "employment_verification", "stage", "workflows", "why_interview", "response", "interview_notes"]
     return app_module._csv(rows, cols, "research-contacts.csv")

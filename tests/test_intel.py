@@ -10,6 +10,8 @@ import db
 import discover
 import intel
 import pipeline_io
+import contacts
+import usecases
 
 
 ROWS = [
@@ -673,3 +675,26 @@ def test_research_notes_file_is_written_from_the_records_and_names_what_is_not_k
         assert h in text
     assert "Bigco" in text and "confirmed current" in text and "**Not estimated.**" in text and "Do not state, because they are unverified" in text
     assert "not treated as customers" in text and "quoted on the page" in text                                       # logos and quoted people are described, not counted as customers
+
+
+def test_use_cases_need_sources_keep_hypotheses_apart_and_pick_people_from_the_team(client):
+    payload = {"usecases": [
+        {"account_key": "asana-com", "use_case": "Ambassador programme tracking", "team": "Community", "team_basis": "stated", "team_evidence": "quoted Community Manager",
+         "source_url": "https://www.commonroom.io/customers/asana-deepens-ambassador/", "source_type": "case_study", "quote": "tracks ambassador engagement", "status": "documented", "confidence": "medium"},
+        {"account_key": "asana-com", "use_case": "Sales prospecting", "status": "hypothesis", "validate_question": "Do reps use it?"},
+        {"account_key": "asana-com", "use_case": "No source", "status": "documented", "quote": "x"},
+        {"account_key": "asana-com", "use_case": "Guess", "status": "hypothesis"}],
+        "people": [{"account_key": "asana-com", "name": "Pat Example", "title": "Community Programs Specialist", "team": "Community", "why_this_person": "same team as the quoted manager"}],
+        "none_found": [{"account_key": "asana-com", "what": "job posts", "sources_checked": "careers page"}]}
+    with db.connect() as c:
+        done, bad = intel.import_research(c, payload, origin="test")
+        a = {x["name"]: x for x in intel.load_all(c)}["Asana"]
+    assert done["usecases"] == 2 and done["people"] == 1 and len(bad) == 2
+    assert [t[0] for t in usecases.teams(a["usecases"])] == ["Community"]       # a hypothesis never names a team
+    assert [u["independent"] for u in a["usecases"] if u["status"] == "documented"] == [0]   # Common Room's own page is self-reported
+    p = a["contacts"][0]
+    assert p["team"] == "Community" and p["seniority_band"] == "junior" and contacts.relevant(p) and p["interview_fit"] in ("Strong", "Possible")
+    html = client.get("/intel/usecases").get_data(as_text=True)
+    assert "Ambassador programme tracking" in html and "self-reported" in html and "Pat Example" in html and "Hypothesis" in html
+    assert client.get("/intel/usecases?team=Community").status_code == 200
+    assert "Ambassador programme tracking" in client.get("/intel/usecases.csv").get_data(as_text=True)

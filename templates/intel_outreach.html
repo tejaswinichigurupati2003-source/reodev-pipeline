@@ -69,6 +69,12 @@
   {% if a.notes %}<p class="mut">{{ a.notes }}</p>{% endif %}
   <p><a class="btn" href="{{ url_for('intel.company', key=a.key) }}">Full company profile</a> <a class="btn" href="{{ url_for('interview_marketing', company=a.key) }}">Interview guide for {{ a.name }}</a></p>
 
+  <h3>How they use it, and who uses it</h3>
+  {% for u in a.usecases %}<p style="margin:0 0 8px"><span class="stage">{{ 'Documented' if u.status == 'documented' else 'Hypothesis' }}</span> <b>{{ u.use_case }}</b>
+   {% if u.team and u.team != 'unknown' %}<span class="mut"> Team: {{ u.team }} ({{ u.team_basis }}).</span>{% endif %}
+   <span class="mut">{{ 'Independent source.' if u.independent else 'Vendor self-reported.' }}</span>{% if u.source_url %} <a href="{{ u.source_url }}" target="_blank" rel="noopener noreferrer">source</a>{% endif %}</p>
+  {% else %}<p class="mut">No use case researched yet.</p>{% endfor %}
+  <p><a href="{{ url_for('intel.usecases_page', team='') }}">All use cases and people by team</a></p>
   <h3>Why it ranks here: score {{ a.score }}, {{ a.confidence }}% on evidence</h3>
   <p class="mut">Six separate dimensions. A dimension with no evidence is shown as unknown and counts as a neutral 50%, so missing information neither helps nor hurts. Outreach progress and contact counts are not part of the score. Weights are initial research settings.</p>
   <table class="dim"><tr><th>Dimension</th><th>Weight</th><th>Strength</th><th>Based on</th></tr>
