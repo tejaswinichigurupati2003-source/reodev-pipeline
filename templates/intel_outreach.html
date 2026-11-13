@@ -13,6 +13,8 @@
 .chip.on{background:var(--dark);color:var(--bg1);border-color:var(--dark)}
 .stage{display:inline-block;font-size:11px;padding:2px 9px;border-radius:10px;background:var(--s6);color:var(--h6);overflow-wrap:normal;word-break:normal}
 #panel{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;min-width:0}
+#panel.full{position:fixed;inset:16px;z-index:50;max-height:none;top:16px;box-shadow:0 0 0 100vmax rgba(0,0,0,.45);padding:28px 36px}
+#panel .xp{float:right;margin:0 0 6px 8px;cursor:pointer}
 #panel h2{margin:0 0 4px;overflow-wrap:anywhere}#panel h3{margin:16px 0 6px;font-size:14px}#panel table{font-size:13px}#panel td,#panel th{overflow-wrap:anywhere}
 .k{display:grid;grid-template-columns:120px minmax(0,1fr);gap:3px 10px;font-size:13px;margin:0}.k dt{color:var(--mut)}.k dd{margin:0;overflow-wrap:anywhere}
 .dim td:first-child{width:30%}.dim th{white-space:nowrap}.dim td:nth-child(2),.dim td:nth-child(3){white-space:nowrap;vertical-align:top}.assumed{color:var(--mut);font-style:italic}
@@ -60,6 +62,7 @@
 
  <div class="panel" id="panel" style="margin:0">
  {% if detail %}{% set a = detail.a %}
+  <button type="button" class="pill xp noprint" id="xp" aria-expanded="false">Expand</button>
   <h2>{{ a.name }}</h2>
   <p>{{ status(a) }} {{ prio(a.category) }}</p>
   {% if a.also %}<p class="mut">Also recorded as {% for x in a.also %}<a href="{{ url_for('intel.company', key=x.key) }}">{{ x.name }} ({{ x.domain }})</a>{{ ', ' if not loop.last }}{% endfor %}: the same organisation, kept as separate records.</p>{% endif %}
@@ -116,4 +119,10 @@
   <h3>Research questions to validate</h3><ol>{% for q in a.questions %}<li>{{ q }}</li>{% endfor %}</ol>
  {% else %}<p class="mut">No company selected.</p>{% endif %}</div>
 </div>
+<script>
+(function(){var b=document.getElementById('xp'),p=document.getElementById('panel');if(!b||!p)return;
+function set(on){p.classList.toggle('full',on);b.textContent=on?'Close':'Expand';b.setAttribute('aria-expanded',on);if(on)p.scrollTop=0}
+b.addEventListener('click',function(){set(!p.classList.contains('full'))});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')set(false)});})();
+</script>
 {% endblock %}
