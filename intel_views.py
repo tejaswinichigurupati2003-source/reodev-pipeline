@@ -343,6 +343,18 @@ def usecases_csv():
     return app_module._csv(rows, ["company", "use_case", "status", "team", "team_basis", "workflow", "independent_source", "confidence", "source", "published", "quote", "validate_question"], "common-room-use-cases.csv")
 
 
+@bp.route("/linkedin")
+def linkedin_sheet():
+    """Junior and mid-level people on the team that uses the tool, with the connection note to paste. Nothing is sent from here."""
+    rows = []
+    for a in board_rows(_accounts()):
+        for c in a["contacts"]:
+            if c.get("team") and c.get("seniority_band") in ("junior", "mid") and c["stage"] != "disqualified":
+                rows.append({"company": a["name"], "c": c, "note": contacts.draft(c, a["name"])["linkedin_note"]})
+    rows.sort(key=lambda r: (not (r["c"].get("location") or "").lower().count("india"), {"Strong": 0, "Possible": 1}.get(r["c"]["interview_fit"], 2), r["company"].lower()))
+    return render_template("intel_linkedin.html", rows=rows, active="linkedin")
+
+
 @bp.route("/primary")
 def primary():
     return redirect(url_for("intel.outreach"))

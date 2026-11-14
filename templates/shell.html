@@ -67,7 +67,7 @@ td .meter{width:100%}
  <div class="sec">Research</div>
  <nav class="nav">
   {% for ep, key, label in [('intel.companies','companies','Company database'),('intel.verification','verification','Customer verification &amp; review queue'),
-     ('intel.usecases_page','usecases','Use cases, teams &amp; who to interview'),('intel.tenure_page','tenure','Adoption &amp; tenure'),('intel.health','health','Health &amp; switching signals'),('intel.compare','compare','Competitive intelligence')] %}
+     ('intel.usecases_page','usecases','Use cases, teams &amp; who to interview'),('intel.linkedin_sheet','linkedin','LinkedIn requests (to send)'),('intel.tenure_page','tenure','Adoption &amp; tenure'),('intel.health','health','Health &amp; switching signals'),('intel.compare','compare','Competitive intelligence')] %}
   <a href="{{ url_for(ep) }}" class="{{ 'on' if active==key }}">{{ label|safe }}</a>{% endfor %}</nav>
  <div class="sec">Interview material</div>
  <nav class="nav"><a href="{{ url_for('interview_marketing') }}" class="{{ 'on' if active=='interview_mkt' }}">Marketing Ops &amp; Growth: interview guide</a>

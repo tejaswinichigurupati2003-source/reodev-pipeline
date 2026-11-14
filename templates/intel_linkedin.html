@@ -1,0 +1,16 @@
+{% extends "shell.html" %}
+{% from "_intel.html" import src %}
+{% block title %}LinkedIn requests{% endblock %}
+{% block crumb %}LinkedIn requests (to send){% endblock %}
+{% block content %}
+<div class="head"><div><h1>LinkedIn connection requests</h1>
+ <div class="sub">Junior and mid-level people on the team that uses Common Room. Nothing is sent from here: open the profile, check it is the right person at the right company, click Connect, Add a note, and paste the note.</div></div></div>
+<div class="panel"><p class="mut">Where a public page states a work location, it is shown (India-based people are listed first). Locations are never guessed from names. Employment is often unverified, so confirm on the profile before connecting. After they accept, send the interview request from the board.</p>
+<table><tr><th>Company</th><th>Person</th><th>Team, level</th><th>Connection note (200 characters max)</th></tr>
+{% for r in rows %}{% set c = r.c %}<tr><td><b>{{ r.company }}</b></td>
+ <td><b>{{ c.name }}</b><br>{{ c.title or 'no title' }}{% if c.location %}<br><span class="mut">{{ c.location }}</span>{% endif %}<br>
+  {% if c.linkedin %}<a href="{{ c.linkedin }}" target="_blank" rel="noopener noreferrer">Open profile</a>{% else %}<a href="{{ c.linkedin_search }}" target="_blank" rel="noopener noreferrer">Find on LinkedIn</a>{% endif %}</td>
+ <td>{{ c.team }}<br><span class="mut">{{ {'junior':'Junior','mid':'Mid-level'}.get(c.seniority_band) }}, {{ c.interview_fit }} fit</span></td>
+ <td><textarea readonly rows="4" style="width:100%" onclick="this.select()">{{ r.note }}</textarea><span class="mut">{{ r.note|length }} characters</span></td></tr>
+{% else %}<tr><td colspan="4" class="mut">No junior or mid-level people yet.</td></tr>{% endfor %}</table></div>
+{% endblock %}

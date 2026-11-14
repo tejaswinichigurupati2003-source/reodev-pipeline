@@ -698,3 +698,17 @@ def test_use_cases_need_sources_keep_hypotheses_apart_and_pick_people_from_the_t
     assert "Ambassador programme tracking" in html and "self-reported" in html and "Pat Example" in html and "Hypothesis" in html
     assert client.get("/intel/usecases?team=Community").status_code == 200
     assert "Ambassador programme tracking" in client.get("/intel/usecases.csv").get_data(as_text=True)
+
+
+def test_linkedin_sheet_lists_junior_and_mid_team_people_with_short_notes_and_never_senior(client):
+    payload = {"usecases": [{"account_key": "asana-com", "use_case": "Ambassador tracking", "team": "Community", "team_basis": "stated", "team_evidence": "q",
+                             "source_url": "https://asana.com/x", "quote": "q", "status": "documented"}],
+               "people": [{"account_key": "asana-com", "name": "Pat Example", "title": "Community Programs Specialist", "team": "Community", "location_stated": "Bengaluru, India",
+                           "location_source_url": "https://asana.com/team"},
+                          {"account_key": "asana-com", "name": "Sam Boss", "title": "Head of Community", "team": "Community"}]}
+    with db.connect() as c:
+        intel.import_research(c, payload, origin="test")
+    html = client.get("/intel/linkedin").get_data(as_text=True)
+    assert "Pat Example" in html and "Bengaluru, India" in html and "Sam Boss" not in html
+    note = re.search(r"<textarea[^>]*>(.*?)</textarea>", html, re.S).group(1)
+    assert len(note) <= 200 and "mesa-dev-research" not in note

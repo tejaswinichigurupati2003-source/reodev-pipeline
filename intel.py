@@ -872,12 +872,14 @@ def import_research(db, payload, origin="agent"):
             contacts.add_contact(db, it["account_key"], it.get("name"), it.get("title"), it.get("linkedin", ""), it.get("email", ""), it.get("email_source", ""),
                                  it.get("employment_verification", ""), it.get("involvement", "unknown"), it.get("involvement_evidence", ""), it.get("evidence_url", ""),
                                  it.get("workflows", ""), it.get("interview_relevance", ""), department=it.get("team", ""), origin=origin,
-                                 team=it.get("team", ""), seniority_band=band, why_this_person=it.get("why_this_person", ""))
+                                 team=it.get("team", ""), seniority_band=band, why_this_person=it.get("why_this_person", ""),
+                                 location=it.get("location_stated", ""), location_source=it.get("location_source_url", ""))
             done["people"] = done.get("people", 0) + 1
         except ValueError as e:
             if "already on this company" in str(e) and contacts.tag_team(db, it["account_key"], it.get("name"), it.get("team", ""), it.get("seniority_band") or usecases.band(it.get("title")),
                                                                       it.get("why_this_person", ""), it.get("workflows", ""), it.get("involvement", ""),
-                                                                      it.get("involvement_evidence", ""), it.get("evidence_url", "")):
+                                                                      it.get("involvement_evidence", ""), it.get("evidence_url", ""),
+                                                                      it.get("location_stated", ""), it.get("location_source_url", "")):
                 done["people_tagged"] = done.get("people_tagged", 0) + 1
             else:
                 rejected.append(("person", str(it)[:120], str(e)))

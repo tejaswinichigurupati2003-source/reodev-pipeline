@@ -39,7 +39,7 @@
  </div><div>
   <b>Who to talk to</b>
   {% for c in a.uc_people %}<div class="who"><b>{{ c.name }}</b>, {{ c.title or 'no title' }}<br>
-   <span class="tag">{{ c.team }}</span><span class="tag">{{ bands.get(c.seniority_band, 'Level unknown') }}</span><span class="tag">{{ c.interview_fit }} fit</span>
+   <span class="tag">{{ c.team }}</span><span class="tag">{{ bands.get(c.seniority_band, 'Level unknown') }}</span><span class="tag">{{ c.interview_fit }} fit</span>{% if c.location %}<span class="tag">{{ c.location }}</span>{% endif %}
    {% if c.linkedin %}<a href="{{ c.linkedin }}" target="_blank" rel="noopener noreferrer">profile</a>{% else %}<a href="{{ c.linkedin_search }}" target="_blank" rel="noopener noreferrer">search on LinkedIn</a>{% endif %}
    {% if c.why_this_person %}<div class="mut">{{ c.why_this_person }}</div>{% endif %}
    {% if c.involvement_evidence %}<div class="mut">Involvement: {{ c.involvement_label }}. {{ c.involvement_evidence }}{% if c.evidence_url %} {{ src(c.evidence_url) }}{% endif %}</div>{% else %}<div class="mut">Not shown to use the tool: screen on the call.</div>{% endif %}</div>
