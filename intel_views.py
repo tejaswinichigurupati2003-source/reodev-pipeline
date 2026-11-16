@@ -353,7 +353,24 @@ def linkedin_sheet():
             if c.get("team") and c.get("seniority_band") in ("junior", "mid") and c["stage"] != "disqualified":
                 rows.append({"company": a["name"], "c": c, "note": contacts.draft(c, a["name"])["linkedin_note"]})
     rows.sort(key=lambda r: (not (r["c"].get("location") or "").lower().count("india"), {"Strong": 0, "Possible": 1}.get(r["c"]["interview_fit"], 2), r["company"].lower()))
-    return render_template("intel_linkedin.html", rows=rows, active="linkedin")
+    counts = {k: sum(1 for r in rows if (r["c"].get("linkedin_status") or "") == k) for k in contacts.LINKEDIN_STATUS}
+    show = request.args.get("show", "send")
+    want = {"send": "", "requested": "requested", "accepted": "accepted", "skipped": "skipped"}.get(show, "")
+    rows = [r for r in rows if (r["c"].get("linkedin_status") or "") == want]
+    return render_template("intel_linkedin.html", rows=rows, active="linkedin", counts=counts, show=show, labels=contacts.LINKEDIN_STATUS)
+
+
+@bp.post("/linkedin/mark")
+def linkedin_mark():
+    """Record a connection request as sent, accepted or skipped (or back to 'to send'). Used by the buttons on the sheet; nothing is sent to LinkedIn."""
+    _csrf_ok()
+    try:
+        with db.connect() as conn:
+            intel.init(conn)
+            contacts.set_linkedin(conn, request.form.get("id", ""), request.form.get("status", ""))
+    except ValueError as e:
+        return {"ok": False, "error": str(e)}, 400
+    return {"ok": True}
 
 
 @bp.route("/reo-inputs")

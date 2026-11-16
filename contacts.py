@@ -83,7 +83,7 @@ def init(db):
                "email TEXT, email_source TEXT, employment_verification TEXT, involvement TEXT, involvement_evidence TEXT, evidence_url TEXT, workflows TEXT, "
                "interview_relevance TEXT, stage TEXT, notes TEXT, lead_key TEXT, origin TEXT, created_at TEXT, updated_at TEXT)")
     from ra_common import ensure_columns
-    ensure_columns(db, "ra_contacts", {"response": "TEXT", "interview_notes": "TEXT", "outreach_message": "TEXT", "team": "TEXT", "seniority_band": "TEXT", "why_this_person": "TEXT", "location": "TEXT", "location_source": "TEXT"})
+    ensure_columns(db, "ra_contacts", {"response": "TEXT", "interview_notes": "TEXT", "outreach_message": "TEXT", "team": "TEXT", "seniority_band": "TEXT", "why_this_person": "TEXT", "location": "TEXT", "location_source": "TEXT", "linkedin_status": "TEXT", "linkedin_at": "TEXT"})
     db.execute("CREATE INDEX IF NOT EXISTS ra_contacts_acct ON ra_contacts (account_key)")
 
 
@@ -225,6 +225,18 @@ def draft(c, company, sender="Tejaswini", form_url="https://mesa-dev-research.ve
     if len(note) > 200:
         note = f"Hi {first}, I'm working on a project on how teams use customer data tools. Could I ask for 15 minutes on your work at {company}?"
     return {"subject": subject, "body": body, "linkedin_note": note[:200]}
+
+
+LINKEDIN_STATUS = {"": "To send", "requested": "Request sent", "accepted": "Accepted", "skipped": "Skipped (wrong person or not found)"}
+
+
+def set_linkedin(db, contact_id, status):
+    """Where a LinkedIn connection request stands. Separate from the interview outreach stage: a connection request is not an interview request."""
+    if status not in LINKEDIN_STATUS:
+        raise ValueError("Unknown LinkedIn status")
+    if not db.rows("SELECT id FROM ra_contacts WHERE id = ?", [contact_id]):
+        raise ValueError("Unknown person")
+    db.execute("UPDATE ra_contacts SET linkedin_status = ?, linkedin_at = ?, updated_at = ? WHERE id = ?", [status, now() if status else "", now(), contact_id])
 
 
 def tag_team(db, key, name, team, band="", why="", workflows="", involvement="", involvement_evidence="", evidence_url="", location="", location_source=""):

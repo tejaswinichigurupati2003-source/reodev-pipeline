@@ -1,16 +1,38 @@
 {% extends "shell.html" %}
-{% from "_intel.html" import src %}
 {% block title %}LinkedIn requests{% endblock %}
-{% block crumb %}LinkedIn requests (to send){% endblock %}
+{% block crumb %}LinkedIn requests{% endblock %}
 {% block content %}
+<style>
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}.tabs a{padding:6px 14px;border-radius:99px;border:1px solid var(--line);text-decoration:none;color:var(--fg);background:var(--card);font-size:14px}
+.tabs a.on{background:var(--dark);color:var(--bg1);border-color:var(--dark)}
+.mk{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.mk button{cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:10px;padding:6px 12px;font-size:14px}
+.mk button.ok{border-color:var(--acc)}.mk button:disabled{opacity:.5}
+tr.gone{opacity:.35}
+</style>
 <div class="head"><div><h1>LinkedIn connection requests</h1>
- <div class="sub">Junior and mid-level people on the team that uses Common Room. Nothing is sent from here: open the profile, check it is the right person at the right company, click Connect, Add a note, and paste the note.</div></div></div>
-<div class="panel"><p class="mut">Where a public page states a work location, it is shown (India-based people are listed first). Locations are never guessed from names. Employment is often unverified, so confirm on the profile before connecting. After they accept, send the interview request from the board.</p>
-<table><tr><th>Company</th><th>Person</th><th>Team, level</th><th>Connection note (200 characters max)</th></tr>
-{% for r in rows %}{% set c = r.c %}<tr><td><b>{{ r.company }}</b></td>
+ <div class="sub">Junior and mid-level people on the team that uses Common Room. Nothing is sent from here: open the profile, check it is the right person at the right company, click Connect, Add a note, and paste the note. Then tap <b>Sent</b> here.</div></div>
+ <div class="noprint"><a class="pill dark" href="{{ url_for('intel.linkedin_sheet', show=show) }}">Refresh</a></div></div>
+<div class="tabs">{% for k, label, st in [('send','To send',''),('requested','Request sent','requested'),('accepted','Accepted','accepted'),('skipped','Skipped','skipped')] %}
+ <a class="{{ 'on' if show == k }}" href="{{ url_for('intel.linkedin_sheet', show=k) }}">{{ label }} ({{ counts[st] }})</a>{% endfor %}</div>
+<div class="panel"><p class="mut">Tap <b>Sent</b> after you send a request, <b>Accepted</b> when they accept (then use the board to send the interview message), or <b>Wrong person</b> if the profile does not match or cannot be found. Your marks are saved here and stay after you close the page. New people appear in <b>To send</b> as soon as they are added to the research (by a research run or the Add a person form on the board); press Refresh to see them. Where a public page states a work location it is shown, India-based people first. Locations are never guessed from names. Employment is often unverified: confirm on the profile first.</p>
+<table id="tbl"><tr><th>Company</th><th>Person</th><th>Team, level</th><th>Connection note (200 characters max)</th></tr>
+{% for r in rows %}{% set c = r.c %}<tr data-id="{{ c.id }}"><td><b>{{ r.company }}</b></td>
  <td><b>{{ c.name }}</b><br>{{ c.title or 'no title' }}{% if c.location %}<br><span class="mut">{{ c.location }}</span>{% endif %}<br>
-  {% if c.linkedin %}<a href="{{ c.linkedin }}" target="_blank" rel="noopener noreferrer">Open profile</a>{% else %}<a href="{{ c.linkedin_search }}" target="_blank" rel="noopener noreferrer">Find on LinkedIn</a>{% endif %}</td>
+  {% if c.linkedin %}<a href="{{ c.linkedin }}" target="_blank" rel="noopener noreferrer">Open profile</a>{% else %}<a href="{{ c.linkedin_search }}" target="_blank" rel="noopener noreferrer">Find on LinkedIn</a>{% endif %}
+  {% if c.linkedin_at %}<br><span class="mut">{{ labels[c.linkedin_status or ''] }} {{ c.linkedin_at[:10] }}</span>{% endif %}</td>
  <td>{{ c.team }}<br><span class="mut">{{ {'junior':'Junior','mid':'Mid-level'}.get(c.seniority_band) }}, {{ c.interview_fit }} fit</span></td>
- <td><textarea readonly rows="4" style="width:100%" onclick="this.select()">{{ r.note }}</textarea><span class="mut">{{ r.note|length }} characters</span></td></tr>
-{% else %}<tr><td colspan="4" class="mut">No junior or mid-level people yet.</td></tr>{% endfor %}</table></div>
+ <td><textarea readonly rows="4" style="width:100%" onclick="this.select()">{{ r.note }}</textarea><span class="mut">{{ r.note|length }} characters</span>
+  <div class="mk">
+  {% if show == 'send' %}<button class="ok" data-s="requested">&#10003; Sent</button><button data-s="skipped">&#10007; Wrong person</button>
+  {% elif show == 'requested' %}<button class="ok" data-s="accepted">&#10003; Accepted</button><button data-s="">Undo (not sent)</button><button data-s="skipped">&#10007; Wrong person</button>
+  {% else %}<button data-s="">Move back to To send</button>{% if show == 'skipped' %}{% else %}<button data-s="skipped">&#10007; Wrong person</button>{% endif %}{% endif %}
+  </div></td></tr>
+{% else %}<tr><td colspan="4" class="mut">Nothing here. {% if show == 'send' %}Everyone currently listed has been handled. New people appear here when they are added to the research; press Refresh.{% endif %}</td></tr>{% endfor %}</table></div>
+<script>
+(function(){var tok={{ csrf()|tojson }};
+document.getElementById('tbl').addEventListener('click',function(e){var b=e.target.closest('button[data-s]');if(!b)return;var tr=b.closest('tr');b.disabled=true;
+ var fd=new FormData();fd.append('csrf',tok);fd.append('id',tr.dataset.id);fd.append('status',b.dataset.s);
+ fetch({{ url_for('intel.linkedin_mark')|tojson }},{method:'POST',body:fd,credentials:'same-origin'}).then(function(r){if(!r.ok)throw 0;tr.classList.add('gone');
+  setTimeout(function(){tr.remove()},350)}).catch(function(){b.disabled=false;alert('Could not save. Press Refresh and try again.')});});})();
+</script>
 {% endblock %}

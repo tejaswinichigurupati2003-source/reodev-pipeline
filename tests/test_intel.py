@@ -726,3 +726,22 @@ def test_reo_dev_answers_are_labelled_unverified_and_the_guides_stay_free_of_ven
     text = json.dumps([g["sections"], g["branches"], g["roles"]]).lower()
     assert "zoom" not in text.replace("zoominfo", "") and "63%" not in text and "reo.dev" not in text and "acqui" not in text.replace("acquisition or any vendor news", "")
     assert "Sales development and account executives" in g["roles"] and "Community and developer relations" in g["roles"]
+
+
+def test_linkedin_marks_move_people_between_tabs_and_stay_saved(client):
+    payload = {"usecases": [{"account_key": "asana-com", "use_case": "Ambassador tracking", "team": "Community", "team_basis": "stated", "team_evidence": "q",
+                             "source_url": "https://asana.com/x", "quote": "q", "status": "documented"}],
+               "people": [{"account_key": "asana-com", "name": "Pat Example", "title": "Community Programs Specialist", "team": "Community"}]}
+    with db.connect() as c:
+        intel.import_research(c, payload, origin="test")
+        cid = c.rows("SELECT id FROM ra_contacts WHERE name = ?", ["Pat Example"])[0]["id"]
+    page = lambda show: client.get("/intel/linkedin?show=" + show).get_data(as_text=True)
+    assert "Pat Example" in page("send") and "Pat Example" not in page("requested")
+    assert client.post("/intel/linkedin/mark", data={"csrf": client.tok, "id": cid, "status": "requested"}).get_json()["ok"]
+    assert "Pat Example" not in page("send") and "Pat Example" in page("requested") and "Request sent (1)" in page("send")
+    assert client.post("/intel/linkedin/mark", data={"csrf": client.tok, "id": cid, "status": "accepted"}).get_json()["ok"]
+    assert "Pat Example" in page("accepted")
+    assert client.post("/intel/linkedin/mark", data={"csrf": client.tok, "id": cid, "status": "bogus"}).status_code == 400
+    assert client.post("/intel/linkedin/mark", data={"csrf": "wrong", "id": cid, "status": ""}).status_code == 400
+    with db.connect() as c:   # the interview outreach stage is untouched by a connection request
+        assert c.rows("SELECT stage FROM ra_contacts WHERE id = ?", [cid])[0]["stage"] == "contact_qualification"
