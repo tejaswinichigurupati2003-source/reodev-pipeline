@@ -12,6 +12,7 @@ import db
 import health
 import intel
 import ra_common
+import reo_inputs
 import tenure
 import usecases
 
@@ -353,6 +354,11 @@ def linkedin_sheet():
                 rows.append({"company": a["name"], "c": c, "note": contacts.draft(c, a["name"])["linkedin_note"]})
     rows.sort(key=lambda r: (not (r["c"].get("location") or "").lower().count("india"), {"Strong": 0, "Possible": 1}.get(r["c"]["interview_fit"], 2), r["company"].lower()))
     return render_template("intel_linkedin.html", rows=rows, active="linkedin")
+
+
+@bp.route("/reo-inputs")
+def reo_inputs_page():
+    return render_template("intel_reo_inputs.html", items=reo_inputs.ITEMS, effects=reo_inputs.EFFECTS, received=reo_inputs.RECEIVED, source=reo_inputs.SOURCE, active="reo")
 
 
 @bp.route("/primary")

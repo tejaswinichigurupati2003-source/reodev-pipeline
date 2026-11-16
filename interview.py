@@ -199,6 +199,7 @@ MKT_CORE = [
         "Which signals do you trust, and which do you ignore?",
         "After a signal is spotted, who acts on it and how does it reach sales? Where does it get lost?",
         "Which workflows run every day or week, and who owns them? (Listen for: alerts, lead scoring, outbound lists, event follow-up, reporting.)",
+        "Which visitors, sign-ups or community members can you identify today, and how? What is that worth to you? (Listen for: whether it is the main reason they bought.)",
     ]),
     ("3. Your tools and how they are connected (A and B, 6 min)", [
         "Which tools do you use for this today? Who owns each one day to day?",
@@ -206,14 +207,17 @@ MKT_CORE = [
         "How did you choose them, who was involved, and what else did you look at?",
         "How accurate is the data you get, and how would you know? What do you do when a record is wrong?",
         "What do you still do in spreadsheets, exports or scripts?",
+        "Who on the team actually logs in and uses it, and who only sees alerts or reports from it? What do account owners see?",
     ]),
     ("4. Return, cost and who decides (E, 4 min)", [
         "How do you show leadership the return on this tool? Which numbers? How easy or hard is that?",
-        "Who owns the budget, and who decides whether it is kept? (Optional: roughly when it renews, if they are comfortable saying.)",
+        "Who owns the budget, and who decides whether it is kept? (Optional: roughly when it renews and how long the contract runs, if they are comfortable saying.)",
         "Who else is involved when a tool like this is bought or changed: RevOps, sales leadership, finance, security, engineering?",
     ]),
     ("5. Change and switching (B and C, 6 min)", [
         "Have you replaced, added or dropped a tool for this in the last two years? What triggered it?",
+        "Have you ever run two tools for the same job side by side? What happened, and how did you decide?",
+        "Has another vendor approached you about this in the last year? How did you respond? (Do not name any vendor.)",
         "What has kept you with what you have (contracts, integrations, habits, migration effort, time)?",
         "Has anything changed recently that affects how you think about your tools: in your company, your team, pricing, the product or the vendor? (Let them raise anything. Do not suggest an acquisition or any vendor news.)",
         "What would make you look at an alternative in the next year, and what would stop you? (Open first; only prompt after they answer.)",
@@ -257,9 +261,28 @@ MKT_VALIDATE = [
      "When something goes wrong, how long does it take to get an answer, and how does that affect your work?"),
     ("Cost and renewal (only vendor-side sources describe pricing)",
      "How did the price compare with what you expected? What happens at renewal?"),
+    ("Identifying visitors, sign-ups and community members may be the main reason for buying (reported by Reo.Dev's sales team from its calls; not verified)",
+     "What was the main reason you bought it, and what would you lose if you stopped?"),
+    ("Complexity for the people who are not specialists, such as account executives (reported second-hand to Reo.Dev; not verified)",
+     "Who uses it directly and who avoids it? What do account owners find hard?"),
+    ("Profile and contact coverage for developer and community data such as GitHub, Slack and sign-ups (a vendor's own sample; not verified, do not quote it)",
+     "How complete are the profiles it gives you for developers and community members, and how do you check?"),
+    ("Switches follow the renewal cycle and teams often run two tools for a while (reported by Reo.Dev; not verified)",
+     "When would you next decide whether to keep it, who makes that call, and what would you want proved first?"),
 ]
 
 MKT_ROLES = {
+    "Sales development and account executives": [
+        "Walk me through how you start your day: what do you open first, and where does the tool fit in that?",
+        "Which signals make you contact someone, and which do you ignore? What does a good lead look like?",
+        "What do you wish the tool told you that it does not?",
+        "How much of this do you do yourself, and how much is set up for you by operations?",
+    ],
+    "Community and developer relations": [
+        "Which community channels do you track (forum, Slack, Discord, GitHub) and how do you pull them together?",
+        "How do you identify the members who matter, and how does that reach sales or product?",
+        "What is hard to see about a community member or a company from what you have today?",
+    ],
     "Marketing operations": [
         "Which data fields, integrations and automations do you maintain, and what is the hardest to keep working?",
         "How do you govern data quality and who is accountable when it is wrong?",

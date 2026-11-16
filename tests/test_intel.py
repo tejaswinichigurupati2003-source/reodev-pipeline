@@ -712,3 +712,17 @@ def test_linkedin_sheet_lists_junior_and_mid_team_people_with_short_notes_and_ne
     assert "Pat Example" in html and "Bengaluru, India" in html and "Sam Boss" not in html
     note = re.search(r"<textarea[^>]*>(.*?)</textarea>", html, re.S).group(1)
     assert len(note) <= 200 and "mesa-dev-research" not in note
+
+
+def test_reo_dev_answers_are_labelled_unverified_and_the_guides_stay_free_of_vendor_claims(client):
+    import interview
+    import reo_inputs
+    assert all(i["status"] in ("verified", "partly", "unverified", "conflict") for i in reo_inputs.ITEMS)
+    assert next(i for i in reo_inputs.ITEMS if i["id"] == "enrichment")["status"] == "unverified"
+    assert next(i for i in reo_inputs.ITEMS if i["id"] == "acquisition_closed")["status"] == "conflict"
+    html = client.get("/intel/reo-inputs").get_data(as_text=True)
+    assert "not independent evidence" in html and "Reo.Dev only, not checked" in html
+    g = interview.build_marketing_guide()
+    text = json.dumps([g["sections"], g["branches"], g["roles"]]).lower()
+    assert "zoom" not in text.replace("zoominfo", "") and "63%" not in text and "reo.dev" not in text and "acqui" not in text.replace("acquisition or any vendor news", "")
+    assert "Sales development and account executives" in g["roles"] and "Community and developer relations" in g["roles"]

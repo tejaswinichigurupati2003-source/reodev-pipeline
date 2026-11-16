@@ -16,6 +16,8 @@ import db
 import intel
 import intel_views
 import ra_common as rc
+import reo_inputs
+import usecases
 
 OUT = Path(__file__).resolve().parent / "files" / "common-room-customer-research-notes.md"
 
@@ -257,6 +259,41 @@ def main():
     w("### E2. Not available from secondary research\n")
     w("Daily and weekly activity plans, which accounts to contact first, KPIs per funnel stage, assets to produce, and outcome scenarios all depend on what interviews reveal about "
       "buying behaviour and switching barriers. The ranking in A4 and the contact list in D are the starting inputs for sequencing, not a plan.\n")
+
+    # ------------------------------------------------------------ use cases and teams
+    w("## How customers use Common Room, which team uses it, and who to interview\n")
+    docd = [a for a in rows if any(u["status"] == "documented" for u in a.get("usecases", []))]
+    w(f"First pass: **{len(docd)} of {len(rows)} confirmed customers have at least one documented use case.** Almost all sources are Common Room's own customer pages, which are "
+      "**self-reported by the vendor** and mostly undated; only a few use independent job posts or company blogs. A hypothesis is a plausible use to ask about, never a finding. "
+      "The team is whatever the evidence points to (it is not assumed to be marketing, growth or operations).\n")
+    tc = collections.Counter(t[0] for a in rows for t in usecases.teams(a.get("usecases", [])))
+    w("**Teams the evidence points to** (companies per team): " + "; ".join(f"{k}: {v}" for k, v in tc.most_common()) + ".\n")
+    urows = []
+    for a in rows:
+        ucs = a.get("usecases", [])
+        d = [u for u in ucs if u["status"] == "documented"]
+        h = [u for u in ucs if u["status"] == "hypothesis"]
+        ppl = [c for c in a["contacts"] if c.get("team") and c.get("seniority_band") in ("junior", "mid")]
+        urows.append((a["name"], ", ".join(f"{t[0]} ({t[1]})" for t in usecases.teams(ucs)) or "not established",
+                      "; ".join(esc(u["use_case"])[:90] + (" [self-reported]" if not u["independent"] else "") for u in d) or "none documented",
+                      "; ".join(esc(u["use_case"])[:70] for u in h) or "-", ", ".join(c["name"] for c in ppl) or "none found yet"))
+    w(table(["Company", "Team (basis)", "Documented use cases", "Hypotheses to test", "Junior or mid-level people found"], urows))
+    w("\n**Not known:** current employment of almost every person (sources are undated vendor pages or community-maintained pages); which people actually use the tool; "
+      "LinkedIn profiles (none were returned by a source); work location (no person has a stated India location). The full list with sources, quotes and questions is on the dashboard page "
+      "'Use cases, teams and who to interview'.\n")
+
+    # ------------------------------------------------------------ Reo.Dev's own answers
+    w("## Information supplied by Reo.Dev's team (received " + reo_inputs.RECEIVED + ")\n")
+    w("Reo.Dev's team answered the mentors' clarifying questions in writing. This is a company describing its own market and sales results: **useful, and not independent evidence.** "
+      "Each item says whether we have checked it against a public source. Nothing marked unverified should be repeated to customers as fact.\n")
+    sl = {"verified": "Checked: agrees with a public source", "partly": "Partly checked", "conflict": "Conflicts with, or goes beyond, a source we read", "unverified": "Reported by Reo.Dev only, not checked"}
+    w(table(["Topic", "What Reo.Dev reported", "Status", "What we checked"], [(i["topic"], esc(i["reported"])[:420], sl[i["status"]], esc(i["check"])[:360] + (" " + link(i["source"], "source") if i["source"] else "")) for i in reo_inputs.ITEMS]))
+    w("\n**How this changes the material:**\n")
+    for e in reo_inputs.EFFECTS:
+        w("- " + e)
+    w("\n**What it suggests, as hypotheses for interviews (not findings):** identifying visitors and sign-ups may be the main reason people buy; low adoption beyond the core users and data-quality "
+      "pain may drive switching more than missing features; switches may happen at renewal, often after running two tools side by side; and some accounts may be waiting before deciding. "
+      "Our own use-case research is consistent with community and sales-prospecting use but has little on visitor identification (one customer), so this is the first thing to test.\n")
 
     # ------------------------------------------------------------ workstreams
     w("## Coverage of the six workstreams\n")
