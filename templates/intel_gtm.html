@@ -17,7 +17,7 @@
 <div class="panel"><p><b>Customer-overlap check is incomplete.</b> Reo.Dev's customer list has not been shared, so {{ g.counts.unknown }} ranked account(s) have <b>unknown</b> customer status and {{ g.counts.verified_eligible }} are verified eligible. Unknown accounts can be researched and ranked, but <b>nothing can be sent</b> until their status is verified against the real list. A logo on Reo.Dev's own site is only a <b>potential</b> overlap and goes to manual review; absence from a public page is never read as "not a customer".</p>
  <p class="mut">Missing evidence is shown as unknown (a neutral 50%, labelled assumed), never as negative. Only signals about Common Room itself count as negative: a customer's own layoffs, mergers or restructuring do not, and neither does Common Room's acquisition.</p></div>
 
-<div class="tabs">{% for k, label, n in [('tier1','Tier 1 (top 20)',g.tier1|length),('tier2','Tier 2',g.tier2|length),('tier3','Long tail',g.tier3|length),('review','Overlap: manual review',g.review|length),('excluded','Existing customers',g.excluded|length)] %}
+<div class="tabs">{% for k, label, n in [('tier1','Tier 1 (top 20)',g.tier1|length),('tier2','Tier 2',g.tier2|length),('tier3','Long tail',g.tier3|length),('review','Overlap: manual review',g.review|length),('excluded','Existing customers',g.excluded|length),('intros','Warm-intro queue (Tier 1)',g.tier1|length)] %}
  <a class="{{ 'on' if show == k }}" href="{{ url_for('intel.gtm_page', show=k) }}">{{ label }} ({{ n }})</a>{% endfor %}</div>
 
 {% if detail %}<div class="panel" id="d"><h2>{{ detail.name }}: score breakdown</h2>
@@ -54,8 +54,22 @@
  {% endif %}
  <p><a href="{{ url_for('intel.outreach', open=detail.key) }}#panel">Open on the outreach board</a></p></div>{% endif %}
 
+{% if detail %}<div class="panel"><h3>Warm-introduction research ({{ intro_status(detail.a.intros) }})</h3>
+ {% for i in detail.a.intros %}<p><b>{{ i.person }}</b>, {{ i.title or 'title not stated' }}: {% if i.kind == 'affiliation' %}<span class="tg">{{ i.affiliation }}</span> {{ i.detail }}{% else %}<span class="tg warn">Potential path</span> {{ i.detail }}{% endif %}
+  <span class="mut">"{{ i.quote }}"</span> <a href="{{ i.source_url }}" target="_blank" rel="noopener noreferrer">source</a> <span class="mut">{{ i.confidence }} confidence{{ ', ' ~ i.published if i.published }}</span>
+  {% if i.kind == 'affiliation' %}<br>{% if i.reo_contact %}<span class="mut">Reo.Dev leader who shares it: {{ i.reo_contact }}</span>{% else %}
+  <details><summary>Record the Reo.Dev leader who shares this</summary><form method="post" action="{{ url_for('intel.intro_reo') }}" class="cc"><input type="hidden" name="csrf" value="{{ csrf() }}"><input type="hidden" name="id" value="{{ i.id }}"><input type="hidden" name="key" value="{{ detail.key }}">
+   <label>Reo.Dev leader</label><input name="name" required><label>Where you confirmed they share it (required)</label><input name="source" required><p><button class="btn">Save</button></p></form></details>{% endif %}{% endif %}</p>
+ {% else %}<p class="mut">None found or not researched yet. No mutual connection is assumed, and private LinkedIn relationships are never read.</p>{% endfor %}
+ {% for n in detail.a.uc_notes if 'affiliation' in n.note or 'warm' in n.note %}<p class="mut">{{ n.note }}</p>{% endfor %}</div>{% endif %}
+
 <div class="panel" style="overflow:auto">
-{% if show == 'excluded' %}<p class="mut">{{ label_excluded }}. Scores and evidence are kept for reference. {% if not rows %}None identified: Reo.Dev's customer list has not been shared, so this stays empty until it is.{% endif %}</p>{% endif %}
+{% if show == 'intros' %}<p class="mut">Tier 1 accounts, with what public bios state about leaders' IIT Kharagpur, ISB, Zolve or Oyo affiliations. An affiliation is verified when a page states it; the path stays <b>potential</b> until a Reo.Dev leader who shares it is recorded, and <b>unknown</b> where nothing was found.</p>
+<table><tr><th>#</th><th>Company</th><th>Path</th><th>Verified affiliations</th><th>Next step</th></tr>
+{% for r in rows %}{% set st = intro_status(r.a.intros) %}<tr><td>{{ r.rank }}</td><td><b><a href="{{ url_for('intel.gtm_page', show='intros', open=r.key) }}#d">{{ r.name }}</a></b></td><td><span class="tg {{ 'warn' if st != 'Verified' }}">{{ st }}</span></td>
+ <td>{% for i in r.a.intros if i.kind == 'affiliation' %}{{ i.person }} ({{ i.affiliation }})<br>{% else %}<span class="mut">none</span>{% endfor %}</td>
+ <td>{{ 'Ask Reo.Dev which leader shares it, then request the introduction' if st == 'Potential' else 'Confirm the shared affiliation with the Reo.Dev leader' if st == 'Verified' else 'No path found: use persona outreach' }}</td></tr>{% endfor %}</table>
+{% else %}{% if show == 'excluded' %}<p class="mut">{{ label_excluded }}. Scores and evidence are kept for reference. {% if not rows %}None identified: Reo.Dev's customer list has not been shared, so this stays empty until it is.{% endif %}</p>{% endif %}
 {% if show == 'review' %}<p class="mut">Named on Reo.Dev's own public pages. A logo or quote alone is not proof, so these are not contacted until someone confirms with Reo.Dev.</p>{% endif %}
 {% if show == 'tier3' and not rows %}<p class="mut">No accounts fall in Tier 3: every eligible or unknown account fits in Tiers 1 and 2. Tiers are not padded.</p>{% endif %}
 <table><tr><th>#</th><th>Company</th><th>Customer status</th><th>Score</th><th>Confidence</th><th>Persona</th><th>Channel</th><th>Readiness and next step</th></tr>
@@ -63,5 +77,5 @@
  <td><span class="tg {{ 'warn' if r.elig.status in ('unknown','potential') }}">{{ r.elig.label }}</span></td>
  <td><b>{{ r.s.propensity }}</b><div class="mut">fit {{ r.s.fit }}, switching {{ r.s.switching }}</div></td>
  <td><span class="bar"><i style="width:{{ r.s.confidence }}%"></i></span> {{ r.s.confidence }}%</td><td>{{ r.persona }}</td><td>{{ r.channel }}</td><td>{{ r.ready }}<div class="mut">{{ r.next }}</div></td></tr>
-{% else %}<tr><td colspan="8" class="mut">Nothing here.</td></tr>{% endfor %}</table></div>
+{% else %}<tr><td colspan="8" class="mut">Nothing here.</td></tr>{% endfor %}</table>{% endif %}</div>
 {% endblock %}

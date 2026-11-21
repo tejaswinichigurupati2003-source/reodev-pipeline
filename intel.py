@@ -18,6 +18,7 @@ import contacts
 import health
 import pipeline_io as pio
 import tenure
+import intros
 import usecases
 from ra_common import ensure_columns, months_ago, parse_ym, today, vendor_hosted
 
@@ -79,6 +80,7 @@ def init(db):
     health.init(db)
     contacts.init(db)
     usecases.init(db)
+    intros.init(db)
     _migrate_tenure(db)
     _migrate_v2(db)
     for stmt in ("CREATE INDEX IF NOT EXISTS ra_ver_acct ON ra_verification (account_key)", "CREATE INDEX IF NOT EXISTS ra_fact_acct ON ra_facts (account_key)",
@@ -249,6 +251,7 @@ def load_all(db):
     cons = _group(db.rows("SELECT * FROM ra_contacts ORDER BY created_at"))
     ucs = usecases.load(db)
     ucn = usecases.load_notes(db)
+    ints = intros.load(db)
     out = []
     for a in accounts:
         a = dict(a)
@@ -258,6 +261,7 @@ def load_all(db):
         a["signals"] = sigs.get(a["key"], [])
         a["tenure_records"] = ten.get(a["key"], [])
         a["coverage_rows"] = cov.get(a["key"], [])
+        a["intros"] = ints.get(a["key"], [])
         a["usecases"] = ucs.get(a["key"], [])
         a["uc_notes"] = ucn.get(a["key"], [])
         a["contacts"] = [contacts.decorate(dict(c, company=a["name"])) for c in cons.get(a["key"], [])]
@@ -885,9 +889,18 @@ def import_research(db, payload, origin="agent"):
                 rejected.append(("person", str(it)[:120], str(e)))
         except KeyError as e:
             rejected.append(("person", str(it)[:120], str(e)))
+    for it in payload.get("affiliations", []) + [dict(x, kind="other_path", affiliation="", detail=x.get("path", "")) for x in payload.get("other_paths", [])]:
+        try:
+            if it["account_key"] not in keys:
+                raise ValueError("unknown account " + it["account_key"])
+            intros.add(db, it["account_key"], it.get("person"), it.get("title"), it.get("kind", "affiliation"), it.get("affiliation", ""), it.get("detail", ""), it.get("source_url"),
+                       it.get("quote"), it.get("published", ""), it.get("confidence", "low"), origin)
+            done["intros"] = done.get("intros", 0) + 1
+        except (ValueError, KeyError) as e:
+            rejected.append(("introduction", str(it)[:120], str(e)))
     for it in payload.get("none_found", []):
         try:
-            usecases.add_note(db, it["account_key"], "none_found", "Nothing found for " + str(it.get("what", "")) + ". Checked: " + str(it.get("sources_checked", "")), origin)
+            usecases.add_note(db, it["account_key"], "none_found", "Nothing found for " + str(it.get("what") or "warm-introduction affiliations") + ". Checked: " + str(it.get("sources_checked", "")), origin)
             done["notes"] = done.get("notes", 0) + 1
         except (ValueError, KeyError) as e:
             rejected.append(("none_found", str(it)[:120], str(e)))

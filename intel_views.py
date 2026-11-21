@@ -14,6 +14,7 @@ import intel
 import ra_common
 import gtm
 import gtm_export
+import intros
 import reo_customers
 import reo_inputs
 import toolkit
@@ -396,7 +397,7 @@ def gtm_page():
     """Acquisition-eligible ranked accounts by tier, the existing-customer and overlap views, and the score breakdown for one company."""
     g = _gtm()
     show = request.args.get("show", "tier1")
-    groups = {"tier1": g["tier1"], "tier2": g["tier2"], "tier3": g["tier3"], "review": g["review"], "excluded": g["excluded"]}
+    groups = {"tier1": g["tier1"], "tier2": g["tier2"], "tier3": g["tier3"], "review": g["review"], "excluded": g["excluded"], "intros": g["tier1"]}
     rows = groups.get(show, g["tier1"])
     open_key = request.args.get("open", "")
     detail = next((r for r in g["all"] if r["key"] == open_key), None)
@@ -407,7 +408,21 @@ def gtm_page():
             tk = toolkit_store.latest(conn, detail["key"])
             gate = toolkit_store.send_gate(conn, tk["id"], detail) if tk else []
     block = toolkit.blockers(detail) if detail else []
-    return render_template("intel_gtm.html", g=g, rows=rows, show=show, detail=detail, tk=tk, gate=gate, block=block, tk_labels=toolkit_store.LABEL, active="gtm", weights=gtm.WEIGHTS, statuses=reo_customers.STATUS, label_excluded=reo_customers.LABEL_EXCLUDED)
+    return render_template("intel_gtm.html", g=g, rows=rows, show=show, detail=detail, intro_status=intros.path_status, tk=tk, gate=gate, block=block, tk_labels=toolkit_store.LABEL, active="gtm", weights=gtm.WEIGHTS, statuses=reo_customers.STATUS, label_excluded=reo_customers.LABEL_EXCLUDED)
+
+
+@bp.post("/intro/reo")
+def intro_reo():
+    """Record which Reo.Dev leader shares a verified affiliation, with where you confirmed it. That is what turns a potential path into a verified one."""
+    _csrf_ok()
+    try:
+        with db.connect() as conn:
+            intel.init(conn)
+            intros.set_reo_contact(conn, request.form.get("id", ""), request.form.get("name", ""), request.form.get("source", ""))
+        flash("Saved.", "ok")
+    except ValueError as e:
+        flash(str(e), "error")
+    return redirect(url_for("intel.gtm_page", show="intros", open=request.form.get("key", "")) + "#d")
 
 
 @bp.post("/overlap/mark")

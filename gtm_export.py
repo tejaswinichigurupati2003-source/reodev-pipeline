@@ -11,6 +11,7 @@ from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
 
 import gtm
+import intros
 import reo_customers
 import usecases
 
@@ -90,7 +91,7 @@ def build(g, evidence_rows, generated):
         for c in r["a"]["contacts"]:
             people.append([r["name"], r["elig"]["label"], c["name"], c["title"], c.get("team") or "", {"junior": "Junior", "mid": "Mid-level", "senior": "Senior"}.get(c.get("seniority_band"), ""), c.get("location") or "",
                            c["involvement_label"], c["interview_fit"], c["linkedin"] or "", c.get("linkedin_status") or "to send", c["stage_label"], c.get("why_this_person") or "", c["employment_verification"] or "unverified",
-                           "Warm-introduction path: Unknown (not researched; none fabricated)"])
+                           "Warm-introduction path: " + intros.path_status(r["a"].get("intros", [])) + ("; " + "; ".join(f"{i['person']} ({i['affiliation'] or 'path'})" for i in r["a"].get("intros", [])) if r["a"].get("intros") else " (nothing found or not researched; none invented)")])
     _sheet(wb, "Contacts & Warm Intros", ["Company", "Acquisition eligibility", "Name", "Title", "Team", "Level", "Location (stated)", "Involvement", "Interview fit", "LinkedIn", "LinkedIn request", "Interview stage",
                                            "Why this person", "Employment verification", "Warm introduction"], people, {"Why this person": 50, "Warm introduction": 40})
     _sheet(wb, "Evidence & Sources", ["Company", "Kind", "Detail", "Source", "Published", "Independent", "Confidence"], evidence_rows, {"Detail": 70, "Source": 50})

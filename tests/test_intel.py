@@ -944,3 +944,27 @@ def test_firecrawl_waits_out_a_rate_limit_and_the_better_result_wins(monkeypatch
     monkeypatch.setattr(own_scraper, "fetch_doc", lambda url: dict(thin))
     assert smart.fetch_doc("https://example.com/")["via"] == "firecrawl" and len([s for s in sleeps if s >= 10]) == 2   # waited, did not hammer
     assert smart.best(thin, {"markdown": thin["markdown"] + "x"})["via"] == "own"       # a tie keeps the free result
+
+
+def test_warm_intro_findings_need_a_page_and_words_never_linkedin_and_a_path_is_potential_until_reo_names_a_leader(client):
+    import intros
+    payload = {"affiliations": [
+        {"account_key": "asana-com", "person": "Pat Leader", "title": "VP Marketing", "affiliation": "ISB", "detail": "MBA, ISB 2014", "source_url": "https://asana.com/team/pat", "quote": "MBA, Indian School of Business", "confidence": "high"},
+        {"account_key": "asana-com", "person": "No Page", "affiliation": "Oyo", "quote": "x", "source_url": ""},
+        {"account_key": "asana-com", "person": "Li Nked", "affiliation": "Zolve", "quote": "x", "source_url": "https://www.linkedin.com/in/someone"},
+        {"account_key": "asana-com", "person": "Wrong", "affiliation": "Stanford", "quote": "x", "source_url": "https://asana.com/x"}],
+        "other_paths": [{"account_key": "asana-com", "person": "Sam Advisor", "title": "Board member", "path": "Advises several developer-tool companies", "source_url": "https://asana.com/board", "quote": "advisor to developer-tool startups"}],
+        "none_found": [{"account_key": "asana-com", "sources_checked": "team page"}]}
+    with db.connect() as c:
+        done, bad = intel.import_research(c, payload, origin="test")
+        rows = intros.load(c)["asana-com"]
+    assert done["intros"] == 2 and len(bad) == 3                 # no source, a LinkedIn source and an unknown affiliation are all rejected
+    assert intros.path_status(rows) == "Potential" and intros.path_status([]) == "Unknown"
+    aff = next(r for r in rows if r["kind"] == "affiliation")
+    with db.connect() as c:
+        with pytest.raises(ValueError):
+            intros.set_reo_contact(c, aff["id"], "A Reo leader", "")
+        intros.set_reo_contact(c, aff["id"], "A Reo leader", "confirmed with Reo.Dev on 2026-12-01")
+        assert intros.path_status(intros.load(c)["asana-com"]) == "Verified"
+    html = client.get("/intel/gtm?show=intros&open=asana-com").get_data(as_text=True)
+    assert "Warm-introduction research" in html and "Pat Leader" in html and "Warm-intro queue" in html
