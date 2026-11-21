@@ -11,8 +11,11 @@ import time
 from urllib.parse import urlparse
 
 import requests
+from dotenv import load_dotenv
 
 from scrapers import own_scraper
+
+load_dotenv()   # finds the project's .env, so the key is read however this module is started
 
 NEVER = ("g2.com", "capterra.com", "trustradius.com", "gartner.com", "linkedin.com", "softwareadvice.com", "getapp.com", "trustpilot.com")
 API = "https://api.firecrawl.dev/v1/scrape"
