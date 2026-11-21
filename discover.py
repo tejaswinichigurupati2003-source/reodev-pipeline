@@ -20,7 +20,7 @@ from bs4 import BeautifulSoup
 
 import pipeline_io as io
 from ra_common import stem
-from scrapers import own_scraper
+from scrapers import own_scraper, smart
 
 START_PAGES = ["https://www.commonroom.io/customers/", "https://www.commonroom.io/case-studies/"]
 SITEMAP = "https://www.commonroom.io/sitemap/sitemap-index.xml"
@@ -119,7 +119,7 @@ def name_from_slug(url):
 def discover(fetch=None, fetch_text=None, deep=False):
     """Scrape Common Room's public customer pages. `fetch(url)` -> own_scraper.fetch_doc-like dict (tests replace it).
     deep=True also reads the sitemap: every case study it lists, and the logo walls on the home and pricing pages."""
-    fetch = fetch or own_scraper.fetch_doc
+    fetch = fetch or smart.fetch_doc
     rows, seen = _discover_start_pages(fetch)
     if deep:
         rows += _discover_deep(fetch, fetch_text, seen, rows)
@@ -233,7 +233,7 @@ def match_company(hint, accounts):
 
 
 def discover_users(accounts, fetch=None):
-    fetch = fetch or own_scraper.fetch_doc
+    fetch = fetch or smart.fetch_doc
     url = START_PAGES[0]
     rows = []
     for u in users_from_page(fetch(url)["raw_html"], url):
@@ -275,7 +275,7 @@ def resolve_domain(name, fetch=None):
     """Find a company's website by fetching candidates and checking the page text mentions the name.
     Returns a domain or None. This is a CHECKED GUESS (e.g. circle.com is a different 'Circle'),
     so callers must mark it for human review, never as verified."""
-    fetch = fetch or own_scraper.fetch_doc
+    fetch = fetch or smart.fetch_doc
     first = re.sub(r"[^a-z0-9 ]", "", name.split("/")[0].lower()).strip()
     for cand in candidate_domains(name):
         try:

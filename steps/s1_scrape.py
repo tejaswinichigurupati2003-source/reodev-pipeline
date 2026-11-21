@@ -8,7 +8,7 @@ community links (Discord, Slack, Discourse, forum), because those say "has a dev
 import re
 
 import pipeline_io as io
-from scrapers import own_scraper
+from scrapers import own_scraper, smart
 
 OUTPUT_FILE = "step1_raw.json"
 PATHS = ["", "/docs", "/developers", "/community", "/careers", "/pricing", "/about"]
@@ -32,7 +32,7 @@ def _signals(html_blobs):
 def run(domain, fresh=False, fetch=None):
     if io.exists(domain, OUTPUT_FILE) and not fresh:
         return io.load_json(domain, OUTPUT_FILE)
-    fetch = fetch or own_scraper.fetch_doc
+    fetch = fetch or smart.fetch_doc
     pages, blobs = {}, []
     for path in PATHS:
         if len(pages) >= MAX_PAGES:

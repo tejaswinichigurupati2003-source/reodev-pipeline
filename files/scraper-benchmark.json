@@ -1,0 +1,169 @@
+{
+ "measured_at": "2026-11-21",
+ "summary": {
+  "pages": 15,
+  "fetched": 14,
+  "useful_text": 13,
+  "needs_js": 1,
+  "failed": 1,
+  "mean_seconds": 1.62,
+  "p95_seconds": 2.68,
+  "requests": 15,
+  "paid_credits": 0,
+  "scraper": "own_scraper (requests + BeautifulSoup)"
+ },
+ "rows": [
+  {
+   "url": "https://supabase.com/",
+   "ok": true,
+   "seconds": 1.56,
+   "chars": 5449,
+   "links": 101,
+   "needs_js": false,
+   "useful": true,
+   "error": ""
+  },
+  {
+   "url": "https://www.pulumi.com/",
+   "ok": true,
+   "seconds": 2.02,
+   "chars": 18344,
+   "links": 82,
+   "needs_js": false,
+   "useful": true,
+   "error": ""
+  },
+  {
+   "url": "https://semgrep.dev/",
+   "ok": true,
+   "seconds": 1.51,
+   "chars": 6528,
+   "links": 73,
+   "needs_js": false,
+   "useful": true,
+   "error": ""
+  },
+  {
+   "url": "https://temporal.io/",
+   "ok": true,
+   "seconds": 2.4,
+   "chars": 5215,
+   "links": 60,
+   "needs_js": false,
+   "useful": true,
+   "error": ""
+  },
+  {
+   "url": "https://vercel.com/",
+   "ok": true,
+   "seconds": 1.21,
+   "chars": 932,
+   "links": 90,
+   "needs_js": false,
+   "useful": true,
+   "error": ""
+  },
+  {
+   "url": "https://weaviate.io/",
+   "ok": true,
+   "seconds": 1.31,
+   "chars": 470,
+   "links": 62,
+   "needs_js": false,
+   "useful": true,
+   "error": ""
+  },
+  {
+   "url": "https://incident.io/",
+   "ok": true,
+   "seconds": 1.35,
+   "chars": 4617,
+   "links": 46,
+   "needs_js": false,
+   "useful": true,
+   "error": ""
+  },
+  {
+   "url": "https://www.replit.com/",
+   "ok": true,
+   "seconds": 2.42,
+   "chars": 7259,
+   "links": 50,
+   "needs_js": false,
+   "useful": true,
+   "error": ""
+  },
+  {
+   "url": "https://www.docker.com/",
+   "ok": true,
+   "seconds": 1.33,
+   "chars": 3723,
+   "links": 65,
+   "needs_js": false,
+   "useful": true,
+   "error": ""
+  },
+  {
+   "url": "https://atlan.com/",
+   "ok": true,
+   "seconds": 1.36,
+   "chars": 12468,
+   "links": 71,
+   "needs_js": false,
+   "useful": true,
+   "error": ""
+  },
+  {
+   "url": "https://www.commonroom.io/customers/",
+   "ok": true,
+   "seconds": 1.84,
+   "chars": 21530,
+   "links": 78,
+   "needs_js": false,
+   "useful": true,
+   "error": ""
+  },
+  {
+   "url": "https://www.reo.dev/customer-stories",
+   "ok": true,
+   "seconds": 1.26,
+   "chars": 4499,
+   "links": 94,
+   "needs_js": false,
+   "useful": true,
+   "error": ""
+  },
+  {
+   "url": "https://www.commonroom.io/pricing/",
+   "ok": true,
+   "seconds": 0.67,
+   "chars": 4285,
+   "links": 61,
+   "needs_js": false,
+   "useful": true,
+   "error": ""
+  },
+  {
+   "url": "https://boards.greenhouse.io/incidentio",
+   "ok": false,
+   "seconds": 2.68,
+   "chars": 0,
+   "links": 0,
+   "needs_js": false,
+   "useful": false,
+   "error": "OwnScrapeError: HTTP 404",
+   "status": 404,
+   "fallback_ok": false
+  },
+  {
+   "url": "https://jobs.ashbyhq.com/supabase",
+   "ok": true,
+   "seconds": 1.43,
+   "chars": 27,
+   "links": 0,
+   "needs_js": true,
+   "useful": false,
+   "error": ""
+  }
+ ]
+}

@@ -150,3 +150,10 @@ python pipeline.py --fresh               # re-read each company's own pages; ref
 * **Marketing operations and growth** (primary, in the sidebar): the interview guide at `/interview/marketing` (add `?company=<key>` to fill it in from a company's research) and the survey at `/research/marketing`. Questions follow the five key questions in the brief and never mention Zoom or an acquisition.
 * **For developers (earlier version)**, collapsed below it: `/interview` and `/research`. The address already sent to people stays the same. Both surveys store into one table; the `variant` column in the CSV says which form a row came from.
 * **Research notes:** `python make_research_notes.py` writes `files/common-room-customer-research-notes.md` from the current records (every table and number comes from the database; sections say what is not known).
+
+### GTM prospecting (new customers for Reo.Dev)
+
+* **Dashboard page "GTM tiers & overlap"** (`/intel/gtm`): ranked acquisition prospects among Common Room's confirmed customers, tiers, the existing-customer and overlap views, score breakdown, and the sales-toolkit workflow (generate, preview, edit, approve; sending is gated and never simulated). Excel download: `/intel/gtm.xlsx` (11 sheets).
+* **Overlap rule** (`reo_customers.py`): an existing Reo.Dev customer is never an acquisition target. A logo on Reo.Dev's own site is only a *potential* overlap (manual review). Reo.Dev's real customer list has not been shared, so every other account is *unknown*, and unknown accounts cannot be sent to.
+* **Scoring** (`gtm.py`): 100-point hypothesis model; unknown is a neutral 50% and labelled; only signals about Common Room itself count as negative.
+* **Toolkits** (`toolkit.py`, `toolkit_store.py`), proof of work (`make_proof_of_work.py`), scraper baseline (`scraper_bench.py`), optional Firecrawl step (`scrapers/smart.py`, off without `FIRECRAWL_API_KEY`).

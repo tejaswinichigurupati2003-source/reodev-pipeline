@@ -1,0 +1,67 @@
+{% extends "shell.html" %}
+{% from "_intel.html" import src %}
+{% block title %}GTM tiers and overlap{% endblock %}
+{% block crumb %}GTM tiers &amp; overlap{% endblock %}
+{% block content %}
+<style>
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}.tabs a{padding:6px 14px;border-radius:99px;border:1px solid var(--line);text-decoration:none;color:var(--fg);background:var(--card);font-size:14px}
+.tabs a.on{background:var(--dark);color:var(--bg1);border-color:var(--dark)}
+.tg{display:inline-block;font-size:11px;padding:2px 9px;border-radius:10px;background:var(--s6);color:var(--h6);margin-right:4px}
+.tg.warn{background:var(--s0);border:1px dashed var(--line)}
+.bar{display:inline-block;width:90px;height:8px;background:var(--line);border-radius:4px;vertical-align:middle}.bar i{display:block;height:8px;border-radius:4px;background:var(--acc)}
+</style>
+<div class="head"><div><h1>GTM tiers and overlap</h1>
+ <div class="sub">Common Room's confirmed customers ranked as possible new Reo.Dev customers. Eligibility comes first, then the score. Weights are strategic hypotheses, not measured switching probabilities.</div></div>
+ <div class="noprint"><a class="pill dark" href="{{ url_for('intel.gtm_xlsx') }}">Download Excel (11 sheets)</a></div></div>
+
+<div class="panel"><p><b>Customer-overlap check is incomplete.</b> Reo.Dev's customer list has not been shared, so {{ g.counts.unknown }} ranked account(s) have <b>unknown</b> customer status and {{ g.counts.verified_eligible }} are verified eligible. Unknown accounts can be researched and ranked, but <b>nothing can be sent</b> until their status is verified against the real list. A logo on Reo.Dev's own site is only a <b>potential</b> overlap and goes to manual review; absence from a public page is never read as "not a customer".</p>
+ <p class="mut">Missing evidence is shown as unknown (a neutral 50%, labelled assumed), never as negative. Only signals about Common Room itself count as negative: a customer's own layoffs, mergers or restructuring do not, and neither does Common Room's acquisition.</p></div>
+
+<div class="tabs">{% for k, label, n in [('tier1','Tier 1 (top 20)',g.tier1|length),('tier2','Tier 2',g.tier2|length),('tier3','Long tail',g.tier3|length),('review','Overlap: manual review',g.review|length),('excluded','Existing customers',g.excluded|length)] %}
+ <a class="{{ 'on' if show == k }}" href="{{ url_for('intel.gtm_page', show=k) }}">{{ label }} ({{ n }})</a>{% endfor %}</div>
+
+{% if detail %}<div class="panel" id="d"><h2>{{ detail.name }}: score breakdown</h2>
+ <p><span class="tg">{{ detail.elig.label }}</span>{% if detail.tier %}<span class="tg">Tier {{ detail.tier }}, rank {{ detail.rank }}</span>{% endif %} Propensity <b>{{ detail.s.propensity }}</b>, fit {{ detail.s.fit }}, switching evidence {{ detail.s.switching }}, data confidence {{ detail.s.confidence }}%.</p>
+ <p class="mut">{{ detail.elig.why }}</p>
+ <table><tr><th>Dimension</th><th>Weight</th><th>Value</th><th>Points</th><th>Based on</th></tr>
+ {% for k, d in detail.s.dims.items() %}<tr><td>{{ d.label }}</td><td>{{ d.weight }}</td><td>{{ 'unknown (assumed 50%)' if d.assumed else ((d.value * 100)|round|int ~ '%') }}</td><td>{{ d.points }}</td>
+  <td>{{ d.why }}{% for u in d.sources %} <a href="{{ u }}" target="_blank" rel="noopener noreferrer">source</a>{% endfor %}</td></tr>{% endfor %}</table>
+ <p><b>Outreach readiness:</b> {{ detail.ready }}. <b>Next:</b> {{ detail.next }}</p>
+ <details><summary>Record what you know about whether {{ detail.name }} is a Reo.Dev customer</summary>
+  <form method="post" action="{{ url_for('intel.overlap_mark') }}" class="cc"><input type="hidden" name="csrf" value="{{ csrf() }}"><input type="hidden" name="key" value="{{ detail.key }}"><input type="hidden" name="show" value="{{ show }}">
+   <label>Status</label><select name="status">{% for k, v in statuses.items() if k != 'unknown' %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select>
+   <label>Source (required, for example "customer list received from Reo.Dev on 2026-12-01")</label><input name="source" required>
+   <label>Note</label><input name="note"><p><button class="btn primary">Save</button></p></form></details>
+ <h3 id="t">Sales toolkit</h3>
+ {% if block %}<p class="mut"><b>External toolkit blocked:</b> {{ block|join('; ') }}.</p>{% endif %}
+ {% if not tk %}
+  <form method="post" action="{{ url_for('intel.toolkit_action', action='generate') }}"><input type="hidden" name="csrf" value="{{ csrf() }}"><input type="hidden" name="key" value="{{ detail.key }}"><input type="hidden" name="show" value="{{ show }}">
+   <button class="btn primary" {{ 'disabled' if block }}>Generate toolkit</button></form>
+ {% else %}
+  <p><span class="tg">{{ tk_labels[tk.status] }}</span> created {{ tk.created_at[:10] }}{% if tk.approved_at %}, approved {{ tk.approved_at[:10] }} by {{ tk.approved_by }}{% endif %}.
+   <a href="{{ url_for('intel.toolkit_view', key=detail.key, what='internal') }}" target="_blank">Preview internal brief</a> |
+   <a href="{{ url_for('intel.toolkit_view', key=detail.key, what='external.pdf') }}" target="_blank">Preview external toolkit (PDF)</a></p>
+  <form method="post" action="{{ url_for('intel.toolkit_action', action='save') }}" class="cc"><input type="hidden" name="csrf" value="{{ csrf() }}"><input type="hidden" name="key" value="{{ detail.key }}"><input type="hidden" name="show" value="{{ show }}">
+   <label>Covering email subject</label><input name="subject" value="{{ tk.email_subject }}"><label>Covering email</label><textarea name="body" rows="9">{{ tk.email_body }}</textarea>
+   <label>Recipient name</label><input name="recipient_name" value="{{ tk.recipient_name }}"><label>Recipient email (professional, from a public source)</label><input name="recipient_email" value="{{ tk.recipient_email }}">
+   <label>Where the address came from (required with an address)</label><input name="recipient_source" value="{{ tk.recipient_source }}"><p><button class="btn">Save edits</button> <span class="mut">An edit sends it back to draft.</span></p></form>
+  <form method="post" action="{{ url_for('intel.toolkit_action', action='approve') }}" style="display:inline"><input type="hidden" name="csrf" value="{{ csrf() }}"><input type="hidden" name="key" value="{{ detail.key }}"><input type="hidden" name="show" value="{{ show }}"><button class="btn" {{ 'disabled' if tk.status != 'draft' }}>Approve</button></form>
+  <form method="post" action="{{ url_for('intel.toolkit_action', action='generate') }}" style="display:inline"><input type="hidden" name="csrf" value="{{ csrf() }}"><input type="hidden" name="key" value="{{ detail.key }}"><input type="hidden" name="show" value="{{ show }}"><button class="btn" {{ 'disabled' if block }}>Regenerate</button></form>
+  <form method="post" action="{{ url_for('intel.toolkit_action', action='send') }}" style="display:inline"><input type="hidden" name="csrf" value="{{ csrf() }}"><input type="hidden" name="key" value="{{ detail.key }}"><input type="hidden" name="show" value="{{ show }}"><button class="btn primary" {{ 'disabled' if gate }}>Send toolkit</button></form>
+  {% if gate %}<p class="mut"><b>Cannot send yet:</b> {{ gate|join('; ') }}.</p>{% endif %}
+  {% if tk.status in ('sent','replied','meeting_booked') %}<form method="post" action="{{ url_for('intel.toolkit_action', action='outcome') }}" class="cc"><input type="hidden" name="csrf" value="{{ csrf() }}"><input type="hidden" name="key" value="{{ detail.key }}"><input type="hidden" name="show" value="{{ show }}">
+   <label>Track outcome</label><select name="status"><option value="replied">Replied</option><option value="meeting_booked">Meeting booked</option><option value="failed">Failed</option></select><input name="note" placeholder="note"><button class="btn">Record</button></form>{% endif %}
+ {% endif %}
+ <p><a href="{{ url_for('intel.outreach', open=detail.key) }}#panel">Open on the outreach board</a></p></div>{% endif %}
+
+<div class="panel" style="overflow:auto">
+{% if show == 'excluded' %}<p class="mut">{{ label_excluded }}. Scores and evidence are kept for reference. {% if not rows %}None identified: Reo.Dev's customer list has not been shared, so this stays empty until it is.{% endif %}</p>{% endif %}
+{% if show == 'review' %}<p class="mut">Named on Reo.Dev's own public pages. A logo or quote alone is not proof, so these are not contacted until someone confirms with Reo.Dev.</p>{% endif %}
+{% if show == 'tier3' and not rows %}<p class="mut">No accounts fall in Tier 3: every eligible or unknown account fits in Tiers 1 and 2. Tiers are not padded.</p>{% endif %}
+<table><tr><th>#</th><th>Company</th><th>Customer status</th><th>Score</th><th>Confidence</th><th>Persona</th><th>Channel</th><th>Readiness and next step</th></tr>
+{% for r in rows %}<tr><td>{{ r.rank or '' }}</td><td><b><a href="{{ url_for('intel.gtm_page', show=show, open=r.key) }}#d">{{ r.name }}</a></b><div class="mut">{{ r.a.status }}</div></td>
+ <td><span class="tg {{ 'warn' if r.elig.status in ('unknown','potential') }}">{{ r.elig.label }}</span></td>
+ <td><b>{{ r.s.propensity }}</b><div class="mut">fit {{ r.s.fit }}, switching {{ r.s.switching }}</div></td>
+ <td><span class="bar"><i style="width:{{ r.s.confidence }}%"></i></span> {{ r.s.confidence }}%</td><td>{{ r.persona }}</td><td>{{ r.channel }}</td><td>{{ r.ready }}<div class="mut">{{ r.next }}</div></td></tr>
+{% else %}<tr><td colspan="8" class="mut">Nothing here.</td></tr>{% endfor %}</table></div>
+{% endblock %}

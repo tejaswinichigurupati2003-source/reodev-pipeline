@@ -745,3 +745,179 @@ def test_linkedin_marks_move_people_between_tabs_and_stay_saved(client):
     assert client.post("/intel/linkedin/mark", data={"csrf": "wrong", "id": cid, "status": ""}).status_code == 400
     with db.connect() as c:   # the interview outreach stage is untouched by a connection request
         assert c.rows("SELECT stage FROM ra_contacts WHERE id = ?", [cid])[0]["stage"] == "contact_qualification"
+
+
+def test_langsearch_is_cached_capped_keyless_safe_and_only_stores_candidates(conn, monkeypatch):
+    import langsearch
+    import ra_common
+    calls = []
+
+    class R:
+        status_code = 200
+
+        def json(self):
+            return {"data": {"webPages": {"value": [{"name": "Asana uses Common Room", "url": "https://example.com/a", "snippet": "s", "datePublished": "2026-01-02T00:00:00.000Z"},
+                                                    {"name": "Preview", "url": "https://preview--www-common-room.netlify.app/customers/asana", "snippet": "Asana customer story, Common Room"},
+                                                    {"name": "Noise", "url": "https://example.com/noise", "snippet": "Asana yoga classes"},
+                                                    {"name": "bad", "url": "javascript:alert(1)"}]}}}
+
+    monkeypatch.setattr(langsearch, "_post", lambda *a, **k: calls.append(k["headers"]["Authorization"]) or R())
+    monkeypatch.delenv("LANGSEARCH_API_KEY", raising=False)
+    with pytest.raises(langsearch.NoKey):
+        langsearch.search(conn, "q1")
+    assert calls == []
+    monkeypatch.setenv("LANGSEARCH_API_KEY", "k-test")
+    first = langsearch.search(conn, "q1")
+    assert [r["url"] for r in first] == ["https://example.com/a", "https://preview--www-common-room.netlify.app/customers/asana", "https://example.com/noise"] and first[0]["published"] == "2026-01-02"
+    langsearch.search(conn, "q1")
+    assert len(calls) == 1                                                  # the second identical query came from the cache
+    monkeypatch.setenv("LANGSEARCH_DAILY_CAP", "1")
+    with pytest.raises(langsearch.DailyCap):
+        langsearch.search(conn, "q2")
+    intel.sync_accounts(conn, ROWS, "2026-11-06")
+    monkeypatch.setenv("LANGSEARCH_DAILY_CAP", "50")
+    added, run = langsearch.find_candidates(conn, "asana-com", "Asana", "asana.com")
+    assert run == 4 and added == 2                                          # the same two pages every time are stored once
+    rows = conn.rows("SELECT url, vendor_hosted, status FROM ra_candidates WHERE account_key = ?", ["asana-com"])
+    assert {r["status"] for r in rows} == {"new"} and sum(r["vendor_hosted"] for r in rows) == 1
+    assert not conn.rows("SELECT * FROM ra_verification WHERE account_key = ? AND origin LIKE ?", ["asana-com", "%langsearch%"])   # candidates are never evidence
+    assert "k-test" not in json.dumps(conn.rows("SELECT * FROM ra_search_cache"))
+
+
+def _gtm_payload():
+    return {"usecases": [{"account_key": "asana-com", "use_case": "Ambassador tracking", "team": "Community", "team_basis": "stated", "team_evidence": "q", "source_url": "https://asana.com/x", "quote": "q", "status": "documented"}]}
+
+
+def test_overlap_rule_excludes_existing_customers_promotes_the_next_prospect_and_never_trusts_a_logo_alone(conn):
+    import gtm
+    import intel_views
+    import reo_customers
+    rows = [dict(ROWS[0])] + [{"name": n, "domain": d, "status": "verified_public", "how_identified": "Named", "source_url": "https://www.commonroom.io/customers/" + d, "evidence": "linked",
+                                "first_seen": "2026-11-01", "last_scraped": "2026-11-06"} for n, d in (("Temporal", "temporal.io"), ("Zeta Dev", "zeta.dev"), ("Acme Dev", "acme.dev"))]
+    intel.sync_accounts(conn, rows, "2026-11-06")
+    reo_customers.init(conn)
+    board = intel_views.board_rows(intel.load_all(conn))
+    man = reo_customers.manual(conn)
+    g = gtm.build(board, man)
+    assert "Temporal" in [r["name"] for r in g["review"]] and not g["excluded"]          # a public logo is only a potential overlap
+    assert all(r["elig"]["status"] in ("unknown", "eligible") for r in g["tier1"] + g["tier2"] + g["tier3"])
+    assert not any(r["elig"]["sendable"] for r in g["all"])                              # nothing is sendable while customer status is unverified
+    reo_customers.mark(conn, "zeta-dev", "existing_reo", "customer list received from Reo.Dev")
+    g2 = gtm.build(board, reo_customers.manual(conn))
+    assert [r["name"] for r in g2["excluded"]] == ["Zeta Dev"] and "Zeta Dev" not in [r["name"] for r in g2["tier1"]]
+    assert g2["excluded"][0]["rank"] is None and g2["excluded"][0]["s"]["propensity"] >= 0   # score kept, no rank
+    assert g2["counts"]["eligible_or_unknown"] == g["counts"]["eligible_or_unknown"] - 1
+    with pytest.raises(ValueError):
+        reo_customers.mark(conn, "acme-dev", "eligible", "")                               # a status needs a named source
+    reo_customers.mark(conn, "acme-dev", "eligible", "checked against the Reo.Dev list")
+    assert next(r for r in gtm.build(board, reo_customers.manual(conn))["all"] if r["name"] == "Acme Dev")["elig"]["sendable"]
+
+
+def test_scores_keep_unknown_apart_from_negative_and_ignore_company_context(conn):
+    import gtm
+    import intel_views
+    intel.sync_accounts(conn, [dict(ROWS[0])], "2026-11-06")
+    health_mod = __import__("health")
+    health_mod.add_signal(conn, "asana-com", "org_change", "Company laid off 10%", "https://x.example/1", "2026-05", "negative", "direct", "high", about="company_context")
+    a = intel_views.board_rows(intel.load_all(conn))[0]
+    s = gtm.score(a)
+    assert s["dims"]["negative"]["assumed"] and s["dims"]["negative"]["points"] == 12.5     # layoffs are not a Common Room signal: unknown, neutral
+    assert s["dims"]["intent"]["assumed"] and 0 <= s["propensity"] <= 100 and s["confidence"] < 100
+    health_mod.add_signal(conn, "asana-com", "missing_feature", "Reviewer says reports are missing", "https://x.example/2", "2026-09", "negative", "direct", "medium", about="common_room")
+    a = intel_views.board_rows(intel.load_all(conn))[0]
+    assert gtm.score(a)["dims"]["negative"]["value"] == 1.0 and gtm.score(a)["switching"] > s["switching"]
+
+
+def test_excel_export_has_the_eleven_sheets_and_is_formula_safe(client):
+    import io
+    from openpyxl import load_workbook
+    r = client.get("/intel/gtm.xlsx")
+    assert r.status_code == 200
+    wb = load_workbook(io.BytesIO(r.data))
+    assert wb.sheetnames == ["Master Accounts", "Tier 1 - Top 20", "Tier 2 - Next 30-50", "Long Tail", "Existing Customers - Overlap", "Top 5 Switching Signals", "Contacts & Warm Intros",
+                             "Evidence & Sources", "Scoring Methodology", "Data Gaps - Review Queue", "Scraper Performance"]
+    import gtm_export
+    assert gtm_export.safe("=HYPERLINK(1)") == "'=HYPERLINK(1)" and gtm_export.safe("-5+3").startswith("'")
+    assert all(ws.freeze_panes == "A2" for ws in wb.worksheets)
+    html = client.get("/intel/gtm").get_data(as_text=True)
+    assert "incomplete" in html and "nothing can be sent" in html
+    assert client.get("/intel/gtm?show=excluded").status_code == 200 and client.get("/intel/gtm?open=asana-com").status_code == 200
+
+
+def test_toolkit_workflow_blocks_excluded_accounts_needs_approval_and_never_fakes_a_send(conn, monkeypatch):
+    import gtm
+    import intel_views
+    import reo_customers
+    import toolkit
+    import toolkit_store
+    monkeypatch.delenv("EMAIL_PROVIDER", raising=False)
+    intel.sync_accounts(conn, [dict(ROWS[0])], "2026-11-06")
+    for f, v in (("core_product", "A developer observability platform"), ("target_customers", "Developers"), ("developer_ecosystem", "Sells to developers: yes; open source: yes")):
+        intel.add_fact(conn, "asana-com", f, v, "https://asana.com", "2026-11-06", "medium", "fact", "manual")
+    intel.import_research(conn, _gtm_payload(), origin="test")
+    reo_customers.init(conn)
+
+    def row():
+        g = gtm.build(intel_views.board_rows(intel.load_all(conn)), reo_customers.manual(conn))
+        return next(x for x in g["all"] if x["key"] == "asana-com")
+    r = row()
+    assert toolkit.blockers(r) == []
+    tid = toolkit_store.generate(conn, r)
+    t = toolkit_store.latest(conn, "asana-com")
+    assert t["status"] == "draft" and "score" not in t["sections_json"].lower() and "zoom" not in t["sections_json"].lower()
+    with pytest.raises(ValueError):
+        toolkit_store.approve(conn, tid, "me")                                   # placeholders must be filled first
+    toolkit_store.edit(conn, tid, "A brief for Asana", "Hi Pat,\n\nBrief attached.\n\nBest,\nSam\nReo.Dev", "Pat", "pat@asana.com", "https://asana.com/team")
+    toolkit_store.approve(conn, tid, "me")
+    why = toolkit_store.send_gate(conn, tid, row())
+    assert any("not verified" in w for w in why) and any("No email integration" in w for w in why)   # unknown status and no provider: blocked, never simulated
+    reo_customers.mark(conn, "asana-com", "eligible", "checked against the Reo.Dev list")
+    monkeypatch.setenv("EMAIL_PROVIDER", "smtp")
+    assert toolkit_store.send_gate(conn, tid, row()) == []
+    toolkit_store.edit(conn, tid, "A changed subject", "Hi Pat,\n\nBrief attached.\n\nBest,\nSam", "Pat", "pat@asana.com", "https://asana.com/team")
+    assert toolkit_store.latest(conn, "asana-com")["status"] == "draft" and any("Not approved" in w for w in toolkit_store.send_gate(conn, tid, row()))   # an edit needs fresh approval
+    reo_customers.mark(conn, "asana-com", "existing_reo", "customer list received from Reo.Dev")
+    with pytest.raises(ValueError):
+        toolkit_store.generate(conn, row())                                      # no acquisition toolkit for an existing customer
+    assert any("Overlap" in w for w in toolkit_store.send_gate(conn, tid, row()))
+
+
+def test_toolkit_pages_preview_and_block_without_faking_delivery(client):
+    import re as _re
+    with db.connect() as c:
+        for f, v in (("core_product", "A developer observability platform"), ("target_customers", "Developers")):
+            intel.add_fact(c, "asana-com", f, v, "https://asana.com", "2026-11-06", "medium", "fact", "manual")
+        intel.import_research(c, _gtm_payload(), origin="test")
+    assert client.post("/intel/toolkit/generate", data={"csrf": client.tok, "key": "asana-com"}).status_code == 302
+    assert client.get("/intel/toolkit/asana-com/external.pdf").data[:4] == b"%PDF"
+    assert "INTERNAL" in client.get("/intel/toolkit/asana-com/internal").get_data(as_text=True)
+    r = client.post("/intel/toolkit/send", data={"csrf": client.tok, "key": "asana-com"}, follow_redirects=True).get_data(as_text=True)
+    assert "Not sent" in r and "Sent</span>" not in r
+    assert client.get("/intel/gtm?open=asana-com").status_code == 200
+
+
+def test_firecrawl_is_opt_in_only_for_javascript_pages_and_never_for_blocked_sites(monkeypatch):
+    from scrapers import own_scraper, smart
+    smart.STATS.update({"own": 0, "firecrawl": 0, "firecrawl_failed": 0, "skipped_blocked_site": 0})
+    js_page = {"markdown": "x", "raw_html": "", "links": [], "via": "own", "needs_js": True}
+    calls = []
+
+    class Resp:
+        def raise_for_status(self): pass
+        def json(self): return {"data": {"markdown": "Rendered job post: tools include Foo", "links": []}}
+    monkeypatch.setattr(smart, "_post", lambda *a, **k: (calls.append(a[0]), Resp())[1])
+    monkeypatch.setattr(own_scraper, "fetch_doc", lambda url: dict(js_page))
+    monkeypatch.delenv("FIRECRAWL_API_KEY", raising=False)
+    assert smart.fetch_doc("https://jobs.ashbyhq.com/x")["via"] == "own" and not calls                  # no key: nothing leaves the machine
+    monkeypatch.setenv("FIRECRAWL_API_KEY", "test-key")
+    assert smart.fetch_doc("https://jobs.ashbyhq.com/x")["via"] == "firecrawl" and len(calls) == 1      # JavaScript-only page: rendered
+    assert smart.fetch_doc("https://www.g2.com/products/x")["via"] == "own" and len(calls) == 1         # a site that blocks readers on purpose is never sent to Firecrawl
+    monkeypatch.setattr(own_scraper, "fetch_doc", lambda url: {"markdown": "plenty of text " * 40, "raw_html": "", "links": [], "via": "own", "needs_js": False})
+    assert smart.fetch_doc("https://example.com/")["via"] == "own" and len(calls) == 1                  # normal pages stay on the free scraper
+
+    def blocked(url):
+        raise own_scraper.OwnScrapeError("forbidden", 403, True)
+    monkeypatch.setattr(own_scraper, "fetch_doc", blocked)
+    with pytest.raises(own_scraper.OwnScrapeError):
+        smart.fetch_doc("https://example.com/")                                                          # a 403 bot block is not worked around
+    assert len(calls) == 1

@@ -12,7 +12,12 @@ import db
 import health
 import intel
 import ra_common
+import gtm
+import gtm_export
+import reo_customers
 import reo_inputs
+import toolkit
+import toolkit_store
 import tenure
 import usecases
 
@@ -376,6 +381,129 @@ def linkedin_mark():
 @bp.route("/reo-inputs")
 def reo_inputs_page():
     return render_template("intel_reo_inputs.html", items=reo_inputs.ITEMS, effects=reo_inputs.EFFECTS, received=reo_inputs.RECEIVED, source=reo_inputs.SOURCE, active="reo")
+
+
+def _gtm():
+    with db.connect() as conn:
+        intel.init(conn)
+        accounts = intel.load_all(conn)
+        man = reo_customers.manual(conn)
+    return gtm.build(board_rows(accounts), man)
+
+
+@bp.route("/gtm")
+def gtm_page():
+    """Acquisition-eligible ranked accounts by tier, the existing-customer and overlap views, and the score breakdown for one company."""
+    g = _gtm()
+    show = request.args.get("show", "tier1")
+    groups = {"tier1": g["tier1"], "tier2": g["tier2"], "tier3": g["tier3"], "review": g["review"], "excluded": g["excluded"]}
+    rows = groups.get(show, g["tier1"])
+    open_key = request.args.get("open", "")
+    detail = next((r for r in g["all"] if r["key"] == open_key), None)
+    tk, gate = None, []
+    if detail:
+        with db.connect() as conn:
+            toolkit_store.init(conn)
+            tk = toolkit_store.latest(conn, detail["key"])
+            gate = toolkit_store.send_gate(conn, tk["id"], detail) if tk else []
+    block = toolkit.blockers(detail) if detail else []
+    return render_template("intel_gtm.html", g=g, rows=rows, show=show, detail=detail, tk=tk, gate=gate, block=block, tk_labels=toolkit_store.LABEL, active="gtm", weights=gtm.WEIGHTS, statuses=reo_customers.STATUS, label_excluded=reo_customers.LABEL_EXCLUDED)
+
+
+@bp.post("/overlap/mark")
+def overlap_mark():
+    """Record a person's finding about whether a company is already a Reo.Dev customer. A source is required."""
+    _csrf_ok()
+    key = request.form.get("key", "")
+    try:
+        with db.connect() as conn:
+            intel.init(conn)
+            reo_customers.mark(conn, key, request.form.get("status", ""), request.form.get("source", ""), request.form.get("note", ""), "dashboard")
+        flash("Saved.", "ok")
+    except ValueError as e:
+        flash(str(e), "error")
+    return redirect(url_for("intel.gtm_page", open=key, show=request.form.get("show", "tier1")))
+
+
+def _row(g, key):
+    r = next((x for x in g["all"] if x["key"] == key), None)
+    if not r:
+        abort(404, "We could not find that company.")
+    return r
+
+
+@bp.post("/toolkit/<action>")
+def toolkit_action(action):
+    """generate | save | approve | send | outcome. Human approval is required; send never simulates delivery."""
+    _csrf_ok()
+    key = request.form.get("key", "")
+    g = _gtm()
+    r = _row(g, key)
+    show = request.form.get("show", "tier1")
+    try:
+        with db.connect() as conn:
+            toolkit_store.init(conn)
+            t = toolkit_store.latest(conn, key)
+            if action == "generate":
+                toolkit_store.generate(conn, r)
+                flash("Toolkit draft generated. Review it, add the recipient, then approve.", "ok")
+            elif t is None:
+                raise ValueError("Generate a draft first")
+            elif action == "save":
+                toolkit_store.edit(conn, t["id"], request.form.get("subject", ""), request.form.get("body", ""), request.form.get("recipient_name", ""),
+                                   request.form.get("recipient_email", ""), request.form.get("recipient_source", ""))
+                flash("Saved. An edited toolkit must be approved again.", "ok")
+            elif action == "approve":
+                toolkit_store.approve(conn, t["id"], "dashboard user")
+                flash("Approved. Sending still requires every check to pass.", "ok")
+            elif action == "send":
+                why = toolkit_store.send_gate(conn, t["id"], r)
+                if why:
+                    raise ValueError("Not sent. " + "; ".join(why) + ".")
+                raise ValueError("Not sent: no email integration is wired in yet.")   # unreachable until an integration exists; never reports a delivery that did not happen
+            elif action == "outcome":
+                toolkit_store.set_outcome(conn, t["id"], request.form.get("status", ""), request.form.get("note", ""))
+                flash("Outcome recorded.", "ok")
+            else:
+                abort(404)
+    except ValueError as e:
+        flash(str(e), "error")
+    return redirect(url_for("intel.gtm_page", open=key, show=show) + "#t")
+
+
+@bp.route("/toolkit/<key>/<what>")
+def toolkit_view(key, what):
+    """Preview the internal brief or the external toolkit, or download the PDF."""
+    from flask import Response
+    g = _gtm()
+    r = _row(g, key)
+    if what == "internal":
+        return Response(toolkit.internal_brief(r), mimetype="text/plain; charset=utf-8")
+    if what == "external.pdf":
+        try:
+            return Response(toolkit.pdf_bytes(r), mimetype="application/pdf", headers={"Content-Disposition": f"inline; filename={key}-toolkit.pdf"})
+        except ValueError as e:
+            abort(409, "External toolkit blocked: " + str(e))
+    abort(404)
+
+
+@bp.route("/gtm.xlsx")
+def gtm_xlsx():
+    import app as app_module
+    from flask import Response
+    g = _gtm()
+    ev = []
+    for r in g["all"]:
+        a = r["a"]
+        for e in a["evidence"]:
+            ev.append([r["name"], "Customer evidence: " + (e.get("evidence_type") or ""), e.get("note") or "", e.get("url"), e.get("evidence_date") or "", "", e.get("confidence") or ""])
+        for u in a.get("usecases", []):
+            ev.append([r["name"], "Use case (" + u["status"] + "): " + u["use_case"], u["quote"] or u["validate_question"], u["source_url"], u["published"] or "undated", "yes" if u["independent"] else "no (vendor self-reported)", u["confidence"]])
+        for f in a["facts_all"]:
+            if not f.get("superseded") and f.get("source_url"):
+                ev.append([r["name"], "Profile fact: " + f["field"], f["value"], f["source_url"], f.get("source_date") or "", "", f.get("confidence") or ""])
+    data = gtm_export.build(g, ev, ra_common.today())
+    return Response(data, mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", headers={"Content-Disposition": "attachment; filename=reo-gtm-prospects.xlsx"})
 
 
 @bp.route("/primary")

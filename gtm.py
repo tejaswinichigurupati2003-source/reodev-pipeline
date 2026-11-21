@@ -1,0 +1,167 @@
+"""Acquisition propensity and GTM tiers for new Reo.Dev customers among Common Room's confirmed customers.
+
+A transparent 100-point model. The weights are strategic hypotheses, not measured switching probabilities, and can be changed in WEIGHTS.
+  * A dimension with no evidence is UNKNOWN: it counts as a neutral 50% and is labelled assumed. Missing evidence is never read as negative evidence.
+  * Confidence is the share of the weight that rests on evidence.
+  * Fit, switching evidence, data confidence, outreach readiness and acquisition eligibility are kept apart.
+  * Eligibility overrides the score: an existing Reo.Dev customer ranks below every eligible prospect, whatever its score.
+  * Common Room's acquisition and a customer's own layoffs or restructuring are never counted as dissatisfaction with Common Room.
+"""
+import re
+
+import reo_customers
+import usecases
+
+WEIGHTS = {"fit": 30, "negative": 25, "intent": 20, "ecosystem": 15, "size": 10}
+LABELS = {"fit": "Developer-first / technical ICP fit", "negative": "Verified negative Common Room signals", "intent": "Adoption / buying-intent signals",
+          "ecosystem": "Developer ecosystem and use-case strength", "size": "Company-size fit (mid-market preferred)"}
+TIER1, TIER2_MAX = 20, 50
+NEUTRAL = 0.5
+
+_DEV = [("developers", r"\bdevelopers?\b|\bengineers?\b|engineering teams?"), ("devtools", r"dev ?tools?|developer tools?|\bapis?\b|\bsdks?\b|\bcli\b"),
+        ("open source", r"open[- ]source|\boss\b|github"), ("infrastructure", r"infrastructure|devops|cloud[- ]native|kubernetes|observability|database|data platform|data infra|orchestration|platform engineering"),
+        ("security or data/AI", r"appsec|application security|security|data (integration|pipeline|engineering)|machine learning|\bai\b|\bllm")]
+_FIT_FIELDS = ("target_customers", "core_product", "industry", "developer_ecosystem", "devrel_signal", "likely_use_cases")
+_NEG_TYPES = {"explicit_dissatisfaction", "complaint", "missing_feature", "usability", "data_quality", "integration", "reporting", "roi_pricing", "cost_roi", "product_gap", "review"}
+
+
+def _fact(a, f):
+    r = (a.get("live") or {}).get(f)
+    v = (r or {}).get("value") or ""
+    return (v, r.get("source_url") or "") if v.strip() and v.strip().lower() != "unknown" else ("", "")
+
+
+def _dim_fit(a):
+    text, srcs = [], []
+    for f in _FIT_FIELDS:
+        v, u = _fact(a, f)
+        if v:
+            text.append(v)
+            srcs.append(u)
+    if not text:
+        return None, "No profile facts yet", []
+    blob = " ".join(text).lower()
+    cats = [n for n, rx in _DEV if re.search(rx, blob)]
+    val = 1.0 if len(cats) >= 3 else 0.75 if len(cats) == 2 else 0.5 if len(cats) == 1 else 0.15
+    return val, ("Profile mentions: " + ", ".join(cats)) if cats else "Profile facts do not describe a developer-first product", [u for u in srcs if u][:3]
+
+
+def _dim_negative(a):
+    """Only signals about Common Room itself. Company context (layoffs, mergers) is not a Common Room signal."""
+    sigs = [s for s in a.get("signals", []) if s.get("about") == "common_room"]
+    neg = [s for s in sigs if s.get("polarity") == "negative"]   # a neutral note about a feature or an integration is not a negative signal
+    pos = [s for s in sigs if s.get("polarity") == "positive"]
+    if neg:
+        direct = any(s.get("basis") == "direct" for s in neg)
+        return (1.0 if direct else 0.6), f"{len(neg)} negative signal(s) about Common Room ({'direct' if direct else 'inferred'})", [s.get("source_url") for s in neg if s.get("source_url")][:3]
+    if pos:
+        return 0.15, f"{len(pos)} positive experience signal(s) about Common Room: a reason to expect it to stay", [s.get("source_url") for s in pos if s.get("source_url")][:3]
+    return None, "No signal about Common Room itself (not read as satisfaction or dissatisfaction)", []
+
+
+def _dim_intent(a):
+    sigs = a.get("signals", [])
+    ev = [s for s in sigs if s.get("signal_type") == "evaluating_alternatives"]
+    tc = [s for s in sigs if s.get("signal_type") == "tooling_change"]
+    if ev:
+        return 1.0, "Evidence they evaluated an alternative", [s.get("source_url") for s in ev if s.get("source_url")][:3]
+    if tc:
+        return 0.7, "A tooling change is reported", [s.get("source_url") for s in tc if s.get("source_url")][:3]
+    return None, "No adoption or buying-intent signal found", []
+
+
+def _dim_ecosystem(a):
+    ucs = [u for u in a.get("usecases", []) if u["status"] == "documented"]
+    eco, eu = _fact(a, "developer_ecosystem")
+    lu, _ = _fact(a, "likely_use_cases")
+    if not (ucs or eco or lu):
+        return None, "No ecosystem or documented use case yet", []
+    val = (0.4 if eco else 0) + (0.3 if ucs else 0) + (0.2 if len(ucs) >= 2 or any(u["independent"] for u in ucs) else 0) + (0.1 if lu else 0)
+    bits = ([f"{len(ucs)} documented use case(s)"] if ucs else []) + (["developer ecosystem on record"] if eco else [])
+    return round(min(val, 1.0), 2), ", ".join(bits) or "Likely use cases only", ([eu] if eu else []) + [u["source_url"] for u in ucs if u["source_url"]][:2]
+
+
+def _dim_size(a):
+    n = a.get("size")
+    if not n or n < 5 or n > 200000:   # a missing or implausible number (a founding year was once read as a headcount) is unknown, not a size
+        return None, "Headcount unknown", []
+    val = 1.0 if 50 <= n <= 1000 else 0.7 if 1000 < n <= 3000 else 0.5 if 20 <= n < 50 else 0.3
+    return val, f"About {n} people (mid-market preferred)", [(a["live"].get("employee_count") or {}).get("source_url", "")]
+
+
+DIMS = {"fit": _dim_fit, "negative": _dim_negative, "intent": _dim_intent, "ecosystem": _dim_ecosystem, "size": _dim_size}
+
+
+def score(a, weights=None):
+    w = weights or WEIGHTS
+    dims, total, known_w = {}, 0.0, 0
+    for k, fn in DIMS.items():
+        val, why, srcs = fn(a)
+        assumed = val is None
+        pts = (NEUTRAL if assumed else val) * w[k]
+        total += pts
+        known_w += 0 if assumed else w[k]
+        dims[k] = {"label": LABELS[k], "weight": w[k], "value": val, "points": round(pts, 1), "assumed": assumed, "why": why, "sources": [s for s in srcs if s]}
+    sw = sum(w.values())
+
+    def sub(keys):
+        tw = sum(w[k] for k in keys)
+        return round(100 * sum((NEUTRAL if dims[k]["assumed"] else dims[k]["value"]) * w[k] for k in keys) / tw)
+    return {"dims": dims, "propensity": round(100 * total / sw), "confidence": round(100 * known_w / sw), "fit": sub(("fit", "ecosystem", "size")), "switching": sub(("negative", "intent")),
+            "missing": [LABELS[k] for k in dims if dims[k]["assumed"]]}
+
+
+def persona(a):
+    t = usecases.teams(a.get("usecases", []))
+    return t[0][0] if t else "Not established: find who uses it"
+
+
+def readiness(a, elig):
+    people = [c for c in a["contacts"] if c.get("team") and c.get("seniority_band") in ("junior", "mid") and c["stage"] != "disqualified"]
+    if elig["excluded"]:
+        return "Not applicable (existing customer)", people
+    if elig["review"]:
+        return "Blocked: overlap needs manual review", people
+    if not people:
+        return "Contacts needed (no junior or mid-level person on the team yet)", people
+    if not elig["sendable"]:
+        return "Blocked until customer status is verified against the Reo.Dev list", people
+    return "Ready for toolkit and outreach", people
+
+
+def next_action(a, elig, tier, ready):
+    if elig["excluded"]:
+        return "None for acquisition: " + reo_customers.LABEL_EXCLUDED
+    if elig["review"]:
+        return "Manual review: confirm with Reo.Dev whether this is a current customer"
+    if not elig["sendable"] and tier == 1:
+        return "Verify customer status (needs the Reo.Dev list), then warm introduction"
+    if ready.startswith("Contacts needed"):
+        return "Find a junior or mid-level person on the team that uses the tool"
+    if not elig["sendable"]:
+        return "Verify customer status against the Reo.Dev list before any send"
+    return "Generate and review the toolkit, then approve"
+
+
+def build(rows, manual_rows, weights=None):
+    """rows: the board's company rows (duplicates already folded). Returns every company with scores, eligibility, tier and next action, plus the groups."""
+    out = []
+    for a in rows:
+        elig = reo_customers.classify(a, manual_rows)
+        s = score(a, weights)
+        out.append({"a": a, "key": a["key"], "name": a["name"], "elig": elig, "s": s, "persona": persona(a)})
+    pool = sorted((r for r in out if not r["elig"]["excluded"] and not r["elig"]["review"]), key=lambda r: (-r["s"]["propensity"], -r["s"]["confidence"], r["name"].lower()))
+    for i, r in enumerate(pool):
+        r["rank"] = i + 1
+        r["tier"] = 1 if i < TIER1 else 2 if i < TIER1 + TIER2_MAX else 3
+    for r in out:
+        if "tier" not in r:
+            r["rank"], r["tier"] = None, None
+        r["ready"], r["people"] = readiness(r["a"], r["elig"])
+        r["channel"] = ("Leadership-led warm introduction, then personalised email" if r["tier"] == 1 else "Persona-specific LinkedIn and email" if r["tier"] == 2 else
+                        "Scalable template, monitor for signals" if r["tier"] == 3 else "-")
+        r["next"] = next_action(r["a"], r["elig"], r["tier"], r["ready"])
+    return {"all": out, "tier1": [r for r in pool if r["tier"] == 1], "tier2": [r for r in pool if r["tier"] == 2], "tier3": [r for r in pool if r["tier"] == 3],
+            "excluded": [r for r in out if r["elig"]["excluded"]], "review": [r for r in out if r["elig"]["review"]],
+            "counts": {"eligible_or_unknown": len(pool), "verified_eligible": sum(1 for r in pool if r["elig"]["status"] == "eligible"), "unknown": sum(1 for r in pool if r["elig"]["status"] == "unknown"),
+                       "excluded": sum(1 for r in out if r["elig"]["excluded"]), "review": sum(1 for r in out if r["elig"]["review"])}}
