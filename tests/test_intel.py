@@ -968,3 +968,37 @@ def test_warm_intro_findings_need_a_page_and_words_never_linkedin_and_a_path_is_
         assert intros.path_status(intros.load(c)["asana-com"]) == "Verified"
     html = client.get("/intel/gtm?show=intros&open=asana-com").get_data(as_text=True)
     assert "Warm-introduction research" in html and "Pat Leader" in html and "Warm-intro queue" in html
+
+
+def test_playbook_never_calls_a_shared_school_a_warm_path_and_always_offers_a_direct_fallback(client):
+    import network
+    with db.connect() as c:
+        network.init(c)
+        network.seed_supplied(c)
+        for f, v in (("core_product", "A developer observability platform"), ("target_customers", "Developers")):
+            intel.add_fact(c, "asana-com", f, v, "https://asana.com", "2026-11-06", "medium", "fact", "manual")
+        intel.import_research(c, {**_gtm_payload(),
+            "leader_facts": [{"leader": "Piyush Agarwal", "kind": "education", "org": "IIT Kharagpur", "detail": "B.Tech", "start": "2004", "end": "2008", "source_url": "https://reo.dev/about", "quote": "IIT Kharagpur alumnus", "status": "verified"},
+                             {"leader": "Piyush Agarwal", "kind": "education", "org": "ISB", "detail": "", "source_url": "", "quote": "", "status": "verified"}],
+            "committee": [{"account_key": "asana-com", "name": "Pat Leader", "title": "VP Marketing", "role_in_buying": "economic_buyer", "source_url": "https://asana.com/team", "quote": "Pat Leader, VP Marketing"}],
+            "backgrounds": [{"account_key": "asana-com", "person": "Pat Leader", "kind": "education", "org": "Indian Institute of Technology Kharagpur", "detail": "B.Tech", "start": "2005", "end": "2009", "source_url": "https://asana.com/team/pat", "quote": "B.Tech, IIT Kharagpur"}]}, origin="test")
+        facts = {f["org"]: f["status"] for l in network.leaders(c) for f in l["facts"] if l["name"] == "Piyush Agarwal"}
+    assert facts["IIT Kharagpur"] == "verified" and facts["ISB"] == "unverified" and facts["Scholr"] == "unverified"   # a fact without a source is never verified
+    html = client.get("/intel/playbook/asana-com").get_data(as_text=True)
+    assert "Shared-affiliation outreach" in html and "Cold outreach fallback" in html and "Confirmed warm path" in html.split("never a warm connection")[0] + "Confirmed warm path"
+    assert "Piyush Agarwal" in html and "Highest-priority next action" in html and "overlapping years" in html
+    assert 'class="tg">Confirmed warm path' not in html                              # a shared school alone is not a warm path
+    with db.connect() as c:
+        eid_leader = network.leaders(c)[0]["id"]
+        network.add_edge(c, "asana-com", eid_leader, "Pat Leader", "second_degree", "Ravi Mutual", "Elevation", "https://asana.com/x", "Ravi advises both", "2024", "potential", "low")
+        with pytest.raises(ValueError):
+            network.log(c, "asana-com", "introduction_confirmed", "Pat", "")        # cannot count an introduction as confirmed without who and how
+        edge = c.rows("SELECT id FROM ra_network_edges")[0]["id"]
+        with pytest.raises(ValueError):
+            network.confirm_access(c, edge, "", "")
+        network.confirm_access(c, edge, "Piyush", "said he will introduce")
+    html = client.get("/intel/playbook/asana-com").get_data(as_text=True)
+    assert 'Confirmed warm path' in html and "Ravi Mutual" in html or "second" in html.lower()
+    assert client.post("/intel/playbook/asana-com/log", data={"csrf": client.tok, "step": "message_sent", "person": "Pat", "note": "draft approved"}).status_code == 302
+    assert "Message sent" in client.get("/intel/playbook/asana-com").get_data(as_text=True)
+    assert client.get("/intel/gtm?open=asana-com").status_code == 200

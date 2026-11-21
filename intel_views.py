@@ -15,6 +15,8 @@ import ra_common
 import gtm
 import gtm_export
 import intros
+import network
+import playbook
 import reo_customers
 import reo_inputs
 import toolkit
@@ -409,6 +411,66 @@ def gtm_page():
             gate = toolkit_store.send_gate(conn, tk["id"], detail) if tk else []
     block = toolkit.blockers(detail) if detail else []
     return render_template("intel_gtm.html", g=g, rows=rows, show=show, detail=detail, intro_status=intros.path_status, tk=tk, gate=gate, block=block, tk_labels=toolkit_store.LABEL, active="gtm", weights=gtm.WEIGHTS, statuses=reo_customers.STATUS, label_excluded=reo_customers.LABEL_EXCLUDED)
+
+
+def _net(conn, r):
+    """Everything the playbook needs for one ranked company row: leaders, stakeholders, candidate and stored paths, ranked routes and logged activity."""
+    network.init(conn)
+    network.seed_supplied(conn)
+    leaders_ = network.leaders(conn)
+    committee_ = network.committee(conn, r["key"])
+    pf = network.person_facts(conn, r["key"])
+    cands = network.find_edges(leaders_, pf, committee_)
+    stored = [dict(e) for e in conn.rows("SELECT * FROM ra_network_edges WHERE account_key = ? AND superseded = 0 ORDER BY created_at", [r["key"]])]
+    names = {l["id"]: l["name"] for l in leaders_}
+    for e in stored:
+        e["leader"] = names.get(e["leader_id"], "")
+        e["person"] = e["target_person"]
+        e["label"] = network.label_for(e)
+    routes = network.rank_routes(r["key"], committee_, cands, stored, names)
+    for rt in routes:
+        rt["score_dims"] = [(network.ROUTE_LABELS[k], round(v * 100), network.ROUTE_WEIGHTS[k]) for k, v in rt["dims"].items()]
+    return {"leaders": leaders_, "committee": committee_, "pfacts": pf, "candidates": cands, "stored": stored, "routes": routes, "activity": network.activity(conn, r["key"])}
+
+
+@bp.route("/playbook/<key>")
+def playbook_page(key):
+    """The founder-led playbook for one company: best route, who to approach, what to say and the four-week plan."""
+    g = _gtm()
+    r = _row(g, key)
+    with db.connect() as conn:
+        net = _net(conn, r)
+        tk = toolkit_store.latest(conn, key)
+    pb = playbook.build(r, net)
+    return render_template("intel_playbook.html", r=r, pb=pb, net=net, tk=tk, active="gtm", rel_types=network.REL_TYPES, kinds=network.LEADER_KINDS, steps=network.ACTIVITY, step_label=network.ACTIVITY_LABEL, labels=network.LABELS)
+
+
+@bp.post("/playbook/<key>/<action>")
+def playbook_action(key, action):
+    """log | leader-fact | edge | confirm | stakeholder. Everything needs a source or a named confirmer; nothing is sent."""
+    _csrf_ok()
+    f = request.form
+    try:
+        with db.connect() as conn:
+            network.init(conn)
+            if action == "log":
+                network.log(conn, key, f.get("step", ""), f.get("person", ""), f.get("note", ""), "dashboard user")
+            elif action == "leader-fact":
+                network.add_fact(conn, f.get("leader_id", ""), f.get("kind", ""), f.get("org", ""), f.get("detail", ""), f.get("start", ""), f.get("end", ""), f.get("source_url", ""), f.get("quote", ""),
+                                 f.get("status", "unverified"), f.get("note", ""), "dashboard user")
+            elif action == "edge":
+                network.add_edge(conn, key, f.get("leader_id", ""), f.get("target_person", ""), f.get("relationship_type", ""), f.get("via_person", ""), f.get("via_org", ""), f.get("source_url", ""),
+                                 f.get("evidence", ""), f.get("dates", ""), "potential", f.get("confidence", "low"), "dashboard user")
+            elif action == "confirm":
+                network.confirm_access(conn, f.get("edge_id", ""), f.get("who", ""), f.get("note", ""))
+            elif action == "stakeholder":
+                network.add_committee(conn, key, f.get("name", ""), f.get("title", ""), f.get("role_in_buying", ""), f.get("why", ""), f.get("source_url", ""), f.get("quote", ""), f.get("published", ""), "unknown", "dashboard user")
+            else:
+                abort(404)
+        flash("Saved.", "ok")
+    except ValueError as e:
+        flash(str(e), "error")
+    return redirect(url_for("intel.playbook_page", key=key) + "#" + ("log" if action == "log" else "net"))
 
 
 @bp.post("/intro/reo")

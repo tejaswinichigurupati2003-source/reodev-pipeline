@@ -32,6 +32,7 @@
    <label>Status</label><select name="status">{% for k, v in statuses.items() if k != 'unknown' %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select>
    <label>Source (required, for example "customer list received from Reo.Dev on 2026-12-01")</label><input name="source" required>
    <label>Note</label><input name="note"><p><button class="btn primary">Save</button></p></form></details>
+ <p><a class="btn primary" href="{{ url_for('intel.playbook_page', key=detail.key) }}">Open the Founder-Led Playbook</a></p>
  <h3 id="t">Sales toolkit</h3>
  {% if block %}<p class="mut"><b>External toolkit blocked:</b> {{ block|join('; ') }}.</p>{% endif %}
  {% if not tk %}

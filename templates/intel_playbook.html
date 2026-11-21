@@ -1,0 +1,84 @@
+{% extends "shell.html" %}
+{% from "_intel.html" import src %}
+{% block title %}Founder-led playbook: {{ r.name }}{% endblock %}
+{% block crumb %}Founder-led playbook: {{ r.name }}{% endblock %}
+{% block content %}
+<style>
+.tg{display:inline-block;font-size:11px;padding:2px 9px;border-radius:10px;background:var(--s6);color:var(--h6);margin-right:4px}.tg.warn{background:var(--s0);border:1px dashed var(--line)}
+.next{border:2px solid var(--acc);border-radius:14px;padding:14px 18px;margin:0 0 14px;background:var(--s4)}.next b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
+.msg{white-space:pre-wrap;background:var(--s0);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13.5px;margin:4px 0 12px}
+.route{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 0 10px}.route h4{margin:0 0 4px;font-size:15px}.arrow{font-weight:600;overflow-wrap:anywhere}
+.mini{font-size:12px;color:var(--mut)}
+</style>
+<div class="head"><div><h1>Founder-led playbook: {{ r.name }}</h1>
+ <div class="sub">Tier {{ r.tier }}, rank {{ r.rank }}. {{ r.elig.label }}. Built only from recorded research; no relationship is assumed and nothing is sent from here.</div></div>
+ <div class="noprint"><a class="pill" href="{{ url_for('intel.gtm_page', open=r.key) }}#d">Score and toolkit</a> <a class="pill" href="#log">Activity</a> <a class="pill" href="#net">Network</a></div></div>
+
+<div class="next"><b>Highest-priority next action</b>{{ pb.next_action }}</div>
+
+<div class="panel"><h2>A. Account objective</h2>
+ <p>{{ pb.objective.why }}</p><p><b>Most relevant use case:</b> {{ pb.objective.use_case }}.</p><p><b>Opportunity (hypothesis):</b> {{ pb.objective.opportunity }}</p><p><b>Timing evidence:</b> {{ pb.objective.timing }}</p>
+ {% if pb.blockers %}<p class="mut"><b>External toolkit blocked:</b> {{ pb.blockers|join('; ') }}.</p>{% endif %}</div>
+
+<div class="panel"><h2>B. Buying committee</h2>
+ <table><tr><th>Name</th><th>Title</th><th>Role in the purchase</th><th>Evidence</th></tr>
+ {% for c in pb.committee %}<tr><td><b>{{ c.name }}</b></td><td>{{ c.title }}</td><td>{{ c.role_in_buying|replace('_',' ') }}<div class="mini">{{ c.why }}</div></td><td><span class="mini">"{{ c.quote }}"</span> {{ src(c.source_url) }} <span class="mini">{{ c.published or 'undated' }}</span></td></tr>
+ {% else %}<tr><td colspan="4" class="mut">No named stakeholders recorded yet. Add them below with the page that states their title.</td></tr>{% endfor %}</table>
+ <p class="mut">Roles are judgements from titles, labelled by evidence. Champion, economic buyer and blockers are hypotheses until a conversation confirms them.</p></div>
+
+<div class="panel"><h2>C and D. Relationship intelligence and the recommended entry route</h2>
+ <p><b>{{ pb.relationship.statement }}</b></p>
+ <p><b>Who initiates:</b> {{ pb.entry.initiator }}. <b>First stakeholder:</b> {{ pb.entry.first_stakeholder }}. <b>Channel:</b> {{ pb.entry.channel }}.</p><p class="mut">Why: {{ pb.entry.why }}</p>
+ <h3>Top three routes (initial-assumption weights: credibility 30, buying-committee access 25, relevance 20, likelihood of an introduction 15, speed 10)</h3>
+ {% for rt in net.routes %}<div class="route"><h4>{{ loop.index }}. <span class="tg {{ 'warn' if rt.label != labels[0] }}">{{ rt.label }}</span> score {{ rt.score }}</h4>
+  <div class="arrow">{{ rt.leader or 'Reo.Dev leader' }} &rarr; {{ rel_types[rt.type] }} &rarr; {{ rt.target or 'target not identified' }}{% if rt.title %} ({{ rt.title }}){% endif %}</div>
+  <div class="mini">{{ rt.evidence }}{% if rt.dates %} ({{ rt.dates }}){% endif %} {% if rt.source %}<a href="{{ rt.source }}" target="_blank" rel="noopener noreferrer">source</a>{% endif %}</div>
+  <div class="mini">{% for l, v, w in rt.score_dims %}{{ l }} {{ v }}% (weight {{ w }}){{ '; ' if not loop.last }}{% endfor %}</div></div>{% endfor %}
+ <p class="mut">A shared school, employer or investor is never a warm connection by itself. A path is a confirmed warm path only after a Reo.Dev leader records that they can make the introduction. Weights are assumptions, not measured conversion probabilities.</p>
+ <h3>Verification tasks for Reo.Dev leadership</h3><ul>{% for t in pb.relationship.verification_tasks %}<li>{{ t }}</li>{% endfor %}</ul></div>
+
+<div class="panel"><h2>E. Messages (drafts; approve before anyone sends)</h2>
+ {% for k, label in [('to_intermediary','1. Founder to an intermediary'),('forwardable','2. Forwardable introduction'),('direct_message','3. Founder to executive, direct'),('email','4. Personalised email'),('linkedin','5. LinkedIn note')] %}
+ <b>{{ label }}</b><div class="msg">{{ pb.messages[k] }}</div>{% endfor %}
+ <b>6. Follow-ups</b>{% for m in pb.messages.followups %}<div class="msg">{{ m }}</div>{% endfor %}
+ <b>7. Meeting request and agenda</b><div class="msg">{{ pb.messages.meeting_request }}</div>
+ <p class="mut">Placeholders in [brackets] must be filled by a person. Nothing claims the sender knows the recipient. {% if tk %}A covering email and external toolkit also exist (status: {{ tk.status }}).{% endif %}</p></div>
+
+<div class="panel"><h2>F. First meeting</h2>
+ <p><b>Purpose:</b> {{ pb.meeting.purpose }}</p><p><b>Discovery questions</b></p><ul>{% for q in pb.meeting.questions %}<li>{{ q }}</li>{% endfor %}</ul>
+ <p><b>Likely objections</b></p><ul>{% for o, a in pb.meeting.objections %}<li><b>{{ o }}:</b> {{ a }}</li>{% endfor %}</ul>
+ <p><b>Demo:</b> {{ pb.meeting.demo }} <b>Offer:</b> {{ pb.meeting.offer }} <b>Desired next commitment:</b> {{ pb.meeting.next_commitment }}</p></div>
+
+<div class="panel"><h2>G. Four-week sequence</h2>
+ <table><tr><th>When</th><th>Step</th><th>What to do</th></tr>{% for w, s, d in pb.sequence %}<tr><td>{{ w }}</td><td>{{ s }}</td><td>{{ d }}</td></tr>{% endfor %}</table>
+ <h3>H. Contingency</h3><p><b>No warm path:</b> {{ pb.contingency.no_warm_path }}</p><p><b>If an intermediary declines:</b> {{ pb.contingency.intermediary_declines }}</p></div>
+
+<div class="panel" id="log"><h2>I. Ownership and activity</h2>
+ <table><tr><th>When</th><th>Step</th><th>Person</th><th>Note</th><th>By</th></tr>
+ {% for a in net.activity %}<tr><td>{{ a.at[:10] }}</td><td>{{ step_label[a.step] }}</td><td>{{ a.person }}</td><td>{{ a.note }}</td><td>{{ a.owner }}</td></tr>{% else %}<tr><td colspan="5" class="mut">Nothing logged yet.</td></tr>{% endfor %}</table>
+ <form method="post" action="{{ url_for('intel.playbook_action', key=r.key, action='log') }}" class="cc"><input type="hidden" name="csrf" value="{{ csrf() }}">
+  <label>Step</label><select name="step">{% for s in steps %}<option value="{{ s }}">{{ step_label[s] }}</option>{% endfor %}</select><label>Person</label><input name="person"><label>Note (required to count an introduction as confirmed: who confirmed it and how)</label><input name="note"><p><button class="btn primary">Log</button></p></form>
+ <p class="mut">An introduction is never counted as successful before it is confirmed.</p></div>
+
+<div class="panel" id="net"><h2>Reo.Dev leadership network</h2>
+ {% for l in net.leaders %}<h3>{{ l.name }}{% if l.role_now %}, {{ l.role_now }}{% endif %}</h3>
+  <table><tr><th>Kind</th><th>Organisation</th><th>Detail</th><th>Status</th><th>Source</th></tr>
+  {% for f in l.facts %}<tr><td>{{ f.kind }}</td><td>{{ f.org }}</td><td>{{ f.detail }} {{ f.start_year }}{{ ('-' ~ f.end_year) if f.end_year }}</td>
+   <td><span class="tg {{ 'warn' if f.status != 'verified' }}">{{ {'verified':'Verified','unverified':'Supplied, not yet verified','contradicted':'Contradicted','not_found':'Not found'}[f.status] }}</span>{% if f.note %}<div class="mini">{{ f.note }}</div>{% endif %}</td>
+   <td>{% if f.source_url %}{{ src(f.source_url) }} <span class="mini">"{{ f.quote }}"</span>{% endif %}</td></tr>{% endfor %}</table>{% endfor %}
+ <details><summary>Add or verify a leadership fact</summary><form method="post" action="{{ url_for('intel.playbook_action', key=r.key, action='leader-fact') }}" class="cc"><input type="hidden" name="csrf" value="{{ csrf() }}">
+  <label>Leader</label><select name="leader_id">{% for l in net.leaders %}<option value="{{ l.id }}">{{ l.name }}</option>{% endfor %}</select><label>Kind</label><select name="kind">{% for k in kinds %}<option>{{ k }}</option>{% endfor %}</select>
+  <label>School, employer or organisation</label><input name="org" required><label>Detail (degree, role)</label><input name="detail"><label>Start year</label><input name="start"><label>End year</label><input name="end">
+  <label>Status</label><select name="status"><option value="verified">Verified (page and words required)</option><option value="unverified">Unverified</option></select><label>Source page</label><input name="source_url"><label>Words from the page</label><input name="quote"><p><button class="btn">Save</button></p></form></details>
+ <h3>Connection paths on file for {{ r.name }}</h3>
+ {% for e in net.stored %}<p><span class="tg {{ 'warn' if e.label != labels[0] }}">{{ e.label }}</span> {{ e.leader }} &rarr; {{ rel_types[e.relationship_type] }}{% if e.via_person %} via {{ e.via_person }}{% endif %} &rarr; {{ e.target_person }}. <span class="mini">{{ e.evidence }} {{ e.dates }}</span>
+  {% if e.access_confirmed %}<span class="mini">Access confirmed: {{ e.access_note }}</span>{% else %}<details><summary>Record that access is confirmed</summary><form method="post" action="{{ url_for('intel.playbook_action', key=r.key, action='confirm') }}" class="cc"><input type="hidden" name="csrf" value="{{ csrf() }}"><input type="hidden" name="edge_id" value="{{ e.id }}"><label>Who confirmed</label><input name="who" required><label>How (what they said)</label><input name="note" required><p><button class="btn">Save</button></p></form></details>{% endif %}</p>
+ {% else %}<p class="mut">No stored paths yet. Candidate shared affiliations are computed from verified facts and are shown in the routes above.</p>{% endfor %}
+ <details><summary>Add a connection path</summary><form method="post" action="{{ url_for('intel.playbook_action', key=r.key, action='edge') }}" class="cc"><input type="hidden" name="csrf" value="{{ csrf() }}">
+  <label>Reo.Dev leader</label><select name="leader_id">{% for l in net.leaders %}<option value="{{ l.id }}">{{ l.name }}</option>{% endfor %}</select><label>Target person</label><input name="target_person" required>
+  <label>Relationship</label><select name="relationship_type">{% for k, v in rel_types.items() if k != 'direct' %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select><label>Intermediary (if any)</label><input name="via_person"><label>Organisation</label><input name="via_org">
+  <label>Evidence (what the page states)</label><input name="evidence"><label>Dates or overlap</label><input name="dates"><label>Source page (required)</label><input name="source_url" required><p><button class="btn">Save</button></p></form></details>
+ <details><summary>Add a stakeholder at {{ r.name }}</summary><form method="post" action="{{ url_for('intel.playbook_action', key=r.key, action='stakeholder') }}" class="cc"><input type="hidden" name="csrf" value="{{ csrf() }}">
+  <label>Name</label><input name="name" required><label>Title</label><input name="title"><label>Role in the purchase</label><select name="role_in_buying"><option>economic_buyer</option><option>champion</option><option>influencer</option><option>user</option><option>blocker</option><option>unknown</option></select>
+  <label>Why</label><input name="why"><label>Source page (required)</label><input name="source_url" required><label>Words from the page</label><input name="quote" required><label>Date on the page</label><input name="published"><p><button class="btn">Save</button></p></form></details></div>
+{% endblock %}

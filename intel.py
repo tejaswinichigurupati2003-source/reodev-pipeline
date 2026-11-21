@@ -19,6 +19,7 @@ import health
 import pipeline_io as pio
 import tenure
 import intros
+import network
 import usecases
 from ra_common import ensure_columns, months_ago, parse_ym, today, vendor_hosted
 
@@ -81,6 +82,7 @@ def init(db):
     contacts.init(db)
     usecases.init(db)
     intros.init(db)
+    network.init(db)
     _migrate_tenure(db)
     _migrate_v2(db)
     for stmt in ("CREATE INDEX IF NOT EXISTS ra_ver_acct ON ra_verification (account_key)", "CREATE INDEX IF NOT EXISTS ra_fact_acct ON ra_facts (account_key)",
@@ -898,6 +900,36 @@ def import_research(db, payload, origin="agent"):
             done["intros"] = done.get("intros", 0) + 1
         except (ValueError, KeyError) as e:
             rejected.append(("introduction", str(it)[:120], str(e)))
+    for it in payload.get("leader_facts", []):
+        try:
+            lid = network.add_leader(db, it.get("leader"))
+            network.add_fact(db, lid, it.get("kind"), it.get("org"), it.get("detail", ""), it.get("start", ""), it.get("end", ""), it.get("source_url", ""), it.get("quote", ""),
+                             it.get("status", "unverified"), it.get("note", ""), origin)
+            done["leader_facts"] = done.get("leader_facts", 0) + 1
+        except (ValueError, KeyError) as e:
+            rejected.append(("leader_fact", str(it)[:120], str(e)))
+    for it in payload.get("leader_roles", []):
+        try:
+            network.add_leader(db, it.get("name"), it.get("role_now", ""), it.get("role_source_url", ""), it.get("role_quote", ""))
+            done["leaders"] = done.get("leaders", 0) + 1
+        except (ValueError, KeyError) as e:
+            rejected.append(("leader", str(it)[:120], str(e)))
+    for it in payload.get("committee", []):
+        try:
+            if it["account_key"] not in keys:
+                raise ValueError("unknown account " + it["account_key"])
+            network.add_committee(db, it["account_key"], it.get("name"), it.get("title"), it.get("role_in_buying"), it.get("why", ""), it.get("source_url"), it.get("quote"), it.get("published", ""), it.get("current", "unknown"), origin)
+            done["committee"] = done.get("committee", 0) + 1
+        except (ValueError, KeyError) as e:
+            rejected.append(("committee", str(it)[:120], str(e)))
+    for it in payload.get("backgrounds", []):
+        try:
+            if it["account_key"] not in keys:
+                raise ValueError("unknown account " + it["account_key"])
+            network.add_person_fact(db, it["account_key"], it.get("person"), it.get("kind"), it.get("org"), it.get("detail", ""), it.get("start", ""), it.get("end", ""), it.get("source_url"), it.get("quote"), origin)
+            done["backgrounds"] = done.get("backgrounds", 0) + 1
+        except (ValueError, KeyError) as e:
+            rejected.append(("background", str(it)[:120], str(e)))
     for it in payload.get("none_found", []):
         try:
             usecases.add_note(db, it["account_key"], "none_found", "Nothing found for " + str(it.get("what") or "warm-introduction affiliations") + ". Checked: " + str(it.get("sources_checked", "")), origin)
