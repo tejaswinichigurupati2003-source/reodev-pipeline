@@ -801,7 +801,7 @@ def test_overlap_rule_excludes_existing_customers_promotes_the_next_prospect_and
     g = gtm.build(board, man)
     assert "Temporal" in [r["name"] for r in g["review"]] and not g["excluded"]          # a public logo is only a potential overlap
     assert all(r["elig"]["status"] in ("unknown", "eligible") for r in g["tier1"] + g["tier2"] + g["tier3"])
-    assert not any(r["elig"]["sendable"] for r in g["all"])                              # nothing is sendable while customer status is unverified
+    assert not any(r["elig"]["sendable"] for r in g["all"] if r["elig"]["excluded"] or r["elig"]["review"])   # overlaps are never sendable; unknown is not blocked
     reo_customers.mark(conn, "zeta-dev", "existing_reo", "customer list received from Reo.Dev")
     g2 = gtm.build(board, reo_customers.manual(conn))
     assert [r["name"] for r in g2["excluded"]] == ["Zeta Dev"] and "Zeta Dev" not in [r["name"] for r in g2["tier1"]]
@@ -870,7 +870,7 @@ def test_toolkit_workflow_blocks_excluded_accounts_needs_approval_and_never_fake
     toolkit_store.edit(conn, tid, "A brief for Asana", "Hi Pat,\n\nBrief attached.\n\nBest,\nSam\nReo.Dev", "Pat", "pat@asana.com", "https://asana.com/team")
     toolkit_store.approve(conn, tid, "me")
     why = toolkit_store.send_gate(conn, tid, row())
-    assert any("not verified" in w for w in why) and any("No email integration" in w for w in why)   # unknown status and no provider: blocked, never simulated
+    assert any("No email integration" in w for w in why) and not any("customer list" in w for w in why)   # no provider: blocked, never simulated; unknown status no longer blocks
     reo_customers.mark(conn, "asana-com", "eligible", "checked against the Reo.Dev list")
     monkeypatch.setenv("EMAIL_PROVIDER", "smtp")
     assert toolkit_store.send_gate(conn, tid, row()) == []
