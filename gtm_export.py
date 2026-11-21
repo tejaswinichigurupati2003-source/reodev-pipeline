@@ -113,8 +113,15 @@ def build(g, evidence_rows, generated):
     perf = [["No benchmark has been run yet. Run: python scraper_bench.py", ""]]
     if BENCH.exists():
         b = json.loads(BENCH.read_text(encoding="utf-8"))
-        perf = [[f"Baseline measured {b['measured_at']}", json.dumps(b["summary"])]] + [[r["url"], f"{'ok' if r['ok'] else 'FAILED'}, {r['seconds']}s, {r['chars']} characters{', needs JavaScript' if r['needs_js'] else ''} {r['error']}"] for r in b["rows"]]
-        perf.append(["Note", "Baseline only: no optimisation has been applied, so there is no before/after yet. Firecrawl is not active (no key, no code path)."])
+        if "own" in b:   # own scraper vs Firecrawl vs the combined rule, on the same pages
+            perf = [["Baseline (own scraper), first run", json.dumps(b.get("baseline"))], ["Own scraper, this run", json.dumps(b["own"])], ["Firecrawl, this run", json.dumps(b.get("firecrawl"))],
+                    ["Combined rule (own first; Firecrawl for JavaScript or thin pages; the better result wins)", json.dumps(b["combined"])]]
+            for r in b["rows"]:
+                f = r.get("firecrawl")
+                perf.append([r["url"], f"own {r['own']['chars']} characters{' (needs JavaScript)' if r['own']['needs_js'] else ''}{' ' + r['own']['error'] if r['own']['error'] else ''}; Firecrawl "
+                             + (f"{f['chars']} characters" if f and f["ok"] else (f['error'] if f else "not used")) + f"; combined used {r['combined']['via'] or 'own'} ({r['combined']['chars']})"])
+        else:
+            perf = [[f"Baseline measured {b['measured_at']}", json.dumps(b["summary"])]] + [[r["url"], f"{'ok' if r['ok'] else 'FAILED'}, {r['seconds']}s, {r['chars']} characters{', needs JavaScript' if r['needs_js'] else ''} {r['error']}"] for r in b["rows"]]
     _sheet(wb, "Scraper Performance", ["Item", "Result"], perf, {"Item": 60, "Result": 90})
     buf = io.BytesIO()
     wb.save(buf)

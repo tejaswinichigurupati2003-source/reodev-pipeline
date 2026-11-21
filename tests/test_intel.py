@@ -903,8 +903,11 @@ def test_firecrawl_is_opt_in_only_for_javascript_pages_and_never_for_blocked_sit
     calls = []
 
     class Resp:
+        status_code = 200
+        headers = {}
         def raise_for_status(self): pass
-        def json(self): return {"data": {"markdown": "Rendered job post: tools include Foo", "links": []}}
+        def json(self): return {"data": {"markdown": "Rendered job post: tools include Foo " * 20, "links": []}}
+    monkeypatch.setattr(smart, "_sleep", lambda s: None)
     monkeypatch.setattr(smart, "_post", lambda *a, **k: (calls.append(a[0]), Resp())[1])
     monkeypatch.setattr(own_scraper, "fetch_doc", lambda url: dict(js_page))
     monkeypatch.delenv("FIRECRAWL_API_KEY", raising=False)
@@ -912,7 +915,7 @@ def test_firecrawl_is_opt_in_only_for_javascript_pages_and_never_for_blocked_sit
     monkeypatch.setenv("FIRECRAWL_API_KEY", "test-key")
     assert smart.fetch_doc("https://jobs.ashbyhq.com/x")["via"] == "firecrawl" and len(calls) == 1      # JavaScript-only page: rendered
     assert smart.fetch_doc("https://www.g2.com/products/x")["via"] == "own" and len(calls) == 1         # a site that blocks readers on purpose is never sent to Firecrawl
-    monkeypatch.setattr(own_scraper, "fetch_doc", lambda url: {"markdown": "plenty of text " * 40, "raw_html": "", "links": [], "via": "own", "needs_js": False})
+    monkeypatch.setattr(own_scraper, "fetch_doc", lambda url: {"markdown": "plenty of text " * 100, "raw_html": "", "links": [], "via": "own", "needs_js": False})
     assert smart.fetch_doc("https://example.com/")["via"] == "own" and len(calls) == 1                  # normal pages stay on the free scraper
 
     def blocked(url):
@@ -921,3 +924,23 @@ def test_firecrawl_is_opt_in_only_for_javascript_pages_and_never_for_blocked_sit
     with pytest.raises(own_scraper.OwnScrapeError):
         smart.fetch_doc("https://example.com/")                                                          # a 403 bot block is not worked around
     assert len(calls) == 1
+
+
+def test_firecrawl_waits_out_a_rate_limit_and_the_better_result_wins(monkeypatch):
+    from scrapers import own_scraper, smart
+    monkeypatch.setenv("FIRECRAWL_API_KEY", "test-key")
+    sleeps, seq = [], iter([429, 429, 200])
+
+    class Resp:
+        def __init__(self, code):
+            self.status_code, self.headers = code, ({"Retry-After": "3"} if code == 429 else {})
+        def raise_for_status(self):
+            if self.status_code >= 400:
+                raise RuntimeError(self.status_code)
+        def json(self): return {"data": {"markdown": "Rendered " * 300, "links": []}}
+    monkeypatch.setattr(smart, "_sleep", sleeps.append)
+    monkeypatch.setattr(smart, "_post", lambda *a, **k: Resp(next(seq)))
+    thin = {"markdown": "short page " * 20, "raw_html": "", "links": [], "via": "own", "needs_js": False}
+    monkeypatch.setattr(own_scraper, "fetch_doc", lambda url: dict(thin))
+    assert smart.fetch_doc("https://example.com/")["via"] == "firecrawl" and len([s for s in sleeps if s >= 10]) == 2   # waited, did not hammer
+    assert smart.best(thin, {"markdown": thin["markdown"] + "x"})["via"] == "own"       # a tie keeps the free result

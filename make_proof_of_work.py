@@ -75,10 +75,16 @@ def main():
     w("## 8. Scraper efficiency\n")
     if BENCH.exists():
         b = json.loads(BENCH.read_text(encoding="utf-8"))
-        s = b["summary"]
-        w(f"Baseline on a fixed sample of {s['pages']} pages ({b['measured_at']}): {s['fetched']} fetched, {s['useful_text']} with useful text, {s['needs_js']} needing JavaScript, {s['failed']} failed; mean {s['mean_seconds']}s, p95 {s['p95_seconds']}s per page; "
-          f"{s['requests']} requests, {s['paid_credits']} paid credits. The scraper is requests + BeautifulSoup and respects robots.txt. **Firecrawl is not active** (no key, no code path). The weakness: JavaScript-rendered job boards (for example Ashby) return nothing, "
-          "and those pages are the best independent evidence of tooling. No optimisation has been applied yet, so there is no before/after.\n")
+        if "own" in b:
+            o, f, cb = b["own"], b.get("firecrawl"), b["combined"]
+            w(f"Same {o['pages']} pages, three ways ({b['measured_at']}). **Own scraper (requests + BeautifulSoup, robots.txt respected):** {o['fetched']} fetched, {o['useful_text']} with at least 1,000 characters of text, mean {o['mean_chars']} characters, "
+              f"mean {o['mean_seconds']}s, 0 credits. " + (f"**Firecrawl:** {f['fetched']} fetched, mean {f['mean_chars']} characters on the pages it returned, {f['failed']} failed (the last five hit its rate limit, 429; a retry with backoff has since been added), {f['paid_credits']} calls. " if f else "")
+              + f"**Combined rule (own first, Firecrawl for JavaScript or thin pages, the better result wins):** {cb['useful_text']} pages with useful text, mean {cb['mean_chars']} characters, {cb['paid_credits']} Firecrawl credits. "
+              "Where Firecrawl returned content it gave roughly 2 to 40 times more text on JavaScript-heavy pages (Weaviate 470 to 21,843 characters; Vercel 932 to 3,841). The own scraper stays the default because it is free and polite. "
+              "The benchmark should be re-run now that retries exist: the JavaScript job-board pages (Ashby, Greenhouse) were among those that hit the rate limit this time.\n")
+        else:
+            s = b["summary"]
+            w(f"Baseline on a fixed sample of {s['pages']} pages ({b['measured_at']}): {s['fetched']} fetched, {s['useful_text']} with useful text; mean {s['mean_seconds']}s, p95 {s['p95_seconds']}s. Firecrawl was not active.\n")
     else:
         w("No benchmark has been run: `python scraper_bench.py`.\n")
     (FILES / "reo-proof-of-work.md").write_text("\n".join(L), encoding="utf-8")
