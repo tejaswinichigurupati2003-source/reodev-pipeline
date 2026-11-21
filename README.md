@@ -151,9 +151,27 @@ python pipeline.py --fresh               # re-read each company's own pages; ref
 * **For developers (earlier version)**, collapsed below it: `/interview` and `/research`. The address already sent to people stays the same. Both surveys store into one table; the `variant` column in the CSV says which form a row came from.
 * **Research notes:** `python make_research_notes.py` writes `files/common-room-customer-research-notes.md` from the current records (every table and number comes from the database; sections say what is not known).
 
+### Use cases, teams and who to interview
+
+* **Page "Use cases, teams & who to interview"** (`/intel/usecases`, CSVs at `/intel/usecases.csv` and `/intel/contacts.csv`): per confirmed customer, what they use Common Room for, which team uses it, and the junior or mid-level people on that team. A use case is **documented** (a source says so, with a quote) or a **hypothesis** (only a question to ask). The team is whatever the evidence points to and is never assumed to be marketing, growth or operations. Common Room's own pages are labelled self-reported. Data model: `usecases.py` (`ra_usecases`, `ra_uc_notes`); people carry `team`, `seniority_band`, `why_this_person` and a stated work `location` (never inferred from a name).
+* **LinkedIn requests sheet** (`/intel/linkedin`): junior and mid-level people only, a 200-character note for each, and Sent, Accepted and Wrong person marks that save on the server. Nothing is sent to LinkedIn from the app; a connection request is tracked separately from the interview-outreach stage.
+* **Information from Reo.Dev** (`/intel/reo-inputs`, `reo_inputs.py`): the answers Reo.Dev's team gave, each labelled verified, partly checked, conflicting or reported-only. Reo.Dev's own claims are never repeated to customers as fact.
+* **Research notes:** `python make_research_notes.py` writes `files/common-room-customer-research-notes.md` (use cases, teams, Reo.Dev answers and the five key questions, all from the database).
+
 ### GTM prospecting (new customers for Reo.Dev)
 
-* **Dashboard page "GTM tiers & overlap"** (`/intel/gtm`): ranked acquisition prospects among Common Room's confirmed customers, tiers, the existing-customer and overlap views, score breakdown, and the sales-toolkit workflow (generate, preview, edit, approve; sending is gated and never simulated). Excel download: `/intel/gtm.xlsx` (11 sheets).
-* **Overlap rule** (`reo_customers.py`): an existing Reo.Dev customer is never an acquisition target. A logo on Reo.Dev's own site is only a *potential* overlap (manual review). Reo.Dev's real customer list has not been shared, so every other account is *unknown*, and unknown accounts cannot be sent to.
-* **Scoring** (`gtm.py`): 100-point hypothesis model; unknown is a neutral 50% and labelled; only signals about Common Room itself count as negative.
-* **Toolkits** (`toolkit.py`, `toolkit_store.py`), proof of work (`make_proof_of_work.py`), scraper baseline (`scraper_bench.py`), optional Firecrawl step (`scrapers/smart.py`, off without `FIRECRAWL_API_KEY`).
+* **Page "GTM tiers & overlap"** (`/intel/gtm`): acquisition-eligible ranked accounts by tier, score breakdown with sources, the existing-customer and overlap views, and the sales-toolkit workflow. Excel download: `/intel/gtm.xlsx` (11 sheets, formula-safe).
+* **Overlap rule** (`reo_customers.py`): an existing Reo.Dev customer is never an acquisition target (kept visible, labelled "Already Acquired"). A logo on Reo.Dev's own site is only a *potential* overlap and goes to manual review. Reo.Dev's real customer list (about 200) has not been shared, so other accounts are *unknown*: they can be researched and ranked but **cannot be sent to** until verified. Record a finding on the GTM page; a named source is required.
+* **Scoring** (`gtm.py`): 100-point hypothesis model (developer-first fit 30, negative Common Room signals 25, buying intent 20, ecosystem and use cases 15, size 10). Unknown is a neutral 50% and labelled; only signals about Common Room itself count as negative (a customer's layoffs or mergers, or the acquisition, do not). Eligibility overrides the score; tiers are not padded.
+* **Toolkits** (`toolkit.py`, `toolkit_store.py`): an internal brief and a prospect-facing PDF (public facts and labelled hypotheses only, no scores, no claims about competitors). Workflow: draft, edit, approve, send gate (rechecks overlap, approval, content changes, recipient and duplicates). **Sending is never simulated:** with no email integration (`EMAIL_PROVIDER`) it refuses and says why. Human approval is mandatory.
+* **Proof of work:** `python make_proof_of_work.py` writes `files/reo-proof-of-work.md` and a draft email to Reo.Dev (`files/reo-email-draft.md`, placeholders for addresses, never sent). Samples are in `files/toolkits/`.
+
+### Scrapers
+
+* `scrapers/own_scraper.py` (requests + BeautifulSoup, robots.txt, one request a second per site) is the default and is never removed.
+* `scrapers/smart.py` adds **Firecrawl** when `FIRECRAWL_API_KEY` is in `.env` (local only; the live dashboard does not scrape): own scraper first, Firecrawl for JavaScript-only or thin pages (under `FIRECRAWL_THIN_CHARS`, default 1000) or rate limiting, the result with more text wins, paced with backoff on 429, capped by `FIRECRAWL_MAX_CALLS` (default 100). It is never used for review sites, LinkedIn or analyst sites, and never to get past a 403 block.
+* `python scraper_bench.py` runs the same 15 pages through the own scraper, Firecrawl and the combined rule and writes `files/scraper-benchmark.json` (shown in the Excel "Scraper Performance" sheet). Each Firecrawl page costs a credit.
+
+### Safety rules that are enforced in code
+
+Nothing is sent automatically (email, LinkedIn or toolkits). Unsourced items are rejected on import. Missing evidence is "unknown", never negative. Existing Reo.Dev customers are excluded from acquisition. The survey never mentions Zoom or any vendor. Commit with the author address Vercel accepts, and deploy only with approval.
