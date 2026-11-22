@@ -43,10 +43,10 @@ TIMELINE = [("Weeks 1 to 2", "Validate and prepare", "Reo.Dev GTM lead with the 
              ["Introductions first where a relationship is confirmed; direct founder messages elsewhere.", "Start one Tier 2 segment as a controlled pilot (about ten accounts).", "Review replies and adjust the message."],
              "Messages sent and logged, first replies recorded, one Tier 2 segment live."),
             ("Weeks 5 to 6", "Discovery and evaluation", "Founder and sales engineer",
-             ["Run discovery calls and show a small sample on the prospect's own data.", "Address migration and overlap concerns; keep it additive next to existing tools.", "Offer qualified accounts a scoped pilot."],
+             ["Run discovery calls and show a small sample on the prospect's own data.", "Address migration and workflow set-up concerns; keep it additive next to existing tools.", "Offer qualified accounts a trial (15 days is usual) with a free transition period where it fits, and import their data through S3 or APIs."],
              "Meetings held and outcomes recorded; qualified accounts named with a source-backed reason."),
             ("Weeks 7 to 8", "Advance and optimise", "Reo.Dev GTM lead",
-             ["Review pilots and move qualified deals forward.", "Retire messages that did not get replies; keep what did.", "Expand the working sequences to more Tier 2 accounts and update the tiers."],
+             ["Review trials and move qualified deals forward. Reo.Dev's cycle is 4 to 6 weeks, so only early starters can close inside eight weeks: plan a follow-on period.", "Retire messages that did not get replies; keep what did.", "Expand the working sequences to more Tier 2 accounts and update the tiers."],
              "A review of actual results against assumptions and the next campaign plan.")]
 
 KPIS = [("Reply rate", "Replies divided by messages sent"), ("Meeting rate", "Meetings booked divided by messages sent"), ("Qualified opportunity rate", "Qualified opportunities divided by meetings held"),
@@ -72,6 +72,26 @@ _SEQ = {
     "Developer tools and APIs": ("developers evaluate APIs and SDKs hands-on before they talk to anyone", "sign-ups often use personal emails"),
     "Other": ("part of the evaluation by technical people happens where a revenue team cannot see it", "some contacts arrive without a company attached"),
 }
+
+
+# What Reo.Dev told us on 2026-11-22 (second written response). It is the company's own account, not independent evidence, and none of it is in a prospect-facing document yet.
+OFFER = {"summary": "A free period to ease the transition and reduce switching costs.",
+         "terms": ["Usual trial: 15 days.", "Depending on the opportunity, discounts can go up to six months of free access.",
+                   "A free transition period around the customer's existing Common Room contract can be discussed; the billing start date is worked out per opportunity.",
+                   "Data imports through S3 and APIs. There is no native Common Room integration.", "No other standard incentives are currently specified; quarter-end discount offers have been used before."],
+         "say_to_prospects": "Say 'a free trial and, depending on the situation, a transition period' until Reo.Dev approves exact wording. Do not quote durations or discounts, and do not compare prices: the startup plan ($1,250 a month) and the roughly $30K starting contract are not yet reconciled with Common Room's $27K median."}
+SALES_CYCLE = ("Reo.Dev's historical cycle is about 4 to 6 weeks; startups move faster and enterprises slower, and some replacement opportunities include a direct data comparison. "
+               "There is no separate benchmark for Common Room users, and no replacement-campaign deal has closed yet, so there is no closed-won record for this motion.")
+CAPACITY = "Reo.Dev reports no fixed cap on accounts per GTM engineer: capacity depends on each account's complexity. Partners implement separately and Reo.Dev does not pay their fees, so never promise partner-funded implementation."
+POSITIONING = ["Position on the quality and coverage of developer data and the value of several use cases together, not on individual data points and never as an attack on Common Room.",
+               "The 63% vs 24% enrichment comparison may be used subtly as supporting evidence, only after Reo.Dev verifies the sample (anonymous GitHub handles; ownership and Slack coverage unconfirmed). Keep it out of prospect-facing text until then, and always name the feature it measures.",
+               "An account with an in-house build is not excluded: position on the breadth of enrichment and having several use cases together.",
+               "Many accounts run both tools for a period: offer a side-by-side evaluation, and ask Reo.Dev for reference customers who did."]
+OBJECTIONS = [("Developer data is not a priority for us right now", "Reo.Dev reports this is the more common reason deals were lost. Do not push: move the account to nurture, note the trigger to revisit (a launch, a new community, a renewal) and keep the sourced signal that made it relevant."),
+              ("Some workflows are easier to set up on Common Room", "Reo.Dev has seen this (workflow flexibility at VeloDB). Before any trial, list the two or three workflows the team actually runs, check each can be rebuilt (S3 or API import, no native integration), and say plainly where one cannot."),
+              ("We already have a system", "It sits next to the CRM and the current tools. Offer a side-by-side evaluation; many teams run both for a while."),
+              ("Contract timing", "Ask when they next review tools. A free transition period around the existing contract can be discussed, so there is no need to wait for the renewal to start."),
+              ("Adoption or complexity", "Ask who actually uses it day to day and what they see; Reo.Dev hears that account executives find it too complex.")]
 
 
 def segment_of(r):

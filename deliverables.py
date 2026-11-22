@@ -107,6 +107,19 @@ def playbook_pdf(g):
             for x in tasks:
                 P("p", "- " + x)
             P("sm", "Done when: " + out)
+        P("h2", "Offer and terms (reported by Reo.Dev, not yet in writing)")
+        P("p", strategy.OFFER["summary"])
+        for x in strategy.OFFER["terms"]:
+            P("p", "- " + x)
+        P("sm", strategy.OFFER["say_to_prospects"])
+        P("p", "Sales cycle: " + strategy.SALES_CYCLE)
+        P("p", "Capacity: " + strategy.CAPACITY)
+        P("h2", "Positioning rules")
+        for x in strategy.POSITIONING:
+            P("p", "- " + x)
+        P("h2", "Objections and how to answer")
+        for o, a in strategy.OBJECTIONS:
+            P("p", o + ": " + a)
         P("h2", "Tier 2 sequences by segment (drafts)")
         for seg in [s for s, _ in strategy.SEGMENTS] + ["Other"]:
             q = strategy.sequence(seg)

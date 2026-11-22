@@ -387,7 +387,7 @@ def linkedin_mark():
 
 @bp.route("/reo-inputs")
 def reo_inputs_page():
-    return render_template("intel_reo_inputs.html", items=reo_inputs.ITEMS, effects=reo_inputs.EFFECTS, received=reo_inputs.RECEIVED, source=reo_inputs.SOURCE, active="reo")
+    return render_template("intel_reo_inputs.html", items=reo_inputs.ITEMS, effects=reo_inputs.EFFECTS, received=reo_inputs.RECEIVED, source=reo_inputs.SOURCE, items2=reo_inputs.ITEMS_2, effects2=reo_inputs.EFFECTS_2, received2=reo_inputs.RECEIVED_2, source2=reo_inputs.SOURCE_2, active="reo")
 
 
 def _gtm():

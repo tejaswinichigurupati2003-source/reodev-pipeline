@@ -6,6 +6,7 @@ developer community) is worth ZERO here: it shows Reo.Dev suitability, never Com
 Score (0 to 100) is an evidence-strength heuristic, not a probability. Points per distinct source, then summed and capped at 100:
   Common Room's own page (logo, quote, case study, blog; every commonroom.io page is ONE vendor source)       30   vendor self-report, evaluated in context
   independent page that names Common Room as a tool they use (a job post, an own page, a talk)             35
+  Common Room's script detected on their own site (Bloomberry-type technographics; Reo.Dev's own method)    35
   independent reference linking the company to actual use (news, third-party write-up)                      25
   any source whose dated evidence is older than 18 months, or is only an indirect association               10
 Each site counts once (many pages on one host are one claim; a syndicated copy is not corroboration). Contradicting evidence is listed and sets the class to Conflicting.
@@ -32,7 +33,8 @@ def _when(e):
     return e.get("usage_date") or e.get("published_at") or ""   # never the day we read the page: that is when we retrieved it, not when they used the product
 
 
-AGGREGATORS = ("sumble.com", "bloomberry.com", "remotive.com", "tealhq.com", "jobgether.com", "casestudies.com", "bestpitchdeck.com", "research.contrary.com", "contrary.com")
+TECH_DETECTION = ("bloomberry.com",)   # a tracking-script detection: someone saw Common Room's script on the company's own site. Reo.Dev uses this method itself to find its high-probability accounts.
+AGGREGATORS = ("sumble.com", "remotive.com", "tealhq.com", "jobgether.com", "casestudies.com", "bestpitchdeck.com", "research.contrary.com", "contrary.com")
 
 
 def is_aggregator(url):
@@ -41,6 +43,8 @@ def is_aggregator(url):
 
 
 def _points(e):
+    if any(host(e["url"]) == h or host(e["url"]).endswith("." + h) for h in TECH_DETECTION):
+        return 35, "technographic detection of Common Room's script on their own site (data can lag by about a month)"
     if vendor_hosted(e["url"]):
         return 30, "Common Room's own page (vendor self-report)"
     dt = _when(e)

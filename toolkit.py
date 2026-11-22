@@ -13,6 +13,7 @@ from datetime import date
 from pathlib import Path
 
 import reo_customers
+import strategy
 
 # Reo.Dev's own capability statements, from its public home page (read 2026-11-21). They are Reo.Dev's description of itself, not our findings.
 REO_SOURCES = "GitHub interactions, Docker pulls, npm and Python package installs, self-hosted deployments, website visitor identification, developer documentation, open-source telemetry, product sign-up enrichment, Slack, Discord, Stack Overflow and Reddit"
@@ -106,9 +107,15 @@ def internal_brief(r):
     w("- Economic buyer / champion / user: not yet established. Introduction paths: **Unknown** (none researched; none invented).\n")
     w("## 6. Reo.Dev positioning (Reo.Dev's own public statements, " + REO_PAGE + ")")
     w(f"- Signal sources it lists: {REO_SOURCES}. Features it lists: {', '.join(REO_FEATURES)}.")
-    w("- Do not quote Reo.Dev's own performance numbers (for example its enrichment comparison) externally: they are unverified.\n")
-    w("## 7. Objections and discovery questions")
-    w("- 'We already have a system': it is a layer next to the CRM; ask what is hard to see today and who on the team feels it.\n- 'Contract timing': ask when they next review tools, without pressing.\n- 'Adoption': ask who actually uses it day to day.")
+    for x in strategy.POSITIONING:
+        w("- " + x)
+    w("")
+    w("## 7. Offer, objections and discovery questions")
+    w("- **Offer (reported by Reo.Dev, not yet in writing):** " + " ".join(strategy.OFFER["terms"]) + " " + strategy.OFFER["say_to_prospects"])
+    w("- **Sales cycle:** " + strategy.SALES_CYCLE)
+    w("- **Capacity:** " + strategy.CAPACITY)
+    for o, a in strategy.OBJECTIONS:
+        w(f"- '{o}': {a}")
     w("- Discovery: Which signals lead to a conversation? Which technical evaluators go unseen? How are sign-ups and community members identified today? Who owns the tooling and who decides?\n")
     w("## 8. Recommended outreach\n- " + r["channel"] + ". Persona: " + r["persona"] + ". Next: " + r["next"] + ".\n")
     w("## 9. Sources, confidence and gaps")

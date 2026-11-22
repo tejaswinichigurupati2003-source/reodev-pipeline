@@ -1149,3 +1149,29 @@ def test_execution_save_route_validates_and_records(client):
     ok = client.post("/intel/execution/save", data={"csrf": "tok", "key": key, "owner": "Sam", "outreach_status": "sent", "tier": "1"}, follow_redirects=True)
     assert "Saved." in ok.get_data(as_text=True)
     assert client.post("/intel/execution/save", data={"csrf": "tok", "key": "nope", "owner": "x"}).status_code in (404, 302)
+
+
+def test_script_detection_is_independent_technographic_evidence_but_sumble_is_not():
+    import custclass
+    logo = {"url": "https://www.commonroom.io/customers/", "evidence_type": "customer_page_logo"}
+    det = {"url": "https://bloomberry.com/data/common-room/", "evidence_type": "other"}
+    r = custclass.classify(_acct([det]))
+    assert r["score"] == 35 and r["class"] == custclass.POSSIBLE and r["independent_sources"] == 1       # Reo.Dev's own high-probability method
+    both = custclass.classify(_acct([logo, det]))
+    assert both["class"] == custclass.INFERRED and both["score"] == 65
+    assert custclass.classify(_acct([logo, {"url": "https://sumble.com/tech/common-room", "evidence_type": "other"}]))["class"] == custclass.POSSIBLE
+
+
+def test_reo_responses_are_recorded_as_reported_and_terms_stay_out_of_prospect_text(client):
+    import reo_inputs
+    import strategy
+    import toolkit
+    assert all(i["status"] in ("verified", "partly", "unverified", "conflict") for i in reo_inputs.ITEMS_2) and len(reo_inputs.ITEMS_2) == 15
+    assert next(i for i in reo_inputs.ITEMS_2 if i["id"] == "r2_closed")["status"] == "conflict"           # corrects the first answer
+    html = client.get("/intel/reo-inputs").get_data(as_text=True)
+    assert "Second response" in html and "15 days" in html
+    assert "15 days" in " ".join(strategy.OFFER["terms"]) and "six months" in " ".join(strategy.OFFER["terms"])
+    import json
+    for p in toolkit.BESPOKE_DIR.glob("*.json"):
+        ext = json.dumps(json.load(open(p, encoding="utf-8"))["external"]) + json.dumps(json.load(open(p, encoding="utf-8"))["emails"])
+        assert not any(w in ext for w in ("six months", "$1,250", "15 days", "63%")), p.name              # offer terms and Reo.Dev's numbers are not in prospect-facing text

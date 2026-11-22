@@ -31,6 +31,14 @@
  <table><tr><th>When</th><th>Phase</th><th>Owner</th><th>Work</th><th>Done when</th></tr>
  {% for wk, name, owner, tasks, out in strategy.TIMELINE %}<tr><td><b>{{ wk }}</b></td><td>{{ name }}</td><td>{{ owner }}</td><td><ul>{% for x in tasks %}<li>{{ x }}</li>{% endfor %}</ul></td><td>{{ out }}</td></tr>{% endfor %}</table></div>
 
+<div class="panel"><h2>Offer, terms and positioning (reported by Reo.Dev on 2026-11-22; not yet in writing)</h2>
+ <p>{{ strategy.OFFER.summary }}</p><ul>{% for x in strategy.OFFER.terms %}<li>{{ x }}</li>{% endfor %}</ul>
+ <p class="mut">{{ strategy.OFFER.say_to_prospects }}</p>
+ <p><b>Sales cycle.</b> {{ strategy.SALES_CYCLE }}</p><p><b>Capacity.</b> {{ strategy.CAPACITY }}</p>
+ <h3>Positioning rules</h3><ul>{% for x in strategy.POSITIONING %}<li>{{ x }}</li>{% endfor %}</ul>
+ <h3>Objections and how to answer</h3><ul>{% for o, a in strategy.OBJECTIONS %}<li><b>{{ o }}:</b> {{ a }}</li>{% endfor %}</ul>
+ <p class="mut">Full detail and what we have and have not checked: Information from Reo.Dev.</p></div>
+
 <div class="panel"><h2>Measurement (recorded results only)</h2>
  <div class="kp">
   <div><span class="mut">Accounts tracked</span><b>{{ kp.accounts_tracked }}</b></div>

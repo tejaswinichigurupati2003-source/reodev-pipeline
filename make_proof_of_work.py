@@ -56,7 +56,8 @@ def main():
         if not buy:
             w("- None found.")
         w("\n### (c) Market-level product concerns (not tied to a named customer)\n")
-        w("- Reo.Dev's own team reports about 7 of roughly 27 engaged Common Room accounts were unhappy (poor adoption, weak GitHub enrichment, slow support) and one closed-won deal. These accounts are not named and the claims are unverified.")
+        w("- Reo.Dev's own team reports about 7 of roughly 27 engaged Common Room accounts were unhappy and open to Reo.Dev. Its second response lists the recurring themes: customer support quality, GitHub enrichment not meeting expectations, and usage and value not justifying the cost. No accounts are named and the claims are unverified.")
+        w("- No deal from Reo.Dev's replacement-focused campaign has closed (its closed-won deals are from earlier campaigns), and campaign performance numbers cannot be shared. This proof of work therefore claims no track record.")
         w("- Our independent reviews and forum sources show generic themes (a learning curve, CRM integration, reports needing help) at low confidence, not tied to a named customer.")
         w("\n### (d) Hypotheses that still need validation\n")
         w("- Technical evaluators who never fill a form are invisible to the team that uses Common Room (tested per account in the toolkits; unproven).")

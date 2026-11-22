@@ -5,10 +5,16 @@
 <style>.rs{display:inline-block;font-size:11px;padding:2px 9px;border-radius:10px;background:var(--s6);color:var(--h6);white-space:nowrap}</style>
 <div class="head"><div><h1>Information from Reo.Dev</h1>
  <div class="sub">Written answers from Reo.Dev's team to the mentors' clarifying questions, received {{ received }}.</div></div></div>
-<div class="panel"><p><b>Treat this as the company's own account, not independent evidence.</b> Each item shows whether we have checked it against a public source. Anything marked "reported by Reo.Dev only" must not be repeated to customers as fact, and Reo.Dev's own numbers (such as its enrichment comparison) must not go into any competitive message.</p></div>
+<div class="panel"><p><b>Treat this as the company's own account, not independent evidence.</b> Each item shows whether we have checked it against a public source. Anything marked "reported by Reo.Dev only" must not be repeated to customers as fact, and Reo.Dev's own numbers (such as its enrichment comparison) go into prospect-facing text only after Reo.Dev verifies the sample, and then only as subtle supporting evidence.</p></div>
 <div class="panel" style="overflow:auto"><table><tr><th>Topic</th><th>What Reo.Dev reported</th><th>Status</th><th>What we checked</th></tr>
 {% for i in items %}<tr><td><b>{{ i.topic }}</b></td><td>{{ i.reported }}</td>
  <td><span class="rs">{{ {'verified':'Checked, agrees','partly':'Partly checked','conflict':'Conflicts or goes beyond a source','unverified':'Reo.Dev only, not checked'}[i.status] }}</span></td>
  <td>{{ i.check }}{% if i.source %} <a href="{{ i.source }}" target="_blank" rel="noopener noreferrer">source</a>{% endif %}</td></tr>{% endfor %}</table></div>
-<div class="panel"><h2>What this changed in our material</h2><ul>{% for e in effects %}<li>{{ e }}</li>{% endfor %}</ul></div>
+<div class="head"><div><h2>Second response, received {{ received2 }}</h2><div class="sub">{{ source2 }}</div></div></div>
+<div class="panel" style="overflow:auto"><table><tr><th>Topic</th><th>What Reo.Dev reported</th><th>Status</th><th>What we checked and what it changes</th></tr>
+{% for i in items2 %}<tr><td><b>{{ i.topic }}</b></td><td>{{ i.reported }}</td>
+ <td><span class="rs">{{ {'verified':'Checked, agrees','partly':'Partly checked','conflict':'Conflicts with the first response','unverified':'Reo.Dev only, not checked'}[i.status] }}</span></td>
+ <td>{{ i.check }}</td></tr>{% endfor %}</table></div>
+<div class="panel"><h2>What the second response changed</h2><ul>{% for e in effects2 %}<li>{{ e }}</li>{% endfor %}</ul></div>
+<div class="panel"><h2>What the first response changed in our material</h2><ul>{% for e in effects %}<li>{{ e }}</li>{% endfor %}</ul></div>
 {% endblock %}
