@@ -410,7 +410,7 @@ def gtm_page():
     """Acquisition-eligible ranked accounts by tier, the existing-customer and overlap views, and the score breakdown for one company."""
     g = _gtm()
     show = request.args.get("show", "tier1")
-    groups = {"tier1": g["tier1"], "tier2": g["tier2"], "tier3": g["tier3"], "watch": g["watchlist"], "review": g["review"], "excluded": g["excluded"], "intros": g["tier1"]}
+    groups = {"tier1": g["tier1"], "tier2": g["tier2"], "tier3": g["tier3"] + g["watchlist"], "watch": g["watchlist"], "review": g["review"], "excluded": g["excluded"], "intros": g["tier1"]}
     rows = groups.get(show, g["tier1"])
     open_key = request.args.get("open", "")
     detail = next((r for r in g["all"] if r["key"] == open_key), None)
