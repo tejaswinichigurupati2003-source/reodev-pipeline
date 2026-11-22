@@ -391,7 +391,15 @@ def _gtm():
         intel.init(conn)
         accounts = intel.load_all(conn)
         man = reo_customers.manual(conn)
-    return gtm.build(board_rows(accounts), man)
+    rows = board_rows(accounts)
+    seen = {_canonical(a) for a in rows}
+    lt, done = [], set()
+    for a in accounts:   # unverified scraped companies, one row per organisation, not already on the board
+        c = _canonical(a)
+        if not a["confirmed"] and c not in seen and c not in done:
+            done.add(c)
+            lt.append(a)
+    return gtm.build(rows, man, longtail_rows=lt)
 
 
 @bp.route("/gtm")
@@ -399,7 +407,7 @@ def gtm_page():
     """Acquisition-eligible ranked accounts by tier, the existing-customer and overlap views, and the score breakdown for one company."""
     g = _gtm()
     show = request.args.get("show", "tier1")
-    groups = {"tier1": g["tier1"], "tier2": g["tier2"], "tier3": g["tier3"], "review": g["review"], "excluded": g["excluded"], "intros": g["tier1"]}
+    groups = {"tier1": g["tier1"], "tier2": g["tier2"], "tier3": g["tier3"] + g["longtail"], "review": g["review"], "excluded": g["excluded"], "intros": g["tier1"]}
     rows = groups.get(show, g["tier1"])
     open_key = request.args.get("open", "")
     detail = next((r for r in g["all"] if r["key"] == open_key), None)
@@ -641,7 +649,7 @@ def contacts_page():
                            seniorities=["Individual contributor", "Manager", "Senior leader", "Executive or founder", "Unknown"])
 
 
-ALIASES = {"grammarly-com": "superhuman-com"}   # Grammarly renamed itself Superhuman (Engadget, 2025-10-29): one organisation, two scraped rows
+ALIASES = {"grammarly-com": "superhuman-com", "semgrep-com": "semgrep-dev"}   # Grammarly renamed itself Superhuman (Engadget, 2025-10-29): one organisation, two scraped rows
 BOARD_SORTS = {"priority": "Secondary research priority", "evidence": "Customer evidence", "tenure": "Tenure evidence", "readiness": "Interview readiness"}
 
 

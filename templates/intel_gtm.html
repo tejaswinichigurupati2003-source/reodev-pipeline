@@ -17,7 +17,7 @@
 <div class="panel"><p><b>Customer-overlap check is incomplete.</b> Reo.Dev's customer list has not been shared, so {{ g.counts.unknown }} ranked account(s) have <b>unknown</b> customer status and {{ g.counts.verified_eligible }} are verified eligible. Unknown accounts can be researched and ranked, but <b>nothing can be sent</b> until their status is verified against the real list. A logo on Reo.Dev's own site is only a <b>potential</b> overlap and goes to manual review; absence from a public page is never read as "not a customer".</p>
  <p class="mut">Missing evidence is shown as unknown (a neutral 50%, labelled assumed), never as negative. Only signals about Common Room itself count as negative: a customer's own layoffs, mergers or restructuring do not, and neither does Common Room's acquisition.</p></div>
 
-<div class="tabs">{% for k, label, n in [('tier1','Tier 1 (top 20)',g.tier1|length),('tier2','Tier 2',g.tier2|length),('tier3','Long tail',g.tier3|length),('review','Overlap: manual review',g.review|length),('excluded','Existing customers',g.excluded|length),('intros','Warm-intro queue (Tier 1)',g.tier1|length)] %}
+<div class="tabs">{% for k, label, n in [('tier1','Tier 1 (top 20)',g.tier1|length),('tier2','Tier 2',g.tier2|length),('tier3','Long tail (unverified)',(g.tier3|length) + (g.longtail|length)),('review','Overlap: manual review',g.review|length),('excluded','Existing customers',g.excluded|length),('intros','Warm-intro queue (Tier 1)',g.tier1|length)] %}
  <a class="{{ 'on' if show == k }}" href="{{ url_for('intel.gtm_page', show=k) }}">{{ label }} ({{ n }})</a>{% endfor %}</div>
 
 {% if detail %}<div class="panel" id="d"><h2>{{ detail.name }}: score breakdown</h2>
@@ -72,7 +72,7 @@
  <td>{{ 'Ask Reo.Dev which leader shares it, then request the introduction' if st == 'Potential' else 'Confirm the shared affiliation with the Reo.Dev leader' if st == 'Verified' else 'No path found: use persona outreach' }}</td></tr>{% endfor %}</table>
 {% else %}{% if show == 'excluded' %}<p class="mut">{{ label_excluded }}. Scores and evidence are kept for reference. {% if not rows %}None identified: Reo.Dev's customer list has not been shared, so this stays empty until it is.{% endif %}</p>{% endif %}
 {% if show == 'review' %}<p class="mut">Named on Reo.Dev's own public pages. A logo or quote alone is not proof, so these are not contacted until someone confirms with Reo.Dev.</p>{% endif %}
-{% if show == 'tier3' and not rows %}<p class="mut">No accounts fall in Tier 3: every eligible or unknown account fits in Tiers 1 and 2. Tiers are not padded.</p>{% endif %}
+{% if show == 'tier3' %}<p class="mut">Scraped companies where Common Room use has not been verified. They are classified on what is known, scored neutrally where evidence is missing, and never ranked into a tier or contacted until the scraper and a review confirm they use Common Room.</p>{% endif %}
 <table><tr><th>#</th><th>Company</th><th>Common Room customer?</th><th>Score</th><th>Confidence</th><th>Persona</th><th>Channel</th><th>Readiness and next step</th></tr>
 {% for r in rows %}<tr><td>{{ r.rank or '' }}</td><td><b><a href="{{ url_for('intel.gtm_page', show=show, open=r.key) }}#d">{{ r.name }}</a></b></td>
  <td><span class="tg">{{ r.a.status }}</span>{% if r.elig.status in ('potential','verified_overlap','existing_reo') %}<div><span class="tg warn">Reo.Dev overlap: {{ r.elig.label }}</span></div>{% endif %}</td>

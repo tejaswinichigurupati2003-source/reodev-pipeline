@@ -154,14 +154,17 @@ def labels(s, path):
     return {"fit": fit, "switching": switching, "access": access}
 
 
-def build(rows, manual_rows, weights=None):
+def build(rows, manual_rows, weights=None, longtail_rows=()):
     """rows: the board's company rows (duplicates already folded). Returns every company with scores, eligibility, tier and next action, plus the groups."""
     out = []
     for a in rows:
         elig = reo_customers.classify(a, manual_rows)
         s = score(a, weights)
         out.append({"a": a, "key": a["key"], "name": a["name"], "elig": elig, "s": s, "persona": persona(a)})
-    pool = sorted((r for r in out if not r["elig"]["excluded"] and not r["elig"]["review"]), key=lambda r: (-r["s"]["propensity"], -r["s"]["confidence"], r["name"].lower()))
+    for a in longtail_rows:   # scraped companies whose Common Room use is not yet verified: classified and scored on what is known, never ranked into a tier
+        elig = reo_customers.classify(a, manual_rows)
+        out.append({"a": a, "key": a["key"], "name": a["name"], "elig": elig, "s": score(a, weights), "persona": persona(a), "longtail": True})
+    pool = sorted((r for r in out if not r.get("longtail") and not r["elig"]["excluded"] and not r["elig"]["review"]), key=lambda r: (-r["s"]["propensity"], -r["s"]["confidence"], r["name"].lower()))
     for i, r in enumerate(pool):
         r["rank"] = i + 1
         r["tier"] = 1 if i < TIER1 else 2 if i < TIER1 + TIER2_MAX else 3
@@ -175,7 +178,11 @@ def build(rows, manual_rows, weights=None):
         r["channel"] = (("Warm introduction via a shared affiliation, then personalised email" if warm else "Direct, evidence-led email and LinkedIn (no warm path found yet)") if r["tier"] == 1 else
                         "Persona-specific LinkedIn and email" if r["tier"] == 2 else "Scalable template, monitor for signals" if r["tier"] == 3 else "-")
         r["next"] = next_action(r["a"], r["elig"], r["tier"], r["ready"])
+        if r.get("longtail"):
+            r["ready"], r["channel"] = "Not ready: Common Room use is not verified", "-"
+            r["next"] = "Verify that they use Common Room (scrape and review the evidence) before ranking or any outreach"
     return {"all": out, "tier1": [r for r in pool if r["tier"] == 1], "tier2": [r for r in pool if r["tier"] == 2], "tier3": [r for r in pool if r["tier"] == 3],
+            "longtail": sorted((r for r in out if r.get("longtail")), key=lambda r: r["name"].lower()),
             "excluded": [r for r in out if r["elig"]["excluded"]], "review": [r for r in out if r["elig"]["review"]],
             "counts": {"eligible_or_unknown": len(pool), "verified_eligible": sum(1 for r in pool if r["elig"]["status"] == "eligible"), "unknown": sum(1 for r in pool if r["elig"]["status"] == "unknown"),
                        "excluded": sum(1 for r in out if r["elig"]["excluded"]), "review": sum(1 for r in out if r["elig"]["review"])}}

@@ -67,7 +67,7 @@ def build(g, evidence_rows, generated):
     _sheet(wb, "Master Accounts", head, [account_row(r) for r in ranked], {"Source links": 60, "Recommended next action": 44, "Outreach readiness": 36})
     _sheet(wb, "Tier 1 - Top 20", head, [account_row(r) for r in g["tier1"]], {"Source links": 60, "Recommended next action": 44})
     _sheet(wb, "Tier 2 - Next 30-50", head, [account_row(r) for r in g["tier2"]], {"Source links": 60, "Recommended next action": 44})
-    _sheet(wb, "Long Tail", head, [account_row(r) for r in g["tier3"]] or [["", "No accounts in Tier 3: every eligible account fits in Tiers 1 and 2"] + [""] * 14], {"Source links": 60})
+    _sheet(wb, "Long Tail", head, [account_row(r) for r in g["tier3"] + g["longtail"]] or [["", "No long-tail accounts"] + [""] * 14], {"Source links": 60})
     ex = [[r["name"], r["elig"]["label"], reo_customers.LABEL_EXCLUDED if r["elig"]["excluded"] else "Manual review: do not contact", r["s"]["propensity"], r["elig"]["why"], " ; ".join(r["elig"]["sources"])]
           for r in g["excluded"] + g["review"]]
     _sheet(wb, "Existing Customers - Overlap", ["Company", "Status", "Treatment", "Propensity score (kept for reference)", "Why", "Sources"],
