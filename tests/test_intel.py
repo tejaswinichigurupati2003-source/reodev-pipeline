@@ -967,7 +967,7 @@ def test_warm_intro_findings_need_a_page_and_words_never_linkedin_and_a_path_is_
         intros.set_reo_contact(c, aff["id"], "A Reo leader", "confirmed with Reo.Dev on 2026-12-01")
         assert intros.path_status(intros.load(c)["asana-com"]) == "Verified"
     html = client.get("/intel/gtm?show=intros&open=asana-com").get_data(as_text=True)
-    assert "Warm-introduction research" in html and "Pat Leader" in html and "Warm-intro queue" in html
+    assert "Warm-introduction research" in html and "Pat Leader" in html and "Warm-intro research" in html
 
 
 def test_playbook_never_calls_a_shared_school_a_warm_path_and_always_offers_a_direct_fallback(client):

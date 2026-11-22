@@ -6,7 +6,7 @@ Reo.Dev leader holds which), and UNKNOWN when nothing was found or the company h
 """
 from ra_common import new_id, now
 
-AFFILIATIONS = ("IIT Kharagpur", "ISB", "Zolve", "Oyo")
+AFFILIATIONS = ("IIT Kharagpur", "ISB", "Zolve", "Oyo", "IIT Delhi", "IIIT Allahabad", "Scholr", "Phyllo", "Ninjacart", "Kuliza")   # the Reo.Dev leaders' claimed schools and employers: supplied, not yet verified
 
 
 def init(db):
