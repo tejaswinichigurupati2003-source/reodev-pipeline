@@ -9,6 +9,7 @@ A transparent 100-point model. The weights are strategic hypotheses, not measure
 """
 import re
 
+import intros
 import reo_customers
 import usecases
 
@@ -143,6 +144,16 @@ def next_action(a, elig, tier, ready):
     return "Generate and review the toolkit, then approve"
 
 
+def labels(s, path):
+    """Three separate, plain answers instead of one composite: is the company a good fit, is there evidence it would switch, can we reach the buyer."""
+    fit = "High" if s["fit"] >= 75 else "Medium" if s["fit"] >= 50 else "Low"
+    d = s["dims"]
+    known = [k for k in ("negative", "intent") if not d[k]["assumed"]]
+    switching = "Unknown" if not known else "Some evidence"
+    access = {"Verified": "Warm path confirmed", "Potential": "Warm path possible, not confirmed"}.get(path, "No warm path found")
+    return {"fit": fit, "switching": switching, "access": access}
+
+
 def build(rows, manual_rows, weights=None):
     """rows: the board's company rows (duplicates already folded). Returns every company with scores, eligibility, tier and next action, plus the groups."""
     out = []
@@ -158,8 +169,11 @@ def build(rows, manual_rows, weights=None):
         if "tier" not in r:
             r["rank"], r["tier"] = None, None
         r["ready"], r["people"] = readiness(r["a"], r["elig"])
-        r["channel"] = ("Leadership-led warm introduction, then personalised email" if r["tier"] == 1 else "Persona-specific LinkedIn and email" if r["tier"] == 2 else
-                        "Scalable template, monitor for signals" if r["tier"] == 3 else "-")
+        path = intros.path_status(r["a"].get("intros", []))
+        r["labels"] = labels(r["s"], path)
+        warm = path == "Verified"
+        r["channel"] = (("Warm introduction via a shared affiliation, then personalised email" if warm else "Direct, evidence-led email and LinkedIn (no warm path found yet)") if r["tier"] == 1 else
+                        "Persona-specific LinkedIn and email" if r["tier"] == 2 else "Scalable template, monitor for signals" if r["tier"] == 3 else "-")
         r["next"] = next_action(r["a"], r["elig"], r["tier"], r["ready"])
     return {"all": out, "tier1": [r for r in pool if r["tier"] == 1], "tier2": [r for r in pool if r["tier"] == 2], "tier3": [r for r in pool if r["tier"] == 3],
             "excluded": [r for r in out if r["elig"]["excluded"]], "review": [r for r in out if r["elig"]["review"]],

@@ -76,7 +76,7 @@
 <table><tr><th>#</th><th>Company</th><th>Common Room customer?</th><th>Score</th><th>Confidence</th><th>Persona</th><th>Channel</th><th>Readiness and next step</th></tr>
 {% for r in rows %}<tr><td>{{ r.rank or '' }}</td><td><b><a href="{{ url_for('intel.gtm_page', show=show, open=r.key) }}#d">{{ r.name }}</a></b></td>
  <td><span class="tg">{{ r.a.status }}</span>{% if r.elig.status in ('potential','verified_overlap','existing_reo') %}<div><span class="tg warn">Reo.Dev overlap: {{ r.elig.label }}</span></div>{% endif %}</td>
- <td><b>{{ r.s.propensity }}</b><div class="mut">fit {{ r.s.fit }}, switching {{ r.s.switching }}</div></td>
+ <td><b>{{ r.s.propensity }}</b><div class="mut">GTM propensity (not the outreach-board score)</div><div><span class="tg">ICP fit: {{ r.labels.fit }}</span> <span class="tg {{ 'warn' if r.labels.switching == 'Unknown' }}">Switching: {{ r.labels.switching }}</span> <span class="tg {{ 'warn' if r.labels.access.startswith('No') }}">{{ r.labels.access }}</span></div></td>
  <td><span class="bar"><i style="width:{{ r.s.confidence }}%"></i></span> {{ r.s.confidence }}%</td><td>{{ r.persona }}</td><td>{{ r.channel }}</td><td>{{ r.ready }}<div class="mut">{{ r.next }}</div></td></tr>
 {% else %}<tr><td colspan="8" class="mut">Nothing here.</td></tr>{% endfor %}</table>{% endif %}</div>
 {% endblock %}
