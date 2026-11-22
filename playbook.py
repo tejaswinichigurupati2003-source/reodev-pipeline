@@ -98,7 +98,7 @@ def build(r, net):
     if blockers:
         nxt = "Resolve before outreach: " + "; ".join(blockers)
     elif not r["elig"]["sendable"]:
-        nxt = "Verify that " + name + " is not already a Reo.Dev customer against the customer list (status: " + r["elig"]["label"].lower() + "), then proceed."
+        nxt = "Before any send, a person records the Reo.Dev overlap check for " + name + " with a source (the customer list is not available); research and drafting can continue."
     elif best["type"] != "direct" and best["label"] != network.LABELS[0]:
         nxt = f"Ask {best['leader']} to confirm whether they can introduce {best['target']}; record the answer."
     else:

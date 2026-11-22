@@ -83,7 +83,7 @@ def send_gate(db, tid, r):
     if r["elig"]["excluded"] or r["elig"]["review"]:
         why.append("Overlap with a Reo.Dev customer: " + r["elig"]["label"])
     elif not r["elig"]["sendable"]:
-        why.append("Customer status is not verified against Reo.Dev's customer list")
+        why.append("Reo.Dev overlap is unknown (its customer list is not available): a person must record the overlap check, with a source, before any send")
     if t["status"] != "approved" or not t["approved_by"]:
         why.append("Not approved by a person")
     elif _hash(json.loads(t["sections_json"]), t["email_subject"], t["email_body"]) != t["content_hash"]:

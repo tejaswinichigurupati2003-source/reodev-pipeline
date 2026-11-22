@@ -392,17 +392,23 @@ def _gtm():
         intel.init(conn)
         accounts = intel.load_all(conn)
         man = reo_customers.manual(conn)
-    rows = board_rows(accounts)
-    seen = {_canonical(a) for a in rows}
-    watch, done = [], set()
-    for a in accounts:   # scraped companies that are not confirmed: inferred ones join the ranked universe (labelled inferred), the rest go to the research watchlist
+    board = board_rows(accounts)
+    seen = {_canonical(a) for a in board}
+    rows, watch, done, other = [], [], set(), []
+    for a in board:   # every tier needs Common Room evidence: confirmed or inferred. Conflicting evidence waits for a person.
+        (rows if custclass.classify(a)["class"] in custclass.ELIGIBLE else watch).append(a)
+        for x in a.get("also", []):
+            other.append({"name": x["name"], "domain": x["domain"], "type": "Duplicate record", "reason": f"Same organisation as {a['name']}; folded into one row", "source": ""})
+    for a in accounts:   # not confirmed: inferred ones join the ranked universe (labelled inferred), the rest go to the Common Room research queue
         c = _canonical(a)
-        if a["confirmed"] or a.get("looks_like_person") or c in seen or c in done:
-            continue   # a quoted person on Common Room's page is not a company
+        if a.get("looks_like_person"):
+            other.append({"name": a["name"], "domain": "", "type": "Person quoted on Common Room's page", "reason": "Not a company: a person's name on the customers page. Their employer is tracked as a company where one is known.", "source": a.get("source_url") or ""})
+            continue
+        if a["confirmed"] or c in seen or c in done:
+            continue
         done.add(c)
-        cls = custclass.classify(a)["class"]
-        (rows if cls == custclass.INFERRED else watch).append(a)
-    return gtm.build(rows, man, watch_rows=watch)
+        (rows if custclass.classify(a)["class"] in custclass.ELIGIBLE else watch).append(a)
+    return gtm.build(rows, man, watch_rows=watch, other_records=other)
 
 
 @bp.route("/gtm")
@@ -410,7 +416,7 @@ def gtm_page():
     """Acquisition-eligible ranked accounts by tier, the existing-customer and overlap views, and the score breakdown for one company."""
     g = _gtm()
     show = request.args.get("show", "tier1")
-    groups = {"tier1": g["tier1"], "tier2": g["tier2"], "tier3": g["tier3"] + g["watchlist"], "watch": g["watchlist"], "review": g["review"], "excluded": g["excluded"], "intros": g["tier1"]}
+    groups = {"tier1": g["tier1"], "tier2": g["tier2"], "tier3": g["tier3"], "queue": g["queue"], "review": g["review"], "excluded": g["excluded"], "intros": g["tier1"]}
     rows = groups.get(show, g["tier1"])
     open_key = request.args.get("open", "")
     detail = next((r for r in g["all"] if r["key"] == open_key), None)
@@ -421,7 +427,7 @@ def gtm_page():
             tk = toolkit_store.latest(conn, detail["key"])
             gate = toolkit_store.send_gate(conn, tk["id"], detail) if tk else []
     block = toolkit.blockers(detail) if detail else []
-    return render_template("intel_gtm.html", g=g, rows=rows, show=show, detail=detail, intro_status=intros.path_status, tk=tk, gate=gate, block=block, tk_labels=toolkit_store.LABEL, active="gtm", weights=gtm.WEIGHTS, statuses=reo_customers.STATUS, label_excluded=reo_customers.LABEL_EXCLUDED)
+    return render_template("intel_gtm.html", g=g, rows=rows, show=show, detail=detail, intro_status=intros.path_status, tk=tk, gate=gate, block=block, tk_labels=toolkit_store.LABEL, active="gtm", tier_sizes=(gtm.TIER1, gtm.TIER2_MAX), weights=gtm.WEIGHTS, statuses=reo_customers.STATUS, label_excluded=reo_customers.LABEL_EXCLUDED)
 
 
 def _net(conn, r):

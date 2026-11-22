@@ -24,7 +24,7 @@ def main():
         reo_customers.init(c)
     g = intel_views._gtm()
     cnt = g["counts"]
-    byclass = {k: sum(1 for r in g["all"] if r["cust"]["class"] == k) for k in ("Confirmed", "Inferred", "Possible", "Unsupported")}
+    byclass = {k: sum(1 for r in g["all"] if r["cust"]["class"] == k) for k in ("Confirmed", "Inferred", "Possible", "Insufficient", "Conflicting")}
     allr = g["all"]
     neg = [(r["name"], s) for r in allr for s in r["a"].get("signals", []) if s.get("about") == "common_room" and s.get("polarity") == "negative"]
     ctx = [(r["name"], s) for r in allr for s in r["a"].get("signals", []) if s.get("polarity") == "negative" and s.get("about") != "common_room"]
@@ -35,8 +35,8 @@ def main():
       "`files/toolkits/` (one internal brief, one external toolkit PDF and its covering email), `files/common-room-customer-research-notes.md`.\n")
     w("## 1. Headline\n")
     w(f"- **Customer classification** (Common Room's customer list is private, so this is evidence-based): {byclass['Confirmed']} confirmed (direct public evidence), {byclass['Inferred']} high-confidence inferred "
-      f"(score of 60 or more, at least two distinct sources, one independent of Common Room; inferred, not verified), {byclass['Possible']} possible (research watchlist), {byclass['Unsupported']} unsupported. "
-      f"{len(g['tier1']) + len(g['tier2']) + len(g['tier3'])} confirmed or inferred accounts are ranked; {len(g['watchlist'])} are on the research watchlist and are not ranked.")
+      f"(score of 60 or more, at least two distinct sources, one independent of Common Room; inferred, not verified), {byclass['Possible']} possible and {byclass['Insufficient']} insufficient or {byclass['Conflicting']} conflicting (Common Room research queue). "
+      f"{len(g['tier1']) + len(g['tier2']) + len(g['tier3'])} confirmed or inferred accounts are ranked; {len(g['queue'])} are in the Common Room research queue and are not ranked.")
     w("- Not companies: 34 further rows on the import are quoted people on Common Room's customers page; they were excluded rather than counted.")
     w("- **Reo.Dev overlap is not a blocker for research.** Reo.Dev's customer list has not been shared. Two accounts (Temporal, ClickHouse) appear on Reo.Dev's own public pages and are held for review: a logo is not proof.")
     w(f"- **Verified negative signals about Common Room itself: {len(neg)}.** The {len(ctx)} negative-looking signals on file are about the customers' own layoffs, mergers and restructuring: not evidence of dissatisfaction, so not counted.")

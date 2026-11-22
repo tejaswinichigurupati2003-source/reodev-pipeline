@@ -834,13 +834,13 @@ def test_excel_export_has_the_twelve_sheets_and_is_formula_safe(client):
     r = client.get("/intel/gtm.xlsx")
     assert r.status_code == 200
     wb = load_workbook(io.BytesIO(r.data))
-    assert wb.sheetnames == ["Master Accounts", "Tier 1 - Top 20", "Tier 2 - Next 30-50", "Long Tail", "Research Watchlist", "Existing Customers - Overlap", "Top 5 Switching Signals", "Contacts & Warm Intros",
+    assert wb.sheetnames == ["Master Accounts", "Tier 1 - Top 20", "Tier 2 - Next 30-50", "Tier 3 - Long Tail", "Common Room Research Queue", "Existing Customers - Overlap", "Top 5 Switching Signals", "Contacts & Warm Intros",
                              "Evidence & Sources", "Scoring Methodology", "Data Gaps - Review Queue", "Scraper Performance"]
     import gtm_export
     assert gtm_export.safe("=HYPERLINK(1)") == "'=HYPERLINK(1)" and gtm_export.safe("-5+3").startswith("'")
     assert all(ws.freeze_panes == "A2" for ws in wb.worksheets)
     html = client.get("/intel/gtm").get_data(as_text=True)
-    assert "incomplete" in html and "nothing can be sent" in html
+    assert "research queue" in html and "before any real send" in html and "Common Room customer confidence" in html
     assert client.get("/intel/gtm?show=excluded").status_code == 200 and client.get("/intel/gtm?open=asana-com").status_code == 200
 
 
@@ -870,7 +870,7 @@ def test_toolkit_workflow_blocks_excluded_accounts_needs_approval_and_never_fake
     toolkit_store.edit(conn, tid, "A brief for Asana", "Hi Pat,\n\nBrief attached.\n\nBest,\nSam\nReo.Dev", "Pat", "pat@asana.com", "https://asana.com/team")
     toolkit_store.approve(conn, tid, "me")
     why = toolkit_store.send_gate(conn, tid, row())
-    assert any("No email integration" in w for w in why) and not any("customer list" in w for w in why)   # no provider: blocked, never simulated; unknown status no longer blocks
+    assert any("No email integration" in w for w in why) and any("overlap is unknown" in w for w in why)   # no provider: blocked, never simulated; unknown overlap blocks only the send
     reo_customers.mark(conn, "asana-com", "eligible", "checked against the Reo.Dev list")
     monkeypatch.setenv("EMAIL_PROVIDER", "smtp")
     assert toolkit_store.send_gate(conn, tid, row()) == []
@@ -1029,7 +1029,7 @@ def test_customer_classification_needs_independent_sources_and_never_counts_gene
     blog = {"url": "https://www.commonroom.io/blog/x/", "evidence_type": "press_or_blog"}
     job = {"url": "https://boards.example.com/job/1", "evidence_type": "job_post"}
     news = {"url": "https://news.example.org/a", "evidence_type": "press_or_blog"}
-    assert custclass.classify(_acct([]))["class"] == custclass.UNSUPPORTED
+    assert custclass.classify(_acct([]))["class"] == custclass.INSUFFICIENT
     assert custclass.classify(_acct([logo]))["class"] == custclass.POSSIBLE
     assert custclass.classify(_acct([logo, blog]))["score"] == 30                      # all commonroom.io pages are one vendor source
     inf = custclass.classify(_acct([logo, job]))
@@ -1056,3 +1056,28 @@ def test_propensity_shows_the_range_it_could_take_and_unknown_switching_stays_un
     s = gtm.score({"key": "x", "name": "X", "live": {}, "signals": [], "usecases": [], "size": None, "intros": []})
     assert s["switching_known"] is False and s["range"][0] <= s["propensity"] <= s["range"][1] and s["range"] == (0, 100)
     assert sum(gtm.WEIGHTS.values()) == 100 and set(gtm.WEIGHTS) == {"fit", "negative", "intent", "size", "access"}
+
+
+def test_six_customer_classes_with_recency_and_contradiction():
+    import custclass
+    logo = {"url": "https://www.commonroom.io/customers/", "evidence_type": "customer_page_logo"}
+    job = {"url": "https://boards.example.com/job/1", "evidence_type": "job_post", "usage_date": "2099-01"}
+    no = {"url": "https://x.example/n", "evidence_type": "other", "stance": "contradicts"}
+    assert custclass.classify(_acct([logo], status="Confirmed current customer"))["label"] == "Confirmed current customer"
+    assert custclass.classify(_acct([logo], status="Confirmed current customer"))["score"] >= 90
+    h = custclass.classify(_acct([logo], status="Confirmed historical customer"))
+    assert h["label"] == "Confirmed historical customer" and "current use not established" in h["usage"].lower() or "not established" in h["usage"].lower()
+    assert custclass.classify(_acct([logo, job]))["class"] == custclass.INFERRED
+    assert custclass.classify(_acct([logo, no]))["class"] == custclass.CONFLICTING            # contradicting evidence is never hidden by a high score
+    assert custclass.classify(_acct([]))["label"] == "Insufficient evidence"
+
+
+def test_only_confirmed_or_inferred_enter_tiers_and_the_rest_wait_in_the_research_queue(client):
+    import gtm
+    import intel_views
+    g = intel_views._gtm()
+    for r in g["tier1"] + g["tier2"] + g["tier3"]:
+        assert r["cust"]["class"] in ("Confirmed", "Inferred") and not r.get("watch")
+    assert all(r["tier"] is None for r in g["queue"])
+    assert all(isinstance(r["states"], dict) and set(r["states"]) == {"research", "toolkit", "send", "send_why"} for r in g["all"])
+    assert not any(r["states"]["send"] for r in g["all"] if r["elig"]["status"] == "unknown")   # unknown overlap blocks the send, never the research

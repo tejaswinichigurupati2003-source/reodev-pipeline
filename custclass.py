@@ -1,30 +1,41 @@
-"""Common Room customer classification from public evidence: Confirmed, Inferred (high confidence), Possible, Unsupported.
+"""Common Room customer confidence: does this company use (or did it use) Common Room, and how strong is the public evidence?
 
-Likelihood of USING Common Room is a different question from likelihood of SWITCHING to Reo.Dev, so this score is kept apart from the acquisition propensity.
+This is a different question from Reo.Dev acquisition propensity (would it make a good prospect), and the two scores are never combined. Generic fit (industry, size, technology,
+developer community) is worth ZERO here: it shows Reo.Dev suitability, never Common Room use.
 
-Points are heuristics, not calibrated probabilities. Each distinct source host counts once (many pages on one site are one claim) and Common Room's own pages are one source
-however many it has, because they are the vendor restating itself.
-  vendor page (a logo or quote on commonroom.io)                        30   vendor self-report
-  independent page that names Common Room as a tool they use           35   a job post, an integration or technical document
-  independent reference linking the company to actual use               25   news, a talk, a post
-  older than 18 months, or an indirect association                      10
-Generic fit (industry, size, technology, developer community) is worth 0: it shows Reo.Dev suitability, never Common Room use.
+Score (0 to 100) is an evidence-strength heuristic, not a probability. Points per distinct source, then summed and capped at 100:
+  Common Room's own page (logo, quote, case study, blog; every commonroom.io page is ONE vendor source)       30   vendor self-report, evaluated in context
+  independent page that names Common Room as a tool they use (a job post, an own page, a talk)             35
+  independent reference linking the company to actual use (news, third-party write-up)                      25
+  any source whose dated evidence is older than 18 months, or is only an indirect association               10
+Each site counts once (many pages on one host are one claim; a syndicated copy is not corroboration). Contradicting evidence is listed and sets the class to Conflicting.
 
-Confirmed needs DIRECT evidence (a case study, a named testimonial, or two independent sources, the existing documented-relationship rule), whatever the score.
-Inferred needs a score of 60 or more, at least two distinct sources, and at least one that is not Common Room's own.
+Classes
+  Confirmed current / historical   DIRECT evidence (a case study, a named testimonial, or two independent sources: the documented-relationship rule) and a dated source
+                                   inside 18 months for current. Score floor 90 (current) or 80 (historical). Historical is never presented as current use.
+  High-confidence inferred         score 60 or more, at least two distinct sources, at least one independent of Common Room. Inferred, not verified: never stated as fact.
+  Possible                         score 30 to 59: some Common Room-specific evidence, not enough to establish likely use.
+  Insufficient evidence            under 30.
+  Conflicting evidence             some sources say they use it and some say they do not or no longer do; resolved by a person.
 """
 from ra_common import host, months_ago, parse_ym, vendor_hosted
 
-CONFIRMED, INFERRED, POSSIBLE, UNSUPPORTED = "Confirmed", "Inferred", "Possible", "Unsupported"
-LABEL = {CONFIRMED: "Confirmed customer", INFERRED: "High-confidence inferred", POSSIBLE: "Possible customer", UNSUPPORTED: "No supporting evidence"}
-DIRECT_STATUSES = ("Confirmed current customer", "Confirmed historical customer", "Conflicting evidence")
+CONFIRMED, INFERRED, POSSIBLE, INSUFFICIENT, CONFLICTING = "Confirmed", "Inferred", "Possible", "Insufficient", "Conflicting"
+UNSUPPORTED = INSUFFICIENT   # the earlier name
+LABEL = {INFERRED: "High-confidence inferred customer", POSSIBLE: "Possible customer", INSUFFICIENT: "Insufficient evidence", CONFLICTING: "Conflicting evidence"}
+DIRECT_STATUSES = ("Confirmed current customer", "Confirmed historical customer")
 OLD_MONTHS = 18
+ELIGIBLE = (CONFIRMED, INFERRED)
+
+
+def _when(e):
+    return e.get("usage_date") or e.get("published_at") or e.get("evidence_date") or ""
 
 
 def _points(e):
     if vendor_hosted(e["url"]):
         return 30, "Common Room's own page (vendor self-report)"
-    dt = e.get("usage_date") or e.get("published_at") or e.get("evidence_date") or ""
+    dt = _when(e)
     age = months_ago(dt) if parse_ym(dt) else None
     if age is not None and age > OLD_MONTHS:
         return 10, f"older than {OLD_MONTHS} months"
@@ -33,27 +44,46 @@ def _points(e):
     return 25, "an independent reference"
 
 
+def _usage(a, sup):
+    dated = [(parse_ym(_when(e)), _when(e)) for e in sup if parse_ym(_when(e))]
+    if not dated:
+        return "Not established: no source with a usable date"
+    ym, txt = max(dated, key=lambda t: t[0][0] * 12 + t[0][1])
+    age = months_ago(txt)
+    if age is not None and age <= OLD_MONTHS:
+        return f"Current: dated evidence {txt} (within {OLD_MONTHS} months)"
+    return f"Historical: latest dated evidence {txt} (older than {OLD_MONTHS} months); current use not established"
+
+
 def classify(a):
-    """{'class', 'label', 'score', 'sources': [(host, points, why, url)], 'why'}. Only evidence that supports counts; contradicting evidence is handled by the existing Conflicting status."""
+    """{'class', 'label', 'score', 'usage', 'sources': [(host, points, why, url, date)], 'against': [urls], 'why', 'independent_sources'}."""
+    ev = a.get("evidence", [])
+    sup = [e for e in ev if e.get("stance") == "supports"]
+    against = [e["url"] for e in ev if e.get("stance") == "contradicts"]
     best = {}
-    for e in a.get("evidence", []):
-        if e.get("stance") != "supports":
-            continue
+    for e in sup:
         pts, why = _points(e)
         h = "commonroom.io" if vendor_hosted(e["url"]) else host(e["url"])
         if h not in best or pts > best[h][0]:
-            best[h] = (pts, why, e["url"])
+            best[h] = (pts, why, e["url"], _when(e))
     score = min(sum(v[0] for v in best.values()), 100)
-    sources = [(h, v[0], v[1], v[2]) for h, v in sorted(best.items(), key=lambda kv: -kv[1][0])]
+    sources = [(h, v[0], v[1], v[2], v[3]) for h, v in sorted(best.items(), key=lambda kv: -kv[1][0])]
     independent = [s for s in sources if s[0] != "commonroom.io"]
     status = a.get("status", "")
-    if status in DIRECT_STATUSES:
-        cls, why = CONFIRMED, f"Direct evidence: {status.lower()}."
-        score = max(score, 80)
+    usage = _usage(a, sup)
+    if against or status == "Conflicting evidence":
+        cls, label, why = CONFLICTING, LABEL[CONFLICTING], "Some evidence says they use Common Room and some says they do not or no longer do. Not ranked until a person resolves it."
+    elif status in DIRECT_STATUSES:
+        cur = status == "Confirmed current customer"
+        cls, label = CONFIRMED, "Confirmed current customer" if cur else "Confirmed historical customer"
+        score = max(score, 90 if cur else 80)
+        usage = usage if cur else usage.replace("Not established: no source with a usable date", "Not established: documented relationship, no dated source inside 18 months")
+        why = "Direct evidence." + ("" if cur else " Historical: do not present as current use.")
     elif score >= 60 and len(sources) >= 2 and independent:
-        cls, why = INFERRED, "At least two distinct sources, one independent of Common Room. Inferred, not verified: do not state it as fact."
+        cls, label, why = INFERRED, LABEL[INFERRED], "At least two distinct sources, one independent of Common Room. Inferred, not verified: do not state it as fact."
     elif score >= 30:
-        cls, why = POSSIBLE, "Some Common Room-specific evidence, not enough to establish likely use." + (" Only Common Room's own page so far." if not independent else "")
+        cls, label = POSSIBLE, LABEL[POSSIBLE]
+        why = "Some Common Room-specific evidence, not enough to establish likely use." + (" Only Common Room's own page so far." if not independent else "")
     else:
-        cls, why = UNSUPPORTED, "No Common Room-specific evidence."
-    return {"class": cls, "label": LABEL[cls], "score": score, "sources": sources, "why": why, "independent_sources": len(independent)}
+        cls, label, why = INSUFFICIENT, LABEL[INSUFFICIENT], "No Common Room-specific evidence."
+    return {"class": cls, "label": label, "score": score, "usage": usage, "sources": sources, "against": against, "why": why, "independent_sources": len(independent)}

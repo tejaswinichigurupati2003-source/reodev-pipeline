@@ -33,7 +33,7 @@ STATUS = {
     "existing_reo": "Existing Reo.Dev customer",
     "potential": "Potential overlap (public mention, needs review)",
     "eligible": "Eligible prospect (checked against the Reo.Dev list)",
-    "unknown": "No overlap found (Reo.Dev list not available)",
+    "unknown": "Unknown (Reo.Dev customer list not available)",
 }
 EXCLUDED = ("verified_overlap", "existing_reo")
 LABEL_EXCLUDED = "Already Acquired: not an acquisition target"
@@ -87,5 +87,5 @@ def classify(account, manual_rows):
                "so this goes to manual review and is not contacted.")
     else:
         st = "unknown"
-        why = "Not on Reo.Dev's public pages we read, so no overlap is known. Reo.Dev's customer list is not available; this is not blocking, but a known overlap is still excluded."
-    return {"status": st, "label": STATUS[st], "why": why, "sources": sorted(set(src)), "excluded": st in EXCLUDED, "review": st == "potential", "sendable": st in ("eligible", "unknown")}   # unknown is not blocked: Reo.Dev will not share its list, and every account here is a documented Common Room customer
+        why = "Not on Reo.Dev's public pages we read, so no overlap is known. Reo.Dev's customer list is not available. This does not block research or toolkit drafting; before a real send a person records the overlap check."
+    return {"status": st, "label": STATUS[st], "why": why, "sources": sorted(set(src)), "excluded": st in EXCLUDED, "review": st == "potential", "sendable": st == "eligible"}   # unknown never blocks research or drafting, only the actual send: a person must record the overlap check

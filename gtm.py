@@ -12,6 +12,7 @@ import re
 import custclass
 import intros
 import reo_customers
+import toolkit
 import usecases
 
 WEIGHTS = {"fit": 30, "negative": 30, "intent": 25, "size": 10, "access": 5}
@@ -151,8 +152,6 @@ def readiness(a, elig):
         return "Blocked: overlap needs manual review", people
     if not people:
         return "Contacts needed (no junior or mid-level person on the team yet)", people
-    if not elig["sendable"]:
-        return "Blocked until customer status is verified against the Reo.Dev list", people
     return "Ready for toolkit and outreach", people
 
 
@@ -161,13 +160,9 @@ def next_action(a, elig, tier, ready):
         return "None for acquisition: " + reo_customers.LABEL_EXCLUDED
     if elig["review"]:
         return "Manual review: confirm with Reo.Dev whether this is a current customer"
-    if not elig["sendable"] and tier == 1:
-        return "Verify customer status (needs the Reo.Dev list), then warm introduction"
     if ready.startswith("Contacts needed"):
         return "Find a junior or mid-level person on the team that uses the tool"
-    if not elig["sendable"]:
-        return "Verify customer status against the Reo.Dev list before any send"
-    return "Generate and review the toolkit, then approve"
+    return "Generate and review the toolkit, then approve; before a send, a person records the Reo.Dev overlap check"
 
 
 def labels(s, path):
@@ -180,7 +175,7 @@ def labels(s, path):
     return {"fit": fit, "switching": switching, "access": access}
 
 
-def build(rows, manual_rows, weights=None, watch_rows=()):
+def build(rows, manual_rows, weights=None, watch_rows=(), other_records=()):
     """rows: the board's company rows (duplicates already folded). Returns every company with scores, eligibility, tier and next action, plus the groups."""
     out = []
     for a in rows:
@@ -200,6 +195,11 @@ def build(rows, manual_rows, weights=None, watch_rows=()):
         if "tier" not in r:
             r["rank"], r["tier"] = None, None
         r["ready"], r["people"] = readiness(r["a"], r["elig"])
+        eligible = r["cust"]["class"] in custclass.ELIGIBLE and not r.get("watch")
+        blk = toolkit.blockers(r) if eligible and not r["elig"]["excluded"] and not r["elig"]["review"] else ["Not an eligible account"]
+        r["states"] = {"research": eligible and not r["elig"]["excluded"] and not r["elig"]["review"], "toolkit": not blk,
+                       "send": (not blk) and r["elig"]["sendable"],
+                       "send_why": "" if ((not blk) and r["elig"]["sendable"]) else ("; ".join(blk) if blk else "Reo.Dev overlap unknown: a person records the overlap check (with a source) before any send")}
         path = intros.path_status(r["a"].get("intros", []))
         r["labels"] = labels(r["s"], path)
         warm = path == "Verified"
@@ -207,12 +207,12 @@ def build(rows, manual_rows, weights=None, watch_rows=()):
                         "Persona-specific LinkedIn and email" if r["tier"] == 2 else "Scalable template, monitor for signals" if r["tier"] == 3 else "-")
         r["next"] = next_action(r["a"], r["elig"], r["tier"], r["ready"])
         if r.get("watch"):
-            r["ready"], r["channel"] = "Research watchlist: " + r["cust"]["label"].lower(), "General Reo.Dev outreach only; do not assume they use Common Room"
-            r["next"] = "Find independent evidence of Common Room use (a job post, integration or talk) before ranking" if r["cust"]["class"] == custclass.POSSIBLE else "No Common Room evidence: treat as a general developer-GTM prospect, not a displacement target"
+            r["ready"], r["channel"] = "Common Room research queue: " + r["cust"]["label"].lower(), "Research first; no outreach that assumes they use Common Room"
+            r["next"] = "Find independent evidence of Common Room use (a job post, integration or talk) before ranking" if r["cust"]["class"] == custclass.POSSIBLE else "Resolve or find Common Room evidence; until then it is not a displacement target"
         elif r["cust"]["class"] == custclass.INFERRED:
             r["next"] = "Outreach must not state that they use Common Room (inferred, not verified). " + r["next"]
     return {"all": out, "tier1": [r for r in pool if r["tier"] == 1], "tier2": [r for r in pool if r["tier"] == 2], "tier3": [r for r in pool if r["tier"] == 3],
-            "watchlist": sorted((r for r in out if r.get("watch")), key=lambda r: (-r["cust"]["score"], r["name"].lower())),
+            "queue": sorted((r for r in out if r.get("watch")), key=lambda r: (-r["cust"]["score"], r["name"].lower())), "records": list(other_records),
             "excluded": [r for r in out if r["elig"]["excluded"]], "review": [r for r in out if r["elig"]["review"]],
             "counts": {"eligible_or_unknown": len(pool), "verified_eligible": sum(1 for r in pool if r["elig"]["status"] == "eligible"), "unknown": sum(1 for r in pool if r["elig"]["status"] == "unknown"),
                        "excluded": sum(1 for r in out if r["elig"]["excluded"]), "review": sum(1 for r in out if r["elig"]["review"])}}
