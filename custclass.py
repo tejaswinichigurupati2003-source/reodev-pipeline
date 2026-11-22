@@ -102,5 +102,5 @@ def classify(a):
     else:
         cls, label, why = INSUFFICIENT, LABEL[INSUFFICIENT], "No Common Room-specific evidence."
     if cls in (POSSIBLE, INSUFFICIENT):
-        usage = "Not established (evidence too weak): " + usage[0].lower() + usage[1:]
+        usage = "Not established (evidence too weak)" + ("" if usage.startswith("Not established") else ": " + usage[0].lower() + usage[1:])
     return {"class": cls, "label": label, "score": score, "usage": usage, "sources": sources, "against": against, "why": why, "independent_sources": len(independent)}
