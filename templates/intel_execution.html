@@ -18,7 +18,7 @@
 
 <div class="panel"><h2>The funnel</h2>
  {% for n, d in strategy.FUNNEL %}<p><b>{{ n }}</b><br><span class="mut">{{ d }}</span></p>{% endfor %}
- <p class="mut">No account enters the displacement campaign only because it matches Reo.Dev's ICP: it needs Common Room evidence first. Eligible today: {{ g.tier1|length + g.tier2|length + g.tier3|length }}; waiting for evidence: {{ g.queue|length }}.</p></div>
+ <p class="mut">No account enters the displacement campaign only because it matches Reo.Dev's ICP: it needs Common Room evidence first. Confirmed or inferred: {{ g.counts.eligible }}; possible customers in the long tail: {{ g.counts.longtail_possible }}; waiting for evidence: {{ g.queue|length }}.</p></div>
 
 <div class="panel"><h2>A play for each tier</h2>
  {% for k in [1, 2, 3, 'queue'] %}{% set t = strategy.TIER_PLAYS[k] %}

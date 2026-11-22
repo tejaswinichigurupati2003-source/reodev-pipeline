@@ -53,7 +53,7 @@ def top5_pdf(g):
         P("h2", "How to read this")
         P("p", "Two separate scores. Common Room customer confidence (0 to 100) is how strong the public evidence is that the company uses or used Common Room. Reo.Dev acquisition propensity is how good a prospect it would be. "
                "An account is ranked only if the first passes the bar.")
-        P("p", "Customer universe: " + "; ".join(f"{n} {k.lower()}" for k, n in sorted(classes.items(), key=lambda kv: -kv[1])) + f". Eligible accounts (confirmed or inferred): {len(g['tier1']) + len(g['tier2']) + len(g['tier3'])}.")
+        P("p", "Customer universe: " + "; ".join(f"{n} {k.lower()}" for k, n in sorted(classes.items(), key=lambda kv: -kv[1])) + f". Ranked accounts: {g['counts']['eligible']} confirmed or inferred (Tiers 1 to 3) plus {g['counts']['longtail_possible']} possible customers in the long tail.")
         P("p", f"Verified negative signals about Common Room itself: {neg}. No account here is shown as dissatisfied. The reasons below are evidence of fit and hypotheses to test, not complaints.")
         for i, r in enumerate(top, 1):
             a, cu, s = r["a"], r["cust"], r["s"]
@@ -91,7 +91,7 @@ def playbook_pdf(g):
         for n, d in strategy.FUNNEL:
             P("p", f"{n}: {d}")
         P("h2", "Today's numbers")
-        P("p", f"Tier 1: {len(g['tier1'])}. Tier 2: {len(g['tier2'])}. Tier 3: {len(g['tier3'])}. Common Room research queue: {len(g['queue'])}. Segments among eligible accounts: " + "; ".join(f"{k} {v}" for k, v in sorted(seg_count.items(), key=lambda kv: -kv[1])) + ".")
+        P("p", f"Tier 1: {len(g['tier1'])}. Tier 2: {len(g['tier2'])}. Tier 3 / long tail: {len(g['tier3'])} (including {g['counts']['longtail_possible']} possible customers). Common Room research queue: {len(g['queue'])}. Segments among eligible accounts: " + "; ".join(f"{k} {v}" for k, v in sorted(seg_count.items(), key=lambda kv: -kv[1])) + ".")
         P("h2", "A play for each tier")
         for k in (1, 2, 3, "queue"):
             t = strategy.TIER_PLAYS[k]

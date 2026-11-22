@@ -103,8 +103,8 @@ def build(g, evidence_rows, generated, which="all"):
     _sheet(wb, "Master Accounts", head, [account_row(r) for r in ranked] + [record_row(x) for x in g.get("records", [])], {"Source links": 60, "Recommended next action": 44, "Common Room evidence (URL, date, points)": 70, "Exclusion or queue reason": 50})
     _sheet(wb, "Tier 1 - Top 20", head, [account_row(r) for r in g["tier1"]] or pad("Empty"), {"Source links": 60, "Recommended next action": 44, "Common Room evidence (URL, date, points)": 70})
     _sheet(wb, "Tier 2 - Next 30-50", head, [account_row(r) for r in g["tier2"]] or pad("Empty"), {"Source links": 60, "Recommended next action": 44, "Common Room evidence (URL, date, points)": 70})
-    pool = len(g["tier1"]) + len(g["tier2"]) + len(g["tier3"])
-    _sheet(wb, "Tier 3 - Long Tail", head, [account_row(r) for r in g["tier3"]] or pad(f"No Tier 3 accounts: the eligible pool (confirmed or inferred Common Room customers) is {pool}; Tier 1 takes {gtm.TIER1} and Tier 2 up to {gtm.TIER2_MAX}, so Tier 3 starts above {gtm.TIER1 + gtm.TIER2_MAX}. {len(g['queue'])} companies wait in the Common Room Research Queue."), {"Source links": 60})
+    pool = g["counts"]["eligible"]
+    _sheet(wb, "Tier 3 - Long Tail", head, [account_row(r) for r in g["tier3"]] or pad(f"Empty: the eligible pool (confirmed or inferred Common Room customers) is {pool}; Tier 1 takes {gtm.TIER1} and Tier 2 up to {gtm.TIER2_MAX}, so Tier 3 starts above {gtm.TIER1 + gtm.TIER2_MAX}. {len(g['queue'])} companies wait in the Common Room Research Queue."), {"Source links": 60})
     _sheet(wb, "Common Room Research Queue", head, [account_row(r) for r in g["queue"]] or pad("Empty"), {"Source links": 60, "Common Room evidence (URL, date, points)": 70, "Exclusion or queue reason": 50})
     ex = [[r["name"], r["elig"]["label"], reo_customers.LABEL_EXCLUDED if r["elig"]["excluded"] else "Manual review: do not contact", r["s"]["propensity"], r["elig"]["why"], " ; ".join(r["elig"]["sources"])]
           for r in g["excluded"] + g["review"]]

@@ -560,8 +560,8 @@ def sync_accounts(db, rows, scraped_at=None, origin="scraper"):
         else:
             cur = existing[key]
             fill_domain = domain and not cur.get("domain")
-            db.execute("UPDATE ra_accounts SET last_scraped_at = ?, domain = CASE WHEN ? THEN ? ELSE domain END, "
-                       "domain_status = CASE WHEN ? THEN ? ELSE domain_status END WHERE key = ?",
+            db.execute("UPDATE ra_accounts SET last_scraped_at = ?, domain = CASE WHEN ? = 1 THEN ? ELSE domain END, "
+                       "domain_status = CASE WHEN ? = 1 THEN ? ELSE domain_status END WHERE key = ?",
                        [scraped, 1 if fill_domain else 0, domain, 1 if fill_domain else 0, row.get("status"), key])
             if not cur.get("first_seen_at"):
                 db.execute("UPDATE ra_accounts SET first_seen_at = ? WHERE key = ?", [row.get("first_seen") or scraped, key])

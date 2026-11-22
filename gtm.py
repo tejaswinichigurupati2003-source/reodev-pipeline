@@ -175,7 +175,7 @@ def labels(s, path):
     return {"fit": fit, "switching": switching, "access": access}
 
 
-def build(rows, manual_rows, weights=None, watch_rows=(), other_records=()):
+def build(rows, manual_rows, weights=None, watch_rows=(), other_records=(), longtail_rows=()):
     """rows: the board's company rows (duplicates already folded). Returns every company with scores, eligibility, tier and next action, plus the groups."""
     out = []
     for a in rows:
@@ -185,34 +185,46 @@ def build(rows, manual_rows, weights=None, watch_rows=(), other_records=()):
     for a in watch_rows:   # scraped companies with only possible or no Common Room evidence: classified and scored on what is known, researched further, never ranked into a tier
         elig = reo_customers.classify(a, manual_rows)
         out.append({"a": a, "key": a["key"], "name": a["name"], "elig": elig, "s": score(a, weights), "persona": persona(a), "watch": True})
+    for a in longtail_rows:   # possible customers (some Common Room-specific evidence, score 30 or more): kept as likely-but-unproven customers in the long tail, never above the confirmed and inferred
+        elig = reo_customers.classify(a, manual_rows)
+        out.append({"a": a, "key": a["key"], "name": a["name"], "elig": elig, "s": score(a, weights), "persona": persona(a), "longtail": True})
     for r in out:
         r["cust"] = custclass.classify(r["a"])
-    pool = sorted((r for r in out if not r.get("watch") and not r["elig"]["excluded"] and not r["elig"]["review"]), key=lambda r: (-r["s"]["propensity"], -r["s"]["confidence"], r["name"].lower()))
+    pool = sorted((r for r in out if not r.get("watch") and not r.get("longtail") and not r["elig"]["excluded"] and not r["elig"]["review"]), key=lambda r: (-r["s"]["propensity"], -r["s"]["confidence"], r["name"].lower()))
     for i, r in enumerate(pool):
         r["rank"] = i + 1
         r["tier"] = 1 if i < TIER1 else 2 if i < TIER1 + TIER2_MAX else 3
+    tail = sorted((r for r in out if r.get("longtail") and not r["elig"]["excluded"] and not r["elig"]["review"]), key=lambda r: (-r["s"]["propensity"], -r["cust"]["score"], r["name"].lower()))
+    for i, r in enumerate(tail):
+        r["rank"], r["tier"] = len(pool) + i + 1, 3
     for r in out:
         if "tier" not in r:
             r["rank"], r["tier"] = None, None
         r["ready"], r["people"] = readiness(r["a"], r["elig"])
-        eligible = r["cust"]["class"] in custclass.ELIGIBLE and not r.get("watch")
+        eligible = (r["cust"]["class"] in custclass.ELIGIBLE or r.get("longtail")) and not r.get("watch")
         blk = toolkit.blockers(r) if eligible and not r["elig"]["excluded"] and not r["elig"]["review"] else ["Not an eligible account"]
         r["states"] = {"research": eligible and not r["elig"]["excluded"] and not r["elig"]["review"], "toolkit": not blk,
                        "send": (not blk) and r["elig"]["sendable"],
                        "send_why": "" if ((not blk) and r["elig"]["sendable"]) else ("; ".join(blk) if blk else "Reo.Dev overlap unknown: a person records the overlap check (with a source) before any send")}
+        if r.get("longtail"):
+            r["states"]["send"] = False
+            r["states"]["send_why"] = "Possible customer: no message may state or imply Common Room use until independent evidence is added. " + r["states"]["send_why"]
         path = intros.path_status(r["a"].get("intros", []))
         r["labels"] = labels(r["s"], path)
         warm = path == "Verified"
         r["channel"] = (("Warm introduction via a shared affiliation, then personalised email" if warm else "Direct, evidence-led email and LinkedIn (no warm path found yet)") if r["tier"] == 1 else
                         "Persona-specific LinkedIn and email" if r["tier"] == 2 else "Scalable template, monitor for signals" if r["tier"] == 3 else "-")
         r["next"] = next_action(r["a"], r["elig"], r["tier"], r["ready"])
-        if r.get("watch"):
-            r["ready"], r["channel"] = "Common Room research queue: " + r["cust"]["label"].lower(), "Research first; no outreach that assumes they use Common Room"
-            r["next"] = "Find independent evidence of Common Room use (a job post, integration or talk) before ranking" if r["cust"]["class"] == custclass.POSSIBLE else "Resolve or find Common Room evidence; until then it is not a displacement target"
+        if r.get("longtail"):
+            r["ready"], r["channel"] = "Long tail: possible Common Room customer", "Nurture only; never state or imply they use Common Room"
+            r["next"] = "Find an independent source naming Common Room as a tool they use; promote when it reaches the inferred bar"
+        elif r.get("watch"):
+            r["ready"], r["channel"] = "Common Room research queue: " + r["cust"]["label"].lower(), "None: not a displacement target until Common Room evidence is found"
+            r["next"] = "Find independent evidence that they use Common Room (a job post, their own page or a talk)" if r["cust"]["class"] != custclass.CONFLICTING else "A person resolves the conflicting evidence"
         elif r["cust"]["class"] == custclass.INFERRED:
             r["next"] = "Outreach must not state that they use Common Room (inferred, not verified). " + r["next"]
-    return {"all": out, "tier1": [r for r in pool if r["tier"] == 1], "tier2": [r for r in pool if r["tier"] == 2], "tier3": [r for r in pool if r["tier"] == 3],
+    return {"all": out, "tier1": [r for r in pool if r["tier"] == 1], "tier2": [r for r in pool if r["tier"] == 2], "tier3": [r for r in pool if r["tier"] == 3] + tail,
             "queue": sorted((r for r in out if r.get("watch")), key=lambda r: (-r["cust"]["score"], r["name"].lower())), "records": list(other_records),
             "excluded": [r for r in out if r["elig"]["excluded"]], "review": [r for r in out if r["elig"]["review"]],
-            "counts": {"eligible_or_unknown": len(pool), "verified_eligible": sum(1 for r in pool if r["elig"]["status"] == "eligible"), "unknown": sum(1 for r in pool if r["elig"]["status"] == "unknown"),
+            "counts": {"eligible_or_unknown": len(pool), "eligible": len(pool), "longtail_possible": len(tail), "verified_eligible": sum(1 for r in pool if r["elig"]["status"] == "eligible"), "unknown": sum(1 for r in pool if r["elig"]["status"] == "unknown"),
                        "excluded": sum(1 for r in out if r["elig"]["excluded"]), "review": sum(1 for r in out if r["elig"]["review"])}}

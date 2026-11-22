@@ -1076,8 +1076,13 @@ def test_only_confirmed_or_inferred_enter_tiers_and_the_rest_wait_in_the_researc
     import gtm
     import intel_views
     g = intel_views._gtm()
-    for r in g["tier1"] + g["tier2"] + g["tier3"]:
-        assert r["cust"]["class"] in ("Confirmed", "Inferred") and not r.get("watch")
+    for r in g["tier1"] + g["tier2"]:
+        assert r["cust"]["class"] in ("Confirmed", "Inferred") and not r.get("watch") and not r.get("longtail")
+    for r in g["tier3"]:   # the long tail holds confirmed or inferred accounts beyond Tier 2, then possible customers (30 or more points); never insufficient or conflicting
+        assert r["cust"]["class"] in ("Confirmed", "Inferred", "Possible") and not r.get("watch")
+        assert r["cust"]["class"] != "Possible" or r["cust"]["score"] >= 30
+    assert all(r["cust"]["class"] in ("Insufficient", "Conflicting") for r in g["queue"])
+    assert not any(r["states"]["send"] for r in g["tier3"] if r.get("longtail"))      # a possible customer is never sendable
     assert all(r["tier"] is None for r in g["queue"])
     assert all(isinstance(r["states"], dict) and set(r["states"]) == {"research", "toolkit", "send", "send_why"} for r in g["all"])
     assert not any(r["states"]["send"] for r in g["all"] if r["elig"]["status"] == "unknown")   # unknown overlap blocks the send, never the research

@@ -35,8 +35,8 @@ def main():
       "`files/toolkits/` (one internal brief, one external toolkit PDF and its covering email), `files/common-room-customer-research-notes.md`.\n")
     w("## 1. Headline\n")
     w(f"- **Customer classification** (Common Room's customer list is private, so this is evidence-based): {byclass['Confirmed']} confirmed (direct public evidence), {byclass['Inferred']} high-confidence inferred "
-      f"(score of 60 or more, at least two distinct sources, one independent of Common Room; inferred, not verified), {byclass['Possible']} possible and {byclass['Insufficient']} insufficient or {byclass['Conflicting']} conflicting (Common Room research queue). "
-      f"{len(g['tier1']) + len(g['tier2']) + len(g['tier3'])} confirmed or inferred accounts are ranked; {len(g['queue'])} are in the Common Room research queue and are not ranked.")
+      f"(score of 60 or more, at least two distinct sources, one independent of Common Room; inferred, not verified), {byclass['Possible']} possible and {byclass['Insufficient']} insufficient or {byclass['Conflicting']} conflicting (the possible ones join the long tail; the rest wait in the Common Room research queue). "
+      f"{g['counts']['eligible']} confirmed or inferred accounts are ranked in Tiers 1 to 3, {g['counts']['longtail_possible']} possible customers are kept in the long tail, and {len(g['queue'])} are in the Common Room research queue and are not ranked.")
     w("- Not companies: 34 further rows on the import are quoted people on Common Room's customers page; they were excluded rather than counted.")
     w("- **Reo.Dev overlap is not a blocker for research.** Reo.Dev's customer list has not been shared. Two accounts (Temporal, ClickHouse) appear on Reo.Dev's own public pages and are held for review: a logo is not proof.")
     w(f"- **Verified negative signals about Common Room itself: {len(neg)}.** The {len(ctx)} negative-looking signals on file are about the customers' own layoffs, mergers and restructuring: not evidence of dissatisfaction, so not counted.")

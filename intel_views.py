@@ -397,9 +397,13 @@ def _gtm():
         man = reo_customers.manual(conn)
     board = board_rows(accounts)
     seen = {_canonical(a) for a in board}
-    rows, watch, done, other = [], [], set(), []
-    for a in board:   # every tier needs Common Room evidence: confirmed or inferred. Conflicting evidence waits for a person.
-        (rows if custclass.classify(a)["class"] in custclass.ELIGIBLE else watch).append(a)
+    rows, watch, tail, done, other = [], [], [], set(), []
+
+    def place(a):   # confirmed or inferred -> Tiers 1 to 3; possible (score 30 or more) -> the long tail; insufficient or conflicting -> the research queue
+        c = custclass.classify(a)["class"]
+        (rows if c in custclass.ELIGIBLE else tail if c == custclass.POSSIBLE else watch).append(a)
+    for a in board:
+        place(a)
         for x in a.get("also", []):
             other.append({"name": x["name"], "domain": x["domain"], "type": "Duplicate record", "reason": f"Same organisation as {a['name']}; folded into one row", "source": ""})
     for a in accounts:   # not confirmed: inferred ones join the ranked universe (labelled inferred), the rest go to the Common Room research queue
@@ -410,8 +414,8 @@ def _gtm():
         if a["confirmed"] or c in seen or c in done:
             continue
         done.add(c)
-        (rows if custclass.classify(a)["class"] in custclass.ELIGIBLE else watch).append(a)
-    return gtm.build(rows, man, watch_rows=watch, other_records=other)
+        place(a)
+    return gtm.build(rows, man, watch_rows=watch, other_records=other, longtail_rows=tail)
 
 
 @bp.route("/gtm")
