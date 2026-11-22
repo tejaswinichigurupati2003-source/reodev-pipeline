@@ -165,6 +165,11 @@ python pipeline.py --fresh               # re-read each company's own pages; ref
 * **Sales toolkits** (`/intel/toolkits`) lists an account-specific toolkit for each company; each opens as one readable page (`/intel/sales-toolkit/<key>`): the argument, an email for each reader with the placeholders highlighted and Copy / Open-in-mail buttons, the brief the prospect gets (also a PDF), the approval steps and the rendered internal brief. Toolkit content lives in `bespoke/<key>.json`.
 * **Campaign execution** holds the tracker (owner, next action, status, results), the tier plays, the timeline and the offer. Nothing is ever sent from the dashboard.
 
+### Two sites from one codebase
+* **The shared site** (`reodev-leads`, for management) has no student-outreach pages: the interview guides, survey links, form responses, the developer version and the LinkedIn requests sheet return 404 and are not in the menu.
+* **The research desk** (`reodev-research-desk`, private) is the same code with `STUDENT_TOOLS=1` and `DASHBOARD_PASSWORD`, so it asks for a sign-in and shows everything. It reads and writes the same Neon database, so a mark made on one shows on the other. To run the same workspace locally, set `STUDENT_TOOLS=1` in `.env`.
+* Deploy each from a clean copy: `git archive HEAD | tar -x -C <dir>`, copy the matching `.vercel` link into it, then `vercel deploy --prod`. The public survey form lives on its own project (`mesa-dev-research`).
+
 ### GTM prospecting (new customers for Reo.Dev)
 
 * **Page "GTM tiers & overlap"** (`/intel/gtm`): acquisition-eligible ranked accounts by tier, score breakdown with sources, the existing-customer and overlap views, and the sales-toolkit workflow. Excel download: `/intel/gtm.xlsx` (11 sheets, formula-safe).
