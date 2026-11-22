@@ -1223,3 +1223,11 @@ def test_ranking_is_reused_briefly_and_a_save_clears_it(client, monkeypatch):
     assert intel_views._gtm() is a                                   # a second page in the same minute reuses it
     client.post("/intel/execution/save", data={"csrf": "tok", "key": "asana-com", "owner": "x"})
     assert intel_views._gtm() is not a                               # any save clears it, so the editor sees their change at once
+
+
+def test_use_case_page_shows_a_concise_row_per_company_that_opens_to_the_full_detail(client):
+    html = client.get("/intel/usecases").get_data(as_text=True)
+    assert 'class="uc"' in html and "<summary>" in html and "Team that uses it" in html and "Who to talk to" in html
+    assert 'id="ucall"' in html and 'id="ucq"' in html                                   # expand all and a company search
+    assert "details open" not in html.replace('<details class="uc"', "")                  # collapsed by default
+    assert html.count("<details") == html.count("</details>")                             # the markup is balanced

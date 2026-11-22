@@ -4,7 +4,15 @@
 {% block crumb %}Use cases, teams &amp; who to interview{% endblock %}
 {% block content %}
 <style>
-.uc{border-top:1px solid var(--line);padding:14px 0}.uc:first-child{border-top:0}
+.uc{border:1px solid var(--line);border-radius:14px;margin:0 0 10px;background:var(--card)}
+.uc>summary{list-style:none;cursor:pointer;padding:14px 16px;display:grid;grid-template-columns:minmax(150px,.8fr) minmax(130px,.8fr) minmax(220px,1.7fr) minmax(170px,1fr) 24px;gap:6px 18px;align-items:start}
+.uc>summary::-webkit-details-marker{display:none}.uc>summary:hover{background:var(--s0);border-radius:14px}
+.uc[open]>summary{border-bottom:1px solid var(--line);border-radius:14px 14px 0 0}
+.uc .nm{font-weight:700;font-size:16px}.uc .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--mut);margin-bottom:2px}
+.uc .one{line-height:1.45}.uc .small{font-size:12.5px;color:var(--mut);margin-top:2px}.uc .chev{font-size:18px;color:var(--mut);transition:transform .15s}.uc[open] .chev{transform:rotate(90deg)}
+.uc .ucbody{padding:14px 18px 6px}
+.ucbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px}.ucbar input{min-width:220px}
+@media(max-width:900px){.uc>summary{grid-template-columns:1fr 24px}.uc>summary>div:nth-child(n+2):not(.chev){grid-column:1}}
 .uc h3{margin:0 0 4px;font-size:17px}.uc .cols{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:22px}
 @media(max-width:900px){.uc .cols{grid-template-columns:1fr}}
 .ucase{margin:0 0 12px;padding-left:10px;border-left:3px solid var(--line)}.ucase.doc{border-left-color:var(--acc)}
@@ -21,8 +29,17 @@
  <form method="get" style="display:flex;gap:8px;flex-wrap:wrap"><select name="team"><option value="">Any team</option>{% for t in all_teams %}<option {{ 'selected' if t == team }}>{{ t }}</option>{% endfor %}</select>
   <select name="show"><option value="">All companies</option><option value="documented" {{ 'selected' if show == 'documented' }}>With a documented use case</option><option value="people" {{ 'selected' if show == 'people' }}>With people to interview</option></select><button class="btn primary">Filter</button></form></div>
 
-<div class="panel">
-{% for a in rows %}<div class="uc"><h3><a href="{{ url_for('intel.company', key=a.key) }}">{{ a.name }}</a> {{ status(a) }}</h3>
+<div class="panel" style="padding:14px">
+<div class="ucbar noprint"><input type="search" id="ucq" placeholder="Find a company" aria-label="Find a company"><button type="button" class="btn" id="ucall">Expand all</button><button type="button" class="btn" id="ucnone">Collapse all</button><span class="mut">Click a company to see every use case, the evidence and the people.</span></div>
+<div class="ucs">
+{% for a in rows %}{% set d0 = (a.uc_documented + a.uc_hyp)|first if (a.uc_documented + a.uc_hyp) else none %}
+<details class="uc" id="{{ a.key }}" data-n="{{ a.name|lower }}"><summary>
+ <div><div class="nm">{{ a.name }}</div><div>{{ status(a) }}</div></div>
+ <div><div class="lbl">Team that uses it</div>{% if a.uc_teams %}<div class="one">{{ a.uc_teams[0][0].split(' (')[0] }}</div>{% if a.uc_teams|length > 1 %}<div class="small">+{{ a.uc_teams|length - 1 }} more</div>{% endif %}{% else %}<div class="small">Not established</div>{% endif %}</div>
+ <div><div class="lbl">What they use it for</div>{% if d0 %}<div class="one">{{ d0.use_case|truncate(120) }}</div><div class="small">{{ a.uc_documented|length }} documented, {{ a.uc_hyp|length }} to confirm{% if d0.status == 'documented' %}; {{ 'independent source' if d0.independent else 'self-reported' }}{% endif %}</div>{% else %}<div class="small">No use case recorded yet</div>{% endif %}</div>
+ <div><div class="lbl">Who to talk to</div>{% for c in a.uc_people[:2] %}<div class="one">{{ c.name }}<span class="small"> · {{ (c.title or 'no title')|truncate(34) }}</span></div>{% else %}<div class="small">No one found yet</div>{% endfor %}{% if a.uc_people|length > 2 %}<div class="small">+{{ a.uc_people|length - 2 }} more</div>{% endif %}</div>
+ <div class="chev" aria-hidden="true">&#9656;</div></summary>
+<div class="ucbody">
  <div class="mut" style="margin-bottom:8px">{% if a.uc_teams %}Team the evidence points to:
   {% for t, basis, n in a.uc_teams %}<span class="tag doc">{{ t }}{{ ' (stated)' if basis == 'stated' else ' (inferred)' }}</span>{% endfor %}{% else %}No team established yet.{% endif %}</div>
  <div class="cols"><div>
@@ -45,6 +62,14 @@
    {% if c.involvement_evidence %}<div class="mut">Involvement: {{ c.involvement_label }}. {{ c.involvement_evidence }}{% if c.evidence_url %} {{ src(c.evidence_url) }}{% endif %}</div>{% else %}<div class="mut">Not shown to use the tool: screen on the call.</div>{% endif %}</div>
   {% else %}<p class="mut">No one found on that team yet.</p>{% endfor %}
   <p><a href="{{ url_for('intel.outreach', open=a.key) }}#panel">Open on the board</a></p>
- </div></div></div>
-{% else %}<p class="mut">Nothing matches.</p>{% endfor %}</div>
+ </div></div></div></details>
+{% else %}<p class="mut">Nothing matches.</p>{% endfor %}</div></div>
+<script>
+(function(){var all=function(){return document.querySelectorAll('details.uc')};
+ document.getElementById('ucall').onclick=function(){all().forEach(function(d){d.open=true})};
+ document.getElementById('ucnone').onclick=function(){all().forEach(function(d){d.open=false})};
+ document.getElementById('ucq').oninput=function(){var q=this.value.trim().toLowerCase();all().forEach(function(d){d.style.display=(!q||d.dataset.n.indexOf(q)>-1)?'':'none'})};
+ function openHash(){var h=location.hash.slice(1);if(!h)return;var d=document.getElementById(h);if(d&&d.tagName==='DETAILS'){d.open=true;d.scrollIntoView()}}
+ openHash();window.addEventListener('hashchange',openHash)})();
+</script>
 {% endblock %}
