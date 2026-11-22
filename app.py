@@ -33,7 +33,8 @@ app.register_blueprint(intel_views.bp)
 PASSWORD = os.getenv("DASHBOARD_PASSWORD") or ""
 PUBLIC = os.getenv("DASHBOARD_PUBLIC") == "1"
 STUDENT_TOOLS = os.getenv("STUDENT_TOOLS") == "1"   # the student-outreach workspace (interview guides, survey links, form responses, LinkedIn requests). Off on the shared management site; on in the private research desk.
-STUDENT_ENDPOINTS = ("interview_home", "interview_marketing", "interview_guide", "responses", "responses_csv", "intel.linkedin_sheet", "intel.linkedin_mark")
+STUDENT_ENDPOINTS = ("interview_home", "interview_marketing", "interview_guide", "responses", "responses_csv", "intel.linkedin_sheet", "intel.linkedin_mark",
+                     "intel.outreach", "intel.contact_outreach", "intel.contact_stage", "intel.save_contact", "intel.contacts_page", "intel.contacts_csv", "intel.primary")
 EDIT_PASSWORD = os.getenv("DASHBOARD_EDIT_PASSWORD") or ""   # optional: with DASHBOARD_PUBLIC=1 the link is a read-only shared view and only a signed-in editor can change anything
 app.secret_key = os.getenv("SECRET_KEY") or hashlib.sha256(("dash:" + PASSWORD).encode()).hexdigest()
 app.config.update(SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax", SESSION_COOKIE_SECURE=bool(os.getenv("VERCEL")))
@@ -199,13 +200,13 @@ def favicon():
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if PUBLIC:
-        return redirect(url_for("intel.outreach"))
+        return redirect(url_for("intel.outreach" if STUDENT_TOOLS else "intel.overview"))
     error = None
     if request.method == "POST":
         if PASSWORD and hmac.compare_digest(request.form.get("password", "").encode(), PASSWORD.encode()):
             session.clear()
             session["ok"] = True
-            return redirect(url_for("intel.outreach"))
+            return redirect(url_for("intel.outreach" if STUDENT_TOOLS else "intel.overview"))
         error = "Wrong password."
     return render_template("login.html", error=error)
 

@@ -4,7 +4,7 @@
 {% block content %}
 <div class="head"><div><h1>{{ code }}: {{ title }}</h1><div class="sub">{{ message }}</div></div></div>
 <div class="panel"><p>Where would you like to go?</p>
- <a class="btn primary" href="{{ url_for('intel.outreach') }}">Back to the board</a>
+ <a class="btn primary" href="{{ url_for('intel.outreach') if student_tools else url_for('intel.overview') }}">{{ 'Back to the board' if student_tools else 'Back to the overview' }}</a>
  <a class="btn" href="{{ url_for('intel.companies') }}">Company database</a>
  <a class="btn" href="javascript:history.back()">Go back</a></div>
 {% endblock %}

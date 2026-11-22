@@ -115,9 +115,9 @@ details summary{cursor:pointer;color:var(--acc)}.hist td{font-size:12px;color:va
  <p class="mut">Six separate dimensions. A dimension with no evidence is unknown and counts as a neutral 50% (shown in italics), so missing information neither raises nor lowers the score. Outreach progress and contacts are not part of it.</p>
  <table><tr><th>Dimension</th><th>Weight</th><th>Strength</th><th>Based on</th></tr>
  {% for d in a.priority.dims %}<tr style="{{ 'font-style:italic;color:var(--mut)' if d.assumed }}"><td>{{ d.title }}</td><td>{{ d.weight }}</td><td>{{ 'unknown' if d.assumed else ((d.strength * 100)|round|int ~ '%') }}</td><td class="mut">{{ d.why }} {% if d.source %}{{ src(d.source) }}{% endif %}</td></tr>{% endfor %}</table>
- <p><b>Interview readiness</b> (separate from the score): {{ a.interview_readiness }}. <b>Outreach stage:</b> {{ a.outreach_stage|replace('_',' ') }}. <a href="{{ url_for('intel.outreach', open=a.key) }}#panel">Open on the board</a></p></div>
+ {% if student_tools %}<p><b>Interview readiness</b> (separate from the score): {{ a.interview_readiness }}. <b>Outreach stage:</b> {{ a.outreach_stage|replace('_',' ') }}. <a href="{{ url_for('intel.outreach', open=a.key) }}#panel">Open on the board</a></p>{% endif %}</div>
 
-<div class="panel"><h2>7. Relevant employees and contacts</h2>
+{% if student_tools %}<div class="panel"><h2>7. Relevant employees and contacts</h2>
  <p class="mut">Target: marketing operations and growth people close to the tool. Not everyone at a customer uses Common Room, so involvement stays Unknown until a source shows it.</p>
  {% if a.contacts %}<table><tr><th>Person</th><th>Role fit</th><th>Involvement</th><th>Why relevant / what we want to learn</th><th>Stage</th></tr>
  {% for c in a.contacts %}<tr><td><b>{{ c.name }}</b><div class="mut">{{ c.title or '-' }} &middot; {{ c.role.seniority }}</div>{% if c.linkedin %}<a href="{{ c.linkedin|safe_url }}" target="_blank" rel="noopener noreferrer">LinkedIn</a>{% endif %}
@@ -144,7 +144,7 @@ details summary{cursor:pointer;color:var(--acc)}.hist td{font-size:12px;color:va
   <label>Public professional email (optional)</label><input name="email"><label>Public page it appeared on (required with an email)</label><input name="email_source">
   <label>Employment verification</label><input name="employment_verification"><label>Likely workflows</label><input name="workflows">
   <p><button class="btn primary">Add person</button></p></form></details></div>
-
+{% endif %}
 <div class="panel"><h2>8. Primary research status</h2>
  {% if a.readiness.ready %}<p><span class="badge st-v">Ready for primary research</span> Relevant people are identified.</p>
  {% elif a.readiness.qualified %}<p><span class="badge st-v">Research qualified</span> {{ a.readiness.plan }}</p>

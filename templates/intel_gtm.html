@@ -72,7 +72,7 @@
  {% if block %}<p class="mut"><b>The external toolkit is blocked:</b> {{ block|join('; ') }}.</p>{% endif %}
  <p class="mut">{% if tk %}Status: <b>{{ tk_labels[tk.status] }}</b>. {% endif %}The toolkit page holds the argument, an email for each reader, the prospect brief and the approval steps.</p>
  <p><a class="btn primary" href="{{ url_for('intel.toolkit_page', key=detail.key) }}">Open the sales toolkit</a></p>
- <p><a href="{{ url_for('intel.outreach', open=detail.key) }}#panel">Open on the outreach board</a></p></div>{% endif %}
+ {% if student_tools %}<p><a href="{{ url_for('intel.outreach', open=detail.key) }}#panel">Open on the outreach board</a></p>{% endif %}</div>{% endif %}
 
 {% if detail %}<div class="panel"><h3>Warm-introduction research ({{ intro_status(detail.a.intros) }})</h3>
  {% for i in detail.a.intros %}<p><b>{{ i.person }}</b>, {{ i.title or 'title not stated' }}: {% if i.kind == 'affiliation' %}<span class="tg">{{ i.affiliation }}</span> {{ i.detail }}{% else %}<span class="tg warn">Potential path</span> {{ i.detail }}{% endif %}

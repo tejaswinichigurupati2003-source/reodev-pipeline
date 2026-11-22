@@ -1242,7 +1242,23 @@ def test_student_outreach_pages_are_not_part_of_the_shared_site(client, monkeypa
     for path in ("/intel/linkedin", "/interview", "/interview/marketing", "/responses", "/responses.csv"):
         assert client.get(path).status_code == 404, path
     assert client.post("/intel/linkedin/mark", data={"csrf": "tok", "id": "x", "status": "requested"}).status_code == 404
-    for keep in ("/intel/gtm", "/intel/toolkits", "/intel/execution", "/intel/usecases", "/intel/outreach", "/intel/reo-inputs"):
+    for keep in ("/intel/gtm", "/intel/toolkits", "/intel/execution", "/intel/usecases", "/intel/reo-inputs"):
         assert client.get(keep).status_code == 200, keep                       # the management pages are untouched
     monkeypatch.setattr(app_module, "STUDENT_TOOLS", True)
     assert "LinkedIn requests" in client.get("/intel/").get_data(as_text=True) and client.get("/intel/linkedin").status_code == 200
+
+
+def test_outreach_board_and_contact_work_are_off_the_shared_site_too(client, monkeypatch):
+    import app as app_module
+    monkeypatch.setattr(app_module, "STUDENT_TOOLS", False)
+    for path in ("/intel/outreach", "/intel/contacts", "/intel/contacts.csv", "/intel/primary"):
+        assert client.get(path).status_code == 404, path
+    for path in ("/intel/contact/outreach", "/intel/contact/stage", "/intel/company/contact"):
+        assert client.post(path, data={"csrf": "tok"}).status_code == 404, path
+    for page in ("/intel/", "/intel/gtm?open=asana-com", "/intel/usecases", "/intel/company?key=asana-com", "/intel/toolkits"):
+        html = client.get(page).get_data(as_text=True)
+        assert "Outreach board" not in html and "/intel/outreach" not in html and "Relevant employees and contacts" not in html, page
+    assert "Back to the overview" in client.get("/intel/outreach").get_data(as_text=True)      # the error page does not send people to a hidden page
+    assert client.get("/login", follow_redirects=False).status_code in (302, 200)
+    monkeypatch.setattr(app_module, "STUDENT_TOOLS", True)
+    assert client.get("/intel/outreach").status_code == 200 and "Outreach board" in client.get("/intel/").get_data(as_text=True)

@@ -23,7 +23,7 @@
 </style>
 <div class="head"><div><h1>Use cases, teams and who to interview</h1>
  <div class="sub">For each confirmed customer: what they use Common Room for, which team uses it, and the junior or mid-level people on that team to talk to. {{ researched }} of {{ rows|length }} companies shown have been researched.</div></div>
- <div class="noprint"><a class="pill" href="{{ url_for('intel.usecases_csv') }}">Download use cases (CSV)</a> <a class="pill" href="{{ url_for('intel.contacts_csv') }}">Download people (CSV)</a></div></div>
+ <div class="noprint"><a class="pill" href="{{ url_for('intel.usecases_csv') }}">Download use cases (CSV)</a>{% if student_tools %} <a class="pill" href="{{ url_for('intel.contacts_csv') }}">Download people (CSV)</a>{% endif %}</div></div>
 
 <div class="panel"><p><b>How to read this.</b> <span class="tag doc">Documented</span> means a source we read says they use it for that. <span class="tag hyp">Hypothesis</span> means it is only plausible and is a question to ask, never a finding. Sources from Common Room's own site are marked <b>self-reported</b>: useful for who and what, but the vendor's word. The team is whatever the evidence points to; nothing here assumes marketing, growth or ops.</p>
  <form method="get" style="display:flex;gap:8px;flex-wrap:wrap"><select name="team"><option value="">Any team</option>{% for t in all_teams %}<option {{ 'selected' if t == team }}>{{ t }}</option>{% endfor %}</select>
@@ -61,7 +61,7 @@
    {% if c.why_this_person %}<div class="mut">{{ c.why_this_person }}</div>{% endif %}
    {% if c.involvement_evidence %}<div class="mut">Involvement: {{ c.involvement_label }}. {{ c.involvement_evidence }}{% if c.evidence_url %} {{ src(c.evidence_url) }}{% endif %}</div>{% else %}<div class="mut">Not shown to use the tool: screen on the call.</div>{% endif %}</div>
   {% else %}<p class="mut">No one found on that team yet.</p>{% endfor %}
-  <p><a href="{{ url_for('intel.outreach', open=a.key) }}#panel">Open on the board</a></p>
+  {% if student_tools %}<p><a href="{{ url_for('intel.outreach', open=a.key) }}#panel">Open on the board</a></p>{% endif %}
  </div></div></div></details>
 {% else %}<p class="mut">Nothing matches.</p>{% endfor %}</div></div>
 <script>
