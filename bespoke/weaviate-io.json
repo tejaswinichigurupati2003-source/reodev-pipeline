@@ -1,0 +1,96 @@
+{
+ "key": "weaviate-io",
+ "thin": false,
+ "argument": "Weaviate already runs signals as a RevOps system: a Common Room case study describes a signal-based outbound command centre with segments, plays and Slack alerts for BDRs and AEs owned by RevOps, and a separate Scarf post (2025-01-15) describes using open-source usage data to drive RevOps. So Weaviate has two feeds, community activity and package/usage data, and the question is whether they resolve to the same companies. With 15M+ downloads, 16,300+ GitHub stars and a forum, the likely leak is the many identities that touch Weaviate in one place and never link to an account. The test is to check that join on 20 identities, aimed at the RevOps owner who would have to make the two feeds agree.",
+ "facts": [
+  {
+   "fact": "Open-source vector database with paid cloud and enterprise editions; 90+ employees, remote-first; $50M Series B April 2023",
+   "source": "https://weaviate.io/company/about-us"
+  },
+  {
+   "fact": "15,000,000+ downloads, 16,300+ GitHub stars, 4,000+ community members, Weaviate Hero Program, forum, events, newsletter",
+   "source": "https://weaviate.io/company/about-us"
+  },
+  {
+   "fact": "Common Room case study: signal-based outbound GTM command centre (segments, plays) for BDRs and AEs; RevOps owns it; Soham Maniar named",
+   "source": "https://www.commonroom.io/customers/weaviate-gtm-command-center-triple-pipeline/"
+  },
+  {
+   "fact": "Scarf post dated 2025-01-15 on how Weaviate uses open-source usage data to drive RevOps (latest dated evidence of use)",
+   "source": "https://about.scarf.sh/post/how-weaviate-leverages-open-source-usage-data-to-drive-revops/"
+  },
+  {
+   "fact": "Hiring Developer Marketing, Lifecycle Marketing, Event Marketing and developer relations roles; none seen mention Common Room",
+   "source": "https://careers.weaviate.io/"
+  }
+ ],
+ "external": [
+  {
+   "heading": "What we noticed (public sources only)",
+   "items": [
+    "Weaviate's public write-ups describe two separate signal sources: community and product activity feeding a RevOps-owned outbound system, and open-source usage data feeding RevOps through a package-analytics tool.",
+    "The project's own numbers (millions of downloads, thousands of stars, a forum and a Hero Program) mean most people who touch it never identify themselves."
+   ]
+  },
+  {
+   "heading": "The gap we would like to test, not claim",
+   "items": [
+    "Someone who stars the repo, pulls the client library and asks a forum question may appear as three different handles in three tools.",
+    "Hypothesis: a share of the highest-activity identities do not resolve to the same company in each feed, so the same team is seen as one account in one place and not at all in another."
+   ]
+  },
+  {
+   "heading": "Questions the test would answer (hypotheses)",
+   "items": [
+    "For identities active in more than one source, how often do the sources agree on the company?",
+    "Are there companies with several active developers that no segment currently groups together?",
+    "Would a BDR act on a contact if the technical context (repos, packages) came with it?"
+   ]
+  },
+  {
+   "heading": "A small test on your data, nothing to install",
+   "items": [
+    "RevOps picks 20 identities from the community or open-source feed that have no company, or a company the team doubts.",
+    "We return company and the public technical activity for each, from GitHub, package and docs sources.",
+    "Your team marks each useful, already known or wrong against a bar agreed first, for example fewer than a quarter new or useful and we stop and say so.",
+    "The result goes to a spreadsheet or the CRM field you choose; existing tools stay as they are."
+   ]
+  },
+  {
+   "heading": "What Reo.Dev is",
+   "items": [
+    "Reo.Dev describes itself as a platform that turns developer-source signals (GitHub, packages, docs, sign-ups, communities) into account and contact intelligence, delivered to a CRM or Slack. These are Reo.Dev's statements about itself, not results for Weaviate."
+   ]
+  },
+  {
+   "heading": "Suggested next step",
+   "items": [
+    "Twenty minutes with the person who owns the segments to see whether identity-matching across feeds is a live question."
+   ]
+  }
+ ],
+ "emails": [
+  {
+   "to_name": "Soham Maniar",
+   "to_title": "Director of RevOps",
+   "use": "Send first, if outreach is approved.",
+   "subject": "Do your two signal feeds agree on the company?",
+   "body": "Hi Soham,\n\nYour public write-ups describe both a signal-based outbound system and open-source usage data feeding RevOps. A question I'd have: when the same developer shows up in the forum, GitHub and package data, do the feeds land on the same company? I'm [Sender name] at Reo.Dev; we match developer activity to companies from public developer sources.\n\nI'd like to test that on 20 identities of your choosing, with your team marking what's useful and what's wrong, and a bar agreed up front. Would 20 minutes make sense?\n\n[Sender name]\nReo.Dev"
+  },
+  {
+   "to_name": "Philip Vollet",
+   "to_title": "VP Growth & Developer Relations",
+   "use": "Second choice, or the community-side view.",
+   "subject": "4,000 community members, how many have a company?",
+   "body": "Hi Philip,\n\nWeaviate's About page lists 4,000+ community members, 16,300+ GitHub stars and a Hero Program. For a project that open, I'd guess most contributors and users never leave a company name. I'm [Sender name] at Reo.Dev; we try to attach company and technical context to that kind of activity. Would it be useful if I sent a one-page note of a 20-person test, labelled as hypotheses, for you and RevOps to look at?\n\n[Sender name]\nReo.Dev"
+  }
+ ],
+ "before_sending": [
+  "Latest dated evidence of Common Room use is January 2025 (the Scarf post is about usage data, not Common Room), so the case study is undated and current use is not confirmed.",
+  "Confirm whether Common Room use is current or historical: the record shows only historical evidence. If they have moved on, adjust the opener and do not mention Common Room.",
+  "Soham is senior and the only named RevOps owner; no hands-on BDR was found, so ask him who works the segments day to day.",
+  "Say 'your public write-ups'; do not imply any inside knowledge of Weaviate's segments or plays.",
+  "Reo.Dev must confirm it can deliver the test described (sources, turnaround, volume) before anything is promised.",
+  "Do not name Common Room's weaknesses and do not position as a replacement."
+ ]
+}

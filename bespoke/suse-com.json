@@ -1,0 +1,87 @@
+{
+ "key": "suse-com",
+ "argument": "SUSE's Rancher is open source with a public GitHub repo, and SUSE sells to platform and DevOps teams, but there is no self-serve sign-up. The documented Common Room user is the North America Inside Sales Director, who describes a 'magic wand' giving everything about a prospect or account in one place. The thesis: for an inside sales team working accounts of a company whose product is adopted via open source, the missing piece is the technical side of the account: who at that company is using or discussing Rancher in public. The test is account-based and anchored on the Rancher repo and community, not on sign-ups.",
+ "thin": false,
+ "facts": [
+  {
+   "fact": "SUSE provides open source infrastructure: SUSE Linux Enterprise Server, SUSE Rancher Prime, edge and AI infrastructure; sells to developers; open source: yes; self-serve sign-up: no",
+   "source": "https://suse.com"
+  },
+  {
+   "fact": "SUSE's community page points to Rancher on GitHub, inviting feature requests and feedback via the repo",
+   "source": "https://suse.com/community"
+  },
+  {
+   "fact": "Bianca Romero, NA Inside Sales Director, is quoted on Common Room's quotes page about wanting all the information about a prospect or account in one place (undated)",
+   "source": "https://www.commonroom.io/quotes/"
+  }
+ ],
+ "external": [
+  {
+   "heading": "What we noticed (public sources only)",
+   "items": [
+    "SUSE's Rancher project lives in the open on GitHub, and SUSE's community page invites feature requests and feedback through that repo.",
+    "A public testimonial from the North America Inside Sales Director describes wanting all the information about a prospect or account in one place."
+   ]
+  },
+  {
+   "heading": "The gap we would like to test, not claim",
+   "items": [
+    "An inside sales rep with an account open can usually see firmographics and past contact. What is harder to see is the technical side: whether engineers at that company are filing issues, answering questions or contributing around Rancher in public.",
+    "Hypothesis: for accounts in an inside sales territory, public repo and community activity adds something to the one-place account view that reps do not already have."
+   ]
+  },
+  {
+   "heading": "Questions the test would answer (hypotheses)",
+   "items": [
+    "For accounts your reps are working, is there visible Rancher-related technical activity from that company?",
+    "Does it point to people your reps did not know?",
+    "Would it change which accounts get a call first?"
+   ]
+  },
+  {
+   "heading": "A small test on your accounts, nothing to install",
+   "items": [
+    "Your inside sales team picks 20 accounts from current territories, a mix of active and quiet.",
+    "We return for each the public technical activity we can see around the Rancher repo and community and who it points to. Reps mark each useful, already known, or wrong, against a bar set first. If most is already known, we stop and say so.",
+    "It runs next to what your team uses now; nothing is replaced."
+   ]
+  },
+  {
+   "heading": "What Reo.Dev is",
+   "items": [
+    "Reo.Dev describes itself as a platform that turns developer-source signals (GitHub, packages, docs, sign-ups, communities) into account and contact intelligence. These are Reo.Dev's statements about itself, not results for SUSE."
+   ]
+  },
+  {
+   "heading": "Suggested next step",
+   "items": [
+    "Twenty minutes with the inside sales leadership, to decide whether the 20-account test is worth running."
+   ]
+  }
+ ],
+ "emails": [
+  {
+   "to_name": "Bianca Romero",
+   "to_title": "NA Inside Sales Director",
+   "use": "Send first, if outreach is approved.",
+   "subject": "The technical half of the account view",
+   "body": "Hi Bianca,\n\nYour public testimonial talks about having everything about a prospect or account in one place. For an open source product like Rancher, one piece is the technical side: whether engineers at the account are active around the Rancher repo or community. I'm [Sender name] at Reo.Dev; that's what we look at.\n\nI'd like to test it on 20 accounts your reps choose: we return the public activity, they mark useful, already known, or wrong, against a bar we set first. Worth 20 minutes?\n\n[Sender name]\nReo.Dev"
+  },
+  {
+   "to_name": "Jonas Siam",
+   "to_title": "Territory Account Manager",
+   "use": "Only to ask for a referral to a rep who would try the test.",
+   "subject": "Who would try a 20-account test?",
+   "body": "Hi Jonas,\n\nA quick question rather than a pitch: which person on the SUSE sales team would be best placed to look at public Rancher activity per account and say whether it is useful? I'm [Sender name] at Reo.Dev and would like to ask them two questions. Thanks either way.\n\n[Sender name]\nReo.Dev"
+  }
+ ],
+ "before_sending": [
+  "Confirm whether SUSE still uses Common Room: the record shows historical use only, with no dated proof of current use. If they have moved on, drop any line that assumes it.",
+  "Public reporting says SUSE is cutting about 10% of its workforce, roles unspecified. Do not mention it; time the outreach with care.",
+  "A SUSE case study could not be opened, so only the testimonial is used. Do not cite the case study.",
+  "Do not imply inside knowledge: say 'your public testimonial'.",
+  "Reo.Dev must confirm it can deliver the test described (sources, turnaround, what it can return) before anything is promised.",
+  "Do not name Common Room's weaknesses and do not position as a replacement."
+ ]
+}

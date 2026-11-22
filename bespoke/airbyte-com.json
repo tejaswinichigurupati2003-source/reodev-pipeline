@@ -1,0 +1,94 @@
+{
+ "key": "airbyte-com",
+ "argument": "Airbyte is a current Common Room user whose Head of Growth has described, in public, a motion that explicitly ranks leads by 'who has signed up for the product or used the open source repo'. That makes open-source usage an input to outbound already, so the sharp question is not whether to use it but how complete it is. Airbyte's own page cites 20K+ GitHub stars, 1,300+ contributors and 27K community members; most people behind those numbers appear as personal handles. The thesis is a false-negative test: take a post-event lead list, find the leads the current setup shows no open-source or product signal for, and check whether developer sources show activity that was missed. It is falsifiable, small, runs next to the Common Room, Octave and Clay stack, and targets the Growth team that actually owns the motion.",
+ "thin": false,
+ "facts": [
+  {
+   "fact": "Airbyte's page cites 20K+ GitHub stars, 1,300+ contributors, 27K community members and a Slack community; 700+ connectors; built as open source",
+   "source": "https://airbyte.com/about-us"
+  },
+  {
+   "fact": "Head of Growth's public description of the motion: 'dump the post-event lead list into Common Room, rank by who has signed up for the product or used the open source repo' (May 2026)",
+   "source": "https://gtmengineerschool.substack.com/p/s2e5-foundations-before-automation"
+  },
+  {
+   "fact": "Common Room case study: warm outbound drove more pipeline in the first six months of the year than in the whole previous year (Common Room's own account); BDRs and AEs act on segments built by the Head of Growth, with Marketing, DevRel and RevOps reporting in",
+   "source": "https://www.commonroom.io/customers/airbyte-warm-outbound-2x-pipeline-growth-rate/"
+  },
+  {
+   "fact": "Senior GTM Engineer job post lists Common Room among tools to evaluate, implement and maintain, alongside Salesforce, Clay and Snowflake",
+   "source": "https://jobs.svangel.com/companies/airbyte/jobs/75698079-senior-gtm-engineer"
+  },
+  {
+   "fact": "Octave's customer page lists Common Room among tools receiving Octave-generated messaging for Airbyte (third-party vendor page, undated)",
+   "source": "https://www.octavehq.com/customers/airbyte"
+  }
+ ],
+ "external": [
+  {
+   "heading": "What we noticed (public sources only)",
+   "items": [
+    "Airbyte is built as open source, and its about page cites 20K+ GitHub stars, 1,300+ contributors and 27K community members.",
+    "Your public write-up describes warm outbound that starts from a post-event lead list and ranks it by product sign-up and open-source repo use."
+   ]
+  },
+  {
+   "heading": "The gap we would like to test, not claim",
+   "items": [
+    "A lead that shows no repo or product signal today may simply be someone whose usage sits under a personal GitHub account or a personal email. Hypothesis: some leads at the bottom of the list are there because of the identity gap, not because of low interest.",
+    "We do not know how many. It may be none."
+   ]
+  },
+  {
+   "heading": "What would count as a finding (hypotheses)",
+   "items": [
+    "Leads currently shown with no open-source or product signal, where developer sources show real activity tied to their company.",
+    "Or the opposite: the current list is already complete, and the test ends there."
+   ]
+  },
+  {
+   "heading": "A small test on your data, nothing to install",
+   "items": [
+    "After your next event, pick up to 20 leads from the list that currently show no product or repo signal. We return the company and developer-source activity we can see for each, from public sources.",
+    "Your team marks each one useful, already known, or wrong, against a bar agreed first. If fewer than a quarter are useful or new, we stop and say so.",
+    "It runs beside Common Room and the rest of your stack; nothing is replaced."
+   ]
+  },
+  {
+   "heading": "What Reo.Dev is",
+   "items": [
+    "Reo.Dev describes itself as a platform that turns developer-source signals (GitHub, packages, docs, sign-ups, communities) into account and contact intelligence. These are Reo.Dev's statements about itself, not results for Airbyte."
+   ]
+  },
+  {
+   "heading": "Suggested next step",
+   "items": [
+    "Twenty minutes with the Growth lead to agree which event list to use, and who would mark the results."
+   ]
+  }
+ ],
+ "emails": [
+  {
+   "to_name": "Mario Moscatiello",
+   "to_title": "Head of Growth",
+   "use": "Send first, if outreach is approved.",
+   "subject": "The leads with no repo signal",
+   "body": "Hi Mario,\n\nYour public write-up on warm outbound describes ranking a post-event list by who has signed up or used the open source repo. The question I'd test is the other end of that list: leads showing no repo signal who in fact use it under a personal account. I'm [Sender name] at Reo.Dev; we turn developer-source signals into company-level activity.\n\nNarrow test, not a pitch: after your next event, pick about 20 leads with no signal, we return what we can see, and your team marks each useful, already known or wrong. If it misses a bar we set first, we stop. Is that worth 20 minutes?\n\n[Sender name]\nReo.Dev"
+  },
+  {
+   "to_name": "Richelle Herrli",
+   "to_title": "Senior Developer Advocate",
+   "use": "Only to ask how community and contributor activity reaches Growth.",
+   "subject": "From 1,300 contributors to companies",
+   "body": "Hi Richelle,\n\nAirbyte's about page cites 1,300+ contributors and 27K community members. A quick question rather than a pitch: when you see someone active in the repo or Slack, is there a way to tell which company they are at, and does that reach the Growth team? I'm [Sender name] at Reo.Dev and am trying to learn how common that blind spot is. Two questions at most.\n\n[Sender name]\nReo.Dev"
+  }
+ ],
+ "before_sending": [
+  "Confirm Common Room is still in the motion: May 2026 sources describe it as current, but the account was first logged as historical; treat as current with a check.",
+  "The record describes the 'rank by' quote from a public podcast write-up; say 'your public write-up' and never imply inside knowledge of the workbench setup.",
+  "Richelle Herrli's title comes from a search-result description of her author page; verify her current role and that she is still at Airbyte. Do not email her before Mario unless instructed.",
+  "Airbyte may be a smaller team than before (a third-party headcount estimate, not company-announced); keep the ask small and do not mention it.",
+  "Reo.Dev must confirm it can run the 20-lead test with a one-week turnaround, and on what sources, before anything is promised.",
+  "Do not name Common Room's weaknesses and do not position as a replacement; Octave, Clay and Outreach are in the same stack, so stay additive."
+ ]
+}

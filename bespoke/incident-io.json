@@ -1,0 +1,91 @@
+{
+ "key": "incident-io",
+ "argument": "Incident.io sells to engineers and SREs, has self-serve sign-up, and its own Common Room story says its revenue team fights 'Unknown Company' contacts and duplicate accounts. A product-led company with an identification problem is where sign-up and visitor identification helps, and it adds to Common Room rather than replacing it. The opening is not 'buy our signals' but 'you already work from signals; here is a narrow, testable place where technical evaluators are probably invisible to you'. It is a hypothesis, and the pilot is built to disprove it cheaply.",
+ "facts": [
+  {
+   "fact": "Sells incident management and AI agents to developers; self-serve sign-up; not open source; London and San Francisco; about 200 people; $62M Series B April 2025",
+   "source": "https://www.insightpartners.com/ideas/incident-io-raises-62m-to-build-ai-agents-that-resolve-incidents-with-you/"
+  },
+  {
+   "fact": "Common Room rolled out February 2025; vendor case study (self-reported) says 10% more meetings by August 2025 than all of 2024",
+   "source": "https://www.commonroom.io/customers/incident-boost-pipegen-performance/"
+  },
+  {
+   "fact": "Common Room hygiene use case names duplicate accounts and 'Unknown Company' contacts",
+   "source": "https://www.commonroom.io/customers/incident-io/"
+  }
+ ],
+ "external": [
+  {
+   "heading": "What we noticed (public sources only)",
+   "items": [
+    "Incident.io sells to engineering teams who can start without talking to anyone, and your own public write-ups describe a revenue team that runs on signals: scoring, plays and clean account data.",
+    "One thing those write-ups name is contacts that arrive with no company attached."
+   ]
+  },
+  {
+   "heading": "The gap we would like to test, not claim",
+   "items": [
+    "An engineer who signs up, reads the on-call or status-page docs, or is added to a trial by a teammate often has a personal email, no company field and no form fill. That person helps decide which incident tool a team uses, and is the one a revenue team is least able to see.",
+    "Hypothesis: a share of your 'Unknown Company' contacts are exactly these evaluators."
+   ]
+  },
+  {
+   "heading": "Three questions the test would answer (hypotheses)",
+   "items": [
+    "Of recent self-serve sign-ups with no company, how many can be tied to a real company?",
+    "Do any of those companies already sit in your target list or open pipeline?",
+    "Would your reps have called them had they known?"
+   ]
+  },
+  {
+   "heading": "A small test on your data, nothing to install",
+   "items": [
+    "You pick up to 20 recent sign-ups or contacts with no company. We return the company and the technical activity we can see for each, from public developer sources.",
+    "Your team marks each one useful, already known, or wrong. We agree the bar in advance, for example fewer than a quarter useful or new and we stop and say so.",
+    "It runs next to what you already use; nothing is replaced."
+   ]
+  },
+  {
+   "heading": "What Reo.Dev is",
+   "items": [
+    "Reo.Dev describes itself as a platform that turns developer-source signals (GitHub, packages, docs, sign-ups, communities) into account and contact intelligence. These are Reo.Dev's statements about itself, not results for Incident.io."
+   ]
+  },
+  {
+   "heading": "Suggested next step",
+   "items": [
+    "Twenty minutes with whoever owns your revenue systems and sign-up data, to decide whether the test is worth running."
+   ]
+  }
+ ],
+ "emails": [
+  {
+   "to_name": "Khaled AlSaleh",
+   "to_title": "RevOps Leader (owns the GTM system)",
+   "use": "Send first, if outreach is approved.",
+   "subject": "The 'Unknown Company' contacts",
+   "body": "Hi Khaled,\n\nIncident.io's public write-up on cleaning CRM data mentions contacts that arrive as 'Unknown Company'. For a product engineers can start on their own, I'd guess some of those are real evaluators with personal emails. I'm [Sender name] at Reo.Dev, and we identify companies and technical activity behind sign-ups from developer sources.\n\nI'd like to test one thing on your data, not pitch: take about 20 of those contacts, tell you what we can find, and you mark what's useful and what's wrong. If it doesn't clear a bar we set first, we stop. Is that worth 20 minutes?\n\n[Sender name]\nReo.Dev"
+  },
+  {
+   "to_name": "Tom Wentworth",
+   "to_title": "CMO",
+   "use": "Second choice, if Khaled does not reply.",
+   "subject": "Engineers who evaluate you before they fill in a form",
+   "body": "Hi Tom,\n\nWhen an SRE picks an incident tool, much of the evaluation happens in docs, trials and chats before anyone reaches a form. How much of that can your team see today? I'm [Sender name] at Reo.Dev; we work on that blind spot and I'd value your view on whether it matters at Incident.io. If it helps I'll send a one-page note of what I'd test, labelled as hypotheses.\n\n[Sender name]\nReo.Dev"
+  },
+  {
+   "to_name": "Cameron Nagel",
+   "to_title": "Business Development leader",
+   "use": "Only to ask for a referral to a BDR or AE who works sign-ups.",
+   "subject": "Who on your team follows up sign-ups?",
+   "body": "Hi Cameron,\n\nQuick question rather than a pitch: which person on your team follows up self-serve sign-ups that come in without a company? I'm testing whether identifying those evaluators helps reps prioritise, and would like to ask them two questions. Thanks either way.\n\n[Sender name]\nReo.Dev"
+  }
+ ],
+ "before_sending": [
+  "Confirm Incident.io is still on Common Room (historical only today). If they have moved on, drop the 'Unknown Company' opener and use the Tom email.",
+  "The 'Unknown Company' detail comes from Common Room's own story: say 'your public write-up', never imply inside knowledge.",
+  "Reo.Dev must confirm it can run the 20-contact test with a one-week turnaround, and on what sources. Promise nothing until then.",
+  "Do not name Common Room's weaknesses and do not position as a replacement."
+ ]
+}

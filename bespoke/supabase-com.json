@@ -1,0 +1,94 @@
+{
+ "key": "supabase-com",
+ "thin": true,
+ "argument": "Supabase is open source, self-serve, and has a DevRel team that, per one public tweet quoted on Common Room's quotes page, uses Common Room to find community members by place (for meetups). The only documented use is community-by-location, so the thesis is narrow: a developer community mapped by where people are is not yet a community mapped by what they are building and for which company. The test is a small open-source-community one for DevRel, not a sales-pipeline pitch. The record is thin: one tweet-based use case, no tenure, no case study, so the brief stays short and the first job is to find out whether this is still live.",
+ "facts": [
+  {
+   "fact": "Open source Postgres development platform (database, auth, realtime, storage, edge functions, vectors); sells to developers; self-serve sign-up; 350+ employees",
+   "source": "https://supabase.com"
+  },
+  {
+   "fact": "Public statement: 'Supabase is built in the open ... Read, contribute, self-host.'",
+   "source": "https://supabase.com"
+  },
+  {
+   "fact": "Common Room's quotes page carries a note about searching for Supabase community members in Taiwan, and a shoutout attributed to Thor Schaeff (DevRel & DX)",
+   "source": "https://www.commonroom.io/quotes/"
+  },
+  {
+   "fact": "Supabase lists DevRel and community roles (Event Programs Manager, Developer Relations Engineer); the team page lists DevRel as 5 people",
+   "source": "https://supabase.com"
+  },
+  {
+   "fact": "A Growth Operations Lead posting (removed 2025-09-25) names only Notion and Airtable as tools; no Common Room",
+   "source": "https://www.builtinboston.com/job/growth-operations-lead/6558051"
+  }
+ ],
+ "external": [
+  {
+   "heading": "What we noticed (public sources only)",
+   "items": [
+    "Supabase says it is built in the open: read, contribute, self-host. That produces a community that is spread across many cities, repos and self-hosted installs.",
+    "A public note on a vendor quotes page describes finding Supabase community members in a given country, which suggests community mapping by location is something your DevRel team does."
+   ]
+  },
+  {
+   "heading": "The gap we would like to test, not claim",
+   "items": [
+    "Knowing a member is in Taipei helps with a meetup. It does not say whether they are a hobbyist, a freelancer or an engineer at a company running Supabase in production.",
+    "Hypothesis: in a community this open, a meaningful share of active members have no visible employer, and the team cannot tell which self-hosters belong to which organisation."
+   ]
+  },
+  {
+   "heading": "Questions the test would answer (hypotheses)",
+   "items": [
+    "For people already on your community or meetup lists, how many can be tied to a company and a technical footprint (repos, packages)?",
+    "Would that change who gets invited to a speaker slot, a design-partner conversation or a founders' event?"
+   ]
+  },
+  {
+   "heading": "A small test on your data, nothing to install",
+   "items": [
+    "Pick 20 people from one city or one meetup list. We return employer where findable and the public technical activity we can see.",
+    "Your DevRel team marks each as useful, already known or wrong, against a bar we agree first.",
+    "It sits next to whatever you use for community today."
+   ]
+  },
+  {
+   "heading": "What Reo.Dev is",
+   "items": [
+    "Reo.Dev describes itself as a platform that turns developer-source signals (GitHub, packages, docs, sign-ups, communities) into account and contact intelligence, delivered to a CRM or Slack. These are Reo.Dev's statements about itself, not results for Supabase."
+   ]
+  },
+  {
+   "heading": "Suggested next step",
+   "items": [
+    "A short conversation with whoever runs community programmes to see whether a 20-person test is worth the time."
+   ]
+  }
+ ],
+ "emails": [
+  {
+   "to_name": "Thor Schaeff",
+   "to_title": "DevRel & DX",
+   "use": "Send first, if outreach is approved and current use is confirmed.",
+   "subject": "From 'who is in Taiwan' to 'who builds what'",
+   "body": "Hi Thor,\n\nA public Common Room page carries a note about finding Supabase community members in Taiwan. Place is a good first cut for meetups; what it can't tell you is who is running Supabase at a company. I'm [Sender name] at Reo.Dev, and we work on identifying the company and public technical activity behind developer contacts.\n\nWould your team try 20 people from one meetup list, mark what's useful and what's wrong, and stop if it doesn't clear a bar we set first? Happy to send a one-page note.\n\n[Sender name]\nReo.Dev"
+  },
+  {
+   "to_name": "Craig Cannon",
+   "to_title": "Director of Developer Relations",
+   "use": "Second choice, or if Thor refers us upward.",
+   "subject": "Built in the open, hard to see who's building",
+   "body": "Hi Craig,\n\nSupabase says it is built in the open: read, contribute, self-host. That's a strength, and it also means many users never fill in a form. I'm [Sender name] at Reo.Dev; we try to connect developer activity in places like GitHub and packages to the company behind it. I'd value your view on whether that matters for how DevRel chooses who to invest in, and can share a one-page note of what I'd test, labelled as hypotheses.\n\n[Sender name]\nReo.Dev"
+  }
+ ],
+ "before_sending": [
+  "Thin record: the only use evidence is a tweet-based quote on Common Room's quotes page. Do not treat as proven; ask first whether they still use Common Room.",
+  "Confirm whether Common Room use is current or historical: the record shows only historical evidence. If they have moved on, adjust the opener and do not mention Common Room.",
+  "Confirm the Taiwan note and the shoutout are from the same person before attributing either to Thor; the emails refer to the page only.",
+  "Supabase's own DevRel material favours company-wide developer-facing work over a big DevRel team, so check who owns community before choosing between Thor and Craig.",
+  "Reo.Dev must confirm it can deliver the test described (sources, turnaround, volume) before anything is promised.",
+  "Do not name Common Room's weaknesses and do not position as a replacement."
+ ]
+}

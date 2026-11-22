@@ -1,0 +1,90 @@
+{
+ "key": "docker-com",
+ "argument": "Docker has an unusually wide developer surface (Docker Desktop, Docker Hub, an open source community, self-serve sign-up) and a public Common Room testimonial from its SVP of Marketing about unifying 'product usage to community activity'. The thesis: the company already looks at community and product activity, so the narrow, testable question is whether the engineers inside one company who show up on those surfaces can be assembled into a single team-level picture that points to a Team or Business conversation. The record is thin (one partial testimonial, no named day-to-day user, team inferred), so the brief is short, framed as a question for DevRel/Developer Success and Marketing, and the test is built to be cheap to disprove.",
+ "thin": true,
+ "facts": [
+  {
+   "fact": "Docker provides Docker Desktop, Docker Hub, Docker Sandboxes and Docker Hardened Images; sells to developers; open source: yes; self-serve sign-up: yes",
+   "source": "https://docker.com"
+  },
+  {
+   "fact": "Docker publicly lists open source projects and a community page",
+   "source": "https://docker.com/community"
+  },
+  {
+   "fact": "Andy Ramirez, SVP of Marketing, is quoted on Common Room's quotes page: Common Room unifies every customer touchpoint, from product usage to community activity (undated)",
+   "source": "https://www.commonroom.io/quotes/"
+  },
+  {
+   "fact": "Docker has a public developer community blog post on its community and ambassador programme (Docker Captains)",
+   "source": "https://www.docker.com/blog/dockers-developer-community-wind-in-our-sails/"
+  }
+ ],
+ "external": [
+  {
+   "heading": "What we noticed (public sources only)",
+   "items": [
+    "Docker lets developers start on their own, runs open source projects and a public community, and has described a community and ambassador programme in its own blog.",
+    "A public marketing testimonial describes a view that joins product usage and community activity. That tells us Docker already thinks in terms of joined-up developer activity."
+   ]
+  },
+  {
+   "heading": "The question we would like to test, not claim",
+   "items": [
+    "Developer activity at a large developer brand is spread across many surfaces: pulls, docs, community threads, open source repos, event attendance. One engineer may show on two of them; five engineers at the same company may each show on a different one.",
+    "Hypothesis: the useful picture is the company-level one, where several individually quiet people add up to a team that is evaluating Docker for work, and that picture is hardest to see when each person is on a different surface."
+   ]
+  },
+  {
+   "heading": "What the test would answer (hypotheses)",
+   "items": [
+    "For ten company names you pick, do the public developer signals we can see line up with the team-level picture your people already hold?",
+    "Do any of the ten show a team pattern nobody on your side had linked?",
+    "Would your community or developer success team change what they do next for any of them?"
+   ]
+  },
+  {
+   "heading": "A small test on your data, nothing to install",
+   "items": [
+    "You choose about ten companies: some you already know are active with Docker, some you do not know. We return, for each, the public developer activity we can see and who it points to.",
+    "Your team marks each line right, already known, or wrong. We agree the bar first: if almost everything is already known, we stop and say so.",
+    "It runs next to the tools you already use; nothing is replaced."
+   ]
+  },
+  {
+   "heading": "What Reo.Dev is",
+   "items": [
+    "Reo.Dev describes itself as a platform that turns developer-source signals (GitHub, packages, docs, sign-ups, communities) into account and contact intelligence. These are Reo.Dev's statements about itself, not results for Docker."
+   ]
+  },
+  {
+   "heading": "Suggested next step",
+   "items": [
+    "Twenty minutes with whoever owns developer community or developer success programmes, to see whether this question is live for you."
+   ]
+  }
+ ],
+ "emails": [
+  {
+   "to_name": "Kenan Salihbegovic",
+   "to_title": "VP Developer Relations",
+   "use": "Send first, if outreach is approved. Team that uses Common Room is not established; this asks the community side.",
+   "subject": "Docker Captains and the company behind each contributor",
+   "body": "Hi Kenan,\n\nDocker's community blog describes how the developer community is run, including the Docker Captains. A question rather than a pitch: when several engineers from one company turn up across Docker Hub, docs and community, does anyone see them as one team? I'm [Sender name] at Reo.Dev; we work on assembling developer signals into company-level views.\n\nI'd like to test it on about ten company names you pick, and you mark what's right, already known or wrong. If it mostly tells you what you know, we stop. Worth 20 minutes?\n\n[Sender name]\nReo.Dev"
+  },
+  {
+   "to_name": "Andy Ramirez",
+   "to_title": "SVP of Marketing",
+   "use": "Second choice, or in parallel if marketing owns the tool.",
+   "subject": "From product usage to community activity",
+   "body": "Hi Andy,\n\nYour public testimonial talks about joining every customer touchpoint, from product usage to community activity. I'm [Sender name] at Reo.Dev. One narrow question: for a developer product with this much self-serve use, is the team-level picture (several engineers at one company, each on a different surface) something your team can already see? I'd like to test that on about ten companies you choose, next to what you use today, with a bar we agree first.\n\nIs that worth a short call?\n\n[Sender name]\nReo.Dev"
+  }
+ ],
+ "before_sending": [
+  "Confirm whether Docker still uses Common Room: the record shows historical use only, with no dated proof of current use. If they have moved on, drop any line that assumes it.",
+  "The record is thin: one partial testimonial, no named day-to-day user, and the team (DevRel versus marketing) is inferred, not confirmed. Do not claim to know who runs the tool.",
+  "Quote the testimonial as 'your public testimonial' only; the date is unknown.",
+  "Reo.Dev must confirm it can deliver the test described (sources, turnaround, what it can return) before anything is promised.",
+  "Do not name Common Room's weaknesses and do not position as a replacement."
+ ]
+}

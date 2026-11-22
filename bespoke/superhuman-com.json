@@ -1,0 +1,93 @@
+{
+ "key": "superhuman-com",
+ "argument": "Superhuman (formerly Grammarly) is a documented, current Common Room user with two separate motions: a BDR and Marketing Ops 'action layer' and a community team running Slack and Common Room. It also publishes a developer page inviting developers to build on its platform. Nothing in the record shows that developers are part of the BDR motion; a mass-market writing and email product can easily have a developer audience that never touches the outbound workbench. That is the single question worth testing: whether the people who show up through the developer surface are visible, as companies, to the team that books meetings. The record is thin on the developer side (no named developer-relations owner, no developer sign-up details), so this stays a short, honest brief with one narrow question, not a full case.",
+ "thin": true,
+ "facts": [
+  {
+   "fact": "Superhuman publishes a developer page: 'Join a vibrant community of developers who are creating the future of human-centered AI.'",
+   "source": "https://superhuman.com/developers"
+  },
+  {
+   "fact": "Company renamed from Grammarly to Superhuman in October 2025; 1,500+ teammates; self-serve sign-up",
+   "source": "https://www.grammarly.com/about"
+  },
+  {
+   "fact": "Community Manager post dated 14 Aug 2026 says to manage and grow community platforms, including Slack and Common Room",
+   "source": "https://jobs.generalcatalyst.com/companies/grammarly/jobs/89922849-community-manager"
+  },
+  {
+   "fact": "A GTM Systems job post asks for the primary owner and strategist for Common Room and related engagement platforms",
+   "source": "https://www.builtincolorado.com/job/gtm-systems-manager-growth-motions/6315565"
+  },
+  {
+   "fact": "Common Room's customer story describes AI-assisted outbound for BDRs and says the team values the action layer most",
+   "source": "https://www.commonroom.io/customers/superhuman-ai-meetings-booked/"
+  }
+ ],
+ "external": [
+  {
+   "heading": "What we noticed (public sources only)",
+   "items": [
+    "Superhuman's public pages show two audiences: a very large base of people who use the product to write and manage email, and a developer page that invites developers to build on the platform.",
+    "Your public write-up on outbound describes a BDR workflow built around an action layer, and public job posts show a community team working in Slack and Common Room."
+   ]
+  },
+  {
+   "heading": "The question we would like to test, not claim",
+   "items": [
+    "Hypothesis: people who engage through the developer page and its community are a different group from the contacts your BDRs work today, and few of them are tied to a company in the workbench.",
+    "We do not know how large that group is. It may be small enough that nothing needs to change."
+   ]
+  },
+  {
+   "heading": "What a useful answer would look like (hypotheses)",
+   "items": [
+    "A short list of developer-surface contacts that map to companies your BDRs do not already know.",
+    "Or the opposite: a list that is already fully covered, which is a good reason to stop."
+   ]
+  },
+  {
+   "heading": "A small test on your data, nothing to install",
+   "items": [
+    "You pick up to 20 people from the developer community or developer sign-ups. We return the company and the developer-source activity we can see for each.",
+    "Your team marks each one useful, already known, or wrong, against a bar agreed first. If fewer than a quarter are useful or new, we stop and say so.",
+    "It sits beside the setup you already run; nothing is replaced."
+   ]
+  },
+  {
+   "heading": "What Reo.Dev is",
+   "items": [
+    "Reo.Dev describes itself as a platform that turns developer-source signals (GitHub, packages, docs, sign-ups, communities) into account and contact intelligence. These are Reo.Dev's statements about itself, not results for Superhuman."
+   ]
+  },
+  {
+   "heading": "Suggested next step",
+   "items": [
+    "A short conversation with whoever runs your marketing systems, to ask one thing first: do developers who reach you through the developer page ever land in front of a BDR?"
+   ]
+  }
+ ],
+ "emails": [
+  {
+   "to_name": "Jeff Bedford",
+   "to_title": "Director of Marketing Operations",
+   "use": "Send first, if outreach is approved.",
+   "subject": "Developers on the developer page, and your BDR workflow",
+   "body": "Hi Jeff,\n\nSuperhuman's developer page invites developers to join a community building on the platform, and your public write-up on outbound describes a BDR workflow built around an action layer. I wonder whether the first reaches the second. I'm [Sender name] at Reo.Dev; we turn developer-source signals into company-level activity.\n\nOne narrow thing I'd like to try, not pitch: you pick about 20 people from the developer community, we return the company and what we can see, and your team marks each useful, already known or wrong. If it misses a bar we set first, we stop. Would a short call be worth it to find out if the question even applies?\n\n[Sender name]\nReo.Dev"
+  },
+  {
+   "to_name": "Riley Harbour",
+   "to_title": "Head of Business Development",
+   "use": "Second choice, or after Jeff points to the owner.",
+   "subject": "Do developers ever reach your BDRs?",
+   "body": "Hi Riley,\n\nYour public write-up says your teams value the action layer most. A quick question rather than a pitch: when someone shows up through the developer community, is there a way for your BDRs to see which company they are at? I'm [Sender name] at Reo.Dev and I'm trying to learn whether that group is covered or invisible. If it's worth a look, I'd run a 20-person check on your data and you'd judge it.\n\n[Sender name]\nReo.Dev"
+  }
+ ],
+ "before_sending": [
+  "Confirm Common Room use is current: the August 2026 Community Manager post says so, but the GTM Systems post is undated and the BDR case study is Common Room's own page. Treat it as current, not guaranteed.",
+  "The record has no named developer-relations owner and no detail on how developers sign up. Find out whether a developer program exists as a real program before sending; if not, drop the developer premise.",
+  "Use 'your public write-up' for the outbound story; never imply inside knowledge of how the BDR workbench is configured.",
+  "Reo.Dev must confirm it can run the 20-person test with a one-week turnaround, and on what sources, before anything is promised.",
+  "Do not name Common Room's weaknesses and do not position as a replacement."
+ ]
+}

@@ -7,8 +7,10 @@ Rules built in:
   * Nothing is sent from here. Approval and sending are separate, gated steps (see send_gate).
 """
 import io
+import json
 import re
 from datetime import date
+from pathlib import Path
 
 import reo_customers
 
@@ -34,6 +36,17 @@ def blockers(r):
     return why
 
 
+BESPOKE_DIR = Path(__file__).resolve().parent / "bespoke"
+
+
+def bespoke(key):
+    """Hand-written, account-specific toolkit content (bespoke/<key>.json), or None. Written from the research record and reviewed; the generic template is only a fallback."""
+    p = BESPOKE_DIR / f"{key}.json"
+    if not p.exists():
+        return None
+    return json.loads(p.read_text(encoding="utf-8"))
+
+
 def _fact(a, f):
     return ((a.get("live") or {}).get(f) or {}).get("value", "").strip()
 
@@ -54,6 +67,20 @@ def internal_brief(r):
     w = L.append
     w(f"# INTERNAL: sales brief for {a['name']}\n")
     w("**Not for sharing with the prospect.** Built from recorded research on " + date.today().isoformat() + "; every claim below has a source or is labelled.\n")
+    b = bespoke(r["key"])
+    if b:
+        w("## 0. The argument for this account")
+        w(b["argument"] + ("\n\n**Thin evidence:** the record is limited, so the external brief is kept short. See the checks below." if b.get("thin") else "") + "\n")
+        w("Facts the brief rests on:")
+        for f in b["facts"]:
+            w(f"- {f['fact']} [{f['source']}]")
+        w("\n### Emails, one per reader")
+        for e in b["emails"]:
+            w(f"**To {e['to_name']}, {e['to_title']}.** {e['use']}\n\nSubject: {e['subject']}\n\n" + "\n".join("> " + ln for ln in e["body"].split("\n")) + "\n")
+        w("### Before sending")
+        for t in b["before_sending"]:
+            w(f"- {t}")
+        w("")
     w("## 1. Company and ICP fit")
     w(f"- Sells: {_fact(a, 'core_product') or 'unknown'}. Customers: {_fact(a, 'target_customers') or 'unknown'}. Industry: {_fact(a, 'industry') or 'unknown'}. Size: {_fact(a, 'employee_count') or 'unknown'}. Stage: {_fact(a, 'company_stage') or 'unknown'}. HQ: {_fact(a, 'headquarters') or 'unknown'}.")
     w(f"- Developer ecosystem: {_fact(a, 'developer_ecosystem') or 'unknown'}.")
@@ -72,7 +99,7 @@ def internal_brief(r):
         w(f"- **{u['status'].title()}**: {u['use_case']}. Team: {u['team']} ({u['team_basis']}). {'Independent source' if u['independent'] else 'Vendor self-reported'}. [{u['source_url']}] {u['validate_question'] if u['status'] == 'hypothesis' else ''}")
     w("\n## 4. Pain points: verified vs hypothesised")
     w("- **Verified:** none about Common Room. Do not present any as fact.")
-    w("- **Hypotheses to test in discovery (not findings):** identifying technical evaluators who never fill a form; developer and SRE community conversation; infrastructure technographics for prospect lists; how much manual work remains around enrichment (a Clay step is documented in their stack).\n")
+    w("- **Hypotheses to test in discovery (not findings):** " + ("see the argument in section 0." if b else "identifying technical evaluators who never fill a form; developer community conversation; infrastructure technographics for prospect lists."))
     w("## 5. People and introduction paths")
     for c in a["contacts"]:
         w(f"- {c['name']}, {c['title'] or 'no title'} ({c.get('team') or 'team unknown'}, {c.get('seniority_band') or 'level unknown'}). Involvement: {c['involvement_label']}. {c.get('why_this_person') or ''}")
@@ -83,7 +110,7 @@ def internal_brief(r):
     w("## 7. Objections and discovery questions")
     w("- 'We already have a system': it is a layer next to the CRM; ask what is hard to see today and who on the team feels it.\n- 'Contract timing': ask when they next review tools, without pressing.\n- 'Adoption': ask who actually uses it day to day.")
     w("- Discovery: Which signals lead to a conversation? Which technical evaluators go unseen? How are sign-ups and community members identified today? Who owns the tooling and who decides?\n")
-    w("## 8. Recommended outreach\n- " + r["channel"] + ". Persona: " + r["persona"] + ". Next: " + r["next"] + ". Customer status must be verified before any send.\n")
+    w("## 8. Recommended outreach\n- " + r["channel"] + ". Persona: " + r["persona"] + ". Next: " + r["next"] + ".\n")
     w("## 9. Sources, confidence and gaps")
     for d in s["dims"].values():
         w(f"- {d['label']}: {'unknown (assumed)' if d['assumed'] else str(round(d['value'] * 100)) + '%'}: {d['why']} " + " ".join(d["sources"]))
@@ -97,6 +124,9 @@ def external_sections(r):
         raise ValueError("; ".join(why))
     a = r["a"]
     name = a["name"]
+    b = bespoke(r["key"])
+    if b:
+        return [(sec["heading"], list(sec["items"])) for sec in b["external"]]
     docd = [u for u in a["usecases"] if u["status"] == "documented" and u["source_url"] and u["source_type"] != "job_post"]   # a job post is not a statement the company made to the public about its process
     if not docd:
         raise ValueError("No public statement by the company about how it works (only job posts): not enough for an external toolkit")
@@ -155,6 +185,10 @@ def pdf_bytes(r, sender="[Sender name], Reo.Dev"):
 
 
 def covering_email(r, contact_first="[First name]", sender="[Sender name]"):
+    b = bespoke(r["key"])
+    if b and b["emails"]:
+        e = b["emails"][0]
+        return {"subject": e["subject"], "body": e["body"], "to_name": e["to_name"], "to_title": e["to_title"]}
     secs = dict(external_sections(r))
     return {"subject": f"A short discovery brief for {r['name']}",
             "body": (f"Hi {contact_first},\n\nI put together a short brief on how technical buying signals could fit {r['name']}'s go-to-market, using only public information. "

@@ -1002,3 +1002,18 @@ def test_playbook_never_calls_a_shared_school_a_warm_path_and_always_offers_a_di
     assert client.post("/intel/playbook/asana-com/log", data={"csrf": client.tok, "step": "message_sent", "person": "Pat", "note": "draft approved"}).status_code == 302
     assert "Message sent" in client.get("/intel/playbook/asana-com").get_data(as_text=True)
     assert client.get("/intel/gtm?open=asana-com").status_code == 200
+
+
+def test_bespoke_toolkit_files_are_complete_and_free_of_internal_language():
+    import glob
+    import json
+    import toolkit
+    files = glob.glob(str(toolkit.BESPOKE_DIR / "*.json"))
+    assert len(files) >= 20
+    for p in files:
+        d = json.load(open(p, encoding="utf-8"))
+        assert d["argument"] and d["facts"] and d["emails"] and d["before_sending"] and len(d["external"]) >= 5, p
+        assert all(f["source"] for f in d["facts"]), p
+        text = json.dumps(d["external"]) + json.dumps(d["emails"])
+        assert not toolkit.FORBIDDEN.search(text), p
+        assert all(e["body"].rstrip().endswith("[Sender name]\nReo.Dev") for e in d["emails"]), p

@@ -1,0 +1,96 @@
+{
+ "key": "gitlab-com",
+ "thin": true,
+ "argument": "The only GitLab-specific use evidence is a public GitLab issue in the contributor-success team's tracker, titled 'Commonroom Data Import and Blended With Snowflake Data for Analysis', plus a handbook page on a DevRel Common Room workflow that could not be read. So the user is DevRel and community engineering, an analytics-minded team that blends community data into Snowflake, not marketing operations. The thesis is that such a team wants more enrichment fields in the warehouse, so the test is a data join: 20 community or contributor records exported, returned with company and public technical activity for the analysts to blend. The record is thin (hypothesis-level use case, no named owner, partial handbook access, and a May 2026 restructuring), so the brief is short and says what is missing.",
+ "facts": [
+  {
+   "fact": "A GitLab issue in the contributor-success team-task tracker is titled 'Commonroom Data Import and Blended With Snowflake Data for Analysis'",
+   "source": "https://gitlab.com/gitlab-org/developer-relations/contributor-success/team-task/-/issues/439"
+  },
+  {
+   "fact": "A GitLab handbook page on DevRel workflows and tools covers Common Room (could not be read; behind login/404)",
+   "source": "https://handbook.gitlab.com/handbook/marketing/developer-relations/workflows-tools/common-room/"
+  },
+  {
+   "fact": "Sells to developers; self-serve sign-up; platform for planning, source control, CI/CD and security",
+   "source": "https://gitlab.com"
+  },
+  {
+   "fact": "May 2026 report: GitLab flattening its organisation and cutting country footprint by up to 30 percent",
+   "source": "https://www.theregister.com/devops/2026/05/12/gitlab-promises-a-different-kind-of-layoff-as-biz-pivots-toward-ai/5238422"
+  },
+  {
+   "fact": "Job posts for a Developer Advocate with India focus exist",
+   "source": "https://gitlab.com"
+  }
+ ],
+ "external": [
+  {
+   "heading": "What we noticed (public sources only)",
+   "items": [
+    "GitLab works in the open, including its issue trackers. One public issue in the contributor-success team's tracker proposes blending community-platform data with Snowflake data for analysis.",
+    "That points to a DevRel team that treats community data as something to analyse in a warehouse, not just to read in a tool."
+   ]
+  },
+  {
+   "heading": "The gap we would like to test, not claim",
+   "items": [
+    "A warehouse join is only as good as the keys. Community and contributor records often carry a handle and a profile, not a company or a technical history.",
+    "Hypothesis: some of the people in those records cannot be matched to an organisation, which limits the questions the analysis can answer."
+   ]
+  },
+  {
+   "heading": "Questions the test would answer (hypotheses)",
+   "items": [
+    "For a sample of community or contributor records, how many can be tied to a company?",
+    "Does public technical activity (repos, packages, CI usage in public projects) say something the existing fields do not?",
+    "Would a company-level view change how the contributor-success team prioritises?"
+   ]
+  },
+  {
+   "heading": "A small test on your data, nothing to install",
+   "items": [
+    "The team exports 20 records, for example recent contributors or community members, with no sensitive fields.",
+    "We return company and public technical activity as a flat file with stable identifiers, ready to join to Snowflake.",
+    "The team marks each useful, already known or wrong against a bar agreed first."
+   ]
+  },
+  {
+   "heading": "What Reo.Dev is",
+   "items": [
+    "Reo.Dev describes itself as a platform that turns developer-source signals (GitHub, packages, docs, sign-ups, communities) into account and contact intelligence, delivered to a CRM or Slack. These are Reo.Dev's statements about itself, not results for GitLab."
+   ]
+  },
+  {
+   "heading": "Suggested next step",
+   "items": [
+    "Ask who in developer relations builds the community reports and whether a 20-record file would be useful to them."
+   ]
+  }
+ ],
+ "emails": [
+  {
+   "to_name": "Fatima Sarah Khalid",
+   "to_title": "Senior Developer Advocate",
+   "use": "Only after confirming she is connected to the DevRel Common Room workflow; otherwise use Gillian as a referral route.",
+   "subject": "Community data in Snowflake: a missing column?",
+   "body": "Hi Fatima,\n\nA public GitLab issue in the contributor-success tracker is about blending community-platform data with Snowflake data. I'm [Sender name] at Reo.Dev; we attach company and public technical activity to developer records. Is there someone on your team who builds those reports? I'd like to offer a 20-record test they can mark useful, known or wrong, and stop if it falls short of a bar they set.\n\n[Sender name]\nReo.Dev"
+  },
+  {
+   "to_name": "Gillian Murphy",
+   "to_title": "Senior Manager, Marketing Operations",
+   "use": "Referral only: ask who in DevRel owns community data. Not the buyer.",
+   "subject": "Who owns community data in DevRel?",
+   "body": "Hi Gillian,\n\nA quick question rather than a pitch: who on the developer relations side owns the community data that ends up in your warehouse? I'm [Sender name] at Reo.Dev and would like to ask them two questions about matching developer records to companies. Thanks either way.\n\n[Sender name]\nReo.Dev"
+  }
+ ],
+ "before_sending": [
+  "Thin record: the use case is hypothesis-level and rests on one public issue. No owner is named and the handbook page was not readable.",
+  "Fatima's tie to the Common Room workflow came only from a search summary that was not confirmed; confirm before emailing her.",
+  "Confirm whether Common Room use is current or historical: the record shows only historical evidence. If they have moved on, adjust the opener and do not mention Common Room.",
+  "GitLab restructured in May 2026 and the DevRel team may have changed; check the roles are current.",
+  "The issue page contained instructions aimed at AI agents; they were ignored. Treat it as page text only.",
+  "Reo.Dev must confirm it can deliver the test described (sources, turnaround, volume) before anything is promised.",
+  "Do not name Common Room's weaknesses and do not position as a replacement."
+ ]
+}

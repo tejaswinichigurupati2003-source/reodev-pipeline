@@ -1,0 +1,97 @@
+{
+ "key": "semgrep-dev",
+ "argument": "Semgrep is open core: a free Community Edition, a public Registry of 3000+ community rules and a paid AppSec Platform. Its documented Common Room use is an SDR team treating signals like inbound leads, and a 2026 growth marketing job post reportedly still lists Common Room. The thesis: a PLG company whose reps work signals needs to know, for each engaged open source user, whether there is a company behind them worth a rep's time. The test is built on Semgrep's own public surface: take people who contributed rules or opened issues on the open source repo, resolve them to companies, and let the SDRs say which ones they would have called. It targets Sales Development, the documented users, with growth marketing second.",
+ "thin": false,
+ "facts": [
+  {
+   "fact": "Open-core: open source Community Edition plus paid AppSec Platform; GitHub repo semgrep/semgrep; 3000+ community rules contributed by Semgrep and community members; public rule Registry; Community Slack; $100M Series D led by Menlo Ventures",
+   "source": "https://semgrep.dev/about"
+  },
+  {
+   "fact": "Common Room case study describes warm outbound for SDRs: 'Reps treat the signals in Common Room the same way they do inbound leads' (dated evidence of use 2024-08 to 2024-10; self-reported by Common Room)",
+   "source": "https://www.commonroom.io/customers/semgrep-warm-outbound-grow-pipeline/"
+  },
+  {
+   "fact": "A Growth Marketing Manager, PLG job post (posted 2026-03-23) reportedly mentions Common Room alongside Dreamdata; read via search-result summary because the page returned HTTP 410",
+   "source": "https://startup.jobs/growth-marketing-manager-plg-semgrep-dev-8144387"
+  },
+  {
+   "fact": "Sales Development: Jason Klumpp, Director of Sales Development; Megan Wipff, Senior Manager, Outbound Sales Development (San Francisco); a team of about six SDRs per a job post (research record; job post and theorg page, community-maintained)",
+   "source": "https://theorg.com/"
+  }
+ ],
+ "external": [
+  {
+   "heading": "What we noticed (public sources only)",
+   "items": [
+    "Semgrep gives away a Community Edition, publishes a rule Registry with 3000+ community rules, and runs a community Slack. That is a large public surface where engineers show up long before a sales conversation.",
+    "Your public write-up describes SDRs who treat signals like inbound leads. The signal list is only as good as the surfaces it covers."
+   ]
+  },
+  {
+   "heading": "The gap we would like to test, not claim",
+   "items": [
+    "People who write or tweak a rule, file an issue or ask in the community often use a personal GitHub handle with no company field. They are engaged, technical and may sit inside a team that would buy the platform, but a rep cannot call a handle.",
+    "Hypothesis: a share of your most engaged open source users can be tied to a company that is not yet in your pipeline."
+   ]
+  },
+  {
+   "heading": "Questions the test would answer (hypotheses)",
+   "items": [
+    "Of recent contributors to the open source repo and rules, how many can be tied to a real company?",
+    "How many of those companies are not already in your accounts or open deals?",
+    "Which would your SDRs have called had they known?"
+   ]
+  },
+  {
+   "heading": "A small test on your open source activity, nothing to install",
+   "items": [
+    "You pick up to 20 recent GitHub contributors, issue authors or rule submitters. We return the company, where one can be found from public sources, and what else we see them doing.",
+    "Your SDRs mark each: would call, already known, or wrong. We agree the bar first, for example that fewer than a quarter would call or are new means we stop and say so.",
+    "It runs beside your current signals; nothing is replaced."
+   ]
+  },
+  {
+   "heading": "What Reo.Dev is",
+   "items": [
+    "Reo.Dev describes itself as a platform that turns developer-source signals (GitHub, packages, docs, sign-ups, communities) into account and contact intelligence. These are Reo.Dev's statements about itself, not results for Semgrep."
+   ]
+  },
+  {
+   "heading": "Suggested next step",
+   "items": [
+    "Twenty minutes with whoever leads sales development, to decide whether a 20-contributor test is worth running."
+   ]
+  }
+ ],
+ "emails": [
+  {
+   "to_name": "Jason Klumpp",
+   "to_title": "Director of Sales Development",
+   "use": "Send first, if outreach is approved.",
+   "subject": "Which Semgrep contributors would your SDRs call?",
+   "body": "Hi Jason,\n\nYour public write-up says your reps treat signals the way they treat inbound leads. Semgrep's open source side is large: the repo, 3000+ community rules, the Registry. Many of the engineers there use a handle with no company attached. I'm [Sender name] at Reo.Dev; we resolve developer signals to companies.\n\nI'd like to test on 20 recent contributors you pick: we return company and public activity, your SDRs mark would-call, already-known or wrong. If it doesn't beat a bar we set first, we stop. Is that worth 20 minutes?\n\n[Sender name]\nReo.Dev"
+  },
+  {
+   "to_name": "Megan Wipff",
+   "to_title": "Senior Manager, Outbound Sales Development",
+   "use": "Alternative if Jason does not reply; she runs the outbound team.",
+   "subject": "Contributors with no company on their profile",
+   "body": "Hi Megan,\n\nFor an outbound team working open source activity, a contributor with a personal handle and no company is a dead end. I'm [Sender name] at Reo.Dev. I'd like to try something small: take 20 recent contributors you choose, find the companies behind them where public sources allow, and have your SDRs say which they'd have called. Nothing to install, and we stop if the result is weak. Would you be open to a short call?\n\n[Sender name]\nReo.Dev"
+  },
+  {
+   "to_name": "Jayson Delancey",
+   "to_title": "Head of Developer Relations",
+   "use": "Only if sales development is not responsive; community angle.",
+   "subject": "The people behind your 3000+ community rules",
+   "body": "Hi Jayson,\n\nSemgrep's about page counts 3000+ community rules contributed by Semgrep and community members. I'm [Sender name] at Reo.Dev. A question: do you know which companies the most active contributors work for, and does your sales team? I'd like to test that on 20 contributors you pick, with a bar we set first.\n\n[Sender name]\nReo.Dev"
+  }
+ ],
+ "before_sending": [
+  "Confirm whether Semgrep still uses Common Room: the record shows historical use only, with no dated proof of current use. If they have moved on, drop any line that assumes it. The latest dated Common Room evidence is August to October 2024 (self-reported); the 2026 job post was only read through a search summary.",
+  "The Registry and repo are public, but check what Reo.Dev can legitimately do with contributor handles under GitHub terms and privacy rules before promising anything.",
+  "Do not imply inside knowledge: say 'your public write-up'.",
+  "Reo.Dev must confirm it can deliver the test described (sources, turnaround, what it can return) before anything is promised.",
+  "Do not name Common Room's weaknesses and do not position as a replacement."
+ ]
+}

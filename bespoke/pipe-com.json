@@ -1,0 +1,76 @@
+{
+ "key": "pipe-com",
+ "argument": "Pipe sells embedded financial tools by API to software platforms, so its buyers are the engineering and product teams of vertical SaaS and marketplaces, a small, nameable set of accounts rather than a mass audience. Its one documented Common Room user is its Demand Generation Lead, who says in a public quote that contact identification more than doubled. The thesis: identification is already improving at the person level, so the narrow test is at the account level for platforms exploring embedded finance, where the signal is an engineering team reading API docs, not a form fill. Record is thin (one person, one quote, no self-serve or open source surface, little public staff data), so the brief is short.",
+ "thin": true,
+ "facts": [
+  {
+   "fact": "Pipe is an embedded financial operating system that lets software platforms, vertical SaaS and marketplaces add capital and financial tools through APIs and prebuilt UI components; sells to developers; open source: no; self-serve sign-up: no",
+   "source": "https://pipe.com"
+  },
+  {
+   "fact": "Jay Saling, Demand Generation Lead, is quoted on Common Room's quotes page: contact identification rate has more than doubled, helping surface key target account engagements (undated)",
+   "source": "https://www.commonroom.io/quotes/"
+  }
+ ],
+ "external": [
+  {
+   "heading": "What we noticed (public sources only)",
+   "items": [
+    "Pipe sells to software platforms that put financial tools inside their own products, through APIs, so the people who evaluate it include engineers as well as product and business leads.",
+    "A public quote from your demand generation lead says contact identification improved a lot and helped surface target account engagement."
+   ]
+  },
+  {
+   "heading": "The gap we would like to test, not claim",
+   "items": [
+    "Better identification of contacts is a person-level win. For an API product sold to a short list of platforms, the harder question is the account: which platforms have an engineering team quietly reading about embedded finance integration before anyone fills in a form?",
+    "Hypothesis: for a short, known target list, technical interest at an account is visible in public developer sources earlier than in marketing engagement."
+   ]
+  },
+  {
+   "heading": "Questions the test would answer (hypotheses)",
+   "items": [
+    "For a list of platforms you already target, does any show public technical activity around embedded finance or payments integration?",
+    "Is that activity new to your team, or already known through sales?",
+    "Would it change the order in which your team works the list?"
+   ]
+  },
+  {
+   "heading": "A small test on your data, nothing to install",
+   "items": [
+    "You give us about 20 target platforms from your ideal customer profile segments. We return the public developer activity we can see for each.",
+    "Your team marks each useful, already known, or wrong, against a bar we set first. If it adds little beyond what you hold, we stop and say so.",
+    "It sits next to your existing identification work; nothing is replaced."
+   ]
+  },
+  {
+   "heading": "What Reo.Dev is",
+   "items": [
+    "Reo.Dev describes itself as a platform that turns developer-source signals (GitHub, packages, docs, sign-ups, communities) into account and contact intelligence. These are Reo.Dev's statements about itself, not results for Pipe."
+   ]
+  },
+  {
+   "heading": "Suggested next step",
+   "items": [
+    "Twenty minutes with whoever owns your target list, to decide whether a 20-platform test is worth running."
+   ]
+  }
+ ],
+ "emails": [
+  {
+   "to_name": "Jay Saling",
+   "to_title": "Demand Generation Lead",
+   "use": "Send, if outreach is approved. Only named person for Pipe in the record.",
+   "subject": "After the contact identification rate doubled",
+   "body": "Hi Jay,\n\nYour public quote says your contact identification rate more than doubled. That's a person-level gain. I'm [Sender name] at Reo.Dev, and I wonder about the next level: for an API product sold to a short list of platforms, can you see which accounts have an engineering team reading about embedded finance integration before anyone fills in a form?\n\nI'd like to test that on about 20 platforms from your target segments and have you mark each useful, already known, or wrong, against a bar we set first. Is that worth 20 minutes?\n\n[Sender name]\nReo.Dev"
+  }
+ ],
+ "before_sending": [
+  "Confirm whether Pipe still uses Common Room: the record shows historical use only, with no dated proof of current use. If they have moved on, drop any line that assumes it.",
+  "Thin record: one named person, one undated quote. Check Pipe's current size and team; a third-party page reported a large workforce reduction and a CEO change but dates and sources are weak. Do not mention either to the prospect.",
+  "Pipe has no self-serve sign-up and no open source, so the sign-up angle used for other accounts does not apply; the test is account-level on public sources.",
+  "Do not confuse Pipe (pipe.com) with Pipe17.",
+  "Reo.Dev must confirm it can deliver the test described (sources, turnaround, what it can return) before anything is promised.",
+  "Do not name Common Room's weaknesses and do not position as a replacement."
+ ]
+}

@@ -1,0 +1,90 @@
+{
+ "key": "projectdiscovery-io",
+ "argument": "ProjectDiscovery is open core: free tools (Nuclei, Subfinder, HTTPx, Naabu), a Nuclei Templates repository the community contributes to, a Discord with a verification gate, and a commercial cloud platform for security teams. Its public Common Room story is a community team story about mapping the open-source ecosystem and spotting enterprise opportunities. The sharpest question is who inside a company is actually running Nuclei: a security engineer using the tool or contributing a template is usually an individual handle on GitHub or Discord, not a company. The thesis is a narrow test on the Nuclei Templates contributor and Discord-verified population: of the individuals who already clear the verification step, how many can be tied to a company, and are any of those companies not yet known to the commercial side. Current Common Room use is not established.",
+ "thin": false,
+ "facts": [
+  {
+   "fact": "Open-source security tools (Nuclei, Subfinder, HTTPx, Naabu) plus a commercial platform; Nuclei Templates repository and Discord with community-contributed templates",
+   "source": "https://projectdiscovery.io/about"
+  },
+  {
+   "fact": "Open core model: free open-source tools with a commercial cloud platform built on them; $25 million Series A announced 17 August 2023",
+   "source": "https://projectdiscovery.io/blog/announcing-projectdiscovery-cloud-platform-25-million-series-a-2"
+  },
+  {
+   "fact": "Discord community: thousands of users share questions and best practices",
+   "source": "https://projectdiscovery.io/community"
+  },
+  {
+   "fact": "Common Room customer story: users can only unlock the rest of the Discord server after Discord verification; community team spots enterprise opportunities from open-source activity",
+   "source": "https://www.commonroom.io/customers/how-projectdiscovery-used-common-room-to-map-its-open-source-ecosystem/"
+  }
+ ],
+ "external": [
+  {
+   "heading": "What we noticed (public sources only)",
+   "items": [
+    "ProjectDiscovery gives its core tools away, and the people who use Nuclei, write templates or ask questions in Discord are often individuals long before their employer is a customer.",
+    "Your public write-up describes a community team that maps that ecosystem and spots enterprise opportunities, with a verification step before people can enter the Discord server."
+   ]
+  },
+  {
+   "heading": "The question we would like to test, not claim",
+   "items": [
+    "Hypothesis: a share of the individuals who contribute templates or join Discord work at companies the commercial team has never heard of, and the handle alone does not say where.",
+    "We do not know the size of that share, or whether your current setup already covers it."
+   ]
+  },
+  {
+   "heading": "Questions the test would answer (hypotheses)",
+   "items": [
+    "Of 20 recent template contributors or Discord-verified members, how many can be tied to a company?",
+    "Do any of those companies look like security teams the commercial platform is for?",
+    "Does anything beyond the Discord and GitHub handles, such as package or docs activity, add to what the community team already sees?"
+   ]
+  },
+  {
+   "heading": "A small test on your data, nothing to install",
+   "items": [
+    "The community team picks up to 20 individuals from the Nuclei Templates contributors or Discord-verified members who have no company on record. We return the company and the developer-source activity we can see.",
+    "The team marks each one useful, already known, or wrong, against a bar agreed first. If fewer than a quarter are useful or new, we stop and say so.",
+    "It runs beside the setup you use now; nothing is replaced."
+   ]
+  },
+  {
+   "heading": "What Reo.Dev is",
+   "items": [
+    "Reo.Dev describes itself as a platform that turns developer-source signals (GitHub, packages, docs, sign-ups, communities) into account and contact intelligence. These are Reo.Dev's statements about itself, not results for ProjectDiscovery."
+   ]
+  },
+  {
+   "heading": "Suggested next step",
+   "items": [
+    "Twenty minutes with the head of community to decide whether the Nuclei Templates and Discord test is worth running, and who would judge the results."
+   ]
+  }
+ ],
+ "emails": [
+  {
+   "to_name": "Brendan O'Leary",
+   "to_title": "Head of Community",
+   "use": "Send first, if outreach is approved.",
+   "subject": "After Discord verification, which company?",
+   "body": "Hi Brendan,\n\nYour public write-up says people can only unlock the rest of the Discord server after verification, which gives you a clean list of real individuals. I wonder how many of them you can tie to a company. I'm [Sender name] at Reo.Dev; we turn developer-source signals (GitHub, packages, docs) into company-level activity.\n\nOne narrow test, not a pitch: you pick about 20 verified members or template contributors with no company on record, we return what we can see, and your team marks each useful, already known or wrong. If it misses a bar we set first, we stop. Worth 20 minutes?\n\n[Sender name]\nReo.Dev"
+  },
+  {
+   "to_name": "Pj Metz",
+   "to_title": "Developer Community Manager",
+   "use": "Only if confirmed still at the company; otherwise skip.",
+   "subject": "Who writes the Nuclei templates?",
+   "body": "Hi Pj,\n\nProjectDiscovery's about page describes a Nuclei Templates repository the community contributes to. Quick question, not a pitch: when someone ships a template, can you tell which company they work for? I'm [Sender name] at Reo.Dev and am trying to learn how common that blind spot is. If it matters, I'd run a 20-contributor check on your data and you'd judge the result.\n\n[Sender name]\nReo.Dev"
+  }
+ ],
+ "before_sending": [
+  "Confirm Common Room is still used: the case study is undated and no dated usage exists. Treat as historical only; if they have moved on, ask about the Discord and Nuclei Templates population without naming a tool.",
+  "Pj Metz's current status is unconfirmed; a related Technical Community Manager listing was removed around January 2026. Verify before emailing Pj, and use Brendan first.",
+  "Use 'your public write-up'; never imply inside knowledge of how verification or alerts are configured.",
+  "Reo.Dev must confirm it can run the 20-person test with a one-week turnaround, including on security-tool users, and on what sources, before anything is promised.",
+  "Do not name Common Room's weaknesses and do not position as a replacement."
+ ]
+}

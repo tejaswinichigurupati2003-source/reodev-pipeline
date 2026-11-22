@@ -1,0 +1,94 @@
+{
+ "key": "vercel-com",
+ "argument": "Vercel is self-serve and open source and, per Common Room's quotes page, its Head of Sales Development says the team captures every signal in one place to focus on outreach. The notes add a public interview where the COO describes cutting the inbound SDR team from ten to about one and a quarter through automation (not attributed to Common Room). The thesis: a small SDR team working a very large self-serve base needs ordering, not volume, so the test is a blind ranking. The SDRs rank 20 recent accounts on their own judgment; we return public developer activity; then the team checks whether it would have changed the order. It targets sales development and Marketing Ops, since the record does not support developer experience as a user.",
+ "thin": false,
+ "facts": [
+  {
+   "fact": "Vercel provides developer and agentic infrastructure (serverless compute, global CDN, AI Gateway, Sandboxes, APIs and SDKs); sells to developers; open source: yes; self-serve sign-up: yes",
+   "source": "https://vercel.com"
+  },
+  {
+   "fact": "Nicholas Gage, Head of Sales Development, is quoted on Common Room's quotes page: 'Now we capture every signal in one place and focus on building great outreach versus stitching together a story' (undated)",
+   "source": "https://www.commonroom.io/quotes/"
+  },
+  {
+   "fact": "Vercel hosts a Vercel Connect page for Common Room: 'Use Common Room with AI apps and agents through Vercel Connect' (shows an integration exists, not that Vercel uses it)",
+   "source": "https://vercel.com/connect/common-room"
+  },
+  {
+   "fact": "Vercel job posts title SDRs 'Development Representative' across Startups, Commercial, Majors and APAC, plus an SDR Enterprise UK&I role in London",
+   "source": "https://vercel.com/careers"
+  },
+  {
+   "fact": "Keith Messick joined as first Chief Marketing Officer, coming from Redis",
+   "source": "https://vercel.com/blog/keith-messick-joins-vercel-as-cmo"
+  }
+ ],
+ "external": [
+  {
+   "heading": "What we noticed (public sources only)",
+   "items": [
+    "Vercel lets developers start on their own, has open source, and organises its development representatives by segment: Startups, Commercial, Majors and APAC.",
+    "A public testimonial from sales development describes capturing every signal in one place and focusing on outreach. Vercel also hosts a public Vercel Connect page for Common Room."
+   ]
+  },
+  {
+   "heading": "The question we would like to test, not claim",
+   "items": [
+    "With a very large number of self-serve accounts and a small set of reps per segment, volume is not the problem. Order is: which of this week's accounts deserve a person?",
+    "Hypothesis: public developer activity, such as what an account's engineers are building on Vercel-adjacent frameworks and AI tooling in public repos, would change the order for a share of accounts."
+   ]
+  },
+  {
+   "heading": "Questions the test would answer (hypotheses)",
+   "items": [
+    "Does the public developer view agree with your reps' own ranking of the same accounts?",
+    "Where it disagrees, who is right: the reps' instinct or the public activity?",
+    "Would any account have moved from not called to called?"
+   ]
+  },
+  {
+   "heading": "A blind ranking on your accounts, nothing to install",
+   "items": [
+    "Your team picks 20 recent self-serve accounts and ranks them by whom they would reach out to first, without seeing our output.",
+    "We return, for the same 20, public developer activity and who it points to. Your team then marks where our view would have changed the order and whether it was right. We set the bar first: if it moves fewer than three of the 20, we stop and say so.",
+    "It runs beside the signals you use today; nothing is replaced."
+   ]
+  },
+  {
+   "heading": "What Reo.Dev is",
+   "items": [
+    "Reo.Dev describes itself as a platform that turns developer-source signals (GitHub, packages, docs, sign-ups, communities) into account and contact intelligence. These are Reo.Dev's statements about itself, not results for Vercel."
+   ]
+  },
+  {
+   "heading": "Suggested next step",
+   "items": [
+    "Twenty minutes with sales development leadership, to decide whether a 20-account blind ranking is worth the hour it takes."
+   ]
+  }
+ ],
+ "emails": [
+  {
+   "to_name": "Nicholas Gage",
+   "to_title": "Head of Sales Development",
+   "use": "Send first, if outreach is approved.",
+   "subject": "Ranking 20 accounts blind",
+   "body": "Hi Nicholas,\n\nYour public testimonial says the team captures every signal in one place and focuses on outreach. With self-serve volume on Vercel, I'd guess the harder question is order: which accounts get a rep first. I'm [Sender name] at Reo.Dev; we read public developer activity per account.\n\nA small test: your team ranks 20 recent accounts blind, we return our view of the same 20, and you tell us where it would have changed the order and whether it was right. If it moves fewer than three, we stop. Worth 20 minutes?\n\n[Sender name]\nReo.Dev"
+  },
+  {
+   "to_name": "Joe Reitz",
+   "to_title": "Senior Manager, Marketing Operations",
+   "use": "Second choice, to ask who owns the signal flow into the SDR queue.",
+   "subject": "Who owns the signals the SDRs see?",
+   "body": "Hi Joe,\n\nVercel hosts a public Vercel Connect page for Common Room, so I'd guess signals reach your reps through a few paths. Question rather than pitch: who owns what lands in the SDR queue? I'm [Sender name] at Reo.Dev and would like to test one additional input, public developer activity per account, on 20 accounts, next to what you already run. Could you point me to the right person?\n\n[Sender name]\nReo.Dev"
+  }
+ ],
+ "before_sending": [
+  "Confirm whether Vercel still uses Common Room: the record shows historical use only, with no dated proof of current use. If they have moved on, drop any line that assumes it. The Vercel Connect page shows an integration exists, not that Vercel uses it.",
+  "The COO interview about cutting the inbound SDR team was found through a search and was not attributed to Common Room. Do not quote it to the prospect.",
+  "Developer experience and marketing operations contacts are not supported as Common Room users by the record; the SDR team is. Prefer Nicholas first.",
+  "Reo.Dev must confirm it can deliver the test described (sources, turnaround, what it can return) before anything is promised.",
+  "Do not name Common Room's weaknesses and do not position as a replacement."
+ ]
+}

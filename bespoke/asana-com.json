@@ -1,0 +1,98 @@
+{
+ "key": "asana-com",
+ "argument": "Asana's Common Room use, as documented, sits with the community team (Asana Together: 2,000+ ambassadors, about 200 events a year, a forum) and marketing analytics, not with a developer-led sales motion. That is a customer community, and Common Room is a natural fit for it. Asana also runs a separate developer surface: asana.com/developers points builders to the Asana Community forum. The thesis is that the builders on that surface, people writing against the API or building integrations, are a different population from ambassadors and customers, and developer-source activity (GitHub, packages, docs) could tell the team who they are and which companies they work for. It is a small, testable add-on for the community team and growth marketing, not a general sales pitch. Current use is unconfirmed: the dated evidence is from September 2022.",
+ "facts": [
+  {
+   "fact": "Work management platform on the Asana Work Graph; San Francisco HQ; 14 locations including Dublin, London, Tokyo and Singapore",
+   "source": "https://asana.com/company"
+  },
+  {
+   "fact": "Developer page invites people to the Asana Community forum for updates, connection and feedback",
+   "source": "https://asana.com/developers"
+  },
+  {
+   "fact": "Asana Together: 2,000+ ambassadors, about 200 events a year and a forum; case study describes unified community reporting and a monthly company-wide community report",
+   "source": "https://www.commonroom.io/blog/asana-deepens-ambassador-engagement-and-proves-business-impact/"
+  },
+  {
+   "fact": "Fireside chat dated 2022-09-27: Asana community leaders describe combining community, product and revenue data in Common Room; the community team (Joshua Zerkel's team) is named as the user",
+   "source": "https://www.commonroom.io/blog/asana-data-driven-approach-to-measuring-community-impact/"
+  },
+  {
+   "fact": "Community Program Lead, Membership job post lists Common Room under technical operations of the community programme; closed, posted 6+ months ago",
+   "source": "https://jobs.kaporcapital.com/companies/asana/jobs/33244053-community-program-lead-membership"
+  },
+  {
+   "fact": "Kevin Knieriem announced as Chief Revenue Officer in February 2026",
+   "source": "https://asana.com/inside-asana/welcoming-kevin-knieriem-cro"
+  }
+ ],
+ "external": [
+  {
+   "heading": "What we noticed (public sources only)",
+   "items": [
+    "Asana's public write-ups describe a large customer community: ambassadors, around 200 events a year and a forum, reported together in one monthly view.",
+    "Asana also has a developer page that sends builders to the Asana Community forum."
+   ]
+  },
+  {
+   "heading": "The gap we would like to test, not claim",
+   "items": [
+    "Hypothesis: people who build with Asana's API or build integrations are a different group from ambassadors and event attendees, and their activity lives in places like GitHub, packages and docs rather than in a community platform.",
+    "Question: does the team know which companies those builders work for, and which are not yet customers?"
+   ]
+  },
+  {
+   "heading": "Questions the test would answer (hypotheses)",
+   "items": [
+    "Of 20 builders active in the developer forum, how many can be tied to a company?",
+    "How many of those companies are already ambassadors, customers or in open pipeline?",
+    "Would the community team want that builder view next to its ambassador reporting?"
+   ]
+  },
+  {
+   "heading": "A small test on your own forum data",
+   "items": [
+    "You pick up to 20 members who posted recently in the developer-facing part of the forum. We return the company and technical activity we can see in public developer sources.",
+    "You mark each one useful, already known, or wrong, against a bar we agree first; if few add anything, we stop and say so.",
+    "It runs beside the tools you use now, replaces nothing, and needs no install."
+   ]
+  },
+  {
+   "heading": "What Reo.Dev is",
+   "items": [
+    "Reo.Dev describes itself as a platform that turns developer-source signals (GitHub, packages, docs, sign-ups, communities) into account and contact intelligence. These are Reo.Dev's statements about itself, not results for Asana."
+   ]
+  },
+  {
+   "heading": "Suggested next step",
+   "items": [
+    "A 20-minute conversation with the community or growth team to decide whether the developer audience is a priority at all."
+   ]
+  }
+ ],
+ "emails": [
+  {
+   "to_name": "Joshua Zerkel",
+   "to_title": "Head of Global Engagement Marketing",
+   "use": "Send first, if outreach is approved; he heads the team that the public case study names.",
+   "subject": "Ambassadors are covered. What about builders?",
+   "body": "Hi Joshua,\n\nYour public write-up on Asana Together describes more than 2,000 ambassadors and about 200 events a year reported in one view. Asana's developer page also sends builders to the community forum, and I wonder if those people sit outside that view. I'm [Sender name] at Reo.Dev; we tie developer-source activity (GitHub, packages, docs) to companies.\n\nI'd like to try one small test, not pitch: take about 20 recent forum members you pick, we return what we can see, and you mark each useful, already known or wrong. If it doesn't clear a bar we agree first, we stop. Worth 20 minutes?\n\n[Sender name]\nReo.Dev"
+  },
+  {
+   "to_name": "Kimi Chuang",
+   "to_title": "Head of Growth Marketing",
+   "use": "Second choice, if the community team does not reply; frame around the developer audience, not community reporting.",
+   "subject": "Who builds on Asana's API?",
+   "body": "Hi Kimi,\n\nAsana's developer page points builders to the community forum for updates and feedback. How well can your team tell which companies those builders work for? I'm [Sender name] at Reo.Dev; we tie developer-source activity to companies and I'd like to check whether it adds anything for Asana. If useful I'll send a one-page note of what I'd test, labelled as hypotheses.\n\n[Sender name]\nReo.Dev"
+  }
+ ],
+ "before_sending": [
+  "Confirm Asana is still on Common Room. The dated evidence is from September 2022 and a closed job post, both vendor or indirect, so use is historical until confirmed. If it has gone, drop the ambassador opener.",
+  "The ambassador figures come from Common Room's own write-up: say 'your public write-up' and never imply inside knowledge.",
+  "Asana's developer audience is not evidenced in size or activity in this record. Check the forum is public and what sections exist before writing, so the 'developer-facing part' exists as described.",
+  "Joshua Zerkel's and Kimi Chuang's titles come from the record and are undated. The record found no hands-on community contact currently confirmed (Marie Tomasi's source is stale); do not email her without checking.",
+  "Reo.Dev must confirm it can run the 20-member test, on which sources and with what turnaround. Promise nothing until then.",
+  "Do not name Common Room's weaknesses and do not position as a replacement."
+ ]
+}

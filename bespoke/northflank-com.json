@@ -1,0 +1,81 @@
+{
+ "key": "northflank-com",
+ "argument": "Northflank is a roughly 12-person London developer-platform company whose buyers are engineers, and Common Room's own case study says one person, Cristina Bunea, does most proactive outreach from it, with a quote about telling someone 'I think someone on your team was interested in sandboxes'. A single operator can only act on interest she can see; a Growth Lead job post (undated, not mentioning any tool) asks for presence on Reddit, HN and StackOverflow, which are places where engineers talk without identifying a company. The thesis is narrow: sandbox and GPU-workload interest is being expressed in developer hubs and sources her current view may not tie to a company. The test is 20 contacts she already knows, so she can judge the result in an afternoon. It adds to Common Room; with a one-person team the bar is time saved, not a new system.",
+ "facts": [
+  {
+   "fact": "Developer platform for deploying apps, databases, jobs, GPU workloads and sandboxes on AWS, Azure, Google Cloud and bare metal, built on an abstraction over Kubernetes; usage-based with a bring-your-own-cloud option",
+   "source": "https://northflank.com/about"
+  },
+  {
+   "fact": "London HQ; $22.3M raised Nov 2024 ($16M Series A led by Bain Capital Ventures, $6.3M seed); customers named include Sentry, Writer and Chai Discovery",
+   "source": "https://venturebeat.com/ai/exclusive-northflank-scores-22-3-million-to-make-cloud-infrastructure-less-of-a-nightmare-for-developers"
+  },
+  {
+   "fact": "Common Room case study: Marketing and Operations uses it for website visitor identification and intent-based outreach; a quote describes telling someone on a team they were interested in sandboxes. Effectively one user; no other staff found publicly",
+   "source": "https://www.commonroom.io/customers/northflank/"
+  },
+  {
+   "fact": "Growth Lead job post asks for a meaningful presence on Reddit, HN, StackOverflow and other developer hubs; does not name Common Room or any other tool; listed as reposted, undated",
+   "source": "https://builtin.com/job/growth-lead/4457197"
+  }
+ ],
+ "external": [
+  {
+   "heading": "What we noticed (public sources only)",
+   "items": [
+    "Northflank sells to engineers who deploy workloads, including sandboxes and GPU jobs, and your public write-up describes following up on a specific interest, such as someone on a team looking at sandboxes.",
+    "A public Growth Lead listing also mentions building presence on Reddit, HN and StackOverflow, where developers discuss tools without naming an employer."
+   ]
+  },
+  {
+   "heading": "The gap we would like to test, not claim",
+   "items": [
+    "Hypothesis: when an engineer asks about sandboxes or GPU deployment in a developer forum, or starts using related open-source packages, that interest rarely arrives attached to a company name a small team can act on.",
+    "A team of one cannot read every thread. The question is whether a company-level view of that activity saves time or finds something new."
+   ]
+  },
+  {
+   "heading": "Two questions the test would answer (hypotheses)",
+   "items": [
+    "For people you already know are interested, does developer-source activity add anything you did not know?",
+    "Does it point to teams on your sandbox and GPU pages that your current view does not show?"
+   ]
+  },
+  {
+   "heading": "A small test on your own list, about an afternoon of your time",
+   "items": [
+    "You choose up to 20 people or companies from recent conversations, sign-ups or visitors you have already flagged. We return the company and the technical activity we can see in public developer sources, for example GitHub, packages, docs and community threads.",
+    "You mark each one useful, already known, or wrong. We agree the bar first, for example if fewer than a quarter add something new, we stop and say so.",
+    "Nothing to install and nothing replaced; it sits beside Common Room."
+   ]
+  },
+  {
+   "heading": "What Reo.Dev is",
+   "items": [
+    "Reo.Dev describes itself as a platform that turns developer-source signals (GitHub, packages, docs, sign-ups, communities) into account and contact intelligence, delivered to a CRM or Slack. These are Reo.Dev's statements about itself, not results for Northflank."
+   ]
+  },
+  {
+   "heading": "Suggested next step",
+   "items": [
+    "A 15-minute conversation with whoever runs outreach, to agree whether 20 contacts is a worthwhile test."
+   ]
+  }
+ ],
+ "emails": [
+  {
+   "to_name": "Cristina Bunea",
+   "to_title": "Head of Marketing & Operations",
+   "use": "Send if outreach is approved; she is effectively the sole user, so this is the only email.",
+   "subject": "Who was interested in sandboxes",
+   "body": "Hi Cristina,\n\nYour public write-up describes telling someone on a team 'I think someone on your team was interested in sandboxes' and starting a conversation. That works when you can see the interest; much of it likely happens in places like GitHub, packages and developer threads where no company is attached. I'm [Sender name] at Reo.Dev, and we try to tie that activity to a company.\n\nI'd like to run one small test on your data, not pitch: you give me up to 20 people or companies you already flagged, we return what we can see, and you mark each useful, already known or wrong. If it doesn't clear a bar we agree first, we stop. Is that worth 15 minutes?\n\n[Sender name]\nReo.Dev"
+  }
+ ],
+ "before_sending": [
+  "Confirm whether Northflank still uses Common Room. The record shows it as a historical customer only: no dated source shows when. The case study also describes a gap between tools; do not mention it to them, ask about it only if they raise it.",
+  "Company is about 12 people and one effective user; confirm Cristina is still in the role and still owns outreach before writing to her.",
+  "The sandbox quote and the Growth Lead job post are public; say 'your public write-up', never imply inside knowledge. The job post is undated and names no tool, so do not claim Northflank is hiring for this now.",
+  "Reo.Dev must confirm it can run the 20-contact test, on which sources (community threads on Reddit and HN included) and with what turnaround. Promise nothing until then.",
+  "Do not name Common Room's weaknesses and do not position as a replacement."
+ ]
+}

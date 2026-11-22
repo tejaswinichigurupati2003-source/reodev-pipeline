@@ -1,0 +1,82 @@
+{
+ "key": "workvivo-com",
+ "argument": "The record is thin and the fit is doubtful. Workvivo sells an employee-experience platform to HR and communications buyers: no open source, no self-serve sign-up, not sold to developers, so Reo.Dev's developer-source signals (GitHub, packages, docs) barely touch its buyers. What is documented is a BDR prospecting workbench built on scoring, plays, job changes and web tracking, rolled out to BDRs in February 2025, with Marketing Ops as owner. The only honest angle is account-level technology information on target companies, which is a hypothesis and not Reo.Dev's core. The brief stays short and the first job is to decide with Reo.Dev whether this account is worth the effort at all.",
+ "thin": true,
+ "facts": [
+  {
+   "fact": "Workvivo is an employee experience and workplace communications platform; Cork, Ireland HQ; about 300 employees worldwide as reported in 2024",
+   "source": "https://www.irishtimes.com/business/2024/09/27/workvivo-to-create-100-jobs-in-ireland"
+  },
+  {
+   "fact": "Does not sell to developers, is not open source and has no self-serve sign-up per the site record",
+   "source": "https://workvivo.com"
+  },
+  {
+   "fact": "Common Room case study: BDR workbench with plays, job-change and web tracking; rolled out to BDRs February 2025; Marketing Ops owns the workflow; a quote says reps do not need to think and can start prospecting",
+   "source": "https://www.commonroom.io/customers/workvivo-systematized-success-increase-meetings-booked/"
+  },
+  {
+   "fact": "Marketing Operations Manager listing for Workvivo names HubSpot, Marketo, Pardot and Salesforce (undated, Common Room not named)",
+   "source": "https://talent.emcap.com/companies/zoom/jobs/29677802-marketing-operations-manager-workvivo"
+  }
+ ],
+ "external": [
+  {
+   "heading": "What we noticed (public sources only)",
+   "items": [
+    "Workvivo's public write-up describes BDRs who open a prepared list of plays each morning and start prospecting, with job changes and web activity feeding the list.",
+    "Workvivo sells to HR and internal-communications leaders rather than to developers."
+   ]
+  },
+  {
+   "heading": "An honest note on fit",
+   "items": [
+    "Reo.Dev's strength is developer-source activity. Workvivo's buyers are not primarily developers, so we do not expect much from that part of what we do.",
+    "We would rather say that now than waste your time."
+   ]
+  },
+  {
+   "heading": "The one idea worth testing (hypothesis)",
+   "items": [
+    "Hypothesis: Reo.Dev's company-level technology information on target accounts, for example what HR-tech and collaboration tools a company runs, could add a prioritisation signal for BDRs beside the signals you already use.",
+    "Whether it does is exactly what a small test would show."
+   ]
+  },
+  {
+   "heading": "A small test on your target list",
+   "items": [
+    "You choose 20 target accounts your BDRs worked recently. We return the technology information we hold for each.",
+    "Your BDRs mark each one useful, already known, or wrong, against a bar we agree first. If few are new, we stop and say so."
+   ]
+  },
+  {
+   "heading": "What Reo.Dev is",
+   "items": [
+    "Reo.Dev describes itself as a platform that turns developer-source signals and technographics into account and contact intelligence, delivered to a CRM or Slack. These are Reo.Dev's statements about itself, not results for Workvivo."
+   ]
+  },
+  {
+   "heading": "Suggested next step",
+   "items": [
+    "A short conversation with whoever owns BDR tooling to decide whether this is worth even a small test."
+   ]
+  }
+ ],
+ "emails": [
+  {
+   "to_name": "Joe Broome",
+   "to_title": "Global ABM Manager",
+   "use": "Only email to send, and only after the team decides the account is worth pursuing; ask first, do not pitch.",
+   "subject": "How BDRs pick which account to call first",
+   "body": "Hi Joe,\n\nYour public write-up describes BDRs starting each day from a prepared list and prospecting without much deliberation. I'm [Sender name] at Reo.Dev. Honestly, our strength is developer-source signals, and Workvivo doesn't sell to developers, so I'm not sure there's a fit.\n\nThe one thing I'd like to check is whether company-level technology information on target accounts would add anything to what your BDRs already see. I could test it on about 20 accounts you choose and you tell me what's useful or wrong. If it isn't, I'll say so and stop. Is that worth 15 minutes?\n\n[Sender name]\nReo.Dev"
+  }
+ ],
+ "before_sending": [
+  "Thin record: no developer surface, no open source, no self-serve. Decide with the team whether the technographics angle is real before spending outreach on it. Missing: any evidence Workvivo's buyers behave like technical evaluators.",
+  "Confirm Workvivo is still on Common Room. The latest dated evidence is February 2025 and is vendor-published, so use is historical until confirmed.",
+  "Ownership context in the record is not part of the outreach: the external text does not mention it, and the link between Workvivo's parent and Common Room is the researcher's inference only. Do not raise it.",
+  "Harvey Jewell (Head of Marketing Operations) is the workflow owner and the fallback if Joe Broome has moved; no email is drafted. Contact titles come from the case study, so check them are current.",
+  "Reo.Dev must confirm it can return technographic data for 20 accounts and in what time. Promise nothing until then.",
+  "Do not name Common Room's weaknesses and do not position as a replacement."
+ ]
+}

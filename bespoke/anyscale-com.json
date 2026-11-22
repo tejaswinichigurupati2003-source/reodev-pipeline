@@ -1,0 +1,90 @@
+{
+ "key": "anyscale-com",
+ "argument": "Anyscale is the strongest fit of these four. It sells a premium product (RayTurbo) built around the open-source Ray engine, and Common Room's case study says its Marketing Operations and AEs run the GTM framework on GitHub, Discourse, website and other signals since Q1 2025. They therefore already work from open-source signals, so 'buy signals' is the wrong pitch. The narrow thesis is that GitHub and community activity are only two of the developer sources: package and docs activity for Ray and the Anyscale platform is another, and might change which accounts an AE calls. The test is built for an AE: take 20 accounts already flagged from GitHub activity and see whether package and docs activity changes the call. It is additive to Common Room. Timing is sensitive: a pending ownership change (announced July 2026) may freeze tooling decisions.",
+ "facts": [
+  {
+   "fact": "Anyscale Platform for running Ray applications; built on open-source Ray from UC Berkeley's RISELab; Ray is open source on GitHub; Ray Docs, Anyscale Docs, Ray Training and Ray Summit exist; San Francisco HQ and Bengaluru",
+   "source": "https://www.anyscale.com/about"
+  },
+  {
+   "fact": "Business model: a premium offering (RayTurbo) built around open-source Ray; Common Room case study names Marketing Ops with Sales, rolled out Q1 2025, integrating HubSpot, Salesforce, GitHub, X, LinkedIn, Slack, Discourse, the website and Gong",
+   "source": "https://www.commonroom.io/customers/anyscale-stack-ranked-prospects-double-pipeline/"
+  },
+  {
+   "fact": "Pricing page promotes self-service courses, webinars and events for building with Anyscale and Ray",
+   "source": "https://anyscale.com/pricing"
+  },
+  {
+   "fact": "Nscale announced an agreement to buy Anyscale on 2026-07-30; terms not disclosed by the companies",
+   "source": "https://siliconangle.com/2026/07/30/nscale-buys-ai-infrastructure-optimization-startup-anyscale/"
+  }
+ ],
+ "external": [
+  {
+   "heading": "What we noticed (public sources only)",
+   "items": [
+    "Anyscale's open-source engine, Ray, lives on GitHub, with docs, training and Ray Summit around it, and your public write-up describes a sales framework that already draws on GitHub, Discourse and web signals.",
+    "In that write-up, account alerts reach AEs inside the tools they already use."
+   ]
+  },
+  {
+   "heading": "The gap we would like to test, not claim",
+   "items": [
+    "Hypothesis: GitHub and community activity are two views of an open-source project's audience. Package usage and documentation activity may show a different set of companies, or show which flagged ones are serious.",
+    "The question is whether that extra view changes which accounts an AE chooses to call."
+   ]
+  },
+  {
+   "heading": "Questions the test would answer (hypotheses)",
+   "items": [
+    "For accounts already flagged from GitHub activity, does package and docs activity confirm, change or add to the picture?",
+    "Do any companies show up in package or docs data that the GitHub view does not surface?",
+    "Would AEs have acted differently with it?"
+   ]
+  },
+  {
+   "heading": "A small test on accounts you already hold",
+   "items": [
+    "You choose 20 accounts your AEs recently reviewed from open-source activity, a mix of ones they called and ones they passed on. We return the package and docs activity we can see for each.",
+    "AEs mark each one useful, already known, or wrong, against a bar we agree first; if it rarely changes a call, we stop and say so.",
+    "It sits beside Common Room and your CRM; nothing is replaced."
+   ]
+  },
+  {
+   "heading": "What Reo.Dev is",
+   "items": [
+    "Reo.Dev describes itself as a platform that turns developer-source signals (GitHub, packages, docs, sign-ups, communities) into account and contact intelligence, delivered to a CRM or Slack. These are Reo.Dev's statements about itself, not results for Anyscale."
+   ]
+  },
+  {
+   "heading": "Suggested next step",
+   "items": [
+    "Twenty minutes with the person who owns GTM systems, to decide whether this test is worth the time."
+   ]
+  }
+ ],
+ "emails": [
+  {
+   "to_name": "Bill O'Connor",
+   "to_title": "Marketing Operations Manager",
+   "use": "Send first, if outreach is approved; the public case study names him as builder of the framework.",
+   "subject": "GitHub is one source of Ray interest",
+   "body": "Hi Bill,\n\nYour public write-up on Anyscale's GTM framework says it pulls from GitHub, Discourse, the website and Gong. For an open-source engine like Ray, package and docs activity is another view of who's using it. I'm [Sender name] at Reo.Dev, and we work on those sources.\n\nI'd like to test one thing, not pitch: take about 20 accounts your AEs already reviewed from open-source activity, we return the package and docs activity we can see, and AEs mark whether it changes the call. If it doesn't clear a bar we set first, we stop. Is that worth 20 minutes?\n\n[Sender name]\nReo.Dev"
+  },
+  {
+   "to_name": "Scott Cecil",
+   "to_title": "Enterprise Account Executive",
+   "use": "Only if a rep's view is wanted; ask a question, do not pitch.",
+   "subject": "When an alert comes in, what else do you check?",
+   "body": "Hi Scott,\n\nQuick question rather than a pitch: when an open-source-driven account alert reaches you, what else do you look up before you call, and where? I'm [Sender name] at Reo.Dev and I'm testing whether package and docs activity adds anything for AEs. Would value two minutes of your view. Thanks either way.\n\n[Sender name]\nReo.Dev"
+  }
+ ],
+ "before_sending": [
+  "Confirm Anyscale is still on Common Room. The dated evidence is 2025-Q1 and vendor-published, so use is historical until confirmed. If they have moved on, drop the 'GitHub, Discourse, Gong' opener.",
+  "A pending ownership change was announced in July 2026 (terms undisclosed). It is deliberately left out of the external text and emails. Check whether tooling and GTM roles are still the same; outreach now may meet a freeze.",
+  "The integrations list comes from Common Room's own case study: say 'your public write-up', never imply inside knowledge. The case study's results figures are not used.",
+  "Bill O'Connor and Scott Cecil titles come from the case study and are undated; check they are still in role.",
+  "Reo.Dev must confirm it can return package and docs activity for 20 accounts, on which sources (PyPI and docs included) and with what turnaround. Promise nothing until then.",
+  "Do not name Common Room's weaknesses and do not position as a replacement."
+ ]
+}

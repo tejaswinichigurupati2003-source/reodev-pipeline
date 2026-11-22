@@ -1,0 +1,99 @@
+{
+ "key": "replit-com",
+ "thin": false,
+ "argument": "Replit's Common Room use is by community, DevRel and customer success: support triage, spotlighting users who are mentioning deployments, and spotting high-fit organisations. Replit is product-led with a huge self-serve base (its case study says 23 million developers; the company says employees at 85% of the Fortune 500 use it), and it sells an Enterprise plan with single sign-on. The argument is the gap between those two: community members the team spotlights are people, while an enterprise sale needs the organisation. The test is for the community team: take 20 members who mention deployments and see which belong to companies where several people already use Replit. Evidence of use is from 2023 and Common Room's own pages, so current use is a question.",
+ "facts": [
+  {
+   "fact": "AI platform that builds and hosts apps from prompts; product-led with paid plans including Enterprise with single sign-on; $400M round at $9B valuation reported 2026-03-12",
+   "source": "https://siliconangle.com/2026/03/12/vibe-coding-startup-replit-closes-400m-round-9b-valuation/"
+  },
+  {
+   "fact": "Company says employees at 85% of the Fortune 500 use the platform",
+   "source": "https://siliconangle.com/2026/03/12/vibe-coding-startup-replit-closes-400m-round-9b-valuation/"
+  },
+  {
+   "fact": "Common Room case study: used by DevRel, Customer Success and Marketing for support triage, user spotlights and ideal-customer-fit identification; claims 23 million developers; undated, qualitative only",
+   "source": "https://www.commonroom.io/blog/how-replit-used-common-room-to-speed-up-support-and-uncover-customers/"
+  },
+  {
+   "fact": "Quote on Common Room's quotes page about searching for people mentioning deployments",
+   "source": "https://www.commonroom.io/quotes/"
+  },
+  {
+   "fact": "Community page: 'the operating system for the next billion software creators'; communities on Discord, Discourse, GitHub, Reddit, Stack Overflow, YouTube",
+   "source": "https://replit.com/community"
+  },
+  {
+   "fact": "Head of Marketing Operations role posted Jul 21, 2026; does not name Common Room",
+   "source": "https://careers.georgian.io/companies/replit-2/jobs/87018303-head-of-marketing-operations"
+  }
+ ],
+ "external": [
+  {
+   "heading": "What we noticed (public sources only)",
+   "items": [
+    "Replit's community page describes building for the next billion software creators, across Discord, Discourse and more. Public write-ups describe a community team that decides who to spotlight and which organisations fit.",
+    "Replit also sells an Enterprise plan with single sign-on and says employees at 85% of the Fortune 500 use the platform."
+   ]
+  },
+  {
+   "heading": "The gap we would like to test, not claim",
+   "items": [
+    "A person who mentions a deployment in the community is usually on a personal account. The enterprise question is how many colleagues at that employer are doing the same.",
+    "Hypothesis: some spotlighted community members are the visible tip of a team inside a company that the enterprise side does not yet see."
+   ]
+  },
+  {
+   "heading": "Questions the test would answer (hypotheses)",
+   "items": [
+    "For active community members, how many can be tied to an employer?",
+    "At how many of those employers do other developers appear active on public Replit-linked projects?",
+    "Would the community team hand any of those to the enterprise side, and would the enterprise side want them?"
+   ]
+  },
+  {
+   "heading": "A small test on your data, nothing to install",
+   "items": [
+    "The community team picks 20 members it has recently spotlighted or helped, on personal addresses or with no company.",
+    "We return employer and public technical activity for each from public developer sources, and flag employers where more than one person appears.",
+    "The team marks each useful, already known or wrong against a bar agreed first, and the enterprise side says whether any are new."
+   ]
+  },
+  {
+   "heading": "What Reo.Dev is",
+   "items": [
+    "Reo.Dev describes itself as a platform that turns developer-source signals (GitHub, packages, docs, sign-ups, communities) into account and contact intelligence, delivered to a CRM or Slack. These are Reo.Dev's statements about itself, not results for Replit."
+   ]
+  },
+  {
+   "heading": "Suggested next step",
+   "items": [
+    "A short conversation with the head of community on whether this question is live today."
+   ]
+  }
+ ],
+ "emails": [
+  {
+   "to_name": "Francisco Cruz-Mendoza",
+   "to_title": "Head of Community",
+   "use": "Send first, if outreach is approved and current use is confirmed.",
+   "subject": "Spotlighted community members and their employers",
+   "body": "Hi Francisco,\n\nReplit's community page talks about the next billion software creators. Your public write-up describes a team choosing who to spotlight; the part I'd be curious about is which of those people belong to a company where colleagues are also building. I'm [Sender name] at Reo.Dev; we match developer activity to companies from public developer sources.\n\nWould you pick 20 members and let us return employer and technical activity, with your team marking what's useful and what's wrong, against a bar we agree first? Happy to send a one-page note.\n\n[Sender name]\nReo.Dev"
+  },
+  {
+   "to_name": "Lena Vu Sawyer",
+   "to_title": "Customer Success Manager (case study text also says Head of Community)",
+   "use": "Second choice; she is the named hands-on user, but her title differs across pages.",
+   "subject": "People mentioning deployments: which company are they at?",
+   "body": "Hi Lena,\n\nYour public case study describes finding people who mention deployments and deciding who to shine a light on. When you find one, can you tell whether three more people at the same employer are doing the same? I'm [Sender name] at Reo.Dev, and we work on that employer-level view from public developer sources. I'd value two minutes of your view on whether that gap is real for Replit.\n\n[Sender name]\nReo.Dev"
+  }
+ ],
+ "before_sending": [
+  "Latest dated evidence of Common Room use is September 2023 and all dated evidence is Common Room's own; the case study is undated. Current use is not confirmed.",
+  "Confirm whether Common Room use is current or historical: the record shows only historical evidence. If they have moved on, adjust the opener and do not mention Common Room.",
+  "Lena's title conflicts across Common Room pages (Customer Success Manager vs Head of Community); check on a current profile before using either.",
+  "The '23 million developers' figure is Common Room's case-study claim; do not repeat it as fact in outreach.",
+  "Reo.Dev must confirm it can deliver the test described (sources, turnaround, volume) before anything is promised.",
+  "Do not name Common Room's weaknesses and do not position as a replacement."
+ ]
+}

@@ -1,0 +1,91 @@
+{
+ "key": "notion-com",
+ "argument": "Notion's documented Common Room story is split across two teams: GTM Systems and BDRs (a case study on customer intelligence and meetings per rep) and a community team reporting across Slack, Circle and Discord programmes. The newest signal is a job post for a B2B Community Manager Lead running a program for AI practitioners, next to a public claim of 1.4M+ community members. The one question that fits is the handoff: when an AI practitioner or builder is active in a community program, can the company side see where they work and what they build? The evidence is thin and vendor-heavy (everything dated is Common Room's own 2023 content, current use unconfirmed), and the record has no developer-specific facts beyond the job post, so this is a short, modest brief.",
+ "thin": true,
+ "facts": [
+  {
+   "fact": "Notion's homepage cites '1.4M+ community members'",
+   "source": "https://notion.com"
+  },
+  {
+   "fact": "Hiring a B2B Community Manager Lead for a community program for AI practitioners",
+   "source": "https://builtin.com/job/b2b-community-manager-lead/7324046"
+  },
+  {
+   "fact": "Community.inc write-up: community programmes across Slack, Circle and Discord, with reporting in Common Room",
+   "source": "https://community.inc/deep-dives/community-everywhere-notion"
+  },
+  {
+   "fact": "Common Room customer story on Notion covers customer intelligence and more meetings per rep (published 30 May 2023, Common Room's own content)",
+   "source": "https://www.commonroom.io/customers/notion-customer-intelligence-more-meetings-per-rep/"
+  }
+ ],
+ "external": [
+  {
+   "heading": "What we noticed (public sources only)",
+   "items": [
+    "Notion's homepage cites a community of 1.4M+ members, and a public job post for a B2B Community Manager Lead describes a program for AI practitioners.",
+    "Public write-ups describe community programmes across Slack, Circle and Discord, and a sales side that works from customer intelligence."
+   ]
+  },
+  {
+   "heading": "The handoff we would like to test, not claim",
+   "items": [
+    "Hypothesis: for practitioners in a B2B or AI-builder program, company identity and technical activity outside the community are patchy, which makes it hard for the sales side to know who is worth a conversation.",
+    "This may already be solved on your side. The test is to find out cheaply."
+   ]
+  },
+  {
+   "heading": "Questions the test would answer (hypotheses)",
+   "items": [
+    "For members of one program, how many can be tied to a company?",
+    "Do any of those companies already appear in an enterprise rep's territory?",
+    "Does what we see in developer sources add anything the community team did not already know?"
+   ]
+  },
+  {
+   "heading": "A small test on your data, nothing to install",
+   "items": [
+    "The community team picks up to 20 members of one program, ideally with little company detail. We return the company and the developer-source activity we can see for each.",
+    "The team marks each one useful, already known, or wrong, against a bar agreed first. If fewer than a quarter are useful or new, we stop and say so.",
+    "It runs beside the reporting you already have; nothing is replaced."
+   ]
+  },
+  {
+   "heading": "What Reo.Dev is",
+   "items": [
+    "Reo.Dev describes itself as a platform that turns developer-source signals (GitHub, packages, docs, sign-ups, communities) into account and contact intelligence. These are Reo.Dev's statements about itself, not results for Notion."
+   ]
+  },
+  {
+   "heading": "Suggested next step",
+   "items": [
+    "A short chat with the community lead to ask whether program members' company details ever reach the sales side, and how."
+   ]
+  }
+ ],
+ "emails": [
+  {
+   "to_name": "Francisco Cruz-Mendoza",
+   "to_title": "Global Community Lead",
+   "use": "Send first, if outreach is approved.",
+   "subject": "From community programmes to companies",
+   "body": "Hi Francisco,\n\nA public write-up describes Notion's community programmes across Slack, Circle and Discord with reporting in one place. For a community of 1.4M+, I wonder how often you can tell which company a program member works at. I'm [Sender name] at Reo.Dev; we add company-level developer-source activity.\n\nOne small test, not a pitch: you choose about 20 members of one program, we return what we can see, and your team marks each useful, already known or wrong. If it doesn't clear a bar we set first, we stop. Worth a short call?\n\n[Sender name]\nReo.Dev"
+  },
+  {
+   "to_name": "Pratyusha Ram",
+   "to_title": "GTM Systems",
+   "use": "Second choice, or to ask who owns community data on the sales side.",
+   "subject": "Where community data meets your reps",
+   "body": "Hi Pratyusha,\n\nCommon Room's public story on Notion covers customer intelligence for reps. A quick question rather than a pitch: does anything from the community programmes, such as AI practitioner members, reach reps with a company attached? I'm [Sender name] at Reo.Dev, trying to understand whether that link exists. If it's useful I can send a one-page note of what I'd test, labelled as hypotheses.\n\n[Sender name]\nReo.Dev"
+  }
+ ],
+ "before_sending": [
+  "Confirm Common Room is still used: the only dated evidence is May 2023 and Common Room's own content. Treat as historical; if they have moved on, reframe the emails around community-to-sales handoff in general without naming a tool.",
+  "The record names two teams (GTM Systems and community) from undated sources; names may be out of date. Check current roles on LinkedIn before sending.",
+  "Pratyusha Ram is listed as workflow owner per the case study; the case study is nearly three years old, so confirm she is still in the role.",
+  "Use 'a public write-up' and 'Common Room's public story'; never imply inside knowledge.",
+  "Reo.Dev must confirm it can run the 20-member test with a one-week turnaround, and on what sources, before anything is promised.",
+  "Do not name Common Room's weaknesses and do not position as a replacement."
+ ]
+}

@@ -1,0 +1,96 @@
+{
+ "key": "celerdata-com",
+ "thin": false,
+ "argument": "CelerData's Common Room case study is unusually concrete: community members spotted in the StarRocks Slack are qualified as community-qualified leads and handed to SDRs, alongside signals from GitHub, Discourse, Stack Overflow, Reddit, YouTube, Medium and DEV; the SDR is a self-described power user. The company has since rebranded to PhoenixAI (about May 2026) and repositioned from SQL analytics to a database for AI agents, but its community is the open-source StarRocks project. The argument is that Slack handles and open-source activity belong to individuals at enterprises, and the new positioning needs the community to be re-read for a new buyer. The test is for the SDR and marketing owner: take 20 Slack-sourced leads and check company and enterprise fit, which is specific, quick and falsifiable.",
+ "facts": [
+  {
+   "fact": "CelerData rebranded as PhoenixAI (reported May 2026); celerdata.com redirects to phoenixdata.ai; HQ Menlo Park; products PhoenixAI Cloud, Anywhere and Contextbase",
+   "source": "https://phoenixdata.ai/about-us"
+  },
+  {
+   "fact": "Commercial offerings built on the open-source StarRocks database; StarRocks community is largely experienced data professionals at large enterprises",
+   "source": "https://www.commonroom.io/customers/celerdata-optimized-go-to-market"
+  },
+  {
+   "fact": "Case study: community members in the StarRocks Slack qualified as community-qualified leads; outbound plays from GitHub and LinkedIn signals; signals from GitHub, Discourse, Stack Overflow, Reddit, YouTube, Medium, DEV",
+   "source": "https://www.commonroom.io/customers/celerdata-optimized-go-to-market/"
+  },
+  {
+   "fact": "Case study names Tyler Wishnoff (Senior Marketing Manager) as quoted owner of results and Caroline Bertinetti (SDR) as hands-on user; also quotes Albert Wong, Head of Community",
+   "source": "https://www.commonroom.io/customers/celerdata-optimized-go-to-market/"
+  },
+  {
+   "fact": "Press describes the repositioning toward an analytical engine for AI agents",
+   "source": "https://www.dbta.com/Editorial/News-Flashes/CelerData-Rebrands-as-PhoenixAI-Introduces-Analytical-Engine-Designed-for-AI-Agents-174972.aspx"
+  }
+ ],
+ "external": [
+  {
+   "heading": "What we noticed (public sources only)",
+   "items": [
+    "PhoenixAI (formerly CelerData) builds on the open-source StarRocks project, and your public write-up describes spotting buying interest in the StarRocks Slack and handing those members to SDRs as community-qualified leads.",
+    "The company's public positioning has moved toward databases for AI agents, so the community a rep is reading is now being read for a somewhat different buyer."
+   ]
+  },
+  {
+   "heading": "The gap we would like to test, not claim",
+   "items": [
+    "A Slack member is a handle and, often, a first name. The SDR still has to work out the employer, whether it is a large enterprise, and what the person has built on StarRocks.",
+    "Hypothesis: for a share of community-qualified leads, the missing step is company and technical footprint, and it is done by hand."
+   ]
+  },
+  {
+   "heading": "Questions the test would answer (hypotheses)",
+   "items": [
+    "For recent Slack-sourced leads, how many can be tied to a company and to public StarRocks activity (repos, packages, issues)?",
+    "Do any of those companies show signs of the new use case, such as agent-related or real-time analytics projects?",
+    "Would the SDR have written a different first line with that context?"
+   ]
+  },
+  {
+   "heading": "A small test on your data, nothing to install",
+   "items": [
+    "The SDR picks 20 recent Slack-sourced leads, mixed between ones that went well and ones that stalled.",
+    "We return company and visible technical activity for each from public developer sources.",
+    "The SDR and marketing owner mark each useful, already known or wrong, with a bar agreed first.",
+    "It runs next to the community and alerting tools you already use."
+   ]
+  },
+  {
+   "heading": "What Reo.Dev is",
+   "items": [
+    "Reo.Dev describes itself as a platform that turns developer-source signals (GitHub, packages, docs, sign-ups, communities) into account and contact intelligence, delivered to a CRM or Slack. These are Reo.Dev's statements about itself, not results for PhoenixAI."
+   ]
+  },
+  {
+   "heading": "Suggested next step",
+   "items": [
+    "A short conversation with the SDR and the marketing owner of the community-qualified lead process."
+   ]
+  }
+ ],
+ "emails": [
+  {
+   "to_name": "Caroline Bertinetti",
+   "to_title": "SDR (self-described Common Room power user)",
+   "use": "Send first, if outreach is approved and she is still in the role.",
+   "subject": "After the Slack alert: who is this person?",
+   "body": "Hi Caroline,\n\nYour public write-up on community-qualified leads describes picking up members from the StarRocks Slack. The part I'd expect to take the most time by hand is working out the company and whether the person is at an enterprise. I'm [Sender name] at Reo.Dev; we match developer activity to companies from public developer sources.\n\nIf you pick 20 recent leads, I'll return company and technical activity for each, and you mark which are useful and which are wrong. If it doesn't clear a bar you set, we stop. Would that be worth 15 minutes?\n\n[Sender name]\nReo.Dev"
+  },
+  {
+   "to_name": "Tyler Wishnoff",
+   "to_title": "Senior Marketing Manager",
+   "use": "Second choice, owner of the process and results.",
+   "subject": "Reading the StarRocks community for the PhoenixAI buyer",
+   "body": "Hi Tyler,\n\nPhoenixAI's move toward databases for AI agents means the StarRocks community, still largely experienced data professionals at big enterprises per your public write-up, is being read for a new use case. I'm [Sender name] at Reo.Dev; we add company and public technical context to community and open-source activity, alongside what you already run. Would it help if I sent a one-page note of a 20-lead test, labelled as hypotheses?\n\n[Sender name]\nReo.Dev"
+  }
+ ],
+ "before_sending": [
+  "Confirm the company is now PhoenixAI and the emails are going to current employees: celerdata.com redirects to phoenixdata.ai, and Albert Wong's profile describes his role in the past tense.",
+  "The case study is undated and current Common Room use is not established. Confirm whether Common Room use is current or historical: the record shows only historical evidence. If they have moved on, adjust the opener and do not mention Common Room.",
+  "Use 'your public write-up' and do not quote the pipeline percentages in outreach; they are Common Room's self-reported figures.",
+  "Check the new positioning with whoever now owns community and do not describe it beyond the cited press.",
+  "Reo.Dev must confirm it can deliver the test described (sources, turnaround, volume) before anything is promised.",
+  "Do not name Common Room's weaknesses and do not position as a replacement."
+ ]
+}

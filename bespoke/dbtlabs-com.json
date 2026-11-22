@@ -1,0 +1,95 @@
+{
+ "key": "dbtlabs-com",
+ "argument": "dbt Labs is open source at its core: dbt Core, adapters and packages are what thousands of data practitioners use before anyone talks to sales. Common Room's own story shows the community team tracking 24,000+ members across Slack, X and GitHub, and a separate SDR story about intent inside accounts and speed to lead. The interesting seam is between those two: a practitioner who installs dbt Core or a package on a company laptop is visible in package and repo activity, but may never post in Slack or sign up for dbt Cloud. The thesis is that the SDR team's intent view can be tested against open-source usage signals for a narrow list. The context makes this timely but uncertain: dbt Labs completed a merger with Fivetran in June 2026, so the SDR motion and tooling may be changing, and the Common Room evidence is dated 2023, so current use is not established.",
+ "thin": false,
+ "facts": [
+  {
+   "fact": "Common Room case study: Community team holds context on 24,000+ members across Slack, X and GitHub; Product team reads community feedback; over 9,000 companies use dbt",
+   "source": "https://www.commonroom.io/customers/how-dbt-labs-uses-common-room-to-support-their-community"
+  },
+  {
+   "fact": "SDR story: Common Room is described as crucial to finding who is showing intent within accounts and generating pipeline",
+   "source": "https://www.commonroom.io/customers/dbt-labs-buying-signals-speed-to-lead/"
+  },
+  {
+   "fact": "dbt Labs' own community page: 'From dbt Core to adapters and packages, the dbt ecosystem thrives because people give back.'",
+   "source": "https://dbtlabs.com/community"
+  },
+  {
+   "fact": "Fivetran announced completion of its merger with dbt Labs on 1 June 2026; George Fraser CEO, Tristan Handy President",
+   "source": "https://www.getdbt.com/blog/fivetran-dbt-labs-complete-merger-to-create-the-data-infrastructure-for-trusted-ai-agents"
+  },
+  {
+   "fact": "Latest dated evidence of Common Room use is October 2023 (Pocus recap); current use not re-confirmed",
+   "source": "https://www.pocus.com/blog/real-gtm-advice-recap-community-building"
+  }
+ ],
+ "external": [
+  {
+   "heading": "What we noticed (public sources only)",
+   "items": [
+    "dbt is used by many companies that never fill in a form: your own community page describes an ecosystem built on dbt Core, adapters and packages, and public write-ups describe a community of 24,000+ across Slack, X and GitHub.",
+    "Public write-ups also describe a sales development team that works from intent inside accounts."
+   ]
+  },
+  {
+   "heading": "The seam we would like to test, not claim",
+   "items": [
+    "Hypothesis: practitioners who use dbt Core or a package inside a company, without joining Slack or signing up for the cloud product, are the hardest group for an SDR to see.",
+    "We do not know whether your team already sees them through other sources. The test is meant to find out."
+   ]
+  },
+  {
+   "heading": "Questions the test would answer (hypotheses)",
+   "items": [
+    "For accounts your SDRs already work, does open-source usage add anything they did not know?",
+    "Are there companies with visible open-source usage that are in no one's queue?",
+    "With two companies now operating together, does the answer change which accounts a rep should open first?"
+   ]
+  },
+  {
+   "heading": "A small test on your data, nothing to install",
+   "items": [
+    "You pick up to 20 accounts: ten your SDRs already work, ten you consider cold. We return the developer-source activity we can see for each.",
+    "Your SDR team marks each one useful, already known, or wrong, against a bar agreed first. If fewer than a quarter are useful or new, we stop and say so.",
+    "It sits beside whatever you use today; nothing is replaced."
+   ]
+  },
+  {
+   "heading": "What Reo.Dev is",
+   "items": [
+    "Reo.Dev describes itself as a platform that turns developer-source signals (GitHub, packages, docs, sign-ups, communities) into account and contact intelligence. These are Reo.Dev's statements about itself, not results for dbt Labs."
+   ]
+  },
+  {
+   "heading": "Suggested next step",
+   "items": [
+    "A short conversation with the SDR manager to learn how reps decide which account to open first, and whether open-source usage is part of that today."
+   ]
+  }
+ ],
+ "emails": [
+  {
+   "to_name": "Caroline Wyse",
+   "to_title": "Sales Development Manager",
+   "use": "Send first, if outreach is approved and current use is confirmed.",
+   "subject": "Open-source usage and your SDR queue",
+   "body": "Hi Caroline,\n\nYour public write-up on speed to lead describes SDRs finding who shows intent inside accounts. For a company whose community page is about dbt Core, adapters and packages, I wonder how much of that intent sits in open-source usage rather than forms. I'm [Sender name] at Reo.Dev; we turn developer-source signals into company-level activity.\n\nOne narrow test, not a pitch: you pick about 20 accounts, ten your SDRs work and ten they don't, we return what we can see, and your team marks each useful, already known or wrong. If it misses a bar we set first, we stop. Is that worth 20 minutes?\n\n[Sender name]\nReo.Dev"
+  },
+  {
+   "to_name": "Anna Filippova",
+   "to_title": "Senior Director of Data (also described as Director of Community)",
+   "use": "Only to ask who in the community or product team would care about company-level open-source usage.",
+   "subject": "Who sees the 24,000 as companies?",
+   "body": "Hi Anna,\n\nYour public write-up describes holding context on 24,000+ community members across Slack, X and GitHub. A quick question rather than a pitch: when a rep or product manager asks which companies those people work at, who answers? I'm [Sender name] at Reo.Dev and am trying to learn whether that link exists. If you point me to the right person I'll keep it to two questions.\n\n[Sender name]\nReo.Dev"
+  }
+ ],
+ "before_sending": [
+  "Confirm Common Room is still used: the latest dated evidence is October 2023 and the case studies are undated. Treat as historical only until confirmed.",
+  "The merger with Fivetran completed June 2026; confirm who now owns SDR tooling and whether the SDR team still exists in its old form before writing to Caroline.",
+  "Anna's title is ambiguous in the source (Senior Director of Data, also called Director of Community); check before using it.",
+  "Use 'your public write-up' for the SDR and community stories; never imply inside knowledge.",
+  "Reo.Dev must confirm it can run the 20-account test with a one-week turnaround and cover dbt Core, adapter and package activity, before anything is promised.",
+  "Do not name Common Room's weaknesses and do not position as a replacement."
+ ]
+}
