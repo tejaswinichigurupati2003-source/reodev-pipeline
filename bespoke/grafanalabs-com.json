@@ -1,0 +1,90 @@
+{
+ "key": "grafanalabs-com",
+ "argument": "Grafana is open source with a self-serve cloud product, a Champions programme and a developer advocacy team that, per its own blog, measures open source community numbers in Common Room. The thesis: community numbers count people, while the question a commercial team asks is which companies sit behind the people running Grafana or building plugins. The test is therefore narrow: take 20 community members or Champions-type contributors the advocacy team already knows, and see whether public developer sources add the company and technical activity that the community platform does not hold. The team that owns this is Developer Advocacy, not sales. Common Room use is historical (last dated 2023-10), so the opener is framed as a question.",
+ "thin": false,
+ "facts": [
+  {
+   "fact": "Grafana Labs sells observability and visualization built on open standards; open source: yes; self-serve sign-up: yes; sells to developers",
+   "source": "https://grafanalabs.com"
+  },
+  {
+   "fact": "Grafana runs a Community Champions Program that celebrates community experts and amplifies their contributions",
+   "source": "https://grafanalabs.com/community"
+  },
+  {
+   "fact": "Grafana's own blog (October 2023) says its developer advocacy team measures open source community numbers using Common Room",
+   "source": "https://grafana.com/blog/2023/10/13/an-inside-look-at-the-grafana-open-source-community-and-whats-next/"
+  },
+  {
+   "fact": "Douglas Hanna, COO, is quoted on Common Room's quotes page about identifying new champions and surfacing user feedback (undated)",
+   "source": "https://www.commonroom.io/quotes/"
+  }
+ ],
+ "external": [
+  {
+   "heading": "What we noticed (public sources only)",
+   "items": [
+    "Grafana is open source with a Champions programme for community experts, and your October 2023 blog post describes the developer advocacy team measuring community numbers with a community intelligence tool.",
+    "A public testimonial from your COO describes identifying new champions and surfacing user feedback."
+   ]
+  },
+  {
+   "heading": "The question we would like to test, not claim",
+   "items": [
+    "Community numbers tell you how many people take part. A different question is which companies those people work for and what they run.",
+    "Hypothesis: for a share of active community members and Champions, public sources such as GitHub repositories, plugin code and package use can add a company and a technical picture that the community channels alone do not show."
+   ]
+  },
+  {
+   "heading": "Questions the test would answer (hypotheses)",
+   "items": [
+    "For 20 members your team already knows, can a company be identified and does it match what you know?",
+    "Do any of those companies show Grafana-related work in public repositories that the advocacy team had not seen?",
+    "Would that change who the team introduces to colleagues working with Grafana Cloud customers?"
+   ]
+  },
+  {
+   "heading": "A small test on your data, nothing to install",
+   "items": [
+    "Your advocacy team picks up to 20 community members or Champions, some well known to you and some not.",
+    "We return the company and the public technical activity we can find for each. Your team marks each one useful, already known, or wrong. We agree the bar first: if fewer than a quarter are useful or new, we stop and say so.",
+    "It runs beside whatever you use for community today; nothing is replaced."
+   ]
+  },
+  {
+   "heading": "What Reo.Dev is",
+   "items": [
+    "Reo.Dev describes itself as a platform that turns developer-source signals (GitHub, packages, docs, sign-ups, communities) into account and contact intelligence. These are Reo.Dev's statements about itself, not results for Grafana Labs."
+   ]
+  },
+  {
+   "heading": "Suggested next step",
+   "items": [
+    "Twenty minutes with someone in developer advocacy, to decide whether 20 members is worth an hour of your team's time."
+   ]
+  }
+ ],
+ "emails": [
+  {
+   "to_name": "David Allen",
+   "to_title": "Director, Developer Advocacy",
+   "use": "Send first, if outreach is approved and he is confirmed still at Grafana.",
+   "subject": "Community numbers and the companies behind them",
+   "body": "Hi David,\n\nYour October 2023 write-up on the Grafana open source community says the advocacy team measures community numbers with a community intelligence tool. Counting people is one thing; I'd guess a harder question is which companies are behind the people running Grafana and building plugins. I'm [Sender name] at Reo.Dev; we read public developer sources (GitHub, packages, docs) per person and company.\n\nA small test: you pick about 20 community members, we return the company and public technical activity we can find, and your team marks each useful, already known or wrong. If fewer than a quarter are useful or new, we stop. Is that worth 20 minutes?\n\n[Sender name]\nReo.Dev"
+  },
+  {
+   "to_name": "Syed Usman Ahmad",
+   "to_title": "Staff Developer Advocate",
+   "use": "Second choice, or to ask who runs the Champions programme data.",
+   "subject": "Champions: who is behind the contributions?",
+   "body": "Hi Syed,\n\nGrafana's community page says the Champions program celebrates community experts and amplifies their contributions. Quick question rather than a pitch: when a Champion's work shows up in public repos or plugins, do you have a way to see which company they work at and what else they run? I'm [Sender name] at Reo.Dev and would like to test that on about 20 people, next to what your team already uses. If someone else owns that, could you point me to them?\n\n[Sender name]\nReo.Dev"
+  }
+ ],
+ "before_sending": [
+  "Common Room use is historical: the latest dated evidence is October 2023 (Grafana's own blog) plus an undated testimonial. Confirm it is current before any line assumes it; if they have moved on, drop the 'measures community numbers' wording.",
+  "David Allen is known only as the blog author and as Director, Developer Advocacy from a bio page; verify he is still at Grafana. No contact is confirmed as a current Common Room user.",
+  "Use 'your public write-up' and never imply inside knowledge of how the team works today.",
+  "Reo.Dev must confirm it can run the 20-member test, with what sources and turnaround, before anything is promised.",
+  "Do not name Common Room's weaknesses and do not position as a replacement."
+ ]
+}

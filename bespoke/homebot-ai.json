@@ -1,0 +1,70 @@
+{
+ "key": "homebot-ai",
+ "argument": "Homebot sells to loan officers and agents, not developers, so Reo.Dev's developer-source signals are a weak fit and the record is thin. What the record does show is a Revenue Operations owner and a small AE team prioritising enterprise loan officer and agent accounts. The honest thesis is a question, not an argument: does Homebot have any technical buyers or integration partners (for example the engineering teams behind loan origination systems or CRMs that connect to it) whose activity is visible in developer sources? If not, the right outcome is to stop. Keep outreach to one short, candid email to the RevOps owner, and do not build a test around claims we cannot support.",
+ "thin": true,
+ "facts": [
+  {
+   "fact": "Homebot is a client engagement and homeownership platform for loan officers and real estate agents; sells to developers: no; open source: no; self-serve sign-up: yes",
+   "source": "https://homebot.ai"
+  },
+  {
+   "fact": "Homebot's page claims 10M+ homeowners and 50K+ loan officers and agents on the platform",
+   "source": "https://homebot.ai"
+  },
+  {
+   "fact": "Common Room's case study says Revenue Operations led the rollout, that AEs focused on enterprise loan officers and agents are the main users, and that it started with two AEs (undated)",
+   "source": "https://www.commonroom.io/customers/homebot-ai-agents-pipeline/"
+  }
+ ],
+ "external": [
+  {
+   "heading": "What we noticed (public sources only)",
+   "items": [
+    "Homebot serves loan officers and agents, with a large base on the platform, and a public case study describes account executives focused on enterprise loan officers and agents, with Revenue Operations leading the rollout."
+   ]
+  },
+  {
+   "heading": "An honest caveat",
+   "items": [
+    "Reo.Dev works from developer sources, and Homebot's buyers are not developers. We do not assume our signals fit your sales motion."
+   ]
+  },
+  {
+   "heading": "The one question worth asking (hypothesis)",
+   "items": [
+    "Hypothesis: some enterprise prospects, such as lenders and brokerages with their own engineering teams, evaluate integrations with their loan origination or CRM systems, and that technical activity leaves public traces.",
+    "If that is not true for your pipeline, the answer is no and we stop."
+   ]
+  },
+  {
+   "heading": "A very small check, nothing to install",
+   "items": [
+    "Your team names up to 10 enterprise accounts you are working. We report only whether any public developer activity exists for them, and whether it is relevant.",
+    "Bar set first: if fewer than two of the 10 show anything your team calls useful, we stop and say so."
+   ]
+  },
+  {
+   "heading": "What Reo.Dev is",
+   "items": [
+    "Reo.Dev describes itself as a platform that turns developer-source signals (GitHub, packages, docs, sign-ups, communities) into account and contact intelligence. These are Reo.Dev's statements about itself, not results for Homebot."
+   ]
+  }
+ ],
+ "emails": [
+  {
+   "to_name": "Sam Warren",
+   "to_title": "Director of Revenue Operations",
+   "use": "Only email; send only if outreach is approved and fit is accepted as a long shot.",
+   "subject": "A candid question about enterprise accounts",
+   "body": "Hi Sam,\n\nThe public case study on Homebot describes account executives focused on enterprise loan officers and agents, with Revenue Operations leading the rollout. I'm [Sender name] at Reo.Dev; we read public developer activity, which I'll admit may not matter for your buyers.\n\nOne question: do any of your enterprise prospects have engineering teams that evaluate integrations with Homebot? If so, I'd check 10 of your named accounts for public technical activity and you tell me whether it is useful. If not, I'll happily drop it.\n\n[Sender name]\nReo.Dev"
+  }
+ ],
+ "before_sending": [
+  "Common Room use is historical and undated: the case study has no publication date and no source shows when they used it. Do not write that they use it today; confirm current use first.",
+  "Fit is weak: Homebot does not sell to developers. Treat this account as low priority and thin; do not oversell.",
+  "One Greenhouse job post said to list Common Room among AE tools was seen only in a search snippet and not opened; do not rely on it. Two AE posts opened did not mention it.",
+  "Only Sam Warren is named; no AE or junior RevOps contact was found.",
+  "Reo.Dev must confirm it can run the 10-account check, with what sources and turnaround, before anything is promised.",
+  "Do not name Common Room's weaknesses, do not quote the case study's results, and do not position as a replacement."
+ ]
+}

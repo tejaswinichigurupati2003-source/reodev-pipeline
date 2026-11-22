@@ -397,7 +397,31 @@ def reo_inputs_page():
     return render_template("intel_reo_inputs.html", items=reo_inputs.ITEMS, effects=reo_inputs.EFFECTS, received=reo_inputs.RECEIVED, source=reo_inputs.SOURCE, items2=reo_inputs.ITEMS_2, effects2=reo_inputs.EFFECTS_2, received2=reo_inputs.RECEIVED_2, source2=reo_inputs.SOURCE_2, active="reo")
 
 
+_GTM_CACHE = {"t": 0.0, "g": None}
+GTM_TTL = 20.0   # seconds: pages that all need the full ranking reuse one computation; any save clears it
+
+
+@bp.after_request
+def _clear_cache_after_write(resp):
+    from flask import request as _rq
+    if _rq.method not in ("GET", "HEAD", "OPTIONS"):
+        _GTM_CACHE["g"] = None
+    return resp
+
+
 def _gtm():
+    import time
+    import os
+    import pipeline_io
+    ident = (os.getenv("DATABASE_URL") or str(pipeline_io.DATA_DIR))   # a different database is a different cache
+    if _GTM_CACHE["g"] is not None and _GTM_CACHE.get("id") == ident and time.monotonic() - _GTM_CACHE["t"] < GTM_TTL:
+        return _GTM_CACHE["g"]
+    g = _gtm_fresh()
+    _GTM_CACHE.update(t=time.monotonic(), g=g, id=ident)
+    return g
+
+
+def _gtm_fresh():
     with db.connect() as conn:
         intel.init(conn)
         accounts = intel.load_all(conn)

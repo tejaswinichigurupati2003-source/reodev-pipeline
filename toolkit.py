@@ -24,6 +24,8 @@ REO_PAGE = "https://www.reo.dev/"
 def blockers(r):
     """Why an external toolkit cannot be generated for this account yet. Empty means it can be generated (it still cannot be sent until approved and verified)."""
     a, why = r["a"], []
+    if not bespoke(r["key"]):
+        why.append("No account-specific toolkit has been written for this account yet (the generic template is not offered: it says nothing particular about the company)")
     if r["elig"]["excluded"]:
         why.append("Existing Reo.Dev customer or verified overlap: not an acquisition target")
     if r["elig"]["review"]:

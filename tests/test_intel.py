@@ -1213,3 +1213,13 @@ def test_shared_view_is_read_only_until_an_editor_signs_in(client, monkeypatch):
     assert client.post("/edit-login", data={"password": "letmein"}).status_code == 302
     assert "Editing is on for you" in client.get("/intel/").get_data(as_text=True)
     assert client.post("/intel/execution/save", data={"csrf": "tok", "key": "asana-com", "owner": "Sam"}, follow_redirects=True).status_code == 200
+
+
+def test_ranking_is_reused_briefly_and_a_save_clears_it(client, monkeypatch):
+    import intel_views
+    monkeypatch.setattr(intel_views, "GTM_TTL", 60.0)
+    intel_views._GTM_CACHE["g"] = None
+    a = intel_views._gtm()
+    assert intel_views._gtm() is a                                   # a second page in the same minute reuses it
+    client.post("/intel/execution/save", data={"csrf": "tok", "key": "asana-com", "owner": "x"})
+    assert intel_views._gtm() is not a                               # any save clears it, so the editor sees their change at once

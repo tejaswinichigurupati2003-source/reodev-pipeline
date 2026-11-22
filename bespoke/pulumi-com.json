@@ -1,0 +1,100 @@
+{
+ "key": "pulumi-com",
+ "argument": "Pulumi is open source with a 10k+ developer Community Slack, self-serve sign-up and a fully remote team, and Common Room's own story says the sales development team's open-source motion is sourced from signals in Common Room (GitHub, X, Reddit, DEV, Outreach, Slack). Those signals are people who speak up: they star, post or join Slack. An infrastructure-as-code SDK is also used quietly, inside repos and pipelines, by engineers who never join a channel. The thesis is narrow: ask whether the accounts that already booked meetings had quieter engineers using Pulumi in public code before any visible signal, and whether other target accounts show the same pattern with no signal at all. The test is a back-check on 20 accounts the team already knows the outcome for, so it can be disproved cheaply. Use of Common Room is historical on the record (latest dated evidence 2024-11, self-published), so the opener must not assume it is current.",
+ "thin": false,
+ "facts": [
+  {
+   "fact": "Pulumi is an open-source infrastructure as code platform; sells to developers; open source: yes; self-serve sign-up: yes; SDK free for individuals",
+   "source": "https://pulumi.com"
+  },
+  {
+   "fact": "Pulumi's community page invites developers to join 10k+ developers in the Community Slack and contribute on GitHub",
+   "source": "https://pulumi.com/community"
+  },
+  {
+   "fact": "Common Room's case study quotes Pulumi saying most meetings set in its open-source sales motion are sourced from signals found in Common Room; teams named are SDRs and AEs; Tyler Hayden, Director of Sales Development, is the quoted contact (vendor-published, self-reported)",
+   "source": "https://www.commonroom.io/customers/pulumi-signals-meetings-booked/"
+  },
+  {
+   "fact": "The same story lists a two-way Salesforce integration plus GitHub, X, Reddit, DEV, Outreach and Slack as signal sources",
+   "source": "https://www.commonroom.io/blog/pulumi-signals-meetings-booked"
+  },
+  {
+   "fact": "Pulumi is fully remote and hiring; roles seen include a Director of Events Marketing focused on developer communities",
+   "source": "https://www.pulumi.com/about/"
+  }
+ ],
+ "external": [
+  {
+   "heading": "What we noticed (public sources only)",
+   "items": [
+    "Pulumi is open source, free for individuals, and invites developers into a community Slack of more than 10,000 and onto GitHub.",
+    "Your own public write-up describes a sales development team whose open-source motion is sourced from signals across GitHub, X, Reddit, DEV and Slack."
+   ]
+  },
+  {
+   "heading": "The gap we would like to test, not claim",
+   "items": [
+    "Every one of those channels records someone who spoke or clicked. An infrastructure-as-code SDK is often adopted by an engineer who writes a program, commits it and never joins a channel.",
+    "Hypothesis: some accounts that booked a meeting had engineers using Pulumi in public code before any visible signal, and other target accounts show the same pattern today with no signal at all."
+   ]
+  },
+  {
+   "heading": "Three questions the test would answer (hypotheses)",
+   "items": [
+    "For accounts that already booked a meeting, was there public developer activity before the first signal your team saw?",
+    "Among accounts that never produced a signal, does the same activity appear for any of them?",
+    "Would your SDRs have started a conversation earlier, or with a different person, had they seen it?"
+   ]
+  },
+  {
+   "heading": "A back-check on outcomes you already know, nothing to install",
+   "items": [
+    "Your team picks 20 accounts: 10 that turned into meetings and 10 that did not. You tell us nothing about which is which.",
+    "We return the public developer activity we can see for each (repositories, packages, docs and community activity). Your team marks which of the 10 meeting accounts it would have flagged, and whether any of the other 10 look like missed cases.",
+    "We agree the bar first: if the activity separates fewer than a handful of the 20 from what your signals already showed, we stop and say so. It runs beside what you use today; nothing is replaced."
+   ]
+  },
+  {
+   "heading": "What Reo.Dev is",
+   "items": [
+    "Reo.Dev describes itself as a platform that turns developer-source signals (GitHub, packages, docs, sign-ups, communities) into account and contact intelligence, delivered to CRM and Slack. These are Reo.Dev's statements about itself, not results for Pulumi."
+   ]
+  },
+  {
+   "heading": "Suggested next step",
+   "items": [
+    "Twenty minutes with sales development leadership, to decide whether a 20-account back-check is worth an afternoon of your team's time."
+   ]
+  }
+ ],
+ "emails": [
+  {
+   "to_name": "Tyler Hayden",
+   "to_title": "Director of Sales Development",
+   "use": "Send first, if outreach is approved.",
+   "subject": "Meetings that came before any signal",
+   "body": "Hi Tyler,\n\nYour public write-up says most meetings in Pulumi's open-source motion are sourced from signals across GitHub, X, Reddit, DEV and Slack. All of those capture someone who spoke up. I'd guess some Pulumi users are engineers who just commit infrastructure code and never join a channel. I'm [Sender name] at Reo.Dev; we read public developer activity per account.\n\nA small back-check: you pick 20 accounts, half that became meetings and half that didn't, and we return the public activity we see for each. You tell us where it would have helped and where it's noise. If it doesn't clear a bar we set first, we stop. Worth 20 minutes?\n\n[Sender name]\nReo.Dev"
+  },
+  {
+   "to_name": "Alex Leventer",
+   "to_title": "VP of Growth",
+   "use": "Second choice, if Tyler does not reply.",
+   "subject": "The engineers who never join the Slack",
+   "body": "Hi Alex,\n\nPulumi invites developers into a Community Slack of 10k+ and onto GitHub. The harder group to see is the engineer who adopts the SDK quietly in a repo and never shows up in either. I'm [Sender name] at Reo.Dev, and I'd like your view on whether that group matters for how Pulumi prioritises accounts. If useful I'll send a one-page note of what I'd test, labelled as hypotheses.\n\n[Sender name]\nReo.Dev"
+  },
+  {
+   "to_name": "Calon Alpar",
+   "to_title": "Director of Marketing Operations",
+   "use": "Only to ask who owns the signal flow into the SDR queue.",
+   "subject": "Who owns what lands in the SDR queue?",
+   "body": "Hi Calon,\n\nQuick question rather than a pitch: who owns the signals that reach Pulumi's SDRs and AEs? I'm [Sender name] at Reo.Dev and would like to test one extra input, public developer activity per account, on 20 accounts next to what you already run. Could you point me to the right person?\n\n[Sender name]\nReo.Dev"
+  }
+ ],
+ "before_sending": [
+  "Common Room use is historical on the record: latest dated evidence is 2024-11, all of it published by Common Room itself. Confirm it is still in use before sending; if not, drop the lines that describe the signal sources as current and keep the open-source framing.",
+  "The sources and SDR/AE usage come from Common Room's own story: say 'your public write-up', never imply inside knowledge. No SDRs are named publicly; Tyler Hayden is the only verified user-side contact. Alex Leventer and Calon Alpar are not shown as Common Room users in the record.",
+  "Reo.Dev must confirm it can run a 20-account back-check, what sources it can read for a company that has no sign-up, and the turnaround, before anything is promised.",
+  "Do not name Common Room's weaknesses and do not position as a replacement."
+ ]
+}

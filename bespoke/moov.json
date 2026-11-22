@@ -1,0 +1,83 @@
+{
+ "key": "moov",
+ "argument": "Moov embeds payments for software builders, maintains 50+ open source projects, runs a Slack community and fintech_devcon, and its Head of Ecosystem is the one named Common Room user, with access limited to the ecosystem team. The case study says sales gets context from that team, and that tracking community-sourced revenue was planned but not done. The thesis: that handoff from community to sales is the narrow place to test. Take 20 GitHub or Slack community members, identify the company behind each from public developer sources, and see whether any are payment-integrating businesses the sales team would want to know. Common Room use is undated, so the opener is a question.",
+ "thin": false,
+ "facts": [
+  {
+   "fact": "Moov provides payments software for embedding payments into products via APIs and SDKs; fully remote across the U.S.",
+   "source": "https://moov.io/about"
+  },
+  {
+   "fact": "Moov maintains 50+ open source projects and has API docs, SDKs, a Slack community and the fintech_devcon conference",
+   "source": "https://moov.io/about"
+  },
+  {
+   "fact": "Common Room's case study says access is restricted to the ecosystem team, sales gets context from them, and automating welcome messages and tracking community-sourced revenue were planned but not yet done (undated)",
+   "source": "https://www.commonroom.io/blog/moov-grows-its-open-source-community-190-with-common-room/"
+  },
+  {
+   "fact": "Jared Jones, Head of Ecosystem, is quoted in that case study calling Common Room his team's superpower",
+   "source": "https://www.commonroom.io/blog/moov-grows-its-open-source-community-190-with-common-room/"
+  }
+ ],
+ "external": [
+  {
+   "heading": "What we noticed (public sources only)",
+   "items": [
+    "Moov maintains more than 50 open source projects, a Slack community, SDKs and a developer conference, so developers meet Moov in several places before any conversation with sales.",
+    "A public case study describes the ecosystem team managing that community and passing context to sales."
+   ]
+  },
+  {
+   "heading": "The question we would like to test, not claim",
+   "items": [
+    "An open source contributor or Slack member is useful to the ecosystem team as a community member and to sales as an employee of a company that might embed payments.",
+    "Hypothesis: for a share of GitHub-engaged members, the company and what it is building is not visible from the community alone, and public developer sources can add it."
+   ]
+  },
+  {
+   "heading": "Questions the test would answer (hypotheses)",
+   "items": [
+    "For 20 community members, can the company be identified and does it match what the team knows?",
+    "Do any belong to businesses building products where embedded payments could matter?",
+    "Would the ecosystem team hand any of them to sales who would not have been handed over otherwise?"
+   ]
+  },
+  {
+   "heading": "A small test on your data, nothing to install",
+   "items": [
+    "The ecosystem team picks up to 20 GitHub-engaged or Slack members, mixing familiar and unfamiliar names.",
+    "We return the company and the public technical activity we can see. The team marks each useful, already known, or wrong. Bar set first: if fewer than a quarter are useful or new, we stop and say so.",
+    "It sits beside the community tools you use now; nothing is replaced."
+   ]
+  },
+  {
+   "heading": "What Reo.Dev is",
+   "items": [
+    "Reo.Dev describes itself as a platform that turns developer-source signals (GitHub, packages, docs, sign-ups, communities) into account and contact intelligence. These are Reo.Dev's statements about itself, not results for Moov."
+   ]
+  },
+  {
+   "heading": "Suggested next step",
+   "items": [
+    "Twenty minutes with the head of ecosystem, to decide whether 20 members is worth an hour of the team's time."
+   ]
+  }
+ ],
+ "emails": [
+  {
+   "to_name": "Jared Jones",
+   "to_title": "Head of Ecosystem",
+   "use": "Only email; send first if outreach is approved.",
+   "subject": "From a GitHub contributor to a company sales can name",
+   "body": "Hi Jared,\n\nMoov maintains more than 50 open source projects plus a Slack community and fintech_devcon, and your public write-up describes the ecosystem team passing context to sales. I'd guess a gap sits at the handoff: a contributor shows up, but the company they work for is not obvious. I'm [Sender name] at Reo.Dev; we read public developer sources (GitHub, packages, docs) to add company and technical activity.\n\nA small test: you pick about 20 GitHub-engaged or Slack members, we return what we can find, and your team marks each useful, already known or wrong. If fewer than a quarter are useful or new, we stop. Worth 20 minutes?\n\n[Sender name]\nReo.Dev"
+  }
+ ],
+ "before_sending": [
+  "Common Room use is historical and undated: the case study and testimonial carry no usable date. Confirm current use before writing that Moov uses it today; if they have moved on, reword the line about the ecosystem team passing context to sales.",
+  "Access is limited to the ecosystem team per the case study; Jared Jones is the only named person and no junior ecosystem staff were found, so he is the only sensible reader.",
+  "Use 'your public write-up' and never imply inside knowledge of how the team works.",
+  "Reo.Dev must confirm it can run the 20-member test, with what sources and turnaround, before anything is promised.",
+  "Do not name Common Room's weaknesses, do not mention the previous tool, and do not position as a replacement."
+ ]
+}

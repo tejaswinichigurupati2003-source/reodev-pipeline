@@ -1,0 +1,94 @@
+{
+ "key": "zapier-com",
+ "argument": "Zapier's public Common Room story is about account managers and sales: unifying product usage, CRM, social and support signals to find stakeholders and expand existing accounts, with outbound still being built out. In an expansion motion the question is not 'which company' but 'which builder inside an account we already have', since automations are made by individual people who may not be the buyer. The thesis: test whether public developer-source activity at 20 existing customer companies surfaces technical stakeholders the account managers do not already know. It speaks to the real user (account managers like Cathy Du and sales managers like Jordan Vash) and is falsifiable on accounts they know well. Common Room use is historical on the record (latest dated evidence 2024-06, self-published). Zapier also describes an internal Marketing OS, so a bought-in input must prove itself narrowly.",
+ "thin": false,
+ "facts": [
+  {
+   "fact": "Zapier is a workflow automation platform for building workflows across 9,000+ apps; 800+ people across 38 countries, remote since day one",
+   "source": "https://zapier.com/about"
+  },
+  {
+   "fact": "Common Room's case study says Zapier's main use so far has been expanding and consolidating existing accounts, with outbound still being built out; users include account executives, account managers, customer success, RevOps, Demand Gen and MarketingOps; Nalin Vahil, VP of Sales and Customer Success, is quoted (vendor-published, results measured March to June 2024)",
+   "source": "https://www.commonroom.io/customers/zapier-unified-buying-signals-increase-meetings-booked/"
+  },
+  {
+   "fact": "The case study lists HubSpot, LinkedIn, X and Intercom as key signal sources",
+   "source": "https://www.commonroom.io/customers/zapier-unified-buying-signals-increase-meetings-booked/"
+  },
+  {
+   "fact": "Common Room's quotes page carries a testimonial attributed to Jordan Vash, Sales Manager: 'Common Room eliminates the guesswork.' (undated)",
+   "source": "https://www.commonroom.io/quotes/"
+  },
+  {
+   "fact": "Product-led growth with many inbound sign-ups, per the case study",
+   "source": "https://www.commonroom.io/customers/zapier-unified-buying-signals-increase-meetings-booked/"
+  }
+ ],
+ "external": [
+  {
+   "heading": "What we noticed (public sources only)",
+   "items": [
+    "Zapier is product-led, with workflows across more than 9,000 apps, and a public write-up describes account managers and sales using combined signals mainly to expand and consolidate existing accounts.",
+    "The same write-up says the outbound motion was still being built, so the work today is inside accounts you already have."
+   ]
+  },
+  {
+   "heading": "The gap we would like to test, not claim",
+   "items": [
+    "In an existing account, the person who builds the automations is often not the person who signed. Product usage shows that someone is active; it may not show who that person is, or which technical teams elsewhere in the company are building similar workflows.",
+    "Hypothesis: public developer activity at a customer company points to technical stakeholders your account managers do not already know."
+   ]
+  },
+  {
+   "heading": "Questions the test would answer (hypotheses)",
+   "items": [
+    "For accounts your managers know well, does public developer activity name people they already know, or new ones?",
+    "Does it show teams or projects in the company that are not yet using Zapier but work with webhooks, APIs or workflow tooling?",
+    "Would an account manager have changed who they contacted next?"
+   ]
+  },
+  {
+   "heading": "A known-account check, nothing to install",
+   "items": [
+    "An account manager picks 20 existing accounts they know well and tells us nothing else. We return the public developer activity and the people behind it.",
+    "The manager marks each one already known, new and useful, or wrong. We set the bar first: if fewer than a quarter are new and useful, we stop and say so.",
+    "It runs beside the signals you use today; nothing is replaced, and it does not touch your own internal tooling."
+   ]
+  },
+  {
+   "heading": "What Reo.Dev is",
+   "items": [
+    "Reo.Dev describes itself as a platform that turns developer-source signals (GitHub, packages, docs, sign-ups, communities) into account and contact intelligence, delivered to CRM and Slack. These are Reo.Dev's statements about itself, not results for Zapier."
+   ]
+  },
+  {
+   "heading": "Suggested next step",
+   "items": [
+    "Twenty minutes with a sales or account management lead to pick the 20 accounts and agree what counts as useful."
+   ]
+  }
+ ],
+ "emails": [
+  {
+   "to_name": "Jordan Vash",
+   "to_title": "Sales Manager",
+   "use": "Send first, if outreach is approved.",
+   "subject": "Who builds the automations inside an account?",
+   "body": "Hi Jordan,\n\nYour public testimonial says the signals take the guesswork out. Zapier's public write-up describes most of that work as expanding existing accounts, where the person building the automations may not be the person who signed. I'm [Sender name] at Reo.Dev; we read public developer activity per account.\n\nA small check: you or a manager pick 20 accounts you know well, we return the people and activity we see, and you mark each one known, new and useful, or wrong. If under a quarter are new and useful, we stop. Worth 20 minutes?\n\n[Sender name]\nReo.Dev"
+  },
+  {
+   "to_name": "Cathy Du",
+   "to_title": "Strategic Account Manager",
+   "use": "Second choice, to ask which accounts would be good for the check.",
+   "subject": "Which account would you test this on?",
+   "body": "Hi Cathy,\n\nZapier's public write-up says account managers drove much of the expansion work. A quick question rather than a pitch: in an account you know well, how do you find the technical people who build workflows? I'm [Sender name] at Reo.Dev and I'm testing whether public developer activity adds any names you don't already have. I'd value your view on whether that's a real gap.\n\n[Sender name]\nReo.Dev"
+  }
+ ],
+ "before_sending": [
+  "Common Room use is historical on the record: latest dated evidence is 2024-06 and the results were measured March to June 2024, all published by Common Room. Confirm current use; if they have moved on, drop the signals and expansion references that assume it.",
+  "The expansion focus, teams and users come from Common Room's own story: say 'your public write-up', never imply inside knowledge. Use of Common Room by Leah Miranda is not established; she is not emailed.",
+  "Zapier's CMO has described an internal 'Marketing OS' (via a Vercel blog post). Do not quote or mention it to the prospect; it only means a bought-in input must prove itself on a narrow test.",
+  "Reo.Dev must confirm it can return people-level technical activity for existing customer companies, what sources it reads, and the turnaround, before anything is promised.",
+  "Do not name Common Room's weaknesses and do not position as a replacement."
+ ]
+}

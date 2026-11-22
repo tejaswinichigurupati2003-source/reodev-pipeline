@@ -1,0 +1,80 @@
+{
+ "key": "jasper-ai",
+ "argument": "Jasper sells an agentic marketing platform to marketing teams, not primarily to developers, so this is a thin fit and the brief says so. The one developer surface in the record is its product list: Jasper APIs and MCP. Common Room's own case study describes BDRs and AEs working from a daily prioritised list with Slack alerts, grown from 2 seats to 15+. The only narrow, falsifiable idea: engineers integrating against APIs and MCP are a different buyer from the marketer on the list and may be invisible to a list built for marketing accounts. Test on 20 accounts from the list, and be ready to stop if developer activity is simply not there. Common Room use is historical on the record (latest dated evidence 2024-12, self-published).",
+ "thin": true,
+ "facts": [
+  {
+   "fact": "Jasper describes an agentic marketing platform including Canvas, Agents, AI Studio, Jasper IQ, GEO and AI Optimization, and Jasper APIs and MCP; sold to marketing teams; 195 employees per structured data",
+   "source": "https://www.jasper.ai/about"
+  },
+  {
+   "fact": "Common Room's case study describes contact-level website visitor identification, account priority lists and Slack alerts for BDRs and AEs, used by 15+ revenue team members; named: James Liu, Director of Sales Development, and Noah Jeong, Head of Demand Gen & ABM (vendor-published, self-reported)",
+   "source": "https://www.commonroom.io/customers/jasper/"
+  },
+  {
+   "fact": "The case study says Jasper started with 2 seats in December 2024 and had 15+ by late 2025",
+   "source": "https://www.commonroom.io/customers/jasper/"
+  }
+ ],
+ "external": [
+  {
+   "heading": "What we noticed (public sources only)",
+   "items": [
+    "Jasper sells to marketing teams, and its public case study describes a revenue team of more than fifteen working from a daily prioritised list with Slack alerts.",
+    "Jasper also lists Jasper APIs and MCP among its products, which is a surface built for engineers."
+   ]
+  },
+  {
+   "heading": "The gap we would like to test, not claim",
+   "items": [
+    "An engineer evaluating an API or an MCP server behaves differently from a marketer: reads docs, tries a key, looks at a repository. That person may not appear on a list built around marketing accounts.",
+    "Hypothesis: for some accounts on your list, a technical evaluator exists and is invisible today. It may also turn out there is little developer activity around Jasper at all; that would be a useful answer too."
+   ]
+  },
+  {
+   "heading": "Questions the test would answer (hypotheses)",
+   "items": [
+    "For 20 accounts your BDRs already work, is there any public developer activity connected to integrating with AI marketing tools or MCP?",
+    "If there is, is it a different person from the marketing contact your team already has?",
+    "Would that change who your BDRs contact or in what order?"
+   ]
+  },
+  {
+   "heading": "A small test on your list, nothing to install",
+   "items": [
+    "Your team picks 20 accounts from the current priority list. We return the public developer activity we can see for each, and who it points to.",
+    "Your team marks each one useful, already known, or noise. The bar is set first: if fewer than three of the 20 show anything new, we stop and say so.",
+    "It runs beside what you use today; nothing is replaced."
+   ]
+  },
+  {
+   "heading": "What Reo.Dev is",
+   "items": [
+    "Reo.Dev describes itself as a platform that turns developer-source signals (GitHub, packages, docs, sign-ups, communities) into account and contact intelligence. These are Reo.Dev's statements about itself, not results for Jasper. We expect the fit to be partial, since your primary buyer is not a developer."
+   ]
+  }
+ ],
+ "emails": [
+  {
+   "to_name": "James Liu",
+   "to_title": "Director of Sales Development",
+   "use": "Send first, if outreach is approved.",
+   "subject": "Engineers behind the accounts your BDRs work",
+   "body": "Hi James,\n\nYour public write-up describes BDRs and AEs working from a daily prioritised list with Slack alerts. Jasper also lists APIs and MCP among its products, and I'd guess the person evaluating those is an engineer, not the marketer on the list. I'm [Sender name] at Reo.Dev; we read public developer activity per account.\n\nA small test: you pick 20 accounts from the list, we return what we see, and you mark it useful, known or noise. If fewer than three show anything new, we stop. It may well be that the fit is small for Jasper, and I'd rather find that out on 20 accounts. Worth 20 minutes?\n\n[Sender name]\nReo.Dev"
+  },
+  {
+   "to_name": "Noah Jeong",
+   "to_title": "Head of Demand Gen & ABM",
+   "use": "Only if James does not reply.",
+   "subject": "Is there a developer buyer at all?",
+   "body": "Hi Noah,\n\nYour public write-up describes demand gen intent feeding a revenue team of 15+. A question rather than a pitch: with Jasper APIs and MCP in the product line, does a developer-side evaluator show up in your account work today? I'm [Sender name] at Reo.Dev and I'd value your honest view on whether that group exists for Jasper.\n\n[Sender name]\nReo.Dev"
+  }
+ ],
+ "before_sending": [
+  "Common Room use is historical on the record: latest dated evidence is 2024-12, all published by Common Room. Confirm it is still in use; if not, reword the openers without the list and Slack alerts.",
+  "Jasper's main buyer is marketing, not developers. The record is thin: no BDR or RevOps names, only two senior contacts. Treat as a low-priority, low-claim approach.",
+  "Details come from Common Room's own case study: say 'your public write-up', never imply inside knowledge. Do not mention other vendors the case study names.",
+  "Reo.Dev must confirm it can say anything useful about accounts whose buyers are marketers, what sources it would read, and the turnaround, before anything is promised.",
+  "Do not name Common Room's weaknesses and do not position as a replacement."
+ ]
+}

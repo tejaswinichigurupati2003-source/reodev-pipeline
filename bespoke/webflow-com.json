@@ -1,0 +1,90 @@
+{
+ "key": "webflow-com",
+ "argument": "Webflow's documented Common Room use is community listening: topics on product launches and a reporting view that replaced spreadsheets, owned by community education with product marketing. That view is built on what people say in Webflow's own community. Webflow also sells to developers and agencies who build with its APIs, code components and MCP server integrations, and much of that work happens in public repos and packages, outside the community. The thesis is narrow: for the people who gave feedback on a launch, a company and a public developer footprint would tell product marketing who is speaking (an agency, an engineering team at a larger company, a solo builder). Use is only historical in the record (latest dated evidence 2023-03), so the opener must ask, not assume.",
+ "thin": false,
+ "facts": [
+  {
+   "fact": "Common Room's customer story describes Webflow community monitoring, topic-based product feedback and a reporting dashboard that replaced spreadsheets; users named are Matthew Munger (Senior Product Expert, community) and Vikas Bhagat (Head of Product Marketing). Story is undated; a related webinar is from April 2022.",
+   "source": "https://www.commonroom.io/blog/webflow-community-strategy/"
+  },
+  {
+   "fact": "Webflow's community page describes live online sessions and local in-person gatherings that cover product demos and 'dev tooling and the future of design'.",
+   "source": "https://webflow.com/community"
+  },
+  {
+   "fact": "Webflow describes itself as an AI-native visual web development and content management platform for marketing, design and engineering teams; sells to developers: yes; self-serve sign-up: yes; open source: no.",
+   "source": "https://webflow.com"
+  },
+  {
+   "fact": "Latest dated evidence of Common Room use at Webflow is 2023-03, so current use is not established.",
+   "source": "https://www.commonroom.io/blog/intro-to-cr-and-best-practices-with-webflow"
+  }
+ ],
+ "external": [
+  {
+   "heading": "What we noticed (public sources only)",
+   "items": [
+    "Webflow's public community write-up describes topic-based views of feedback on product launches, built and read by community education and product marketing.",
+    "Webflow's own pages describe developer-facing surfaces: code components, APIs and MCP server integrations, plus community events that cover dev tooling."
+   ]
+  },
+  {
+   "heading": "The gap we would like to test, not claim",
+   "items": [
+    "A topic view tells you what members said about a launch. It does not always say who they are: an agency building for clients, an engineering team inside a larger company, or an individual.",
+    "Hypothesis: for a share of the people who comment on a launch, public developer activity (repos and packages that touch Webflow's APIs or MCP integrations) would add a company and a build context that the community thread alone does not show."
+   ]
+  },
+  {
+   "heading": "Questions the test would answer (hypotheses)",
+   "items": [
+    "For feedback authors with only a handle, how many can be tied to a company?",
+    "Does knowing the builder type change how product marketing reads a launch's feedback?",
+    "Is there public building activity around the APIs or MCP integrations that the community conversation does not reveal?"
+   ]
+  },
+  {
+   "heading": "A small test on your data, nothing to install",
+   "items": [
+    "You pick up to 20 authors of feedback on one recent launch, preferably ones where you know little about the person.",
+    "We return a company, where we can find one, and the public developer activity we can see around Webflow's APIs, code components or MCP integrations. Your team marks each: new to us, already known, or wrong. We agree the bar first: if fewer than a quarter add something you did not know, we stop and say so.",
+    "It runs beside whatever you use for community today; nothing is replaced."
+   ]
+  },
+  {
+   "heading": "What Reo.Dev is",
+   "items": [
+    "Reo.Dev describes itself as a platform that turns developer-source signals (GitHub, packages, docs, sign-ups, communities) into account and contact intelligence. These are Reo.Dev's statements about itself, not results for Webflow."
+   ]
+  },
+  {
+   "heading": "Suggested next step",
+   "items": [
+    "Twenty minutes with whoever reads launch feedback in community or product marketing, to decide whether a 20-author test is worth running."
+   ]
+  }
+ ],
+ "emails": [
+  {
+   "to_name": "Vikas Bhagat",
+   "to_title": "Head of Product Marketing",
+   "use": "Send first, if outreach is approved and current Common Room use is confirmed.",
+   "subject": "Who is behind the launch feedback?",
+   "body": "Hi Vikas,\n\nYour public write-up on Webflow's community strategy describes reading product-launch feedback by topic. A topic tells you what was said; I'd guess it's harder to tell whether the voice is an agency, an engineering team or a solo builder. I'm [Sender name] at Reo.Dev, and we read public developer activity (repos, packages) to put a company and a build context behind a person.\n\nA small test: you pick about 20 authors of feedback on one recent launch, we return what we can find, and your team marks what's new, known or wrong. If fewer than a quarter add anything, we stop. Worth 20 minutes?\n\n[Sender name]\nReo.Dev"
+  },
+  {
+   "to_name": "Matthew Munger",
+   "to_title": "Senior Product Expert",
+   "use": "Second choice, or to ask who reads launch feedback today.",
+   "subject": "Community members who build in public",
+   "body": "Hi Matthew,\n\nWebflow's community page mentions sessions on dev tooling, and your public community write-up describes tracking feedback by topic. Question rather than pitch: when someone posts about the APIs or MCP integrations, can you tell what they're building outside the community? I'm [Sender name] at Reo.Dev; we work on that and I'd like to test it on 20 authors of your choosing, beside what you already use. Could you point me to the right person if it isn't you?\n\n[Sender name]\nReo.Dev"
+  }
+ ],
+ "before_sending": [
+  "Common Room use at Webflow is historical only in the record: latest dated evidence is 2023-03 and the customer story is undated. Confirm whether it is still in use and who owns it; if not, drop the lines that refer to reading feedback by topic as a current practice.",
+  "Both emails refer only to the public write-up; do not imply inside knowledge or mention the May 2026 restructuring.",
+  "The record found no India-based or junior community contacts; Vikas Bhagat and Matthew Munger are the only named users. Kristen Carson's involvement is unknown, so she is not a reader.",
+  "Reo.Dev must confirm it can deliver the 20-author test (sources it can use around Webflow's APIs and MCP integrations, turnaround) before anything is promised.",
+  "Do not name Common Room's weaknesses and do not position as a replacement."
+ ]
+}

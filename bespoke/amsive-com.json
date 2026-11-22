@@ -1,0 +1,70 @@
+{
+ "key": "amsive-com",
+ "argument": "Thin. Amsive is a data-led direct and digital marketing agency; the record says it does not sell to developers, is not open source and has no self-serve sign-up. The only Common Room evidence is one undated testimonial from the head of sales development and lead generation. Developer-source signals are a weak fit for an agency's own pipeline unless it sells to technology buyers, which the record does not show. The honest thesis is a single exploratory question to the one named user: do any of the accounts the team prospects include technology companies where public developer activity would help? If not, stop.",
+ "thin": true,
+ "facts": [
+  {
+   "fact": "Amsive describes itself as a data-led performance direct and digital marketing agency (audience intelligence, multichannel campaigns, direct mail, creative, analytics); sells to developers: no; open source: no; self-serve sign-up: no.",
+   "source": "https://amsive.com"
+  },
+  {
+   "fact": "JV Kirkland, Sales Development and Strategic Lead Generation, is quoted on Common Room's quotes page on prospect research and real-time signal data; the quote is undated.",
+   "source": "https://www.commonroom.io/quotes/"
+  },
+  {
+   "fact": "A public Amsive Sales Development Representative job post (New York, hybrid, reporting to a Growth Development Manager) lists Gong, LinkedIn Sales Navigator, Outreach and Salesforce as tools.",
+   "source": "https://amsive.com"
+  }
+ ],
+ "external": [
+  {
+   "heading": "What we noticed (public sources only)",
+   "items": [
+    "Amsive is a marketing agency built around data and audience intelligence, and has a sales development and lead generation function led by JV Kirkland.",
+    "A public testimonial describes using Common Room for prospect research and real-time signals in that function."
+   ]
+  },
+  {
+   "heading": "An honest note on fit",
+   "items": [
+    "Reo.Dev reads developer sources (GitHub, packages, docs, communities). Amsive does not sell to developers, so this may simply not apply to your pipeline.",
+    "Hypothesis: it applies only for the subset of prospects that are technology or software companies, where engineering activity says something about marketing-technology needs."
+   ]
+  },
+  {
+   "heading": "One question, not a pitch",
+   "items": [
+    "In the accounts your team prospects, is there a segment of software or technology companies?",
+    "If so, would knowing what their engineers are building publicly change who you contact first?"
+   ]
+  },
+  {
+   "heading": "A small test, only if the answer is yes",
+   "items": [
+    "You pick up to 20 technology-company accounts from your own target list. We return the public developer activity we can see for each, and your team marks it useful, already known or irrelevant.",
+    "If fewer than a quarter are useful, we stop and say Reo.Dev is not a fit for Amsive."
+   ]
+  },
+  {
+   "heading": "What Reo.Dev is",
+   "items": [
+    "Reo.Dev describes itself as a platform that turns developer-source signals (GitHub, packages, docs, sign-ups, communities) into account and contact intelligence. These are Reo.Dev's statements about itself, not results for Amsive."
+   ]
+  }
+ ],
+ "emails": [
+  {
+   "to_name": "JV Kirkland",
+   "to_title": "Sales Development and Strategic Lead Generation",
+   "use": "Send only if outreach is approved; a single exploratory note, easy to decline.",
+   "subject": "A fit question about technology accounts",
+   "body": "Hi JV,\n\nCommon Room's public quotes page carries your comment on using it for prospect research and real-time signals. I'm [Sender name] at Reo.Dev; we read public developer activity (repos, packages) per account. I suspect that only matters to Amsive for prospects that are software or technology companies, so I'd rather ask than pitch: is that a segment your team works?\n\nIf yes, I'd test on about 20 of those accounts from your list and you'd mark what's useful. If it isn't, a one-line reply saying so is genuinely helpful.\n\n[Sender name]\nReo.Dev"
+  }
+ ],
+ "before_sending": [
+  "Common Room use at Amsive is historical or undated only: the single testimonial has no date and the customer-page logo does not show current use. Confirm before writing as if they use it today.",
+  "The record is thin (one testimonial, one named person, no case study) and Amsive is a non-developer business. Treat this as low priority and do not force the argument.",
+  "Reo.Dev must confirm it can deliver a 20-account developer-activity test for technology companies, with sources and turnaround, before promising it.",
+  "Do not name Common Room's weaknesses or tools it replaced, and do not position as a replacement."
+ ]
+}

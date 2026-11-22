@@ -1,0 +1,83 @@
+{
+ "key": "atlan-com",
+ "argument": "Atlan is a current Common Room customer with a documented, unusually engineered setup: a two-person Pipeline Operations / GTM engineering team built an account ranking on AI readiness and a Chrome extension that drafts LinkedIn and email outreach, and use grew from 50 seller licences to 100 users. Its story says it added its own context (personas, ranking, messaging tone) because signals alone did not move reps. Atlan sells a metadata and context platform to data and engineering teams, with MCP server and metadata API surfaces. The thesis: a team that already feeds context into drafts has an obvious extra input to try, which is public developer activity around data cataloguing, MCP and metadata APIs. The test is whether adding it to 20 accounts changes the draft or the order. It targets Jake Biskar's team, the one named user.",
+ "thin": false,
+ "facts": [
+  {
+   "fact": "Common Room customer story (listed 23 June 2026): Pipeline Operations / GTM engineering team built an AI-readiness account ranking surfaced in Common Room and a Chrome extension that drafts LinkedIn and email outreach; drafts are sent to Gmail; used by AEs, BDRs, CSMs and leaders; licences grew from 50 to 100 users (vendor-reported).",
+   "source": "https://www.commonroom.io/customers/atlan/"
+  },
+  {
+   "fact": "The same story says Atlan added its own context, such as personas, signal ranking and messaging tone, and that signals alone did not prompt rep action.",
+   "source": "https://www.commonroom.io/customers/atlan/"
+  },
+  {
+   "fact": "Atlan describes itself as an enterprise context layer and metadata management platform for data teams and AI agents; sells to developers: yes; self-serve sign-up: no.",
+   "source": "https://atlan.com"
+  },
+  {
+   "fact": "Jake Biskar, Pipeline Operations, is the named hands-on lead who built the workflows in the story.",
+   "source": "https://www.commonroom.io/customers/atlan/"
+  }
+ ],
+ "external": [
+  {
+   "heading": "What we noticed (public sources only)",
+   "items": [
+    "Atlan's public customer story describes a small pipeline operations team that built an AI-readiness ranking of accounts and a browser extension that drafts outreach, now used by sellers, customer success and leaders.",
+    "The same story says the team layered in its own context, such as personas and messaging tone, because signals alone did not prompt action."
+   ]
+  },
+  {
+   "heading": "The gap we would like to test, not claim",
+   "items": [
+    "If the drafts carry your context, the next question is how technical that context can get. Atlan sells to data and engineering teams, and its own pages describe metadata APIs and an MCP server integration.",
+    "Hypothesis: public developer activity around data cataloguing, MCP and metadata APIs at a target account would make a draft more specific and move some accounts up or down your order."
+   ]
+  },
+  {
+   "heading": "Questions the test would answer (hypotheses)",
+   "items": [
+    "For accounts your team already ranked, does public developer activity agree or disagree with the AI-readiness ranking?",
+    "Would a BDR write a different first line knowing what the account's engineers are building in public?",
+    "Which accounts, if any, would have moved into or out of the outreach list?"
+   ]
+  },
+  {
+   "heading": "A small test on your data, nothing to install",
+   "items": [
+    "You pick 20 accounts your team has already ranked and drafted for.",
+    "We return, per account, the public developer activity we can see around data catalogues, MCP and metadata APIs, as plain text your extension could take as extra context. Your team marks where it would have changed the draft or the order. Bar set first: if it changes fewer than three of the 20, we stop and say so.",
+    "It sits beside what you have built; nothing is replaced."
+   ]
+  },
+  {
+   "heading": "What Reo.Dev is",
+   "items": [
+    "Reo.Dev describes itself as a platform that turns developer-source signals (GitHub, packages, docs, sign-ups, communities) into account and contact intelligence. These are Reo.Dev's statements about itself, not results for Atlan."
+   ]
+  },
+  {
+   "heading": "Suggested next step",
+   "items": [
+    "Twenty minutes with the pipeline operations team, to decide whether a 20-account side-by-side is worth an afternoon."
+   ]
+  }
+ ],
+ "emails": [
+  {
+   "to_name": "Jake Biskar",
+   "to_title": "Pipeline Operations",
+   "use": "Send first and only; he is the only named reader in the record.",
+   "subject": "One more input for the outreach drafts",
+   "body": "Hi Jake,\n\nYour public customer story describes a Chrome extension that drafts outreach from Common Room data, plus your own context on personas and tone. I'm [Sender name] at Reo.Dev; we read public developer activity (repos, packages, docs) per account. I'd guess the technical side of the account, such as what its engineers build around data catalogues, MCP or metadata APIs, is the hardest context to add by hand.\n\nA small test: you pick 20 accounts you've already ranked, we return that activity as plain text, and you mark where it would have changed the draft or the order. If it changes fewer than three, we stop. Worth 20 minutes?\n\n[Sender name]\nReo.Dev"
+  }
+ ],
+ "before_sending": [
+  "Common Room use at Atlan is current per the record: one dated source (23 June 2026), but it is Common Room's own story, so it is vendor-reported. Confirm with a second source if possible before leaning on the licence numbers.",
+  "Only Jake Biskar is named in the record; Atlan job posts mention BDR and GTM engineer roles but no incumbents. Do not guess other names, and say 'your public customer story', never imply inside knowledge.",
+  "Do not mention the crowd-sourced layoff tracker entry; it is not a company statement.",
+  "Reo.Dev must confirm it can return text-form developer activity for 20 accounts, around data catalogues, MCP and metadata APIs, with sources and turnaround, before promising it.",
+  "Do not name Common Room's weaknesses and do not position as a replacement."
+ ]
+}

@@ -11,3 +11,11 @@ os.environ.pop("DATABASE_URL", None)         # an exported DATABASE_URL would po
 @pytest.fixture(autouse=True)
 def never_use_the_real_database(monkeypatch):
     monkeypatch.delenv("DATABASE_URL", raising=False)
+
+
+@pytest.fixture(autouse=True)
+def no_ranking_cache(monkeypatch):
+    """The dashboard reuses one ranking computation for a few seconds; tests change the data directly, so they never reuse it."""
+    import intel_views
+    monkeypatch.setattr(intel_views, "GTM_TTL", 0.0)
+    intel_views._GTM_CACHE["g"] = None
