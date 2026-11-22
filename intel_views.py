@@ -9,6 +9,9 @@ from flask import Blueprint, abort, flash, redirect, render_template, request, u
 
 import contacts
 import custclass
+import deliverables
+import execution_store
+import strategy
 import db
 import health
 import intel
@@ -581,11 +584,7 @@ def toolkit_view(key, what):
     abort(404)
 
 
-@bp.route("/gtm.xlsx")
-def gtm_xlsx():
-    import app as app_module
-    from flask import Response
-    g = _gtm()
+def _ev_rows(g):
     ev = []
     for r in g["all"]:
         a = r["a"]
@@ -596,8 +595,79 @@ def gtm_xlsx():
         for f in a["facts_all"]:
             if not f.get("superseded") and f.get("source_url"):
                 ev.append([r["name"], "Profile fact: " + f["field"], f["value"], f["source_url"], f.get("source_date") or "", "", f.get("confidence") or ""])
-    data = gtm_export.build(g, ev, ra_common.today())
-    return Response(data, mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", headers={"Content-Disposition": "attachment; filename=reo-gtm-prospects.xlsx"})
+    return ev
+
+
+def _xlsx(which, name):
+    from flask import Response
+    g = _gtm()
+    data = gtm_export.build(g, _ev_rows(g), ra_common.today(), which)
+    return Response(data, mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", headers={"Content-Disposition": f"attachment; filename={name}"})
+
+
+@bp.route("/gtm.xlsx")
+def gtm_xlsx():
+    return _xlsx("all", "reo-gtm-prospects.xlsx")
+
+
+@bp.route("/customer-universe.xlsx")
+def customer_universe_xlsx():
+    """Every discovered record with its Common Room evidence, confidence and research status."""
+    return _xlsx("universe", "Customer-Universe.xlsx")
+
+
+@bp.route("/target-accounts.xlsx")
+def target_accounts_xlsx():
+    """ICP scoring, Tier 1, Tier 2, Tier 3, overlap, signals and contacts."""
+    return _xlsx("targets", "Prioritized-Target-Accounts.xlsx")
+
+
+@bp.route("/top5.pdf")
+def top5_pdf():
+    from flask import Response
+    return Response(deliverables.top5_pdf(_gtm()), mimetype="application/pdf", headers={"Content-Disposition": "inline; filename=Top-5-Opportunity-Brief.pdf"})
+
+
+@bp.route("/execution-playbook.pdf")
+def execution_playbook_pdf():
+    from flask import Response
+    return Response(deliverables.playbook_pdf(_gtm()), mimetype="application/pdf", headers={"Content-Disposition": "inline; filename=GTM-Execution-Playbook.pdf"})
+
+
+@bp.route("/execution")
+def execution_page():
+    """The campaign view: funnel, a play for each tier, the eight-week timeline, and the tracker of owner, next action, status and results."""
+    g = _gtm()
+    with db.connect() as conn:
+        execution_store.init(conn)
+        rows = execution_store.load(conn)
+    pool = g["tier1"] + g["tier2"] + g["tier3"]
+    for r in pool:
+        r["segment"] = strategy.segment_of(r)
+    tier_open = request.args.get("tier", "1")
+    shown = {"1": g["tier1"], "2": g["tier2"], "3": g["tier3"]}.get(tier_open, g["tier1"])
+    segs = {}
+    for r in g["tier2"]:
+        segs.setdefault(r["segment"], []).append(r["name"])
+    return render_template("intel_execution.html", g=g, rows=rows, shown=shown, tier_open=tier_open, kp=execution_store.kpis(rows), strategy=strategy, store=execution_store,
+                           seqs=[strategy.sequence(s) for s in [x for x, _ in strategy.SEGMENTS] + ["Other"] if s in segs], segs=segs, active="execution")
+
+
+@bp.post("/execution/save")
+def execution_save():
+    _csrf_ok()
+    f = request.form
+    key = f.get("key", "")
+    try:
+        g = _gtm()
+        _row(g, key)
+        with db.connect() as conn:
+            execution_store.save(conn, key, f.get("owner", ""), f.get("next_action", ""), f.get("due_date", ""), f.get("outreach_status", "not_started"), f.get("response", ""),
+                                 f.get("meeting_outcome", "none"), f.get("opp_stage", "none"), f.get("value", ""), f.get("value_kind", "assumed"), f.get("reason", ""), f.get("reason_source", ""))
+        flash("Saved.", "ok")
+    except ValueError as e:
+        flash(str(e), "error")
+    return redirect(url_for("intel.execution_page", tier=f.get("tier", "1")) + "#" + key)
 
 
 @bp.route("/primary")

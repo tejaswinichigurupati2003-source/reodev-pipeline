@@ -1,0 +1,71 @@
+{% extends "shell.html" %}
+{% block title %}Campaign execution{% endblock %}
+{% block crumb %}Campaign execution{% endblock %}
+{% block content %}
+<style>
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}.tabs a{padding:6px 14px;border-radius:99px;border:1px solid var(--line);text-decoration:none;color:var(--fg);background:var(--card);font-size:14px}
+.tabs a.on{background:var(--dark);color:var(--bg1);border-color:var(--dark)}
+.tg{display:inline-block;font-size:11px;padding:2px 9px;border-radius:10px;background:var(--s6);color:var(--h6);margin-right:4px}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.kp div{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--card)}.kp b{font-size:1.5em;display:block}
+.ex input,.ex select{font-size:13px;max-width:150px}.ex td{vertical-align:top}
+</style>
+<div class="head"><div><h1>Campaign execution</h1>
+ <div class="sub">From Common Room customer evidence to revenue: who does what, by when, and what actually happened. Nothing here sends anything; "sent" means a person recorded that they sent it.</div></div>
+ <div class="noprint"><a class="pill dark" href="{{ url_for('intel.execution_playbook_pdf') }}">GTM execution playbook (PDF)</a>
+  <a class="pill" href="{{ url_for('intel.top5_pdf') }}">Top 5 opportunity brief (PDF)</a>
+  <a class="pill" href="{{ url_for('intel.customer_universe_xlsx') }}">Customer universe (Excel)</a>
+  <a class="pill" href="{{ url_for('intel.target_accounts_xlsx') }}">Prioritized target accounts (Excel)</a></div></div>
+
+<div class="panel"><h2>The funnel</h2>
+ {% for n, d in strategy.FUNNEL %}<p><b>{{ n }}</b><br><span class="mut">{{ d }}</span></p>{% endfor %}
+ <p class="mut">No account enters the displacement campaign only because it matches Reo.Dev's ICP: it needs Common Room evidence first. Eligible today: {{ g.tier1|length + g.tier2|length + g.tier3|length }}; waiting for evidence: {{ g.queue|length }}.</p></div>
+
+<div class="panel"><h2>A play for each tier</h2>
+ {% for k in [1, 2, 3, 'queue'] %}{% set t = strategy.TIER_PLAYS[k] %}
+  <h3>{{ t.name }}: {{ t.style }}</h3><p class="mut">Owner: {{ t.owner }}. Cadence: {{ t.cadence }}</p>
+  <ul>{% for x in t.actions %}<li>{{ x }}</li>{% endfor %}</ul>{% endfor %}
+ <p class="mut">{{ strategy.promotion_rule() }}</p></div>
+
+<div class="panel"><h2>Eight-week timeline (illustrative)</h2>
+ <p class="mut">Dates are a starting plan: align them with Reo.Dev's sales capacity and the accounts' renewal dates, which are unknown.</p>
+ <table><tr><th>When</th><th>Phase</th><th>Owner</th><th>Work</th><th>Done when</th></tr>
+ {% for wk, name, owner, tasks, out in strategy.TIMELINE %}<tr><td><b>{{ wk }}</b></td><td>{{ name }}</td><td>{{ owner }}</td><td><ul>{% for x in tasks %}<li>{{ x }}</li>{% endfor %}</ul></td><td>{{ out }}</td></tr>{% endfor %}</table></div>
+
+<div class="panel"><h2>Measurement (recorded results only)</h2>
+ <div class="kp">
+  <div><span class="mut">Accounts tracked</span><b>{{ kp.accounts_tracked }}</b></div>
+  <div><span class="mut">Sent / replies</span><b>{{ kp.sent }} / {{ kp.replies }}</b></div>
+  <div><span class="mut">Reply rate</span><b>{{ (kp.reply_rate ~ '%') if kp.reply_rate is not none else 'n/a yet' }}</b></div>
+  <div><span class="mut">Meeting rate</span><b>{{ (kp.meeting_rate ~ '%') if kp.meeting_rate is not none else 'n/a yet' }}</b></div>
+  <div><span class="mut">Qualified opp. rate</span><b>{{ (kp.qualified_rate ~ '%') if kp.qualified_rate is not none else 'n/a yet' }}</b></div>
+  <div><span class="mut">Pipeline (actual)</span><b>{{ kp.pipeline_actual }}</b><span class="mut">assumed: {{ kp.pipeline_assumed }}</span></div>
+  <div><span class="mut">Win rate</span><b>{{ (kp.win_rate ~ '%') if kp.win_rate is not none else 'n/a yet' }}</b></div>
+  <div><span class="mut">Acquired ARR (actual)</span><b>{{ kp.acquired_arr }}</b></div></div>
+ <p class="mut">A rate shows "n/a yet" until there is something to divide by; it is never shown as 0%. Assumed values are kept apart from actual ones.</p>
+ <ul>{% for k, d in strategy.KPIS %}<li><b>{{ k }}:</b> {{ d }}</li>{% endfor %}</ul></div>
+
+{% if seqs %}<div class="panel"><h2>Tier 2 sequences by segment (drafts)</h2>
+ <p class="mut">Reusable and persona-based. Placeholders stay until a person fills them. Nothing assumes the company uses Common Room today.</p>
+ {% for q in seqs %}<details><summary><b>{{ q.segment }}</b> ({{ segs[q.segment]|length }} Tier 2 accounts)</summary><p class="mut">{{ q.hypothesis }}</p>
+  {% for name, text in q.touches %}<p><b>{{ name }}</b></p><pre style="white-space:pre-wrap">{{ text }}</pre>{% endfor %}
+  <p class="mut">Accounts: {{ segs[q.segment]|join(', ') }}</p></details>{% endfor %}</div>{% endif %}
+
+<div class="panel" style="overflow:auto"><h2>Account tracker</h2>
+ <div class="tabs">{% for k, label, n in [('1','Tier 1',g.tier1|length),('2','Tier 2',g.tier2|length),('3','Tier 3',g.tier3|length)] %}<a class="{{ 'on' if tier_open == k }}" href="{{ url_for('intel.execution_page', tier=k) }}">{{ label }} ({{ n }})</a>{% endfor %}</div>
+ {% if not shown %}<p class="mut">No accounts in this tier. Tiers are not padded.</p>{% endif %}
+ <p class="mut">Moving an account to qualified or later needs a reason and a source link. Add the owner and next action when you start an account.</p>
+ <table class="ex"><tr><th>Account</th><th>Segment</th><th>Owner, next action, due</th><th>Outreach, meeting, opportunity</th><th>Reason and source, value</th><th></th></tr>
+ {% for r in shown %}{% set x = rows.get(r.key, {}) %}
+ <form method="post" action="{{ url_for('intel.execution_save') }}" id="{{ r.key }}"><input type="hidden" name="csrf" value="{{ csrf() }}"><input type="hidden" name="key" value="{{ r.key }}"><input type="hidden" name="tier" value="{{ tier_open }}">
+ <tr><td><b><a href="{{ url_for('intel.gtm_page', open=r.key, show='tier' ~ tier_open) }}#d">{{ r.name }}</a></b><div class="mut">{{ r.cust.label }}, {{ r.cust.score }}/100</div><div class="mut">propensity {{ r.s.propensity }}</div>
+   <div><span class="tg {{ '' if r.states.send else 'warn' }}">send {{ 'ready' if r.states.send else 'blocked' }}</span></div></td>
+  <td>{{ r.segment }}</td>
+  <td><input name="owner" placeholder="Owner" value="{{ x.get('owner', '') }}"><br><input name="next_action" placeholder="Next action" value="{{ x.get('next_action') or r.next }}"><br><input type="date" name="due_date" value="{{ x.get('due_date', '') }}"></td>
+  <td><select name="outreach_status">{% for k, v in store.STATUS.items() %}<option value="{{ k }}" {{ 'selected' if x.get('outreach_status', 'not_started') == k }}>{{ v }}</option>{% endfor %}</select><br>
+   <select name="meeting_outcome">{% for k, v in store.MEETING.items() %}<option value="{{ k }}" {{ 'selected' if x.get('meeting_outcome', 'none') == k }}>{{ v }}</option>{% endfor %}</select><br>
+   <select name="opp_stage">{% for k, v in store.STAGE.items() %}<option value="{{ k }}" {{ 'selected' if x.get('opp_stage', 'none') == k }}>{{ v }}</option>{% endfor %}</select><br>
+   <input name="response" placeholder="Response" value="{{ x.get('response', '') }}"></td>
+  <td><input name="reason" placeholder="Reason for advancing" value="{{ x.get('reason', '') }}"><br><input name="reason_source" placeholder="Source link" value="{{ x.get('reason_source', '') }}"><br>
+   <input name="value" placeholder="Value" value="{{ x.get('value') if x.get('value') is not none else '' }}"><select name="value_kind"><option value="assumed" {{ 'selected' if x.get('value_kind') != 'actual' }}>assumed</option><option value="actual" {{ 'selected' if x.get('value_kind') == 'actual' }}>actual</option></select></td>
+  <td><button class="btn">Save</button>{% if x.get('updated_at') %}<div class="mut">{{ x.updated_at[:10] }}</div>{% endif %}</td></tr></form>{% endfor %}</table></div>
+{% endblock %}

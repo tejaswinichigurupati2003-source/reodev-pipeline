@@ -53,7 +53,11 @@ def _src(r):
     return " ; ".join(sorted({u for d in r["s"]["dims"].values() for u in d["sources"]}))[:600]
 
 
-def build(g, evidence_rows, generated):
+SETS = {"universe": ("Master Accounts", "Common Room Research Queue", "Evidence & Sources", "Scoring Methodology", "Data Gaps - Review Queue"),
+        "targets": ("Tier 1 - Top 20", "Tier 2 - Next 30-50", "Tier 3 - Long Tail", "Existing Customers - Overlap", "Top 5 Switching Signals", "Contacts & Warm Intros", "Scoring Methodology")}
+
+
+def build(g, evidence_rows, generated, which="all"):
     wb = Workbook()
     wb.remove(wb.active)
     conf = {"High": "High", "Medium": "Medium", "Low": "Low"}
@@ -161,6 +165,10 @@ def build(g, evidence_rows, generated):
         else:
             perf = [[f"Baseline measured {b['measured_at']}", json.dumps(b["summary"])]] + [[r["url"], f"{'ok' if r['ok'] else 'FAILED'}, {r['seconds']}s, {r['chars']} characters{', needs JavaScript' if r['needs_js'] else ''} {r['error']}"] for r in b["rows"]]
     _sheet(wb, "Scraper Performance", ["Item", "Result"], perf, {"Item": 60, "Result": 90})
+    if which in SETS:   # the same data cut into the two deliverable workbooks
+        for ws in list(wb.worksheets):
+            if ws.title not in SETS[which]:
+                wb.remove(ws)
     buf = io.BytesIO()
     wb.save(buf)
     return buf.getvalue()

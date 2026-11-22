@@ -1093,3 +1093,54 @@ def test_aggregators_corroborate_but_never_count_as_a_distinct_source():
     assert custclass.classify(_acct([agg]))["score"] == 25
     assert custclass.classify(_acct([job, agg]))["score"] == 45                              # 35 + 10 corroboration, not 60
     assert custclass.classify(_acct([logo, job, agg]))["class"] == custclass.INFERRED
+
+
+def test_execution_tracker_requires_a_source_for_advanced_stages_and_never_shows_zero_rates(conn):
+    import execution_store as ex
+    ex.init(conn)
+    ex.save(conn, "a", owner="Sam", outreach_status="sent")
+    ex.save(conn, "b", owner="Sam", outreach_status="replied", meeting_outcome="held_positive")
+    with pytest.raises(ValueError):
+        ex.save(conn, "b", opp_stage="qualified")                                         # an advanced stage needs a reason and a source link
+    with pytest.raises(ValueError):
+        ex.save(conn, "b", opp_stage="qualified", reason="They asked for a pilot", reason_source="not a link")
+    ex.save(conn, "b", outreach_status="replied", meeting_outcome="held_positive", opp_stage="qualified", value="5000", value_kind="assumed", reason="Asked for a pilot", reason_source="https://example.com/thread")
+    k = ex.kpis(ex.load(conn))
+    assert k["sent"] == 2 and k["replies"] == 1 and k["reply_rate"] == 50.0 and k["qualified"] == 1
+    assert k["pipeline_assumed"] == 5000 and k["pipeline_actual"] == 0 and k["acquired_arr"] == 0   # assumed and actual values are never added together
+    assert ex.kpis({})["reply_rate"] is None and ex.kpis({})["win_rate"] is None                    # nothing to divide by: not applicable, not 0%
+    assert conn.rows("SELECT id FROM ra_exec_history WHERE account_key = 'b' AND field = 'opp_stage'")
+
+
+def test_strategy_sequences_never_assume_common_room_use_or_dissatisfaction():
+    import re
+    import strategy
+    bad = re.compile(r"you use common room|unhappy|dissatisf|switch from|replace common room|your common room", re.I)
+    for seg in [s for s, _ in strategy.SEGMENTS] + ["Other"]:
+        q = strategy.sequence(seg)
+        assert len(q["touches"]) == 4 and q["hypothesis"].startswith("Hypothesis")
+        assert not any(bad.search(t) for _, t in q["touches"]), seg
+    assert set(strategy.TIER_PLAYS) == {1, 2, 3, "queue"} and len(strategy.TIMELINE) == 4
+
+
+def test_deliverable_pdfs_and_split_workbooks_render(client):
+    import io
+    from openpyxl import load_workbook
+    for u in ("/intel/top5.pdf", "/intel/execution-playbook.pdf"):
+        r = client.get(u)
+        assert r.status_code == 200 and r.data[:4] == b"%PDF"
+    u = load_workbook(io.BytesIO(client.get("/intel/customer-universe.xlsx").data)).sheetnames
+    t = load_workbook(io.BytesIO(client.get("/intel/target-accounts.xlsx").data)).sheetnames
+    assert "Master Accounts" in u and "Tier 1 - Top 20" in t and "Master Accounts" not in t
+    assert client.get("/intel/execution").status_code == 200
+
+
+def test_execution_save_route_validates_and_records(client):
+    import intel_views
+    g = intel_views._gtm()
+    key = (g["tier1"] or g["tier2"])[0]["key"]
+    bad = client.post("/intel/execution/save", data={"csrf": "tok", "key": key, "opp_stage": "won"}, follow_redirects=True)
+    assert "needs a reason and a source link" in bad.get_data(as_text=True)
+    ok = client.post("/intel/execution/save", data={"csrf": "tok", "key": key, "owner": "Sam", "outreach_status": "sent", "tier": "1"}, follow_redirects=True)
+    assert "Saved." in ok.get_data(as_text=True)
+    assert client.post("/intel/execution/save", data={"csrf": "tok", "key": "nope", "owner": "x"}).status_code in (404, 302)

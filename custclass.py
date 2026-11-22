@@ -29,7 +29,7 @@ ELIGIBLE = (CONFIRMED, INFERRED)
 
 
 def _when(e):
-    return e.get("usage_date") or e.get("published_at") or e.get("evidence_date") or ""
+    return e.get("usage_date") or e.get("published_at") or ""   # never the day we read the page: that is when we retrieved it, not when they used the product
 
 
 AGGREGATORS = ("sumble.com", "bloomberry.com", "remotive.com", "tealhq.com", "jobgether.com", "casestudies.com", "bestpitchdeck.com", "research.contrary.com", "contrary.com")
@@ -89,7 +89,10 @@ def classify(a):
         cur = status == "Confirmed current customer"
         cls, label = CONFIRMED, "Confirmed current customer" if cur else "Confirmed historical customer"
         score = max(score, 90 if cur else 80)
-        usage = usage if cur else usage.replace("Not established: no source with a usable date", "Not established: documented relationship, no dated source inside 18 months")
+        if cur:
+            usage = usage if usage.startswith("Current") else "Current: confirmed by a dated source within 18 months"
+        else:
+            usage = "Not established as current: documented relationship; " + ("latest dated evidence " + usage.split("dated evidence ")[1].split(" ")[0] if "dated evidence " in usage else "no dated source inside 18 months")
         why = "Direct evidence." + ("" if cur else " Historical: do not present as current use.")
     elif score >= 60 and len(counted) >= 2 and independent:
         cls, label, why = INFERRED, LABEL[INFERRED], "At least two distinct sources, one independent of Common Room. Inferred, not verified: do not state it as fact."
@@ -98,4 +101,6 @@ def classify(a):
         why = "Some Common Room-specific evidence, not enough to establish likely use." + (" Only Common Room's own page so far." if not independent else "")
     else:
         cls, label, why = INSUFFICIENT, LABEL[INSUFFICIENT], "No Common Room-specific evidence."
+    if cls in (POSSIBLE, INSUFFICIENT):
+        usage = "Not established (evidence too weak): " + usage[0].lower() + usage[1:]
     return {"class": cls, "label": label, "score": score, "usage": usage, "sources": sources, "against": against, "why": why, "independent_sources": len(independent)}
