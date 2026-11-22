@@ -16,29 +16,6 @@
   <a class="pill" href="{{ url_for('intel.customer_universe_xlsx') }}">Customer universe (Excel)</a>
   <a class="pill" href="{{ url_for('intel.target_accounts_xlsx') }}">Prioritized target accounts (Excel)</a></div></div>
 
-<div class="panel"><h2>The funnel</h2>
- {% for n, d in strategy.FUNNEL %}<p><b>{{ n }}</b><br><span class="mut">{{ d }}</span></p>{% endfor %}
- <p class="mut">No account enters the displacement campaign only because it matches Reo.Dev's ICP: it needs Common Room evidence first. Confirmed or inferred: {{ g.counts.eligible }}; possible customers in the long tail: {{ g.counts.longtail_possible }}; waiting for evidence: {{ g.queue|length }}.</p></div>
-
-<div class="panel"><h2>A play for each tier</h2>
- {% for k in [1, 2, 3, 'queue'] %}{% set t = strategy.TIER_PLAYS[k] %}
-  <h3>{{ t.name }}: {{ t.style }}</h3><p class="mut">Owner: {{ t.owner }}. Cadence: {{ t.cadence }}</p>
-  <ul>{% for x in t.actions %}<li>{{ x }}</li>{% endfor %}</ul>{% endfor %}
- <p class="mut">{{ strategy.promotion_rule() }}</p></div>
-
-<div class="panel"><h2>Eight-week timeline (illustrative)</h2>
- <p class="mut">Dates are a starting plan: align them with Reo.Dev's sales capacity and the accounts' renewal dates, which are unknown.</p>
- <table><tr><th>When</th><th>Phase</th><th>Owner</th><th>Work</th><th>Done when</th></tr>
- {% for wk, name, owner, tasks, out in strategy.TIMELINE %}<tr><td><b>{{ wk }}</b></td><td>{{ name }}</td><td>{{ owner }}</td><td><ul>{% for x in tasks %}<li>{{ x }}</li>{% endfor %}</ul></td><td>{{ out }}</td></tr>{% endfor %}</table></div>
-
-<div class="panel"><h2>Offer, terms and positioning (reported by Reo.Dev on 2026-11-22; not yet in writing)</h2>
- <p>{{ strategy.OFFER.summary }}</p><ul>{% for x in strategy.OFFER.terms %}<li>{{ x }}</li>{% endfor %}</ul>
- <p class="mut">{{ strategy.OFFER.say_to_prospects }}</p>
- <p><b>Sales cycle.</b> {{ strategy.SALES_CYCLE }}</p><p><b>Capacity.</b> {{ strategy.CAPACITY }}</p>
- <h3>Positioning rules</h3><ul>{% for x in strategy.POSITIONING %}<li>{{ x }}</li>{% endfor %}</ul>
- <h3>Objections and how to answer</h3><ul>{% for o, a in strategy.OBJECTIONS %}<li><b>{{ o }}:</b> {{ a }}</li>{% endfor %}</ul>
- <p class="mut">Full detail and what we have and have not checked: Information from Reo.Dev.</p></div>
-
 <div class="panel"><h2>Measurement (recorded results only)</h2>
  <div class="kp">
   <div><span class="mut">Accounts tracked</span><b>{{ kp.accounts_tracked }}</b></div>
@@ -51,12 +28,6 @@
   <div><span class="mut">Acquired ARR (actual)</span><b>{{ kp.acquired_arr }}</b></div></div>
  <p class="mut">A rate shows "n/a yet" until there is something to divide by; it is never shown as 0%. Assumed values are kept apart from actual ones.</p>
  <ul>{% for k, d in strategy.KPIS %}<li><b>{{ k }}:</b> {{ d }}</li>{% endfor %}</ul></div>
-
-{% if seqs %}<div class="panel"><h2>Tier 2 sequences by segment (drafts)</h2>
- <p class="mut">Reusable and persona-based. Placeholders stay until a person fills them. Nothing assumes the company uses Common Room today.</p>
- {% for q in seqs %}<details><summary><b>{{ q.segment }}</b> ({{ segs[q.segment]|length }} Tier 2 accounts)</summary><p class="mut">{{ q.hypothesis }}</p>
-  {% for name, text in q.touches %}<p><b>{{ name }}</b></p><pre style="white-space:pre-wrap">{{ text }}</pre>{% endfor %}
-  <p class="mut">Accounts: {{ segs[q.segment]|join(', ') }}</p></details>{% endfor %}</div>{% endif %}
 
 <div class="panel" style="overflow:auto"><h2>Account tracker</h2>
  <div class="tabs">{% for k, label, n in [('1','Tier 1',g.tier1|length),('2','Tier 2',g.tier2|length),('3','Tier 3',g.tier3|length)] %}<a class="{{ 'on' if tier_open == k }}" href="{{ url_for('intel.execution_page', tier=k) }}">{{ label }} ({{ n }})</a>{% endfor %}</div>
@@ -76,4 +47,29 @@
   <td><input name="reason" placeholder="Reason for advancing" value="{{ x.get('reason', '') }}"><br><input name="reason_source" placeholder="Source link" value="{{ x.get('reason_source', '') }}"><br>
    <input name="value" placeholder="Value" value="{{ x.get('value') if x.get('value') is not none else '' }}"><select name="value_kind"><option value="assumed" {{ 'selected' if x.get('value_kind') != 'actual' }}>assumed</option><option value="actual" {{ 'selected' if x.get('value_kind') == 'actual' }}>actual</option></select></td>
   <td><button class="btn">Save</button>{% if x.get('updated_at') %}<div class="mut">{{ x.updated_at[:10] }}</div>{% endif %}</td></tr></form>{% endfor %}</table></div>
+<h2 style="margin:22px 4px 10px">How the campaign runs</h2>
+<details class="panel"><summary><b style="font-size:18px">The funnel</b></summary>
+ {% for n, d in strategy.FUNNEL %}<p><b>{{ n }}</b><br><span class="mut">{{ d }}</span></p>{% endfor %}
+ <p class="mut">No account enters the displacement campaign only because it matches Reo.Dev's ICP: it needs Common Room evidence first. Confirmed or inferred: {{ g.counts.eligible }}; possible customers in the long tail: {{ g.counts.longtail_possible }}; waiting for evidence: {{ g.queue|length }}.</p></details>
+<details class="panel"><summary><b style="font-size:18px">A play for each tier</b></summary>
+ {% for k in [1, 2, 3, 'queue'] %}{% set t = strategy.TIER_PLAYS[k] %}
+  <h3>{{ t.name }}: {{ t.style }}</h3><p class="mut">Owner: {{ t.owner }}. Cadence: {{ t.cadence }}</p>
+  <ul>{% for x in t.actions %}<li>{{ x }}</li>{% endfor %}</ul>{% endfor %}
+ <p class="mut">{{ strategy.promotion_rule() }}</p></details>
+<details class="panel"><summary><b style="font-size:18px">Eight-week timeline (illustrative)</b></summary>
+ <p class="mut">Dates are a starting plan: align them with Reo.Dev's sales capacity and the accounts' renewal dates, which are unknown.</p>
+ <table><tr><th>When</th><th>Phase</th><th>Owner</th><th>Work</th><th>Done when</th></tr>
+ {% for wk, name, owner, tasks, out in strategy.TIMELINE %}<tr><td><b>{{ wk }}</b></td><td>{{ name }}</td><td>{{ owner }}</td><td><ul>{% for x in tasks %}<li>{{ x }}</li>{% endfor %}</ul></td><td>{{ out }}</td></tr>{% endfor %}</table></details>
+<details class="panel"><summary><b style="font-size:18px">Offer, terms and positioning (reported by Reo.Dev on 2026-11-22; not yet in writing)</b></summary>
+ <p>{{ strategy.OFFER.summary }}</p><ul>{% for x in strategy.OFFER.terms %}<li>{{ x }}</li>{% endfor %}</ul>
+ <p class="mut">{{ strategy.OFFER.say_to_prospects }}</p>
+ <p><b>Sales cycle.</b> {{ strategy.SALES_CYCLE }}</p><p><b>Capacity.</b> {{ strategy.CAPACITY }}</p>
+ <h3>Positioning rules</h3><ul>{% for x in strategy.POSITIONING %}<li>{{ x }}</li>{% endfor %}</ul>
+ <h3>Objections and how to answer</h3><ul>{% for o, a in strategy.OBJECTIONS %}<li><b>{{ o }}:</b> {{ a }}</li>{% endfor %}</ul>
+ <p class="mut">Full detail and what we have and have not checked: Information from Reo.Dev.</p></details>
+{% if seqs %}<details class="panel"><summary><b style="font-size:18px">Tier 2 sequences by segment (drafts)</b></summary>
+ <p class="mut">Reusable and persona-based. Placeholders stay until a person fills them. Nothing assumes the company uses Common Room today.</p>
+ {% for q in seqs %}<details><summary><b>{{ q.segment }}</b> ({{ segs[q.segment]|length }} Tier 2 accounts)</summary><p class="mut">{{ q.hypothesis }}</p>
+  {% for name, text in q.touches %}<p><b>{{ name }}</b></p><pre style="white-space:pre-wrap">{{ text }}</pre>{% endfor %}
+  <p class="mut">Accounts: {{ segs[q.segment]|join(', ') }}</p></details>{% endfor %}</details>{% endif %}
 {% endblock %}

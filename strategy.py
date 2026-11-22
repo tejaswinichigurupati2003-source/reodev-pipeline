@@ -54,8 +54,8 @@ KPIS = [("Reply rate", "Replies divided by messages sent"), ("Meeting rate", "Me
         ("Acquired ARR", "Annual recurring revenue of won deals, actual values only")]
 
 OUTREACH_STATUS = [("not_started", "Not started"), ("researching", "Researching"), ("drafted", "Drafted"), ("approved", "Approved by a person"), ("sent", "Sent (recorded by a person)"), ("replied", "Replied"), ("no_reply", "No reply")]
-MEETING = [("none", "None"), ("booked", "Booked"), ("held_positive", "Held, positive"), ("held_neutral", "Held, neutral"), ("held_negative", "Held, negative")]
-OPP_STAGE = [("none", "None"), ("qualified", "Qualified"), ("pilot", "Pilot"), ("proposal", "Proposal"), ("won", "Won"), ("lost", "Lost")]
+MEETING = [("none", "No meeting yet"), ("booked", "Booked"), ("held_positive", "Held, positive"), ("held_neutral", "Held, neutral"), ("held_negative", "Held, negative")]
+OPP_STAGE = [("none", "No opportunity yet"), ("qualified", "Qualified"), ("pilot", "Pilot"), ("proposal", "Proposal"), ("won", "Won"), ("lost", "Lost")]
 
 SEGMENTS = [("Open source and community-led", re.compile(r"open[- ]source|\boss\b|github|community[- ]led|contributors?")),
             ("AI, data and machine learning", re.compile(r"\bai\b|machine learning|\bllm\b|vector|data (platform|pipeline|integration|warehouse)|analytics|\bml\b")),

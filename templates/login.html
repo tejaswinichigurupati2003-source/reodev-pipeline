@@ -4,6 +4,6 @@
 form{background:#fff;padding:28px;border-radius:12px;box-shadow:0 1px 6px #0002;display:grid;gap:12px;width:min(320px,90vw)}
 input,button{font:inherit;padding:10px;border-radius:8px;border:1px solid #bbb}button{background:#222;color:#fff;cursor:pointer}
 .err{color:#b00020;font-size:14px}</style></head><body>
-<form method="post"><strong>Reo.Dev lead tracker</strong>
+<form method="post"><strong>{{ 'Editor sign-in' if edit else 'Reo.Dev lead tracker' }}</strong>{% if edit %}<span style="color:#666;font-size:14px">The shared link is read-only. Editors can save, approve and mark accounts.</span>{% endif %}
 {% if error %}<div class="err">{{ error }}</div>{% endif %}
 <input type="password" name="password" placeholder="Password" autofocus required><button>Sign in</button></form></body></html>

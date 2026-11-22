@@ -74,7 +74,14 @@ def overview():
     stages = intel.funnel(accounts)
     top = _sort([a for a in accounts if a["category"] != "Insufficient evidence"], "priority")[:10]
     queue = [a for a in accounts if not a["confirmed"]]
-    return render_template("intel_overview.html", stages=stages, total=len(accounts), verified=len(ver), queue=len(queue),
+    g = _gtm()
+    byclass = {}
+    for r in g["all"]:
+        byclass[r["cust"]["label"]] = byclass.get(r["cust"]["label"], 0) + 1
+    neg = sum(1 for r in g["all"] for s in r["a"].get("signals", []) if s.get("about") == "common_room" and s.get("polarity") == "negative")
+    paths = sum(1 for r in g["all"] for i in r["a"].get("intros", []) if i["kind"] == "affiliation")
+    ntk = sum(1 for r in g["tier1"] + g["tier2"] + g["tier3"] if toolkit.bespoke(r["key"]))
+    return render_template("intel_overview.html", g=g, byclass=byclass, neg=neg, paths=paths, ntk=ntk, stages=stages, total=len(accounts), verified=len(ver), queue=len(queue),
                            current=sum(1 for a in accounts if a["status"] == intel.CURRENT), historical=sum(1 for a in accounts if a["status"] == intel.HISTORICAL),
                            conflicting=sum(1 for a in accounts if a["status"] == intel.CONFLICT),
                            people=sum(1 for a in queue if a.get("looks_like_person")), top=top, active="overview",
@@ -547,9 +554,17 @@ def toolkit_action(action):
             t = toolkit_store.latest(conn, key)
             if action == "generate":
                 toolkit_store.generate(conn, r)
-                flash("Toolkit draft generated. Review it, add the recipient, then approve.", "ok")
+                flash("Toolkit draft created. Pick the reader you will write to, fill the highlighted placeholders, then approve it.", "ok")
             elif t is None:
-                raise ValueError("Generate a draft first")
+                raise ValueError("Create the toolkit draft first")
+            elif action == "use":
+                b = toolkit.bespoke(key)
+                idx = int(request.form.get("idx", "0") or 0)
+                if not b or not (0 <= idx < len(b["emails"])):
+                    raise ValueError("That email does not exist")
+                e = b["emails"][idx]
+                toolkit_store.edit(conn, t["id"], e["subject"], e["body"], e["to_name"], "", "")
+                flash(f"Draft now addresses {e['to_name']}. Fill the highlighted placeholders and add a recipient address from a public source.", "ok")
             elif action == "save":
                 toolkit_store.edit(conn, t["id"], request.form.get("subject", ""), request.form.get("body", ""), request.form.get("recipient_name", ""),
                                    request.form.get("recipient_email", ""), request.form.get("recipient_source", ""))
@@ -569,7 +584,71 @@ def toolkit_action(action):
                 abort(404)
     except ValueError as e:
         flash(str(e), "error")
+    if request.form.get("back") == "toolkit":
+        return redirect(url_for("intel.toolkit_page", key=key) + "#approve")
     return redirect(url_for("intel.gtm_page", open=key, show=show) + "#t")
+
+
+def _md(text):
+    """Render the internal brief (our own markdown) as HTML. Text from web pages is escaped first so nothing in it can run."""
+    import markdown
+    from markupsafe import Markup
+    safe = (text or "").replace("&", "&amp;").replace("<", "&lt;")
+    return Markup(markdown.markdown(safe, extensions=["extra", "sane_lists"]))
+
+
+def _email_html(body):
+    """An email as readable paragraphs, with every [placeholder] highlighted so nothing is sent unfilled."""
+    import re
+    from markupsafe import Markup, escape
+    paras = [p for p in (body or "").replace("\r", "").split("\n\n") if p.strip()]
+    out = []
+    for p in paras:
+        t = str(escape(p)).replace("\n", "<br>")
+        out.append("<p>" + re.sub(r"\[([^\]]+)\]", r"<mark>[\1]</mark>", t) + "</p>")
+    return Markup("".join(out))
+
+
+@bp.route("/toolkits")
+def toolkits_index():
+    """Every account that has a sales toolkit, with where it stands: not started, draft, approved, sent."""
+    g = _gtm()
+    with db.connect() as conn:
+        toolkit_store.init(conn)
+        saved = {r["account_key"]: dict(r) for r in conn.rows("SELECT * FROM ra_toolkits WHERE superseded = 0")}
+    rows = []
+    for r in g["tier1"] + g["tier2"] + g["tier3"]:
+        b = toolkit.bespoke(r["key"])
+        if not b:
+            continue
+        rows.append({"r": r, "b": b, "t": saved.get(r["key"])})
+    return render_template("intel_toolkits.html", rows=rows, g=g, labels=toolkit_store.LABEL, active="toolkits")
+
+
+@bp.route("/sales-toolkit/<key>")
+def toolkit_page(key):
+    """One account's sales toolkit on a single readable page: the argument, an email per reader, the brief the prospect gets, the approval steps and the internal brief."""
+    from urllib.parse import quote
+    g = _gtm()
+    r = _row(g, key)
+    b = toolkit.bespoke(key)
+    block = toolkit.blockers(r)
+    with db.connect() as conn:
+        toolkit_store.init(conn)
+        tk = toolkit_store.latest(conn, key)
+        gate = toolkit_store.send_gate(conn, tk["id"], r) if tk else []
+    sections = []
+    if not block:
+        try:
+            sections = toolkit.external_sections(r)
+        except ValueError as e:
+            block = block + [str(e)]
+    emails = []
+    for i, e in enumerate((b or {}).get("emails", [])):
+        emails.append(dict(e, i=i, html=_email_html(e["body"]), mailto="mailto:?subject=" + quote(e["subject"]) + "&body=" + quote(e["body"])))
+    draft_html = _email_html(tk["email_body"]) if tk else ""
+    return render_template("intel_toolkit.html", r=r, b=b, block=block, tk=tk, gate=gate, sections=sections, emails=emails, draft_html=draft_html,
+                           internal=_md(toolkit.internal_brief(r)), labels=toolkit_store.LABEL, active="toolkits")
 
 
 @bp.route("/toolkit/<key>/<what>")

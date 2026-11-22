@@ -23,7 +23,7 @@
 {% endblock %}
 {% block content %}
 <div class="head"><div><h1>Outreach board</h1>
- <div class="sub">Common Room customers ranked by secondary research. Open a company to see why it ranks where it does, who to speak to and where outreach stands. Outreach never changes the ranking.</div></div>
+ <div class="sub">For research and interviews: confirmed Common Room customers ordered by how much is known about them, who to speak to and where outreach stands. This is not the sales ranking: for which accounts Reo.Dev should pursue, use <a href="{{ url_for('intel.gtm_page') }}">GTM tiers</a>.</div></div>
  <div class="noprint"><a class="pill" href="{{ url_for('intel.export_csv', view='verified') }}">Companies CSV</a> <a class="pill" href="{{ url_for('intel.contacts_csv') }}">Contacts CSV</a> <a class="pill" href="{{ url_for('intel.contacts_page') }}">All contacts</a></div></div>
 
 <div class="panel noprint">

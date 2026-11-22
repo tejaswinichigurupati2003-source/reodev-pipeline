@@ -840,7 +840,7 @@ def test_excel_export_has_the_twelve_sheets_and_is_formula_safe(client):
     assert gtm_export.safe("=HYPERLINK(1)") == "'=HYPERLINK(1)" and gtm_export.safe("-5+3").startswith("'")
     assert all(ws.freeze_panes == "A2" for ws in wb.worksheets)
     html = client.get("/intel/gtm").get_data(as_text=True)
-    assert "research queue" in html and "before any real send" in html and "Common Room customer confidence" in html
+    assert "Research queue" in html and "before a real send" in html and "Common Room customer confidence" in html
     assert client.get("/intel/gtm?show=excluded").status_code == 200 and client.get("/intel/gtm?open=asana-com").status_code == 200
 
 
@@ -1175,3 +1175,41 @@ def test_reo_responses_are_recorded_as_reported_and_terms_stay_out_of_prospect_t
     for p in toolkit.BESPOKE_DIR.glob("*.json"):
         ext = json.dumps(json.load(open(p, encoding="utf-8"))["external"]) + json.dumps(json.load(open(p, encoding="utf-8"))["emails"])
         assert not any(w in ext for w in ("six months", "$1,250", "15 days", "63%")), p.name              # offer terms and Reo.Dev's numbers are not in prospect-facing text
+
+
+def test_toolkit_page_is_readable_and_every_nav_page_loads_without_leaks(client):
+    import re
+    import intel_views
+    key = "asana-com"                                                        # in the test data, with a written toolkit
+    html = client.get(f"/intel/sales-toolkit/{key}").get_data(as_text=True)
+    assert "Emails: one for each reader" in html and "Copy email" in html and "<mark>[Sender name]</mark>" in html and "Open in mail app" in html
+    assert "<h2>" in html and "# INTERNAL" not in html                      # the internal brief is rendered, not raw markdown
+    assert "Approve and send" in html and "Check before you send" in html
+    assert "<script>alert" not in html
+    idx = client.get("/intel/toolkits").get_data(as_text=True)
+    assert "Sales toolkits" in idx and f"/intel/sales-toolkit/{key}" in idx
+    # every page linked from the sidebar loads, and none shows a template leak or a Python None
+    page = client.get("/intel/").get_data(as_text=True)
+    hrefs = sorted(set(re.findall(r'href="(/[^"#]*)"', page)))
+    for h in hrefs:
+        if not h.startswith("/intel") or h.endswith((".xlsx", ".pdf", ".csv")) or "logout" in h:
+            continue
+        r = client.get(h)
+        assert r.status_code in (200, 302), h
+        body = r.get_data(as_text=True)
+        assert "{{" not in body and "Traceback" not in body and ">None<" not in body, (h, [x for x in ("{{", "Traceback", ">None<") if x in body])
+
+
+def test_shared_view_is_read_only_until_an_editor_signs_in(client, monkeypatch):
+    import app as app_module
+    monkeypatch.setattr(app_module, "PUBLIC", True)
+    monkeypatch.setattr(app_module, "EDIT_PASSWORD", "letmein")
+    html = client.get("/intel/").get_data(as_text=True)
+    assert "read-only version" in html and "Editor sign-in" in html
+    assert client.get("/intel/gtm").status_code == 200                                    # everything can be read
+    blocked = client.post("/intel/execution/save", data={"csrf": "tok", "key": "asana-com", "owner": "x"})
+    assert blocked.status_code == 403 and b"read-only" in blocked.data                    # nothing can be changed
+    assert client.post("/edit-login", data={"password": "wrong"}).status_code == 200
+    assert client.post("/edit-login", data={"password": "letmein"}).status_code == 302
+    assert "Editing is on for you" in client.get("/intel/").get_data(as_text=True)
+    assert client.post("/intel/execution/save", data={"csrf": "tok", "key": "asana-com", "owner": "Sam"}, follow_redirects=True).status_code == 200

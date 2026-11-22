@@ -1,0 +1,20 @@
+{% extends "shell.html" %}
+{% block title %}Sales toolkits{% endblock %}
+{% block crumb %}Sales toolkits{% endblock %}
+{% block css %}.chip{font-size:12px;padding:3px 10px;border-radius:99px;background:var(--s6);color:var(--h6);white-space:nowrap}.chip.ok{background:var(--s5);color:var(--h5)}.chip.warn{background:var(--s2);color:var(--h2)}
+.tk td{vertical-align:middle}.tk .arg{color:var(--mut);font-size:13px;max-width:52ch;line-height:1.5}{% endblock %}
+{% block content %}
+<div class="head"><div><h1>Sales toolkits</h1>
+ <div class="sub">An account-specific toolkit for each company: the argument, an email for each reader, and the one-page brief for the prospect. Open one to read it, copy an email and approve it.</div></div></div>
+<div class="panel" style="overflow:auto">
+ {% if not rows %}<p class="mut">No toolkits have been written yet.</p>{% else %}
+ <table class="tk"><tr><th>Account</th><th>Where it stands</th><th>The argument in brief</th><th>Readers</th><th></th></tr>
+ {% for x in rows %}{% set r = x.r %}{% set t = x.t %}
+ <tr><td><b>{{ r.name }}</b><div class="mut">Tier {{ r.tier }} · {{ r.cust.label }} · {{ r.cust.score }}/100</div></td>
+  <td>{% if t %}<span class="chip {{ 'ok' if t.status in ('approved','sent','replied','meeting_booked') else 'warn' }}">{{ labels[t.status] }}</span>{% else %}<span class="chip">Not started</span>{% endif %}
+   {% if x.b.thin %}<div><span class="chip warn">Thin evidence</span></div>{% endif %}</td>
+  <td class="arg">{{ x.b.argument[:230] }}{{ '…' if x.b.argument|length > 230 }}</td>
+  <td class="mut">{% for e in x.b.emails %}{{ e.to_name }}{{ ', ' if not loop.last }}{% endfor %}</td>
+  <td><a class="btn primary" href="{{ url_for('intel.toolkit_page', key=r.key) }}">Open</a></td></tr>{% endfor %}</table>{% endif %}
+</div>
+{% endblock %}

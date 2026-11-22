@@ -172,22 +172,37 @@ def pdf_bytes(r, sender="[Sender name], Reo.Dev"):
         for t in items:
             if FORBIDDEN.search(t) and not HYPOTHESIS_OK.search(t):
                 raise ValueError("Internal language in the external toolkit: " + t[:60])
+    from reportlab.lib import colors
     st = getSampleStyleSheet()
-    h1 = ParagraphStyle("h1", parent=st["Title"], fontSize=20, leading=24, spaceAfter=4, alignment=0)
-    h2 = ParagraphStyle("h2", parent=st["Heading2"], fontSize=13, spaceBefore=12, spaceAfter=4)
-    p = ParagraphStyle("p", parent=st["BodyText"], fontSize=10.5, leading=15, spaceAfter=4)
-    sm = ParagraphStyle("sm", parent=p, fontSize=8.5, textColor="#555555")
+    accent = colors.HexColor("#2f5bea")
+    h1 = ParagraphStyle("h1", parent=st["Title"], fontName="Helvetica-Bold", fontSize=22, leading=27, spaceAfter=3, alignment=0, textColor=colors.HexColor("#161614"))
+    h2 = ParagraphStyle("h2", parent=st["Heading2"], fontName="Helvetica-Bold", fontSize=12.5, leading=16, spaceBefore=16, spaceAfter=5, textColor=accent)
+    p = ParagraphStyle("p", parent=st["BodyText"], fontName="Helvetica", fontSize=10.5, leading=16, spaceAfter=6, leftIndent=14, bulletIndent=2, textColor=colors.HexColor("#222222"))
+    sm = ParagraphStyle("sm", parent=p, fontSize=8.5, leading=12, leftIndent=0, textColor=colors.HexColor("#666666"))
+    sub = ParagraphStyle("sub", parent=sm, fontSize=10, leading=14, spaceAfter=10)
     buf = io.BytesIO()
-    doc = SimpleDocTemplate(buf, pagesize=A4, leftMargin=20 * mm, rightMargin=20 * mm, topMargin=18 * mm, bottomMargin=18 * mm, title=f"Technical-buyer discovery brief for {r['name']}")
+    title = f"Technical-buyer discovery brief for {r['name']}"
+    doc = SimpleDocTemplate(buf, pagesize=A4, leftMargin=22 * mm, rightMargin=22 * mm, topMargin=20 * mm, bottomMargin=20 * mm, title=title, author="Reo.Dev")
     esc = lambda t: t.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-    el = [Paragraph(f"A discovery brief for {esc(r['name'])}", h1), Paragraph("Prepared by Reo.Dev. A starting point for a conversation, built from public information.", sm), Spacer(1, 6)]
+
+    def page(canvas, d):
+        canvas.saveState()
+        canvas.setStrokeColor(accent)
+        canvas.setLineWidth(2)
+        canvas.line(22 * mm, A4[1] - 12 * mm, A4[0] - 22 * mm, A4[1] - 12 * mm)
+        canvas.setFont("Helvetica", 8)
+        canvas.setFillColor(colors.HexColor("#777777"))
+        canvas.drawString(22 * mm, 11 * mm, "Prepared by Reo.Dev from public information. A starting point for a conversation, not a proposal.")
+        canvas.drawRightString(A4[0] - 22 * mm, 11 * mm, f"Page {d.page}")
+        canvas.restoreState()
+    el = [Paragraph(f"A discovery brief for {esc(r['name'])}", h1), Paragraph("Prepared by Reo.Dev. Built from public information; items marked as hypotheses are ideas to test together, not findings.", sub)]
     for head, items in secs:
         el.append(Paragraph(esc(head), h2))
         for t in items:
-            el.append(Paragraph("&bull; " + esc(t), p))
+            el.append(Paragraph(esc(t), p, bulletText="•"))
     el += [Spacer(1, 10), Paragraph("Everything about " + esc(r["name"]) + " above comes from public sources; statements about Reo.Dev are Reo.Dev's own descriptions of its product (" + esc(REO_PAGE) + "). "
-                                    "Items marked as hypotheses are ideas to test together, not findings. No results or figures are promised.", sm), Spacer(1, 8), Paragraph(esc(sender), p)]
-    doc.build(el)
+                                    "No results or figures are promised.", sm), Spacer(1, 10), Paragraph(esc(sender), ParagraphStyle("sig", parent=p, leftIndent=0))]
+    doc.build(el, onFirstPage=page, onLaterPages=page)
     return buf.getvalue()
 
 

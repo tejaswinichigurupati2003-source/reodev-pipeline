@@ -69,7 +69,9 @@ A re-sync replaces the `leads` table but never touches your tracker notes.
 
 ## Running and tuning the dashboard
 * **Access:** set `DASHBOARD_PASSWORD` to require a sign-in, or `DASHBOARD_PUBLIC=1` to open it to anyone with the link (they can then
-  view and edit). The research form is always public. Its answers need `RESPONSES_KEY` (open `/responses` and paste it).
+  view and edit). **To share with management safely**, set `DASHBOARD_PUBLIC=1` and also `DASHBOARD_EDIT_PASSWORD`: the link becomes a read-only
+  view (everything can be read and downloaded) and only someone who signs in at `/edit-login` can save, approve or mark anything.
+  Without `DASHBOARD_EDIT_PASSWORD` anyone with the link can edit. The research form is always public. Its answers need `RESPONSES_KEY` (open `/responses` and paste it).
 * **Speed:** keep the Vercel function in the same region as the Neon database. `vercel.json` pins `sin1` (Singapore) because the
   database is `aws-ap-southeast-1`. A cross-ocean database costs ~300 ms per query; this app does 1 to 4 queries per page.
   Each response carries a `Server-Timing` header (database ms, query count, app ms) so you can see where time goes in the browser's network tab.
@@ -157,6 +159,11 @@ python pipeline.py --fresh               # re-read each company's own pages; ref
 * **LinkedIn requests sheet** (`/intel/linkedin`): junior and mid-level people only, a 200-character note for each, and Sent, Accepted and Wrong person marks that save on the server. Nothing is sent to LinkedIn from the app; a connection request is tracked separately from the interview-outreach stage.
 * **Information from Reo.Dev** (`/intel/reo-inputs`, `reo_inputs.py`): the answers Reo.Dev's team gave, each labelled verified, partly checked, conflicting or reported-only. Reo.Dev's own claims are never repeated to customers as fact.
 * **Research notes:** `python make_research_notes.py` writes `files/common-room-customer-research-notes.md` (use cases, teams, Reo.Dev answers and the five key questions, all from the database).
+
+### Sales toolkits and the shared view
+* **Overview** is the management page: the headline numbers, the downloads (Top 5 brief, GTM playbook, the two Excel workbooks), the ten strongest targets and what is solid versus unknown.
+* **Sales toolkits** (`/intel/toolkits`) lists an account-specific toolkit for each company; each opens as one readable page (`/intel/sales-toolkit/<key>`): the argument, an email for each reader with the placeholders highlighted and Copy / Open-in-mail buttons, the brief the prospect gets (also a PDF), the approval steps and the rendered internal brief. Toolkit content lives in `bespoke/<key>.json`.
+* **Campaign execution** holds the tracker (owner, next action, status, results), the tier plays, the timeline and the offer. Nothing is ever sent from the dashboard.
 
 ### GTM prospecting (new customers for Reo.Dev)
 

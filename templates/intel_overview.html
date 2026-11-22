@@ -1,14 +1,53 @@
 {% extends "shell.html" %}
 {% from "_intel.html" import status, prio, bar %}
-{% block title %}Research overview{% endblock %}
-{% block crumb %}Research overview{% endblock %}
+{% block title %}Overview{% endblock %}
+{% block crumb %}Overview{% endblock %}
 {% block css %}.stages{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:0 0 14px}.stage{background:var(--card);border-radius:16px;padding:14px 16px}.stage b{font-size:28px;display:block}.stage span{color:var(--mut);font-size:13px}
-.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px;align-items:start}{% endblock %}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px;align-items:start}
+.stages.big .stage b{font-size:34px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px}.card{border:1px solid var(--line);border-radius:14px;padding:14px 16px;text-decoration:none;color:var(--fg);display:block}.card:hover{border-color:var(--acc);text-decoration:none}.card b{display:block;font-size:15px;margin-bottom:4px}.card span{color:var(--mut);font-size:13px;line-height:1.45;display:block}
+details.panel summary{cursor:pointer}{% endblock %}
 {% block content %}
-<div class="head"><div><h1>Common Room customer research</h1>
- <div class="sub">Among verified Common Room customers, which have the strongest reason to consider Reo.dev, and why?</div></div>
- <div class="noprint"><a class="pill" href="{{ url_for('intel.export_csv') }}">Download CSV</a></div></div>
+<div class="head"><div><h1>Common Room customer intelligence</h1>
+ <div class="sub">A source-backed list of known and likely Common Room customers, ranked by how good a Reo.Dev prospect each one is, with a sales toolkit for each account.</div></div>
+ <div class="noprint"><a class="pill dark" href="{{ url_for('intel.execution_playbook_pdf') }}" target="_blank" rel="noopener">GTM execution playbook (PDF)</a></div></div>
 
+<div class="stages big">
+ <div class="stage"><b>{{ g.all|length }}</b><span>companies researched</span></div>
+ <div class="stage"><b>{{ g.counts.eligible }}</b><span>confirmed or inferred Common Room customers, ranked in Tiers 1 to 3</span></div>
+ <div class="stage"><b>{{ g.counts.longtail_possible }}</b><span>possible customers kept in the long tail</span></div>
+ <div class="stage"><b>{{ g.queue|length }}</b><span>in the research queue, evidence needed</span></div>
+ <div class="stage"><b>{{ ntk }}</b><span>account-specific sales toolkits</span></div>
+ <div class="stage"><b>{{ neg }}</b><span>verified negative signals about Common Room (none found; none invented)</span></div></div>
+
+<div class="panel"><h2>Take it with you</h2>
+ <div class="cards">
+  <a class="card" href="{{ url_for('intel.top5_pdf') }}" target="_blank" rel="noopener"><b>Top 5 opportunity brief</b><span>PDF. The strongest accounts, their evidence, contacts and next step.</span></a>
+  <a class="card" href="{{ url_for('intel.execution_playbook_pdf') }}" target="_blank" rel="noopener"><b>GTM execution playbook</b><span>PDF. A play for each tier, the eight-week timeline, sequences, offer and objections.</span></a>
+  <a class="card" href="{{ url_for('intel.customer_universe_xlsx') }}"><b>Customer universe</b><span>Excel. Every company, its Common Room evidence, confidence and sources.</span></a>
+  <a class="card" href="{{ url_for('intel.target_accounts_xlsx') }}"><b>Prioritized target accounts</b><span>Excel. Tier 1, 2 and 3 with scores, signals and contacts.</span></a>
+  <a class="card" href="{{ url_for('intel.toolkits_index') }}"><b>Sales toolkits</b><span>One page per account: the argument, emails per reader, the prospect brief.</span></a>
+  <a class="card" href="{{ url_for('intel.execution_page') }}"><b>Campaign execution</b><span>Owners, next actions, status and results; actual kept apart from assumed.</span></a></div></div>
+
+<div class="panel" style="overflow:auto"><h2>The ten strongest targets</h2>
+ <p class="mut">Ranked by Reo.Dev acquisition propensity among confirmed and inferred Common Room customers. Customer confidence is a separate score of how strong the evidence is.</p>
+ <table><tr><th>#</th><th>Company</th><th>Common Room customer confidence</th><th>Reo.Dev propensity</th><th>Next step</th><th></th></tr>
+ {% for r in (g.tier1 + g.tier2)[:10] %}<tr><td>{{ r.rank }}</td><td><b>{{ r.name }}</b><div class="mut">Tier {{ r.tier }}</div></td>
+  <td><b>{{ r.cust.score }}</b>/100 <span class="tag">{{ r.cust.label }}</span><div class="mut">{{ r.cust.usage }}</div></td><td><b>{{ r.s.propensity }}</b><div class="mut">range {{ r.s.range[0] }} to {{ r.s.range[1] }}</div></td>
+  <td class="mut" style="max-width:34ch">{{ r.next }}</td><td><a class="btn" href="{{ url_for('intel.toolkit_page', key=r.key) }}">Toolkit</a></td></tr>{% endfor %}</table>
+ <p style="margin-top:10px"><a class="btn" href="{{ url_for('intel.gtm_page') }}">See all tiers</a></p></div>
+
+<div class="two">
+ <div class="panel"><h2>What is solid</h2><ul>
+  <li>Every customer claim links to its source, with the date and how strong it is. Common Room's own pages count as one vendor source, however many pages there are.</li>
+  <li>Customer confidence and Reo.Dev prospect score are kept apart; unknown evidence is shown as unknown.</li>
+  <li>Nothing is sent. Every message needs a person's approval, and a possible customer is never told it uses Common Room.</li></ul></div>
+ <div class="panel"><h2>What is not yet known</h2><ul>
+  <li>Common Room's real customer list is private, so most customers are inferred or possible, not verified.</li>
+  <li>Reo.Dev has not shared which accounts it already sells to (beyond Temporal, n8n and Couchbase), so overlap is unknown for most.</li>
+  <li>Warm introductions: {{ paths }} stated path(s) found; most company pages carry no education or past employers, and Reo.Dev's leaders' own claims are unverified.</li>
+  <li>Reo.Dev's offer wording and its enrichment comparison are its own claims; prospect-facing text keeps them out until approved.</li></ul></div></div>
+
+<details class="panel"><summary><b>Research pipeline status (the earlier verification workflow)</b></summary>
 <div class="stages">{% for label, n in stages %}<div class="stage"><b>{{ n }}</b><span>{{ label }}</span></div>{% endfor %}</div>
 
 <div class="two">
@@ -30,4 +69,5 @@
  {% else %}<p class="mut">No account has enough evidence to be prioritised yet. Open a verified company, fill in its profile, add what you find about customer health, and mark that research complete.</p>{% endif %}
  <a class="btn" href="{{ url_for('intel.priority') }}">See every account</a>
 </div>
+</details>
 {% endblock %}

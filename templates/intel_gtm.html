@@ -8,15 +8,39 @@
 .tabs a.on{background:var(--dark);color:var(--bg1);border-color:var(--dark)}
 .tg{display:inline-block;font-size:11px;padding:2px 9px;border-radius:10px;background:var(--s6);color:var(--h6);margin-right:4px}
 .tg.warn{background:var(--s0);border:1px dashed var(--line)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:8px 28px;align-items:start}
+.alist{display:grid;gap:12px}
+.acct{display:grid;grid-template-columns:40px minmax(240px,1.5fr) minmax(210px,1fr) minmax(210px,1fr);gap:10px 22px;padding:16px 18px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+.acct:target{box-shadow:0 0 0 2px var(--acc)}
+.a-rank{font-weight:700;font-size:18px;color:var(--mut)}
+.a-main h3{margin:0 0 4px;font-size:17px}.a-main .mut{font-size:13px;line-height:1.5}.a-next{margin-top:8px;font-size:13.5px;line-height:1.5}
+.a-score .lbl{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin-bottom:3px}.a-score b{font-size:26px;line-height:1.1}.a-score .of{color:var(--mut);font-size:13px}
+.a-score small{display:block;color:var(--mut);font-size:12.5px;line-height:1.45;margin-top:3px}.a-score .tg{margin-top:4px}
+.a-act{grid-column:2 / -1;display:flex;gap:8px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--line);padding-top:10px}.a-act .spacer{flex:1}
+@media(max-width:1100px){.acct{grid-template-columns:34px 1fr 1fr}.a-main{grid-column:2 / -1}.a-act{grid-column:1 / -1}}
+@media(max-width:640px){.acct{grid-template-columns:30px 1fr;padding:14px}.a-main,.a-score,.a-act{grid-column:2 / -1}}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:0 0 14px}.tiles a{background:var(--card);border-radius:16px;padding:14px 16px;text-decoration:none;color:var(--fg);box-shadow:0 1px 2px #0000000d}.tiles a:hover{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}.tiles b{font-size:30px;display:block;line-height:1.1}.tiles span{color:var(--mut);font-size:12.5px;display:block;margin-top:4px;line-height:1.35}
+.brief-note details{margin-top:6px}.brief-note summary{cursor:pointer;color:var(--acc)}.brief-note li{margin:6px 0;line-height:1.55}
+.tblwrap table td{vertical-align:top;line-height:1.5}.tblwrap td:nth-child(3){min-width:210px}.tblwrap td:last-child{min-width:230px}
 .bar{display:inline-block;width:90px;height:8px;background:var(--line);border-radius:4px;vertical-align:middle}.bar i{display:block;height:8px;border-radius:4px;background:var(--acc)}
 </style>
 <div class="head"><div><h1>GTM tiers and overlap</h1>
  <div class="sub">Companies grouped first by how strong the evidence is that they use Common Room, then ranked by how good a Reo.Dev prospect they would be. Weights are strategic hypotheses, not measured switching probabilities.</div></div>
  <div class="noprint"><a class="pill dark" href="{{ url_for('intel.gtm_xlsx') }}">Download Excel (all records, 12 sheets)</a></div></div>
 
-<div class="panel"><p><b>The goal is to find Common Room customers, not just companies that suit Reo.Dev.</b> Each company gets a <b>Common Room customer confidence</b> score (0 to 100: how strong the public evidence is that it uses or used Common Room; a heuristic, not a probability). Tiers 1 and 2 hold confirmed or inferred customers. <b>Tier 3 (long tail)</b> also keeps <b>possible customers</b>: companies with some Common Room-specific evidence (30 or more), held as likely but unproven customers, ranked below the rest. Companies with insufficient or conflicting evidence wait in the <b>Common Room research queue</b>. A separate <b>Reo.Dev acquisition propensity</b> score ranks accounts within a group; it never decides whether a company is a Common Room customer.</p>
-<p class="mut">Confirmed or inferred: <b>{{ g.counts.eligible }}</b> (Tier 1 takes {{ tier_sizes[0] }}, Tier 2 the next {{ tier_sizes[1] }} at most). Possible customers in the long tail: <b>{{ g.counts.longtail_possible }}</b>. Research queue: <b>{{ g.queue|length }}</b>. Reo.Dev overlap is unknown for most accounts because its customer list is not available. That never blocks research or drafting; before any real send a person records the overlap check. A possible customer is never sent anything that states or implies Common Room use.</p>
-<p class="mut">Missing evidence is shown as unknown, never as negative. Only signals about Common Room itself count as negative: a customer's own layoffs, mergers or restructuring do not, and neither does Common Room's acquisition.</p></div>
+<div class="tiles">
+ <a href="{{ url_for('intel.gtm_page', show='tier1') }}"><b>{{ g.tier1|length }}</b><span>Tier 1<br>top accounts</span></a>
+ <a href="{{ url_for('intel.gtm_page', show='tier2') }}"><b>{{ g.tier2|length }}</b><span>Tier 2<br>next accounts</span></a>
+ <a href="{{ url_for('intel.gtm_page', show='tier3') }}"><b>{{ g.tier3|length }}</b><span>Tier 3 long tail<br>{{ g.counts.longtail_possible }} possible customers</span></a>
+ <a href="{{ url_for('intel.gtm_page', show='queue') }}"><b>{{ g.queue|length }}</b><span>Research queue<br>evidence needed</span></a>
+ <a href="{{ url_for('intel.gtm_page', show='excluded') }}"><b>{{ g.excluded|length }}</b><span>Existing Reo.Dev<br>customers</span></a></div>
+<div class="panel brief-note"><p><b>The goal is to find Common Room customers, not just companies that suit Reo.Dev.</b> Every company gets a <b>Common Room customer confidence</b> score (0 to 100, the strength of the public evidence) and, separately, a <b>Reo.Dev acquisition propensity</b> score (how good a prospect it is). The two are never combined.</p>
+ <details><summary>How the groups work</summary>
+  <ul><li><b>Tiers 1 and 2</b> hold confirmed or inferred Common Room customers (Tier 1 takes {{ tier_sizes[0] }}, Tier 2 the next {{ tier_sizes[1] }} at most).</li>
+  <li><b>Tier 3 (long tail)</b> also keeps <b>possible customers</b>: some Common Room-specific evidence (30 or more points), held as likely but unproven and ranked below the rest. Nurture only; never told they use Common Room.</li>
+  <li><b>Research queue:</b> insufficient or conflicting evidence. Nothing is sent to them.</li>
+  <li>Reo.Dev overlap is unknown for most accounts because its customer list is not available. That never blocks research or drafting; before a real send a person records the overlap check.</li>
+  <li>Missing evidence is shown as unknown, never as negative. Only signals about Common Room itself count as negative.</li></ul></details></div>
 
 <div class="tabs">{% for k, label, n in [('tier1','Tier 1 (top 20)',g.tier1|length),('tier2','Tier 2',g.tier2|length),('tier3','Tier 3 / long tail (incl. possible customers)',g.tier3|length),('queue','Common Room research queue',g.queue|length),('review','Overlap: manual review',g.review|length),('excluded','Existing customers',g.excluded|length),('intros','Warm-intro research (all tiers)',g.tier1|length + g.tier2|length + g.tier3|length)] %}
  <a class="{{ 'on' if show == k }}" href="{{ url_for('intel.gtm_page', show=k) }}">{{ label }} ({{ n }})</a>{% endfor %}</div>
@@ -27,6 +51,7 @@
  <p class="mut"><b>Current usage:</b> {{ detail.cust.usage }}</p><p class="mut">{{ detail.cust.why }} An evidence-strength heuristic, not a probability. Fit for Reo.Dev contributes zero here.</p>
  <table><tr><th>Source</th><th>Points</th><th>What it is</th><th>Dated</th></tr>
  {% for h, pts, why, url, dt in detail.cust.sources %}<tr><td><a href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ h }}</a></td><td>{{ pts }}</td><td>{{ why }}</td><td>{{ dt or "undated" }}</td></tr>{% else %}<tr><td colspan="4" class="mut">No supporting source stored.</td></tr>{% endfor %}</table>
+ {% if detail.cust.class == 'Confirmed' %}<p class="mut">The score is held at {{ detail.cust.score }} because a named case study, a named testimonial or two independent sources is direct evidence of the relationship, whatever the source table adds up to.{% if 'Not established as current' in detail.cust.usage %} It is historical: never present it as current use.{% endif %}</p>{% endif %}
  {% if detail.cust.against %}<p class="mut"><b>Contradicting evidence:</b>{% for u in detail.cust.against %} <a href="{{ u }}" target="_blank" rel="noopener noreferrer">source</a>{% endfor %}</p>{% endif %}</div>
 <div><h3>Reo.Dev acquisition propensity</h3>
  <p><b style="font-size:1.6em">{{ detail.s.propensity }}</b>/100 <span class="mut">(range {{ detail.s.range[0] }} to {{ detail.s.range[1] }} depending on what is unknown)</span>{% if detail.tier %} <span class="tg">Tier {{ detail.tier }}, rank {{ detail.rank }}</span>{% else %} <span class="tg warn">Not in a tier</span>{% endif %}</p>
@@ -35,7 +60,7 @@
 <p class="mut">{{ detail.elig.why }}</p>
  <table><tr><th>Dimension</th><th>Weight</th><th>Value</th><th>Points</th><th>Based on</th></tr>
  {% for k, d in detail.s.dims.items() %}<tr><td>{{ d.label }}</td><td>{{ d.weight }}</td><td>{{ 'unknown (assumed 50%)' if d.assumed else ((d.value * 100)|round|int ~ '%') }}</td><td>{{ d.points }}</td>
-  <td>{{ d.why }}{% for u in d.sources %} <a href="{{ u }}" target="_blank" rel="noopener noreferrer">source</a>{% endfor %}</td></tr>{% endfor %}</table>
+  <td>{{ d.why }}{% for u in d.sources|unique %} <a href="{{ u }}" target="_blank" rel="noopener noreferrer">source {{ loop.index }}</a>{% endfor %}</td></tr>{% endfor %}</table>
  <p><b>Outreach readiness:</b> {{ detail.ready }}. <b>Next:</b> {{ detail.next }}</p>
  <details><summary>Record what you know about whether {{ detail.name }} is a Reo.Dev customer</summary>
   <form method="post" action="{{ url_for('intel.overlap_mark') }}" class="cc"><input type="hidden" name="csrf" value="{{ csrf() }}"><input type="hidden" name="key" value="{{ detail.key }}"><input type="hidden" name="show" value="{{ show }}">
@@ -43,26 +68,10 @@
    <label>Source (required, for example "customer list received from Reo.Dev on 2026-12-01")</label><input name="source" required>
    <label>Note</label><input name="note"><p><button class="btn primary">Save</button></p></form></details>
  <p><a class="btn primary" href="{{ url_for('intel.playbook_page', key=detail.key) }}">Open the Founder-Led Playbook</a></p>
- <h3 id="t">Sales toolkit</h3>
- {% if block %}<p class="mut"><b>External toolkit blocked:</b> {{ block|join('; ') }}.</p>{% endif %}
- {% if not tk %}
-  <form method="post" action="{{ url_for('intel.toolkit_action', action='generate') }}"><input type="hidden" name="csrf" value="{{ csrf() }}"><input type="hidden" name="key" value="{{ detail.key }}"><input type="hidden" name="show" value="{{ show }}">
-   <button class="btn primary" {{ 'disabled' if block }}>Generate toolkit</button></form>
- {% else %}
-  <p><span class="tg">{{ tk_labels[tk.status] }}</span> created {{ tk.created_at[:10] }}{% if tk.approved_at %}, approved {{ tk.approved_at[:10] }} by {{ tk.approved_by }}{% endif %}.
-   <a href="{{ url_for('intel.toolkit_view', key=detail.key, what='internal') }}" target="_blank">Preview internal brief</a> |
-   <a href="{{ url_for('intel.toolkit_view', key=detail.key, what='external.pdf') }}" target="_blank">Preview external toolkit (PDF)</a></p>
-  <form method="post" action="{{ url_for('intel.toolkit_action', action='save') }}" class="cc"><input type="hidden" name="csrf" value="{{ csrf() }}"><input type="hidden" name="key" value="{{ detail.key }}"><input type="hidden" name="show" value="{{ show }}">
-   <label>Covering email subject</label><input name="subject" value="{{ tk.email_subject }}"><label>Covering email</label><textarea name="body" rows="9">{{ tk.email_body }}</textarea>
-   <label>Recipient name</label><input name="recipient_name" value="{{ tk.recipient_name }}"><label>Recipient email (professional, from a public source)</label><input name="recipient_email" value="{{ tk.recipient_email }}">
-   <label>Where the address came from (required with an address)</label><input name="recipient_source" value="{{ tk.recipient_source }}"><p><button class="btn">Save edits</button> <span class="mut">An edit sends it back to draft.</span></p></form>
-  <form method="post" action="{{ url_for('intel.toolkit_action', action='approve') }}" style="display:inline"><input type="hidden" name="csrf" value="{{ csrf() }}"><input type="hidden" name="key" value="{{ detail.key }}"><input type="hidden" name="show" value="{{ show }}"><button class="btn" {{ 'disabled' if tk.status != 'draft' }}>Approve</button></form>
-  <form method="post" action="{{ url_for('intel.toolkit_action', action='generate') }}" style="display:inline"><input type="hidden" name="csrf" value="{{ csrf() }}"><input type="hidden" name="key" value="{{ detail.key }}"><input type="hidden" name="show" value="{{ show }}"><button class="btn" {{ 'disabled' if block }}>Regenerate</button></form>
-  <form method="post" action="{{ url_for('intel.toolkit_action', action='send') }}" style="display:inline"><input type="hidden" name="csrf" value="{{ csrf() }}"><input type="hidden" name="key" value="{{ detail.key }}"><input type="hidden" name="show" value="{{ show }}"><button class="btn primary" {{ 'disabled' if gate }}>Send toolkit</button></form>
-  {% if gate %}<p class="mut"><b>Cannot send yet:</b> {{ gate|join('; ') }}.</p>{% endif %}
-  {% if tk.status in ('sent','replied','meeting_booked') %}<form method="post" action="{{ url_for('intel.toolkit_action', action='outcome') }}" class="cc"><input type="hidden" name="csrf" value="{{ csrf() }}"><input type="hidden" name="key" value="{{ detail.key }}"><input type="hidden" name="show" value="{{ show }}">
-   <label>Track outcome</label><select name="status"><option value="replied">Replied</option><option value="meeting_booked">Meeting booked</option><option value="failed">Failed</option></select><input name="note" placeholder="note"><button class="btn">Record</button></form>{% endif %}
- {% endif %}
+<h3 id="t">Sales toolkit</h3>
+ {% if block %}<p class="mut"><b>The external toolkit is blocked:</b> {{ block|join('; ') }}.</p>{% endif %}
+ <p class="mut">{% if tk %}Status: <b>{{ tk_labels[tk.status] }}</b>. {% endif %}The toolkit page holds the argument, an email for each reader, the prospect brief and the approval steps.</p>
+ <p><a class="btn primary" href="{{ url_for('intel.toolkit_page', key=detail.key) }}">Open the sales toolkit</a></p>
  <p><a href="{{ url_for('intel.outreach', open=detail.key) }}#panel">Open on the outreach board</a></p></div>{% endif %}
 
 {% if detail %}<div class="panel"><h3>Warm-introduction research ({{ intro_status(detail.a.intros) }})</h3>
@@ -74,7 +83,7 @@
  {% else %}<p class="mut">None found or not researched yet. No mutual connection is assumed, and private LinkedIn relationships are never read.</p>{% endfor %}
  {% for n in detail.a.uc_notes if 'affiliation' in n.note or 'warm' in n.note %}<p class="mut">{{ n.note }}</p>{% endfor %}</div>{% endif %}
 
-<div class="panel" style="overflow:auto">
+<div class="panel tblwrap" style="overflow:auto">
 {% if show == 'intros' %}<p class="mut">Every ranked account (Tiers 1 to 3), with what public pages state about people's or investors' affiliations with the Reo.Dev leaders' schools and employers (IIT Kharagpur, IIT Delhi, IIIT Allahabad, ISB, Zolve, Oyo, Scholr, Phyllo, Ninjacart, Kuliza; the leaders' own claims are not yet verified). An affiliation is verified when a page states it; the path stays <b>potential</b> until a Reo.Dev leader who shares it is recorded, and <b>unknown</b> where nothing was found.</p>
 <table><tr><th>#</th><th>Company</th><th>Path</th><th>Research coverage</th><th>Verified affiliations</th><th>Next step</th></tr>
 {% for r in rows %}{% set st = intro_status(r.a.intros) %}<tr><td>{{ r.rank }}</td><td><b><a href="{{ url_for('intel.gtm_page', show='intros', open=r.key) }}#d">{{ r.name }}</a></b></td><td><span class="tg {{ 'warn' if st != 'Verified' }}">{{ st }}</span></td>
@@ -85,10 +94,21 @@
 {% if show == 'review' %}<p class="mut">Named on Reo.Dev's own public pages. A logo or quote alone is not proof, so these are not contacted until someone confirms with Reo.Dev.</p>{% endif %}
 {% if show == 'tier3' %}<p class="mut">The long tail: {{ g.counts.eligible - tier_sizes[0] - tier_sizes[1] if g.counts.eligible > tier_sizes[0] + tier_sizes[1] else 0 }} confirmed or inferred account(s) beyond rank {{ tier_sizes[0] + tier_sizes[1] }}, then {{ g.counts.longtail_possible }} possible customers. A possible customer has some Common Room-specific evidence (30 or more points) but not enough to call it likely: most rest on Common Room's own customers page, which is one vendor source. They are kept here as likely-but-unproven customers, nurture only, and move up when an independent source names Common Room as a tool they use.</p>{% endif %}
 {% if show == 'queue' %}<p class="mut">Companies with insufficient or conflicting Common Room evidence: they were named in a list or a snippet that does not show they use Common Room. They are scored on what is known, never ranked into a tier, and nothing is sent to them. To enter the long tail they need a Common Room-specific source; to move higher, an independent source that names Common Room as a tool they use.</p>{% endif %}
-<table><tr><th>#</th><th>Company</th><th>Common Room customer confidence</th><th>Reo.Dev acquisition propensity</th><th>Data confidence</th><th>Persona</th><th>Channel</th><th>Readiness (research, toolkit, send) and next step</th></tr>
-{% for r in rows %}<tr><td>{{ r.rank or '' }}</td><td><b><a href="{{ url_for('intel.gtm_page', show=show, open=r.key) }}#d">{{ r.name }}</a></b></td>
- <td><b>{{ r.cust.score }}</b>/100 <span class="tg {{ 'warn' if r.cust.class != 'Confirmed' }}">{{ r.cust.label }}</span><div class="mut">{{ r.cust.usage }}</div><div class="mut">{{ r.cust.sources|length }} distinct source(s), {{ r.cust.independent_sources }} independent of Common Room{% if r.cust.class == 'Inferred' %}; inferred, not verified{% endif %}</div>{% if r.elig.status in ('potential','verified_overlap','existing_reo') %}<div><span class="tg warn">Reo.Dev overlap: {{ r.elig.label }}</span></div>{% endif %}</td>
- <td><b>{{ r.s.propensity }}</b>{% if r.tier %}<span class="tg">Tier {{ r.tier }}</span>{% endif %}<div class="mut">range {{ r.s.range[0] }} to {{ r.s.range[1] }} depending on what is unknown</div><div><span class="tg">ICP fit: {{ r.labels.fit }}</span> <span class="tg {{ 'warn' if r.labels.switching == 'Unknown' }}">Switching: {{ r.labels.switching }}</span> <span class="tg {{ 'warn' if r.labels.access.startswith('No') }}">{{ r.labels.access }}</span></div></td>
- <td><span class="bar"><i style="width:{{ r.s.confidence }}%"></i></span> {{ r.s.confidence }}%</td><td>{{ r.persona }}</td><td>{{ r.channel }}</td><td><span class="tg {{ '' if r.states.research else 'warn' }}">research {{ 'ready' if r.states.research else 'no' }}</span> <span class="tg {{ '' if r.states.toolkit else 'warn' }}">toolkit {{ 'ready' if r.states.toolkit else 'no' }}</span> <span class="tg {{ '' if r.states.send else 'warn' }}">send {{ 'ready' if r.states.send else 'blocked' }}</span><div class="mut">{{ r.ready }}</div><div class="mut">{{ r.next }}</div></td></tr>
-{% else %}<tr><td colspan="8" class="mut">Nothing here.</td></tr>{% endfor %}</table>{% endif %}</div>
+<div class="alist">
+{% for r in rows %}<article class="acct" id="{{ r.key }}">
+ <div class="a-rank">{{ r.rank or '–' }}</div>
+ <div class="a-main"><h3><a href="{{ url_for('intel.gtm_page', open=r.key, show=show) }}#d">{{ r.name }}</a>{% if r.tier %} <span class="tg">Tier {{ r.tier }}</span>{% endif %}</h3>
+  <div class="mut">Reader: {{ r.persona }}</div><div class="mut">Approach: {{ r.channel }}</div>
+  <div class="a-next"><b>Next:</b> {{ r.next }}</div></div>
+ <div class="a-score"><div class="lbl">Common Room customer</div><div><b>{{ r.cust.score }}</b><span class="of">/100</span> <span class="tg {{ 'warn' if r.cust.class != 'Confirmed' }}">{{ r.cust.label }}</span></div>
+  <small>{{ r.cust.usage }}</small><small>{{ r.cust.sources|length }} distinct source(s), {{ r.cust.independent_sources }} independent of Common Room{% if r.cust.class == 'Inferred' %}; inferred, not verified{% endif %}</small>
+  {% if r.elig.status in ('potential','verified_overlap','existing_reo') %}<div><span class="tg warn">Reo.Dev overlap: {{ r.elig.label }}</span></div>{% endif %}</div>
+ <div class="a-score"><div class="lbl">Reo.Dev prospect</div><div><b>{{ r.s.propensity }}</b><span class="of">/100</span></div>
+  <small>could be {{ r.s.range[0] }} to {{ r.s.range[1] }} depending on what is unknown</small>
+  <div><span class="tg">ICP fit: {{ r.labels.fit }}</span> <span class="tg {{ 'warn' if r.labels.switching == 'Unknown' }}">Switching: {{ r.labels.switching }}</span> <span class="tg {{ 'warn' if r.labels.access.startswith('No') }}">{{ r.labels.access }}</span></div>
+  <small>Data confidence {{ r.s.confidence }}%</small></div>
+ <div class="a-act"><span class="tg {{ '' if r.states.research else 'warn' }}">research {{ 'ready' if r.states.research else 'no' }}</span> <span class="tg {{ '' if r.states.toolkit else 'warn' }}">toolkit {{ 'ready' if r.states.toolkit else 'no' }}</span> <span class="tg {{ '' if r.states.send else 'warn' }}">send {{ 'ready' if r.states.send else 'blocked' }}</span>
+  <span class="spacer"></span><a class="btn" href="{{ url_for('intel.gtm_page', open=r.key, show=show) }}#d">Open account</a>{% if r.states.toolkit %} <a class="btn primary" href="{{ url_for('intel.toolkit_page', key=r.key) }}">Sales toolkit</a>{% endif %}</div>
+</article>
+{% else %}<p class="mut">Nothing here.</p>{% endfor %}</div>{% endif %}</div>
 {% endblock %}

@@ -1,0 +1,105 @@
+{% extends "shell.html" %}
+{% block title %}Sales toolkit: {{ r.name }}{% endblock %}
+{% block crumb %}Sales toolkit: {{ r.name }}{% endblock %}
+{% block css %}
+.steps{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 16px;padding:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;background:var(--card);border-radius:14px;padding:10px 14px;flex:1 1 190px;font-size:13px;color:var(--mut)}
+.steps li:before{content:counter(s);display:inline-grid;place-items:center;width:22px;height:22px;border-radius:99px;background:var(--dark);color:var(--bg1);font-weight:700;font-size:12px;margin-right:8px}
+.steps li b{color:var(--fg)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 14px}.chip{font-size:12px;padding:4px 11px;border-radius:99px;background:var(--s6);color:var(--h6)}.chip.ok{background:var(--s5);color:var(--h5)}.chip.warn{background:var(--s2);color:var(--h2)}
+.callout{border-left:4px solid var(--acc);background:var(--s0);border-radius:12px;padding:12px 16px;margin:0 0 14px;line-height:1.6}
+.callout.warn{border-color:var(--b);background:var(--s2)}
+.emails{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:14px;align-items:start}
+.mail{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.mail .who{padding:12px 16px;background:var(--s0);border-bottom:1px solid var(--line)}.mail .who b{font-size:15px}.mail .who .use{display:block;color:var(--mut);font-size:12.5px;margin-top:2px}
+.mail .subj{padding:10px 16px;border-bottom:1px solid var(--line);font-size:13px;color:var(--mut)}.mail .subj b{color:var(--fg);font-size:14.5px}
+.mail .msg{padding:14px 18px;font-size:15px;line-height:1.7;max-width:62ch}.mail .msg p{margin:0 0 12px}
+.mail .msg mark{background:#ffe58a;color:#3b2f00;border-radius:4px;padding:0 4px;font-weight:600}
+.mail .act{padding:10px 14px;border-top:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap}
+.brief h3{margin:18px 0 6px;font-size:15px}.brief ul{margin:0;padding-left:20px}.brief li{margin:6px 0;line-height:1.6}
+.md{line-height:1.65;max-width:84ch}.md h1{font-size:20px;margin:0 0 10px}.md h2{font-size:17px;margin:22px 0 6px;padding-top:8px;border-top:1px solid var(--line)}.md h3{font-size:15px}.md ul{padding-left:20px}.md li{margin:5px 0}.md blockquote{margin:8px 0;padding:6px 14px;border-left:3px solid var(--line);color:var(--mut)}.md a{word-break:break-word}
+.chk label{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line);line-height:1.5;cursor:pointer}.chk input{margin-top:4px;width:18px;height:18px}
+.gate li{margin:4px 0}.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:700px){.row2{grid-template-columns:1fr}}
+textarea.big{width:100%;min-height:320px;line-height:1.6;font-size:15px}
+{% endblock %}
+{% block content %}
+<div class="head"><div><h1>{{ r.name }}: sales toolkit</h1>
+ <div class="sub">One page for this account: the argument, an email for each reader, the brief the prospect gets, and the steps to approve it. Nothing here is sent automatically.</div></div>
+ <div class="noprint">{% if not block %}<a class="pill dark" href="{{ url_for('intel.toolkit_view', key=r.key, what='external.pdf') }}" target="_blank" rel="noopener">Download the prospect brief (PDF)</a>{% endif %}
+  <a class="pill" href="{{ url_for('intel.toolkits_index') }}">All toolkits</a>
+  <a class="pill" href="{{ url_for('intel.gtm_page', open=r.key, show='tier' ~ (r.tier or 1)) }}#d">Account evidence</a></div></div>
+
+<div class="chips">
+ <span class="chip {{ 'ok' if r.cust.class in ('Confirmed','Inferred') else 'warn' }}">Common Room customer confidence {{ r.cust.score }}/100: {{ r.cust.label }}</span>
+ <span class="chip">{{ r.cust.usage }}</span>
+ {% if r.tier %}<span class="chip">Tier {{ r.tier }}, rank {{ r.rank }}</span>{% endif %}
+ <span class="chip">Reo.Dev acquisition propensity {{ r.s.propensity }}/100</span>
+ <span class="chip {{ 'ok' if r.states.toolkit else 'warn' }}">toolkit {{ 'ready' if r.states.toolkit else 'blocked' }}</span>
+ <span class="chip {{ 'ok' if r.states.send else 'warn' }}">send {{ 'ready' if r.states.send else 'not yet' }}</span></div>
+
+<ol class="steps"><li><b>Read</b> the argument and the brief</li><li><b>Choose</b> who you will write to</li><li><b>Fill</b> the highlighted gaps and approve</li><li><b>Send it yourself</b>, then log it in Campaign execution</li></ol>
+
+{% if r.cust.class != 'Confirmed' %}<div class="callout warn"><b>Evidence note.</b> {{ r.cust.label }}. Never write that {{ r.name }} uses Common Room; write about how technical buyers evaluate products. {{ r.cust.why }}</div>{% endif %}
+{% if block %}<div class="callout warn"><b>The external toolkit is blocked:</b> {{ block|join('; ') }}.</div>{% endif %}
+
+{% if b %}
+<div class="panel"><h2>The argument for {{ r.name }}</h2><div class="callout" style="margin:8px 0 0">{{ b.argument }}</div>
+ {% if b.thin %}<p class="mut" style="margin-top:10px"><b>Thin evidence:</b> the research on this account is limited, so the brief is short. See the checks below.</p>{% endif %}
+ <details style="margin-top:10px"><summary>Facts this rests on ({{ b.facts|length }})</summary><ul>{% for f in b.facts %}<li>{{ f.fact }} <a href="{{ f.source }}" target="_blank" rel="noopener noreferrer">source</a></li>{% endfor %}</ul></details></div>
+
+<div class="panel"><h2>Emails: one for each reader</h2>
+ <p class="mut">Each opens with a different true fact. The yellow marks are gaps you must fill before sending. Copy the email or open it in your mail app; nothing is sent from here.</p>
+ <div class="emails">{% for e in emails %}
+  <div class="mail"><div class="who"><b>{{ e.to_name }}</b>, {{ e.to_title }}<span class="use">{{ e.use }}</span></div>
+   <div class="subj">Subject: <b id="s{{ e.i }}">{{ e.subject }}</b></div>
+   <div class="msg" id="m{{ e.i }}">{{ e.html }}</div>
+   <div class="act"><button class="btn" type="button" data-copy="m{{ e.i }}">Copy email</button><button class="btn" type="button" data-copy="s{{ e.i }}">Copy subject</button>
+    <a class="btn" href="{{ e.mailto }}">Open in mail app</a>
+    {% if tk %}<form method="post" action="{{ url_for('intel.toolkit_action', action='use') }}" style="display:inline"><input type="hidden" name="csrf" value="{{ csrf() }}"><input type="hidden" name="key" value="{{ r.key }}"><input type="hidden" name="idx" value="{{ e.i }}"><input type="hidden" name="back" value="toolkit"><button class="btn primary">Use for the draft</button></form>{% endif %}</div></div>{% endfor %}</div></div>
+{% endif %}
+
+{% if sections %}<div class="panel brief"><h2>The brief the prospect receives</h2><p class="mut">This is the one-page PDF, shown here so you can read it before it goes out. It contains no scores or internal notes.</p>
+ {% for head, items in sections %}<h3>{{ head }}</h3><ul>{% for t in items %}<li>{{ t }}</li>{% endfor %}</ul>{% endfor %}</div>{% endif %}
+
+<div class="panel" id="approve"><h2>Approve and send</h2>
+ {% if not tk %}
+  <p class="mut">Create a draft to start. It copies the first email so you can edit it, add the recipient and approve it.</p>
+  <form method="post" action="{{ url_for('intel.toolkit_action', action='generate') }}"><input type="hidden" name="csrf" value="{{ csrf() }}"><input type="hidden" name="key" value="{{ r.key }}"><input type="hidden" name="back" value="toolkit">
+   <button class="btn primary" {{ 'disabled' if block }}>Create the toolkit draft</button></form>
+ {% else %}
+  <p><span class="chip {{ 'ok' if tk.status in ('approved','sent') else 'warn' }}">{{ labels[tk.status] }}</span> <span class="mut">created {{ tk.created_at[:10] }}{% if tk.approved_at %}, approved {{ tk.approved_at[:10] }} by {{ tk.approved_by }}{% endif %}</span></p>
+  <div class="mail" style="max-width:700px"><div class="who"><b>The email as it stands</b>{% if tk.recipient_name %}, to {{ tk.recipient_name }}{% endif %}</div>
+   <div class="subj">Subject: <b id="ds">{{ tk.email_subject }}</b></div><div class="msg" id="dm">{{ draft_html }}</div>
+   <div class="act"><button class="btn" type="button" data-copy="dm">Copy email</button><button class="btn" type="button" data-copy="ds">Copy subject</button></div></div>
+  <details style="margin-top:14px" {{ 'open' if not tk.recipient_email }}><summary><b>Edit the email and add the recipient</b></summary>
+   <form method="post" action="{{ url_for('intel.toolkit_action', action='save') }}"><input type="hidden" name="csrf" value="{{ csrf() }}"><input type="hidden" name="key" value="{{ r.key }}"><input type="hidden" name="back" value="toolkit">
+    <label>Subject</label><input name="subject" value="{{ tk.email_subject }}" style="width:100%">
+    <label>Email</label><textarea class="big" name="body">{{ tk.email_body }}</textarea>
+    <div class="row2"><div><label>Recipient name</label><input name="recipient_name" value="{{ tk.recipient_name }}" style="width:100%"></div>
+     <div><label>Recipient email (a professional address from a public source)</label><input name="recipient_email" value="{{ tk.recipient_email }}" style="width:100%"></div></div>
+    <label>Where that address came from (required with an address)</label><input name="recipient_source" value="{{ tk.recipient_source }}" style="width:100%">
+    <p><button class="btn primary">Save changes</button> <span class="mut">Any edit sends it back to draft: it must be approved again.</span></p></form></details>
+  <form method="post" action="{{ url_for('intel.toolkit_action', action='approve') }}" style="display:inline"><input type="hidden" name="csrf" value="{{ csrf() }}"><input type="hidden" name="key" value="{{ r.key }}"><input type="hidden" name="back" value="toolkit"><button class="btn primary" {{ 'disabled' if tk.status != 'draft' }}>Approve this version</button></form>
+  <form method="post" action="{{ url_for('intel.toolkit_action', action='generate') }}" style="display:inline"><input type="hidden" name="csrf" value="{{ csrf() }}"><input type="hidden" name="key" value="{{ r.key }}"><input type="hidden" name="back" value="toolkit"><button class="btn" {{ 'disabled' if block }}>Start over</button></form>
+  <h3>Before it can go</h3>
+  {% if gate %}<ul class="gate">{% for w in gate %}<li>{{ w }}</li>{% endfor %}</ul>
+  <p class="mut">The dashboard does not send email. When these are clear, copy the approved email or open it in your mail app, send it yourself, then record it in Campaign execution so the results are tracked.</p>
+  {% else %}<p>All checks pass. Copy the approved email above and send it yourself, then record it in Campaign execution.</p>{% endif %}
+  {% if tk.status in ('sent','replied','meeting_booked') %}<form method="post" action="{{ url_for('intel.toolkit_action', action='outcome') }}" class="cc"><input type="hidden" name="csrf" value="{{ csrf() }}"><input type="hidden" name="key" value="{{ r.key }}"><input type="hidden" name="back" value="toolkit">
+   <label>Record the outcome</label><select name="status"><option value="replied">Replied</option><option value="meeting_booked">Meeting booked</option><option value="failed">Failed</option></select> <input name="note" placeholder="note"> <button class="btn">Record</button></form>{% endif %}
+ {% endif %}</div>
+
+{% if b %}<div class="panel chk"><h2>Check before you send</h2><p class="mut">Your ticks are kept in this browser.</p>
+ {% for t in b.before_sending %}<label><input type="checkbox" data-k="{{ r.key }}-{{ loop.index }}"><span>{{ t }}</span></label>{% endfor %}</div>{% endif %}
+
+<div class="panel"><h2>Internal brief</h2><p class="mut">For the sales team only. Never share it with the prospect.</p>
+ <details><summary><b>Open the internal brief</b></summary><div class="md" style="margin-top:12px">{{ internal }}</div></details></div>
+{% endblock %}
+{% block scripts %}<script>
+document.querySelectorAll('[data-copy]').forEach(function(b){b.addEventListener('click',function(){var el=document.getElementById(b.getAttribute('data-copy'));if(!el)return;
+ var text=el.innerText.replace(/\n{3,}/g,'\n\n').trim();
+ function done(){var o=b.textContent;b.textContent='Copied';setTimeout(function(){b.textContent=o},1400)}
+ if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(text).then(done,function(){fb()})}else fb();
+ function fb(){var t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();try{document.execCommand('copy');done()}catch(e){}t.remove()}})});
+document.querySelectorAll('.chk input[data-k]').forEach(function(c){try{c.checked=localStorage.getItem('chk-'+c.dataset.k)==='1'}catch(e){}c.addEventListener('change',function(){try{localStorage.setItem('chk-'+c.dataset.k,c.checked?'1':'0')}catch(e){}})});
+</script>{% endblock %}

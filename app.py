@@ -32,6 +32,7 @@ app.wsgi_app = ProxyFix(app.wsgi_app, x_proto=1, x_host=1)  # behind Vercel: bui
 app.register_blueprint(intel_views.bp)
 PASSWORD = os.getenv("DASHBOARD_PASSWORD") or ""
 PUBLIC = os.getenv("DASHBOARD_PUBLIC") == "1"
+EDIT_PASSWORD = os.getenv("DASHBOARD_EDIT_PASSWORD") or ""   # optional: with DASHBOARD_PUBLIC=1 the link is a read-only shared view and only a signed-in editor can change anything
 app.secret_key = os.getenv("SECRET_KEY") or hashlib.sha256(("dash:" + PASSWORD).encode()).hexdigest()
 app.config.update(SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax", SESSION_COOKIE_SECURE=bool(os.getenv("VERCEL")))
 PUBLIC_ENDPOINTS = ("login", "static", "research", "research_thanks", "research_marketing", "research_marketing_thanks", "favicon")
@@ -111,7 +112,37 @@ app.jinja_env.globals["flashes"] = lambda: get_flashed_messages(with_categories=
 
 @app.context_processor
 def basics():
-    return {"public": PUBLIC}
+    locked = bool(PUBLIC and EDIT_PASSWORD)
+    return {"public": PUBLIC, "edit_locked": locked, "can_edit": (not locked) or bool(session.get("edit"))}
+
+
+@app.before_request
+def edit_lock():
+    """Shared view: anyone with the link can read everything, but only a signed-in editor can save, approve or mark anything. The survey forms stay open to respondents."""
+    if not (PUBLIC and EDIT_PASSWORD) or request.method in ("GET", "HEAD", "OPTIONS"):
+        return None
+    if request.endpoint in PUBLIC_ENDPOINTS or request.endpoint in ("edit_login", "edit_logout") or session.get("edit"):
+        return None
+    abort(403, "This is the shared read-only view. Sign in as an editor (link at the top of the page) to make changes.")
+
+
+@app.route("/edit-login", methods=["GET", "POST"])
+def edit_login():
+    if not (PUBLIC and EDIT_PASSWORD):
+        return redirect(url_for("intel.overview"))
+    error = None
+    if request.method == "POST":
+        if hmac.compare_digest(request.form.get("password", "").encode(), EDIT_PASSWORD.encode()):
+            session["edit"] = True
+            return redirect(url_for("intel.overview"))
+        error = "Wrong password."
+    return render_template("login.html", error=error, edit=True)
+
+
+@app.post("/edit-logout")
+def edit_logout():
+    session.pop("edit", None)
+    return redirect(url_for("intel.overview"))
 
 
 @app.template_filter("safe_url")
