@@ -8,6 +8,7 @@ from urllib.parse import urlencode
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 
 import contacts
+import custclass
 import db
 import health
 import intel
@@ -393,13 +394,15 @@ def _gtm():
         man = reo_customers.manual(conn)
     rows = board_rows(accounts)
     seen = {_canonical(a) for a in rows}
-    lt, done = [], set()
-    for a in accounts:   # unverified scraped companies, one row per organisation, not already on the board
+    watch, done = [], set()
+    for a in accounts:   # scraped companies that are not confirmed: inferred ones join the ranked universe (labelled inferred), the rest go to the research watchlist
         c = _canonical(a)
-        if not a["confirmed"] and c not in seen and c not in done:
-            done.add(c)
-            lt.append(a)
-    return gtm.build(rows, man, longtail_rows=lt)
+        if a["confirmed"] or a.get("looks_like_person") or c in seen or c in done:
+            continue   # a quoted person on Common Room's page is not a company
+        done.add(c)
+        cls = custclass.classify(a)["class"]
+        (rows if cls == custclass.INFERRED else watch).append(a)
+    return gtm.build(rows, man, watch_rows=watch)
 
 
 @bp.route("/gtm")
@@ -407,7 +410,7 @@ def gtm_page():
     """Acquisition-eligible ranked accounts by tier, the existing-customer and overlap views, and the score breakdown for one company."""
     g = _gtm()
     show = request.args.get("show", "tier1")
-    groups = {"tier1": g["tier1"], "tier2": g["tier2"], "tier3": g["tier3"] + g["longtail"], "review": g["review"], "excluded": g["excluded"], "intros": g["tier1"]}
+    groups = {"tier1": g["tier1"], "tier2": g["tier2"], "tier3": g["tier3"], "watch": g["watchlist"], "review": g["review"], "excluded": g["excluded"], "intros": g["tier1"]}
     rows = groups.get(show, g["tier1"])
     open_key = request.args.get("open", "")
     detail = next((r for r in g["all"] if r["key"] == open_key), None)

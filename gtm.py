@@ -9,13 +9,14 @@ A transparent 100-point model. The weights are strategic hypotheses, not measure
 """
 import re
 
+import custclass
 import intros
 import reo_customers
 import usecases
 
-WEIGHTS = {"fit": 30, "negative": 25, "intent": 20, "ecosystem": 15, "size": 10}
-LABELS = {"fit": "Developer-first / technical ICP fit", "negative": "Verified negative Common Room signals", "intent": "Adoption / buying-intent signals",
-          "ecosystem": "Developer ecosystem and use-case strength", "size": "Company-size fit (mid-market preferred)"}
+WEIGHTS = {"fit": 30, "negative": 30, "intent": 25, "size": 10, "access": 5}
+LABELS = {"fit": "Developer-first / technical ICP fit (incl. ecosystem and use-case strength)", "negative": "Verified negative Common Room signals", "intent": "Adoption / buying-intent signals",
+          "size": "Company-size fit (mid-market preferred)", "access": "Warm-introduction accessibility"}
 TIER1, TIER2_MAX = 20, 50
 NEUTRAL = 0.5
 
@@ -90,7 +91,29 @@ def _dim_size(a):
     return val, f"About {n} people (mid-market preferred)", [(a["live"].get("employee_count") or {}).get("source_url", "")]
 
 
-DIMS = {"fit": _dim_fit, "negative": _dim_negative, "intent": _dim_intent, "ecosystem": _dim_ecosystem, "size": _dim_size}
+def _dim_fit_all(a):
+    """ICP fit and the strength of the developer ecosystem and documented use cases, as one dimension."""
+    fv, fw, fs = _dim_fit(a)
+    ev, ew, es = _dim_ecosystem(a)
+    if fv is None and ev is None:
+        return None, "No profile or ecosystem facts yet", []
+    if ev is None:
+        return fv, fw, fs
+    if fv is None:
+        return ev, ew, es
+    return round(0.7 * fv + 0.3 * ev, 2), fw + "; " + ew, fs + es
+
+
+def _dim_access(a):
+    p = intros.path_status(a.get("intros", []))
+    if p == "Verified":
+        return 1.0, "A shared affiliation with a Reo.Dev leader is verified", []
+    if p == "Potential":
+        return 0.5, "An affiliation is verified but no Reo.Dev leader is named yet", []
+    return None, "No warm path found (not read as impossible)", []
+
+
+DIMS = {"fit": _dim_fit_all, "negative": _dim_negative, "intent": _dim_intent, "size": _dim_size, "access": _dim_access}
 
 
 def score(a, weights=None):
@@ -104,11 +127,14 @@ def score(a, weights=None):
         known_w += 0 if assumed else w[k]
         dims[k] = {"label": LABELS[k], "weight": w[k], "value": val, "points": round(pts, 1), "assumed": assumed, "why": why, "sources": [s for s in srcs if s]}
     sw = sum(w.values())
+    lo = round(100 * sum(dims[k]["value"] * w[k] for k in dims if not dims[k]["assumed"]) / sw)
+    hi = round(100 * (sum(dims[k]["value"] * w[k] for k in dims if not dims[k]["assumed"]) + sum(w[k] for k in dims if dims[k]["assumed"])) / sw)
 
     def sub(keys):
         tw = sum(w[k] for k in keys)
         return round(100 * sum((NEUTRAL if dims[k]["assumed"] else dims[k]["value"]) * w[k] for k in keys) / tw)
-    return {"dims": dims, "propensity": round(100 * total / sw), "confidence": round(100 * known_w / sw), "fit": sub(("fit", "ecosystem", "size")), "switching": sub(("negative", "intent")),
+    return {"dims": dims, "propensity": round(100 * total / sw), "confidence": round(100 * known_w / sw), "fit": sub(("fit", "size")), "switching": sub(("negative", "intent")), "switching_known": not (dims["negative"]["assumed"] and dims["intent"]["assumed"]),
+            "range": (lo, hi),
             "missing": [LABELS[k] for k in dims if dims[k]["assumed"]]}
 
 
@@ -154,17 +180,19 @@ def labels(s, path):
     return {"fit": fit, "switching": switching, "access": access}
 
 
-def build(rows, manual_rows, weights=None, longtail_rows=()):
+def build(rows, manual_rows, weights=None, watch_rows=()):
     """rows: the board's company rows (duplicates already folded). Returns every company with scores, eligibility, tier and next action, plus the groups."""
     out = []
     for a in rows:
         elig = reo_customers.classify(a, manual_rows)
         s = score(a, weights)
         out.append({"a": a, "key": a["key"], "name": a["name"], "elig": elig, "s": s, "persona": persona(a)})
-    for a in longtail_rows:   # scraped companies whose Common Room use is not yet verified: classified and scored on what is known, never ranked into a tier
+    for a in watch_rows:   # scraped companies with only possible or no Common Room evidence: classified and scored on what is known, researched further, never ranked into a tier
         elig = reo_customers.classify(a, manual_rows)
-        out.append({"a": a, "key": a["key"], "name": a["name"], "elig": elig, "s": score(a, weights), "persona": persona(a), "longtail": True})
-    pool = sorted((r for r in out if not r.get("longtail") and not r["elig"]["excluded"] and not r["elig"]["review"]), key=lambda r: (-r["s"]["propensity"], -r["s"]["confidence"], r["name"].lower()))
+        out.append({"a": a, "key": a["key"], "name": a["name"], "elig": elig, "s": score(a, weights), "persona": persona(a), "watch": True})
+    for r in out:
+        r["cust"] = custclass.classify(r["a"])
+    pool = sorted((r for r in out if not r.get("watch") and not r["elig"]["excluded"] and not r["elig"]["review"]), key=lambda r: (-r["s"]["propensity"], -r["s"]["confidence"], r["name"].lower()))
     for i, r in enumerate(pool):
         r["rank"] = i + 1
         r["tier"] = 1 if i < TIER1 else 2 if i < TIER1 + TIER2_MAX else 3
@@ -178,11 +206,13 @@ def build(rows, manual_rows, weights=None, longtail_rows=()):
         r["channel"] = (("Warm introduction via a shared affiliation, then personalised email" if warm else "Direct, evidence-led email and LinkedIn (no warm path found yet)") if r["tier"] == 1 else
                         "Persona-specific LinkedIn and email" if r["tier"] == 2 else "Scalable template, monitor for signals" if r["tier"] == 3 else "-")
         r["next"] = next_action(r["a"], r["elig"], r["tier"], r["ready"])
-        if r.get("longtail"):
-            r["ready"], r["channel"] = "Not ready: Common Room use is not verified", "-"
-            r["next"] = "Verify that they use Common Room (scrape and review the evidence) before ranking or any outreach"
+        if r.get("watch"):
+            r["ready"], r["channel"] = "Research watchlist: " + r["cust"]["label"].lower(), "General Reo.Dev outreach only; do not assume they use Common Room"
+            r["next"] = "Find independent evidence of Common Room use (a job post, integration or talk) before ranking" if r["cust"]["class"] == custclass.POSSIBLE else "No Common Room evidence: treat as a general developer-GTM prospect, not a displacement target"
+        elif r["cust"]["class"] == custclass.INFERRED:
+            r["next"] = "Outreach must not state that they use Common Room (inferred, not verified). " + r["next"]
     return {"all": out, "tier1": [r for r in pool if r["tier"] == 1], "tier2": [r for r in pool if r["tier"] == 2], "tier3": [r for r in pool if r["tier"] == 3],
-            "longtail": sorted((r for r in out if r.get("longtail")), key=lambda r: r["name"].lower()),
+            "watchlist": sorted((r for r in out if r.get("watch")), key=lambda r: (-r["cust"]["score"], r["name"].lower())),
             "excluded": [r for r in out if r["elig"]["excluded"]], "review": [r for r in out if r["elig"]["review"]],
             "counts": {"eligible_or_unknown": len(pool), "verified_eligible": sum(1 for r in pool if r["elig"]["status"] == "eligible"), "unknown": sum(1 for r in pool if r["elig"]["status"] == "unknown"),
                        "excluded": sum(1 for r in out if r["elig"]["excluded"]), "review": sum(1 for r in out if r["elig"]["review"])}}

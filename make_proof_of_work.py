@@ -22,8 +22,9 @@ def main():
     with db.connect() as c:
         intel.init(c)
         reo_customers.init(c)
-        g = gtm.build(intel_views.board_rows(intel.load_all(c)), reo_customers.manual(c))
+    g = intel_views._gtm()
     cnt = g["counts"]
+    byclass = {k: sum(1 for r in g["all"] if r["cust"]["class"] == k) for k in ("Confirmed", "Inferred", "Possible", "Unsupported")}
     allr = g["all"]
     neg = [(r["name"], s) for r in allr for s in r["a"].get("signals", []) if s.get("about") == "common_room" and s.get("polarity") == "negative"]
     ctx = [(r["name"], s) for r in allr for s in r["a"].get("signals", []) if s.get("polarity") == "negative" and s.get("about") != "common_room"]
@@ -33,25 +34,38 @@ def main():
     w("What this contains, how it was built and what it cannot yet show. Every figure comes from the research database; nothing is invented. Companion files: the Excel workbook (dashboard: GTM tiers & overlap, 'Download Excel'), "
       "`files/toolkits/` (one internal brief, one external toolkit PDF and its covering email), `files/common-room-customer-research-notes.md`.\n")
     w("## 1. Headline\n")
-    w(f"- **{len(allr)} confirmed Common Room customers** researched and ranked ({cnt['eligible_or_unknown']} in the tiers, {cnt['review']} in manual overlap review, {cnt['excluded']} excluded as existing Reo.Dev customers).")
-    w(f"- **Overlap verification is incomplete.** Reo.Dev's customer list has not been shared: {cnt['unknown']} ranked accounts have *unknown* status and {cnt['verified_eligible']} are verified eligible. "
-      "Two accounts (Temporal, ClickHouse) appear on Reo.Dev's own public pages and are held for review: a logo is not proof.")
+    w(f"- **Customer classification** (Common Room's customer list is private, so this is evidence-based): {byclass['Confirmed']} confirmed (direct public evidence), {byclass['Inferred']} high-confidence inferred "
+      f"(score of 60 or more, at least two distinct sources, one independent of Common Room; inferred, not verified), {byclass['Possible']} possible (research watchlist), {byclass['Unsupported']} unsupported. "
+      f"{len(g['tier1']) + len(g['tier2']) + len(g['tier3'])} confirmed or inferred accounts are ranked; {len(g['watchlist'])} are on the research watchlist and are not ranked.")
+    w("- Not companies: 34 further rows on the import are quoted people on Common Room's customers page; they were excluded rather than counted.")
+    w("- **Reo.Dev overlap is not a blocker for research.** Reo.Dev's customer list has not been shared. Two accounts (Temporal, ClickHouse) appear on Reo.Dev's own public pages and are held for review: a logo is not proof.")
     w(f"- **Verified negative signals about Common Room itself: {len(neg)}.** The {len(ctx)} negative-looking signals on file are about the customers' own layoffs, mergers and restructuring: not evidence of dissatisfaction, so not counted.")
-    w(f"- Tiers: Tier 1 has {len(g['tier1'])} accounts, Tier 2 has {len(g['tier2'])}, the long tail has {len(g['tier3'])}. Tiers are not padded.\n")
-    w("## 2. Top five accounts with the strongest verified negative Common Room signals\n")
+    w(f"- Tiers: Tier 1 has {len(g['tier1'])} accounts, Tier 2 has {len(g['tier2'])}, Tier 3 has {len(g['tier3'])}. Tiers are not padded.\n")
+    w("## 2. Top five opportunities: what kind of evidence each rests on\n")
+    w("Four kinds are kept apart: (a) verified Common Room dissatisfaction at a named account, (b) other account-level buying or switching signals, (c) market-level product concerns, (d) hypotheses that still need validation.\n")
+    w("### (a) Verified Common Room dissatisfaction at a named account\n")
     if neg:
         for n, s in neg[:5]:
             w(f"- **{n}**: {s['summary']} [{s['source_url']}]")
     else:
-        w("**None. Zero accounts have a verified negative signal about Common Room.** Anything shown as a reason to approach below is a hypothesis. What exists instead:\n")
+        w("**None. Zero accounts have a verified negative signal about Common Room.** Five such accounts could not be found, so none are listed and none are invented. What exists instead:\n")
+        buy = [(r["name"], s) for r in allr for s in r["a"].get("signals", []) if s.get("signal_type") in ("evaluating_alternatives", "tooling_change")]
+        w("### (b) Other account-level buying or switching signals\n")
+        for n, s in buy[:5]:
+            w(f"- **{n}**: {s['summary']} [{s['source_url']}]")
+        if not buy:
+            w("- None found.")
+        w("\n### (c) Market-level product concerns (not tied to a named customer)\n")
         w("- Reo.Dev's own team reports about 7 of roughly 27 engaged Common Room accounts were unhappy (poor adoption, weak GitHub enrichment, slow support) and one closed-won deal. These accounts are not named and the claims are unverified.")
         w("- Our independent reviews and forum sources show generic themes (a learning curve, CRM integration, reports needing help) at low confidence, not tied to a named customer.")
+        w("\n### (d) Hypotheses that still need validation\n")
+        w("- Technical evaluators who never fill a form are invisible to the team that uses Common Room (tested per account in the toolkits; unproven).")
         w("- One documented return to Common Room: Northflank tried an unnamed competitor tool and went back (vendor case study, self-reported). That is a positive signal for Common Room.\n")
     w("## 3. Top five by propensity (hypothesis model; not negative-signal based)\n")
     for r in g["tier1"][:5]:
         d = r["s"]["dims"]
-        w(f"### {r['rank']}. {r['name']}: propensity {r['s']['propensity']}, data confidence {r['s']['confidence']}%, customer status: {r['elig']['label']}")
-        w(f"- Reo.Dev opportunity (hypothesis): {d['fit']['why']}; {d['ecosystem']['why']}. Persona to reach: {r['persona']}.")
+        w(f"### {r['rank']}. {r['name']}: propensity {r['s']['propensity']}, data confidence {r['s']['confidence']}%, customer status: {r['a']['status'] if r['cust']['class'] == 'Confirmed' else r['cust']['label']}")
+        w(f"- Reo.Dev opportunity (hypothesis): {d['fit']['why']}. Common Room evidence: {r['cust']['label'].lower()} (score {r['cust']['score']}/100). Persona to reach: {r['persona']}.")
         w(f"- Missing evidence: {', '.join(r['s']['missing']) or 'none'}. Next step: {r['next']}.\n")
     w("## 4. Outreach templates (drafts, never sent automatically)\n")
     w("**Persona email (Tier 2):** Hi {first_name}, I noticed {company} {specific public fact}. Reo.Dev turns developer activity (GitHub, package installs, docs, communities) into account and contact signals. "

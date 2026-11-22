@@ -21,7 +21,7 @@ import tenure
 import intros
 import network
 import usecases
-from ra_common import ensure_columns, months_ago, parse_ym, today, vendor_hosted
+from ra_common import ensure_columns, host, months_ago, parse_ym, today, vendor_hosted
 
 KINDS = ("fact", "ai_interpretation", "hypothesis")
 DATED_USE_TYPES = ("case_study", "company_site_mention", "press_or_blog", "job_post", "review_site", "testimonial")
@@ -36,7 +36,7 @@ DIRECTIONS = {"toward_switching": "Could favour evaluating alternatives", "again
 
 FIELDS = [  # (key, label, counts toward "enrichment complete")
     ("website", "Website", False), ("employee_count", "Employee count / size", True), ("headquarters", "Headquarters", True),
-    ("geographic_presence", "Geographic presence", False), ("industry", "Industry", True), ("sub_industry", "Sub-industry", False),
+    ("geographic_presence", "Geographic presence", False), ("revenue", "Revenue (annual, if public)", False), ("industry", "Industry", True), ("sub_industry", "Sub-industry", False),
     ("business_model", "Business model", True), ("company_stage", "Company stage", True), ("core_product", "Core product", True),
     ("target_customers", "Target customers", True), ("developer_ecosystem", "Developer ecosystem relevance", False),
     ("likely_use_cases", "Likely use cases for Common Room", True), ("cr_teams", "Publicly identifiable teams using customer or community intelligence tools", False)]
@@ -156,6 +156,11 @@ def _migrate_v2(db):
 
 
 # ---------------------------------------------------------------- verification rules
+def _distinct_sources(evidence):
+    """Independent sources: pages on one site are one claim, and everything on commonroom.io is Common Room restating itself, so it is one source however many pages it has."""
+    return len({"commonroom.io" if vendor_hosted(e.get("url") or "") else host(e.get("url") or "") for e in evidence})
+
+
 def verification_status_v1(evidence):
     """Verified / Unverified / Conflicting Evidence from the evidence rows. Evidence that contradicts always wins attention:
     a company with both supporting and contradicting evidence is Conflicting until a person resolves it."""
@@ -165,7 +170,7 @@ def verification_status_v1(evidence):
         return "Conflicting Evidence"
     if any(e.get("confidence") == "high" for e in sup):
         return "Verified"                    # a case study or testimonial that names the company
-    if len({e.get("url") for e in sup if e.get("confidence") == "medium"}) >= 2:
+    if _distinct_sources([e for e in sup if e.get("confidence") == "medium"]) >= 2:
         return "Verified"                    # two independent medium sources agree
     return "Unverified"                      # one logo or mention is a claim worth checking, not yet a confirmed customer
 
@@ -174,7 +179,7 @@ def verification_confidence(evidence):
     sup = [e for e in evidence if e.get("stance") == "supports"]
     if any(e.get("confidence") == "high" for e in sup):
         return "high"
-    return "medium" if len({e.get("url") for e in sup if e.get("confidence") == "medium"}) >= 2 else ("low" if sup else "")
+    return "medium" if _distinct_sources([e for e in sup if e.get("confidence") == "medium"]) >= 2 else ("low" if sup else "")
 
 
 def assess_relationship(a):
@@ -186,7 +191,7 @@ def assess_relationship(a):
     evidence, trecs = a["evidence"], a.get("tenure_records", [])
     sup = [e for e in evidence if e.get("stance") == "supports"]
     con = [e for e in evidence if e.get("stance") == "contradicts"]
-    documented = any(e.get("confidence") == "high" for e in sup) or len({e.get("url") for e in sup if e.get("confidence") == "medium"}) >= 2
+    documented = any(e.get("confidence") == "high" for e in sup) or _distinct_sources([e for e in sup if e.get("confidence") == "medium"]) >= 2
     dates = []
     for e in sup:
         if parse_ym(e.get("usage_date")):

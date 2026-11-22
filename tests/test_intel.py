@@ -821,20 +821,20 @@ def test_scores_keep_unknown_apart_from_negative_and_ignore_company_context(conn
     health_mod.add_signal(conn, "asana-com", "org_change", "Company laid off 10%", "https://x.example/1", "2026-05", "negative", "direct", "high", about="company_context")
     a = intel_views.board_rows(intel.load_all(conn))[0]
     s = gtm.score(a)
-    assert s["dims"]["negative"]["assumed"] and s["dims"]["negative"]["points"] == 12.5     # layoffs are not a Common Room signal: unknown, neutral
+    assert s["dims"]["negative"]["assumed"] and s["dims"]["negative"]["points"] == 15.0     # layoffs are not a Common Room signal: unknown, neutral
     assert s["dims"]["intent"]["assumed"] and 0 <= s["propensity"] <= 100 and s["confidence"] < 100
     health_mod.add_signal(conn, "asana-com", "missing_feature", "Reviewer says reports are missing", "https://x.example/2", "2026-09", "negative", "direct", "medium", about="common_room")
     a = intel_views.board_rows(intel.load_all(conn))[0]
     assert gtm.score(a)["dims"]["negative"]["value"] == 1.0 and gtm.score(a)["switching"] > s["switching"]
 
 
-def test_excel_export_has_the_eleven_sheets_and_is_formula_safe(client):
+def test_excel_export_has_the_twelve_sheets_and_is_formula_safe(client):
     import io
     from openpyxl import load_workbook
     r = client.get("/intel/gtm.xlsx")
     assert r.status_code == 200
     wb = load_workbook(io.BytesIO(r.data))
-    assert wb.sheetnames == ["Master Accounts", "Tier 1 - Top 20", "Tier 2 - Next 30-50", "Long Tail", "Existing Customers - Overlap", "Top 5 Switching Signals", "Contacts & Warm Intros",
+    assert wb.sheetnames == ["Master Accounts", "Tier 1 - Top 20", "Tier 2 - Next 30-50", "Long Tail", "Research Watchlist", "Existing Customers - Overlap", "Top 5 Switching Signals", "Contacts & Warm Intros",
                              "Evidence & Sources", "Scoring Methodology", "Data Gaps - Review Queue", "Scraper Performance"]
     import gtm_export
     assert gtm_export.safe("=HYPERLINK(1)") == "'=HYPERLINK(1)" and gtm_export.safe("-5+3").startswith("'")
@@ -1017,3 +1017,42 @@ def test_bespoke_toolkit_files_are_complete_and_free_of_internal_language():
         text = json.dumps(d["external"]) + json.dumps(d["emails"])
         assert not toolkit.FORBIDDEN.search(text), p
         assert all(e["body"].rstrip().endswith("[Sender name]\nReo.Dev") for e in d["emails"]), p
+
+
+def _acct(evs, status="Unverified"):
+    return {"key": "x", "name": "X", "status": status, "evidence": [{"stance": "supports", "usage_date": "", "published_at": "", "evidence_date": "", **e} for e in evs]}
+
+
+def test_customer_classification_needs_independent_sources_and_never_counts_generic_fit():
+    import custclass
+    logo = {"url": "https://www.commonroom.io/customers/", "evidence_type": "customer_page_logo"}
+    blog = {"url": "https://www.commonroom.io/blog/x/", "evidence_type": "press_or_blog"}
+    job = {"url": "https://boards.example.com/job/1", "evidence_type": "job_post"}
+    news = {"url": "https://news.example.org/a", "evidence_type": "press_or_blog"}
+    assert custclass.classify(_acct([]))["class"] == custclass.UNSUPPORTED
+    assert custclass.classify(_acct([logo]))["class"] == custclass.POSSIBLE
+    assert custclass.classify(_acct([logo, blog]))["score"] == 30                      # all commonroom.io pages are one vendor source
+    inf = custclass.classify(_acct([logo, job]))
+    assert inf["class"] == custclass.INFERRED and inf["score"] == 65 and inf["independent_sources"] == 1
+    assert custclass.classify(_acct([logo, news]))["class"] == custclass.POSSIBLE      # 30 + 25 = 55, below the inferred bar
+    assert custclass.classify(_acct([job]))["class"] == custclass.POSSIBLE             # one independent source alone is not enough
+    assert custclass.classify(_acct([job, job]))["score"] == 35                        # the same site twice is one claim
+    old = dict(job, usage_date="2020-01")
+    assert custclass.classify(_acct([logo, old]))["score"] == 40                       # older than 18 months is indirect
+    assert custclass.classify(_acct([logo], status="Confirmed historical customer"))["class"] == custclass.CONFIRMED
+
+
+def test_two_pages_on_the_vendor_site_do_not_count_as_two_independent_sources():
+    import intel
+    ev = [{"stance": "supports", "confidence": "medium", "url": "https://www.commonroom.io/customers/"},
+          {"stance": "supports", "confidence": "medium", "url": "https://www.commonroom.io/blog/post/"}]
+    assert intel.verification_status_v1(ev) == "Unverified"
+    ev.append({"stance": "supports", "confidence": "medium", "url": "https://jobs.example.com/1"})
+    assert intel.verification_status_v1(ev) == "Verified"
+
+
+def test_propensity_shows_the_range_it_could_take_and_unknown_switching_stays_unknown():
+    import gtm
+    s = gtm.score({"key": "x", "name": "X", "live": {}, "signals": [], "usecases": [], "size": None, "intros": []})
+    assert s["switching_known"] is False and s["range"][0] <= s["propensity"] <= s["range"][1] and s["range"] == (0, 100)
+    assert sum(gtm.WEIGHTS.values()) == 100 and set(gtm.WEIGHTS) == {"fit", "negative", "intent", "size", "access"}

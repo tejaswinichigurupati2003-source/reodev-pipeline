@@ -10,6 +10,7 @@ from openpyxl import Workbook
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
 
+import custclass
 import gtm
 import intros
 import reo_customers
@@ -59,15 +60,32 @@ def build(g, evidence_rows, generated):
 
     def account_row(r):
         a = r["a"]
-        return [r["rank"] if r["rank"] else "", r["name"], a["domain"], a["status"], r["elig"]["label"], f"Tier {r['tier']}" if r["tier"] else "Not ranked", r["s"]["propensity"], r["s"]["fit"],
-                r["s"]["switching"], f"{r['s']['confidence']}%", r["persona"], r["channel"], r["ready"], r["next"], "; ".join(r["s"]["missing"]) or "none", _src(r)]
-    head = ["Rank", "Company", "Domain", "Common Room status", "Acquisition eligibility", "Tier", "Propensity (0-100)", "Fit score", "Switching evidence score", "Data confidence", "Persona (team that uses it)",
-            "Channel", "Outreach readiness", "Recommended next action", "Missing evidence", "Source links"]
+        live = a.get("live") or {}
+
+        def f(k, empty="Unknown"):
+            v = ((live.get(k) or {}).get("value") or "").strip()
+            return v if v and v.lower() != "unknown" else empty
+        n = a.get("size")
+        size = "Unknown" if not n else "Small (under 50)" if n < 50 else "Mid-market (50 to 1,000)" if n <= 1000 else "Large (over 1,000)"
+        c = r["s"]["confidence"]
+        negs = [x for x in a.get("signals", []) if x.get("about") == "common_room" and x.get("polarity") == "negative"]
+        neg = " | ".join(f"{x['summary']} [{x.get('source_url', '')}]" for x in negs) or "None verified (unknown, not satisfied)"
+        cu = r["cust"]
+        cr_status = a["status"] if cu["class"] == custclass.CONFIRMED else f"{cu['label']} (inferred, not verified)" if cu["class"] == custclass.INFERRED else cu["label"]
+        path = intros.path_status(a.get("intros", []))
+        return [r["rank"] if r["rank"] else "", r["name"], a["domain"], f("industry"), f("headquarters"), f("employee_count"), f("revenue", "Unknown (not researched)"), size, cr_status, cu["score"],
+                " ; ".join(s[3] for s in cu["sources"]), "High" if c >= 70 else "Medium" if c >= 40 else "Low", f"{r['s']['propensity']} (range {r['s']['range'][0]} to {r['s']['range'][1]})",
+                f"Tier {r['tier']}" if r["tier"] else "Not ranked", neg, r["persona"], {"Verified": "Warm path confirmed", "Potential": "Possible, not confirmed"}.get(path, "None found"),
+                r["channel"], r["next"], "; ".join(r["s"]["missing"]) or "none", _src(r)]
+    head = ["Rank", "Company", "Domain", "Industry", "Geography (HQ)", "Headcount", "Revenue", "Account size", "Common Room evidence status", "Evidence score (0-100)", "Common Room evidence sources",
+            "Research confidence", "Acquisition propensity (0-100)", "Tier", "Negative signals about Common Room", "ICP persona (team that uses it)", "Warm path",
+            "Recommended outreach", "Recommended next action", "Missing evidence", "Source links"]
     ranked = sorted(g["all"], key=lambda r: (r["rank"] is None, r["rank"] or 0, r["name"].lower()))
     _sheet(wb, "Master Accounts", head, [account_row(r) for r in ranked], {"Source links": 60, "Recommended next action": 44, "Outreach readiness": 36})
     _sheet(wb, "Tier 1 - Top 20", head, [account_row(r) for r in g["tier1"]], {"Source links": 60, "Recommended next action": 44})
     _sheet(wb, "Tier 2 - Next 30-50", head, [account_row(r) for r in g["tier2"]], {"Source links": 60, "Recommended next action": 44})
-    _sheet(wb, "Long Tail", head, [account_row(r) for r in g["tier3"] + g["longtail"]] or [["", "No long-tail accounts"] + [""] * 14], {"Source links": 60})
+    _sheet(wb, "Long Tail", head, [account_row(r) for r in g["tier3"]] or [["", "No Tier 3 accounts: every confirmed or inferred account fits in Tiers 1 and 2"] + [""] * 19], {"Source links": 60})
+    _sheet(wb, "Research Watchlist", head, [account_row(r) for r in g["watchlist"]] or [["", "Empty"] + [""] * 19], {"Source links": 60, "Common Room evidence sources": 50})
     ex = [[r["name"], r["elig"]["label"], reo_customers.LABEL_EXCLUDED if r["elig"]["excluded"] else "Manual review: do not contact", r["s"]["propensity"], r["elig"]["why"], " ; ".join(r["elig"]["sources"])]
           for r in g["excluded"] + g["review"]]
     _sheet(wb, "Existing Customers - Overlap", ["Company", "Status", "Treatment", "Propensity score (kept for reference)", "Why", "Sources"],
@@ -95,13 +113,16 @@ def build(g, evidence_rows, generated):
     _sheet(wb, "Contacts & Warm Intros", ["Company", "Acquisition eligibility", "Name", "Title", "Team", "Level", "Location (stated)", "Involvement", "Interview fit", "LinkedIn", "LinkedIn request", "Interview stage",
                                            "Why this person", "Employment verification", "Warm introduction"], people, {"Why this person": 50, "Warm introduction": 40})
     _sheet(wb, "Evidence & Sources", ["Company", "Kind", "Detail", "Source", "Published", "Independent", "Confidence"], evidence_rows, {"Detail": 70, "Source": 50})
-    meth = [["Model", "100-point hypothesis model. Weights are strategic hypotheses, not validated switching probabilities."]]
+    meth = [["Two separate scores", "Common Room customer evidence (does the company use Common Room?) is scored apart from Reo.Dev acquisition propensity (would it be a good prospect?)."],
+            ["Customer evidence (0-100)", "Vendor page 30 (all commonroom.io pages count as one source); independent job post or own page naming Common Room 35; independent reference 25; older than 18 months 10; generic fit 0. Each site counts once."],
+            ["Customer classes", "Confirmed: direct evidence (case study, named testimonial, or two independent sources), whatever the score. High-confidence inferred: 60 or more, two or more sources, one independent of Common Room; inferred, not verified. Possible: 30 to 59 (research watchlist). Unsupported: under 30."],
+            ["Model", "100-point hypothesis model for acquisition propensity. Weights are strategic hypotheses, not validated switching probabilities."]]
     for k, w in gtm.WEIGHTS.items():
         meth.append([gtm.LABELS[k], f"{w} points"])
-    meth += [["Unknown evidence", "Counts as a neutral 50% and is labelled assumed. Missing evidence is never read as negative."],
+    meth += [["Unknown evidence", "Unknown stays unknown: it is shown as unknown, not as a signal. For ranking only it is held at a neutral 50%, and every score is shown with the range it could take (all unknown at 0 to all unknown at 100%)."],
              ["Confidence", "Share of the weight that rests on evidence."],
              ["Negative signals", "Only signals about Common Room itself. A customer's own layoffs, mergers or restructuring, and Common Room's acquisition, are not counted."],
-             ["Eligibility", "Overrides the score. Existing Reo.Dev customers are excluded and kept in a separate view; potential overlaps go to manual review; unknown accounts may be ranked but cannot be sent to until verified."],
+             ["Eligibility", "Existing Reo.Dev customers are excluded; potential overlaps (a public logo) go to manual review. Reo.Dev's customer list is not available, so unknown overlap does not block research or drafting. Inferred accounts must never be told they use Common Room."],
              ["Tiers", f"Tier 1: top {gtm.TIER1} ranked accounts; Tier 2: next up to {gtm.TIER2_MAX}; Tier 3: the rest. Counts are real: tiers are not padded."],
              ["Overlap list", "Reo.Dev's customer list (about 200) has not been shared. Public logos are only 'potential overlap', never proof."],
              ["Generated", generated]]
