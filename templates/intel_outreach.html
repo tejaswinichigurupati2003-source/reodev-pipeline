@@ -67,7 +67,7 @@
   <p>{{ status(a) }} {{ prio(a.category) }}</p>
   {% if a.also %}<p class="mut">Also recorded as {% for x in a.also %}<a href="{{ url_for('intel.company', key=x.key) }}">{{ x.name }} ({{ x.domain }})</a>{{ ', ' if not loop.last }}{% endfor %}: the same organisation, kept as separate records.</p>{% endif %}
   {% if a.notes %}<p class="mut">{{ a.notes }}</p>{% endif %}
-  <p><a class="btn" href="{{ url_for('intel.company', key=a.key) }}">Full company profile</a> <a class="btn" href="{{ url_for('interview_marketing', company=a.key) }}">Interview guide for {{ a.name }}</a></p>
+  <p><a class="btn" href="{{ url_for('intel.company', key=a.key) }}">Full company profile</a> {% if student_tools %}<a class="btn" href="{{ url_for('interview_marketing', company=a.key) }}">Interview guide for {{ a.name }}</a>{% endif %}</p>
 
   <h3>How they use it, and who uses it</h3>
   {% for u in a.usecases %}<p style="margin:0 0 8px"><span class="stage">{{ 'Documented' if u.status == 'documented' else 'Hypothesis' }}</span> <b>{{ u.use_case }}</b>

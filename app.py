@@ -32,6 +32,8 @@ app.wsgi_app = ProxyFix(app.wsgi_app, x_proto=1, x_host=1)  # behind Vercel: bui
 app.register_blueprint(intel_views.bp)
 PASSWORD = os.getenv("DASHBOARD_PASSWORD") or ""
 PUBLIC = os.getenv("DASHBOARD_PUBLIC") == "1"
+STUDENT_TOOLS = os.getenv("STUDENT_TOOLS") == "1"   # the student-outreach workspace (interview guides, survey links, form responses, LinkedIn requests). Off on the shared management site; on in the private research desk.
+STUDENT_ENDPOINTS = ("interview_home", "interview_marketing", "interview_guide", "responses", "responses_csv", "intel.linkedin_sheet", "intel.linkedin_mark")
 EDIT_PASSWORD = os.getenv("DASHBOARD_EDIT_PASSWORD") or ""   # optional: with DASHBOARD_PUBLIC=1 the link is a read-only shared view and only a signed-in editor can change anything
 app.secret_key = os.getenv("SECRET_KEY") or hashlib.sha256(("dash:" + PASSWORD).encode()).hexdigest()
 app.config.update(SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax", SESSION_COOKIE_SECURE=bool(os.getenv("VERCEL")))
@@ -113,7 +115,13 @@ app.jinja_env.globals["flashes"] = lambda: get_flashed_messages(with_categories=
 @app.context_processor
 def basics():
     locked = bool(PUBLIC and EDIT_PASSWORD)
-    return {"public": PUBLIC, "edit_locked": locked, "can_edit": (not locked) or bool(session.get("edit"))}
+    return {"public": PUBLIC, "student_tools": STUDENT_TOOLS, "edit_locked": locked, "can_edit": (not locked) or bool(session.get("edit"))}
+
+
+@app.before_request
+def student_tools_gate():
+    if not STUDENT_TOOLS and request.endpoint in STUDENT_ENDPOINTS:
+        abort(404, "This page is not part of the shared site.")
 
 
 @app.before_request

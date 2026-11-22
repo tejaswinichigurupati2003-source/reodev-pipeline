@@ -73,14 +73,14 @@ td .meter{width:100%}
  <nav class="nav">
   {% for ep, key, label in [('intel.companies','companies','Company database'),('intel.verification','verification','Customer verification &amp; review queue'),
      ('intel.usecases_page','usecases','Use cases, teams &amp; who to interview'),('intel.linkedin_sheet','linkedin','LinkedIn requests (to send)'),('intel.reo_inputs_page','reo','Information from Reo.Dev'),('intel.tenure_page','tenure','Adoption &amp; tenure'),('intel.health','health','Health &amp; switching signals'),('intel.compare','compare','Competitive intelligence')] %}
-  <a href="{{ url_for(ep) }}" class="{{ 'on' if active==key }}">{{ label|safe }}</a>{% endfor %}</nav>
- <div class="sec">Interview material</div>
+  {% if key != 'linkedin' or student_tools %}<a href="{{ url_for(ep) }}" class="{{ 'on' if active==key }}">{{ label|safe }}</a>{% endif %}{% endfor %}</nav>
+ {% if student_tools %}<div class="sec">Interview material</div>
  <nav class="nav"><a href="{{ url_for('interview_marketing') }}" class="{{ 'on' if active=='interview_mkt' }}">Marketing Ops &amp; Growth: interview guide</a>
   <a href="{{ url_for('research_marketing') }}" target="_blank" rel="noopener">Marketing Ops &amp; Growth: survey (to send)</a>
   <a href="{{ url_for('responses') }}" class="{{ 'on' if active=='responses' }}">Form responses (both surveys)</a></nav>
  <details class="legacy" {{ 'open' if active=='interview' }}><summary>For developers (earlier version)</summary>
   <nav class="nav"><a href="{{ url_for('interview_home') }}" class="{{ 'on' if active=='interview' }}">Developer interview questions</a>
-   <a href="{{ url_for('research') }}" target="_blank" rel="noopener">Developer survey (to send)</a></nav></details>
+   <a href="{{ url_for('research') }}" target="_blank" rel="noopener">Developer survey (to send)</a></nav></details>{% endif %}
  {% if not public %}<form method="post" action="{{ url_for('logout') }}" style="margin-top:18px"><input type="hidden" name="csrf" value="{{ csrf() }}"><button class="pill">Sign out</button></form>{% endif %}
 </aside>
 <main>

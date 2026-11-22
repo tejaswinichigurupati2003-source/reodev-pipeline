@@ -1231,3 +1231,18 @@ def test_use_case_page_shows_a_concise_row_per_company_that_opens_to_the_full_de
     assert 'id="ucall"' in html and 'id="ucq"' in html                                   # expand all and a company search
     assert "details open" not in html.replace('<details class="uc"', "")                  # collapsed by default
     assert html.count("<details") == html.count("</details>")                             # the markup is balanced
+
+
+def test_student_outreach_pages_are_not_part_of_the_shared_site(client, monkeypatch):
+    import app as app_module
+    monkeypatch.setattr(app_module, "STUDENT_TOOLS", False)
+    html = client.get("/intel/").get_data(as_text=True)
+    for gone in ("Interview material", "LinkedIn requests", "interview guide", "Form responses", "For developers"):
+        assert gone not in html, gone
+    for path in ("/intel/linkedin", "/interview", "/interview/marketing", "/responses", "/responses.csv"):
+        assert client.get(path).status_code == 404, path
+    assert client.post("/intel/linkedin/mark", data={"csrf": "tok", "id": "x", "status": "requested"}).status_code == 404
+    for keep in ("/intel/gtm", "/intel/toolkits", "/intel/execution", "/intel/usecases", "/intel/outreach", "/intel/reo-inputs"):
+        assert client.get(keep).status_code == 200, keep                       # the management pages are untouched
+    monkeypatch.setattr(app_module, "STUDENT_TOOLS", True)
+    assert "LinkedIn requests" in client.get("/intel/").get_data(as_text=True) and client.get("/intel/linkedin").status_code == 200

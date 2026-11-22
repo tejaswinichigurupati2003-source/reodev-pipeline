@@ -19,3 +19,11 @@ def no_ranking_cache(monkeypatch):
     import intel_views
     monkeypatch.setattr(intel_views, "GTM_TTL", 0.0)
     intel_views._GTM_CACHE["g"] = None
+
+
+@pytest.fixture(autouse=True)
+def student_tools_on_by_default(monkeypatch):
+    """Existing tests exercise the student-outreach pages; the shared-site behaviour has its own test."""
+    monkeypatch.setenv("STUDENT_TOOLS", "1")   # a test that reloads the app reads it from here
+    import app as app_module
+    monkeypatch.setattr(app_module, "STUDENT_TOOLS", True)
