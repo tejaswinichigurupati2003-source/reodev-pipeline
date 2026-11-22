@@ -1081,3 +1081,15 @@ def test_only_confirmed_or_inferred_enter_tiers_and_the_rest_wait_in_the_researc
     assert all(r["tier"] is None for r in g["queue"])
     assert all(isinstance(r["states"], dict) and set(r["states"]) == {"research", "toolkit", "send", "send_why"} for r in g["all"])
     assert not any(r["states"]["send"] for r in g["all"] if r["elig"]["status"] == "unknown")   # unknown overlap blocks the send, never the research
+
+
+def test_aggregators_corroborate_but_never_count_as_a_distinct_source():
+    import custclass
+    logo = {"url": "https://www.commonroom.io/customers/", "evidence_type": "customer_page_logo"}
+    agg = {"url": "https://sumble.com/tech/common-room", "evidence_type": "other"}
+    job = {"url": "https://boards.example.com/job/1", "evidence_type": "job_post"}
+    r = custclass.classify(_acct([logo, agg]))
+    assert r["class"] == custclass.POSSIBLE and r["independent_sources"] == 0               # restating a vendor claim is not independence
+    assert custclass.classify(_acct([agg]))["score"] == 25
+    assert custclass.classify(_acct([job, agg]))["score"] == 45                              # 35 + 10 corroboration, not 60
+    assert custclass.classify(_acct([logo, job, agg]))["class"] == custclass.INFERRED

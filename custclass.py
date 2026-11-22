@@ -32,6 +32,14 @@ def _when(e):
     return e.get("usage_date") or e.get("published_at") or e.get("evidence_date") or ""
 
 
+AGGREGATORS = ("sumble.com", "bloomberry.com", "remotive.com", "tealhq.com", "jobgether.com", "casestudies.com", "bestpitchdeck.com", "research.contrary.com", "contrary.com")
+
+
+def is_aggregator(url):
+    h = host(url)
+    return any(h == a or h.endswith("." + a) for a in AGGREGATORS)
+
+
 def _points(e):
     if vendor_hosted(e["url"]):
         return 30, "Common Room's own page (vendor self-report)"
@@ -60,15 +68,19 @@ def classify(a):
     ev = a.get("evidence", [])
     sup = [e for e in ev if e.get("stance") == "supports"]
     against = [e["url"] for e in ev if e.get("stance") == "contradicts"]
-    best = {}
+    best, agg = {}, {}
     for e in sup:
         pts, why = _points(e)
         h = "commonroom.io" if vendor_hosted(e["url"]) else host(e["url"])
-        if h not in best or pts > best[h][0]:
-            best[h] = (pts, why, e["url"], _when(e))
+        store = agg if is_aggregator(e["url"]) else best
+        if h not in store or pts > store[h][0]:
+            store[h] = (pts, why, e["url"], _when(e))
+    for h, v in agg.items():   # an aggregator restates job posts or vendor claims: it corroborates (10) when another source exists, and stands alone (25) otherwise; it is never a distinct source
+        best[h] = (10, "an aggregator restating other sources (corroboration only)", v[2], v[3]) if any(k not in agg for k in best) else (v[0], "an aggregator listing (secondary, not independent)", v[2], v[3])
     score = min(sum(v[0] for v in best.values()), 100)
     sources = [(h, v[0], v[1], v[2], v[3]) for h, v in sorted(best.items(), key=lambda kv: -kv[1][0])]
-    independent = [s for s in sources if s[0] != "commonroom.io"]
+    counted = [s for s in sources if s[0] not in agg]
+    independent = [s for s in counted if s[0] != "commonroom.io"]
     status = a.get("status", "")
     usage = _usage(a, sup)
     if against or status == "Conflicting evidence":
@@ -79,7 +91,7 @@ def classify(a):
         score = max(score, 90 if cur else 80)
         usage = usage if cur else usage.replace("Not established: no source with a usable date", "Not established: documented relationship, no dated source inside 18 months")
         why = "Direct evidence." + ("" if cur else " Historical: do not present as current use.")
-    elif score >= 60 and len(sources) >= 2 and independent:
+    elif score >= 60 and len(counted) >= 2 and independent:
         cls, label, why = INFERRED, LABEL[INFERRED], "At least two distinct sources, one independent of Common Room. Inferred, not verified: do not state it as fact."
     elif score >= 30:
         cls, label = POSSIBLE, LABEL[POSSIBLE]
