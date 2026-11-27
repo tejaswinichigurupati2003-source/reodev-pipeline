@@ -27,13 +27,12 @@
   <select name="involvement" aria-label="Common Room involvement"><option value="">Any involvement</option>{% for k, v in involvement.items() %}<option value="{{ k }}" {{ 'selected' if k == f.involvement }}>{{ v }}</option>{% endfor %}</select>
   <button class="btn primary">Apply</button></form></div>
 <div class="panel" style="overflow:auto">
- <table><tr><th>Company</th><th style="min-width:160px">Customer status</th><th style="min-width:120px">Size</th><th>Headquarters</th><th>Industry</th><th>Profile</th><th>Tenure</th><th>Switching</th><th style="min-width:170px">Category</th><th>Last scraped</th></tr>
+ <table><tr><th>Company</th><th style="min-width:120px">Size</th><th>Headquarters</th><th>Industry</th><th>Profile</th><th>Switching</th><th>Last scraped</th></tr>
  {% for a in rows %}<tr>
   <td><a href="{{ url_for('intel.company', key=a.key) }}"><b>{{ a.name }}</b></a><div class="mut">{{ a.domain or 'no website yet' }}</div></td>
-  <td>{{ status(a) }}{% if a.status_confidence %}<div class="mut">{{ a.status_confidence }} confidence</div>{% endif %}</td>
   <td>{{ a.live.get('employee_count', {}).get('value') or 'Unknown' }}</td>
   <td>{{ a.geo or 'Unknown' }}</td><td>{{ a.industry or 'Unknown' }}</td>
   <td>{{ bar(a.known, a.of) }} <span class="mut">{{ a.known }}/{{ a.of }}</span></td>
-  <td>{{ a.tenure.bucket }}</td><td>{{ a.switching.category }}</td><td>{{ prio(a.category) }}</td><td class="mut">{{ a.last_scraped_at or '-' }}</td></tr>
- {% else %}<tr><td colspan="10" class="mut">Nothing matches.</td></tr>{% endfor %}</table></div>
+  <td>{{ a.switching.category }}</td><td class="mut">{{ a.last_scraped_at or '-' }}</td></tr>
+ {% else %}<tr><td colspan="7" class="mut">Nothing matches.</td></tr>{% endfor %}</table></div>
 {% endblock %}

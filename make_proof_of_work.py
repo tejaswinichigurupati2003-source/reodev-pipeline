@@ -24,7 +24,6 @@ def main():
         reo_customers.init(c)
     g = intel_views._gtm()
     cnt = g["counts"]
-    byclass = {k: sum(1 for r in (g["tier1"] + g["tier2"] + g["tier3"]) if r["cust"]["class"] == k) for k in ("Confirmed", "Inferred", "Possible", "Insufficient", "Conflicting")}
     allr = g["all"]
     neg = [(r["name"], s) for r in allr for s in r["a"].get("signals", []) if s.get("about") == "common_room" and s.get("polarity") == "negative"]
     ctx = [(r["name"], s) for r in allr for s in r["a"].get("signals", []) if s.get("polarity") == "negative" and s.get("about") != "common_room"]
@@ -36,8 +35,6 @@ def main():
     w("## 1. Headline\n")
     lst = g["tier1"] + g["tier2"] + g["tier3"]
     w(f"- **The universe is Reo.Dev's official account list: {len(lst)} organisations** (219 domains received 2026-11-27; the same company under two domains counts once). Reo.Dev says every listed account is a Common Room customer; some may also be Reo.Dev customers, which we check for.")
-    w(f"- **Our public evidence that each uses Common Room** (a separate score, not the ranking): {byclass['Confirmed']} confirmed, {byclass['Inferred']} high-confidence inferred, {byclass['Possible']} possible, {byclass['Insufficient'] + byclass['Conflicting']} none found yet. "
-      "None found yet is a gap in public evidence, not a finding about the account.")
     w("- **Reo.Dev overlap is not a blocker for research.** Temporal, n8n and Couchbase are existing Reo.Dev customers (per Reo.Dev) and are excluded; the rest of the overlap is unknown until a person records the check before a send.")
     w(f"- **Verified negative signals about Common Room itself: {len(neg)}.** The {len(ctx)} negative-looking signals on file are about the customers' own layoffs, mergers and restructuring: not evidence of dissatisfaction, so not counted.")
     w(f"- Tiers: Tier 1 has {len(g['tier1'])} accounts, Tier 2 has {len(g['tier2'])}, Tier 3 has {len(g['tier3'])}. Tiers are not padded.\n")
@@ -65,8 +62,8 @@ def main():
     w("## 3. Top five by propensity (hypothesis model; not negative-signal based)\n")
     for r in g["tier1"][:5]:
         d = r["s"]["dims"]
-        w(f"### {r['rank']}. {r['name']}: propensity {r['s']['propensity']}, data confidence {r['s']['confidence']}%, customer status: {r['a']['status'] if r['cust']['class'] == 'Confirmed' else r['cust']['label']}")
-        w(f"- Reo.Dev opportunity (hypothesis): {d['fit']['why']}. Common Room evidence: {r['cust']['label'].lower()} (score {r['cust']['score']}/100). Persona to reach: {r['persona']}.")
+        w(f"### {r['rank']}. {r['name']}: propensity {r['s']['propensity']}, data confidence {r['s']['confidence']}%")
+        w(f"- Reo.Dev opportunity (hypothesis): {d['fit']['why']}. Persona to reach: {r['persona']}.")
         w(f"- Missing evidence: {', '.join(r['s']['missing']) or 'none'}. Next step: {r['next']}.\n")
     w("## 4. Outreach templates (drafts, never sent automatically)\n")
     w("**Persona email (Tier 2):** Hi {first_name}, I noticed {company} {specific public fact}. Reo.Dev turns developer activity (GitHub, package installs, docs, communities) into account and contact signals. "

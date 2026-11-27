@@ -10,7 +10,6 @@ from openpyxl import Workbook
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
 
-import custclass
 import gtm
 import intros
 import reo_customers
@@ -83,21 +82,18 @@ def build(g, evidence_rows, generated, which="all"):
         c = r["s"]["confidence"]
         negs = [x for x in a.get("signals", []) if x.get("about") == "common_room" and x.get("polarity") == "negative"]
         neg = " | ".join(f"{x['summary']} [{x.get('source_url', '')}]" for x in negs) or "None verified (unknown, not satisfied)"
-        cu = r["cust"]
         path = intros.path_status(a.get("intros", []))
-        why = r["elig"]["why"] if (r["elig"]["excluded"] or r["elig"]["review"]) else (cu["why"] if r.get("watch") else "")
-        sources = " ; ".join(f"{u} ({dt or 'undated'}, {pts} pts)" for _, pts, _, u, dt in cu["sources"])
-        return [r["rank"] if r["rank"] else "", r["name"], a["domain"], "Company", f("industry"), f("headquarters"), f("employee_count"), f("revenue", "Unknown (not researched)"), size,
-                cu["score"], cu["label"] + (" (inferred, not verified)" if cu["class"] == custclass.INFERRED else ""), cu["usage"], sources,
-                "High" if c >= 70 else "Medium" if c >= 40 else "Low", f"{r['s']['propensity']} (range {r['s']['range'][0]} to {r['s']['range'][1]})",
+        why = r["elig"]["why"] if (r["elig"]["excluded"] or r["elig"]["review"]) else ""
+        return [r["rank"] if r["rank"] else "", r["name"], a["domain"], "Company", f("industry"), f("headquarters"), f("employee_count"), f("revenue", "Unknown (not found)"), f("company_stage"), size,
+                f("core_product"), f("target_customers"), "High" if c >= 70 else "Medium" if c >= 40 else "Low", f"{r['s']['propensity']} (range {r['s']['range'][0]} to {r['s']['range'][1]})",
                 group(r), why, neg, r["persona"], {"Verified": "Warm path confirmed", "Potential": "Possible, not confirmed"}.get(path, "None found"),
                 r["channel"], r["next"], "; ".join(r["s"]["missing"]) or "none", _src(r)]
 
-    def record_row(x):   # people and duplicate records are listed, not silently dropped
-        return ["", x["name"], x.get("domain", ""), x["type"], "", "", "", "", "", "", "Not a company", "", x.get("source", ""), "", "", "Excluded record", x["reason"], "", "", "", "", "", "", ""]
-    head = ["Rank", "Company", "Domain", "Record type", "Industry", "Geography (HQ)", "Headcount", "Revenue", "Account size", "Common Room customer confidence (0-100)", "Customer classification",
-            "Current usage status", "Common Room evidence (URL, date, points)", "Research confidence", "Reo.Dev acquisition propensity (0-100)", "Tier / group", "Exclusion or queue reason",
-            "Negative signals about Common Room", "ICP persona (team that uses it)", "Warm path", "Recommended outreach", "Recommended next action", "Missing evidence", "Source links"]
+    def record_row(x):   # duplicate records are listed, not silently dropped
+        return ["", x["name"], x.get("domain", ""), x["type"]] + [""] * 8 + ["", "", "Excluded record", x["reason"]] + [""] * 7
+    head = ["Rank", "Company", "Domain", "Record type", "Industry", "Geography (HQ)", "Headcount", "Revenue", "Funding stage", "Account size", "What it sells", "Who it sells to", "Research confidence",
+            "Reo.Dev acquisition propensity (0-100)", "Tier / group", "Exclusion or review reason", "Negative signals about Common Room", "ICP persona (team that uses it)", "Warm path",
+            "Recommended outreach", "Recommended next action", "Missing evidence", "Source links"]
     pad = lambda msg: [["", msg] + [""] * (len(head) - 2)]
     ranked = sorted(g["all"], key=lambda r: (r["rank"] is None, r["rank"] or 0, r["name"].lower()))
     _sheet(wb, "Master Accounts", head, [account_row(r) for r in ranked] + [record_row(x) for x in g.get("records", [])], {"Source links": 60, "Recommended next action": 44, "Common Room evidence (URL, date, points)": 70, "Exclusion or queue reason": 50})
@@ -131,10 +127,7 @@ def build(g, evidence_rows, generated, which="all"):
     _sheet(wb, "Contacts & Warm Intros", ["Company", "Acquisition eligibility", "Name", "Title", "Team", "Level", "Location (stated)", "Involvement", "Interview fit", "LinkedIn", "LinkedIn request", "Interview stage",
                                            "Why this person", "Employment verification", "Warm introduction"], people, {"Why this person": 50, "Warm introduction": 40})
     _sheet(wb, "Evidence & Sources", ["Company", "Kind", "Detail", "Source", "Published", "Independent", "Confidence"], evidence_rows, {"Detail": 70, "Source": 50})
-    meth = [["Two separate scores", "Common Room customer evidence (does the company use Common Room?) is scored apart from Reo.Dev acquisition propensity (would it be a good prospect?)."],
-            ["Customer evidence (0-100)", "Vendor page 30 (all commonroom.io pages count as one source); independent job post or own page naming Common Room 35; independent reference 25; older than 18 months 10; generic fit 0. Each site counts once."],
-            ["Universe", "Reo.Dev's official account list (reo_list.csv, received 2026-11-27) is the fixed universe. Reo.Dev says every listed account is a Common Room customer; the file holds only domains. Our public-evidence score is a separate check on that."],
-            ["Customer classes (our public evidence)", "Confirmed: direct evidence (case study, named testimonial, or two independent sources). High-confidence inferred: 60 or more, two or more sources, one independent of Common Room. Possible: 30 to 59. Insufficient evidence: under 30 (none found yet, not a finding about the account). Conflicting: contradicting evidence. None found yet is a gap in public evidence, not a finding about the account."],
+    meth = [["Universe", "Reo.Dev's official account list (reo_list.csv, received 2026-11-27) is the fixed universe. Reo.Dev says every listed account is a Common Room customer; the file holds only domains."],
             ["Model", "100-point hypothesis model for acquisition propensity. Weights are strategic hypotheses, not validated switching probabilities."]]
     for k, w in gtm.WEIGHTS.items():
         meth.append([gtm.LABELS[k], f"{w} points"])

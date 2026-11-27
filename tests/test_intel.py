@@ -468,7 +468,7 @@ def test_pages_need_sign_in_and_show_the_workflow(client):
     anon = client.application.test_client()
     assert anon.get("/intel/").status_code == 302
     page = client.get("/intel/").get_data(as_text=True)
-    assert "Confirmed current customers" in page and "Review queue" in page and "Insufficient evidence" in page
+    assert "Take it with you" in page and "ten strongest targets" in page and "Customer verification" not in page
     assert client.get("/").headers["Location"].endswith("/intel/")
     assert client.get("/intel/priority").headers["Location"].endswith("/intel/outreach")                                         # the ranking lives on the one board
     for path in ("/intel/companies", "/intel/companies?view=queue", "/intel/compare", "/intel/health", "/intel/outreach", "/intel/verification", "/intel/tenure", "/intel/contacts"):
@@ -1320,3 +1320,12 @@ def test_automatic_toolkits_are_checked_in_code_before_they_are_kept(client, mon
     toolkit.set_auto({"zz-test": d})
     assert toolkit.bespoke("zz-test")["argument"] == "a thesis" and toolkit.bespoke("no-such-account") is None
     toolkit.set_auto({})
+
+
+def test_the_site_no_longer_asks_whether_a_listed_account_is_a_common_room_customer(client):
+    """Reo.Dev says every listed account is a customer, so no page shows verification status, confidence scores or the verification queue."""
+    for path in ("/intel/", "/intel/gtm", "/intel/gtm?open=asana-com", "/intel/companies", "/intel/toolkits", "/intel/execution", "/intel/sales-toolkit/asana-com"):
+        html = client.get(path).get_data(as_text=True)
+        for gone in ("Customer verification", "Confirmed current customer", "Confirmed historical customer", "customer confidence", "Common Room customer confidence", "Useful customer to interview", "Adoption &amp; tenure"):
+            assert gone not in html, (path, gone)
+    assert "Company profile" in client.get("/intel/gtm?open=asana-com").get_data(as_text=True)

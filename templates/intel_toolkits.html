@@ -11,7 +11,7 @@
  {% if not rows %}<p class="mut">No toolkits have been written yet.</p>{% else %}
  <table class="tk"><tr><th>Account</th><th>Where it stands</th><th>The argument in brief</th><th>Readers</th><th></th></tr>
  {% for x in rows %}{% set r = x.r %}{% set t = x.t %}
- <tr><td><b>{{ r.name }}</b><div class="mut">Tier {{ r.tier }} · {{ r.cust.label }} · {{ r.cust.score }}/100</div></td>
+ <tr><td><b>{{ r.name }}</b><div class="mut">Tier {{ r.tier }}{% if r.a.live.get('headquarters', {}).get('value') %} · {{ r.a.live.headquarters.value }}{% endif %}</div></td>
   <td>{% if t %}<span class="chip {{ 'ok' if t.status in ('approved','sent','replied','meeting_booked') else 'warn' }}">{{ labels[t.status] }}</span>{% else %}<span class="chip">Not started</span>{% endif %}
    {% if x.b.thin %}<div><span class="chip warn">Thin evidence</span></div>{% endif %}</td>
   <td class="arg">{{ x.b.argument[:230] }}{{ '…' if x.b.argument|length > 230 }}</td>

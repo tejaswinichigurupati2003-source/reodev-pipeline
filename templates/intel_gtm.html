@@ -44,13 +44,9 @@
  <a class="{{ 'on' if show == k }}" href="{{ url_for('intel.gtm_page', show=k) }}">{{ label }} ({{ n }})</a>{% endfor %}</div>
 
 {% if detail %}<div class="panel" id="d"><h2>{{ detail.name }}</h2>
-<div class="grid2"><div><h3>Common Room customer confidence</h3>
- <p><b style="font-size:1.6em">{{ detail.cust.score }}</b>/100 <span class="tg {{ 'warn' if detail.cust.class not in ('Confirmed',) }}">{{ detail.cust.label }}</span></p>
- <p class="mut"><b>Current usage:</b> {{ detail.cust.usage }}</p><p class="mut">{{ detail.cust.why }} An evidence-strength heuristic, not a probability. Fit for Reo.Dev contributes zero here.</p>
- <table><tr><th>Source</th><th>Points</th><th>What it is</th><th>Dated</th></tr>
- {% for h, pts, why, url, dt in detail.cust.sources %}<tr><td><a href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ h }}</a></td><td>{{ pts }}</td><td>{{ why }}</td><td>{{ dt or "undated" }}</td></tr>{% else %}<tr><td colspan="4" class="mut">No supporting source stored.</td></tr>{% endfor %}</table>
- {% if detail.cust.class == 'Confirmed' %}<p class="mut">The score is held at {{ detail.cust.score }} because a named case study, a named testimonial or two independent sources is direct evidence of the relationship, whatever the source table adds up to.{% if 'Not established as current' in detail.cust.usage %} It is historical: never present it as current use.{% endif %}</p>{% endif %}
- {% if detail.cust.against %}<p class="mut"><b>Contradicting evidence:</b>{% for u in detail.cust.against %} <a href="{{ u }}" target="_blank" rel="noopener noreferrer">source</a>{% endfor %}</p>{% endif %}</div>
+<div class="grid2"><div><h3>Company profile</h3>
+ <table>{% for f, lab in [('headquarters', 'Headquarters'), ('employee_count', 'Size'), ('industry', 'Industry'), ('sub_industry', 'Sub-industry'), ('company_stage', 'Funding stage'), ('revenue', 'Revenue'), ('business_model', 'Business model'), ('core_product', 'What it sells'), ('target_customers', 'Who it sells to'), ('developer_ecosystem', 'Developer ecosystem')] %}{% set v = detail.a.live.get(f) %}<tr><th style="width:34%;font-weight:600">{{ lab }}</th><td>{% if v and v.value %}{{ v.value }}{% if v.source_url %} <a href="{{ v.source_url }}" target="_blank" rel="noopener noreferrer">source</a>{% endif %}{% else %}<span class="mut">Not found yet</span>{% endif %}</td></tr>{% endfor %}</table>
+ <p class="mut">Researched from public sources with Google Search; the source is the first page the research cited, not checked word for word.</p></div>
 <div><h3>Reo.Dev acquisition propensity</h3>
  <p><b style="font-size:1.6em">{{ detail.s.propensity }}</b>/100 <span class="mut">(range {{ detail.s.range[0] }} to {{ detail.s.range[1] }} depending on what is unknown)</span>{% if detail.tier %} <span class="tg">Tier {{ detail.tier }}, rank {{ detail.rank }}</span>{% else %} <span class="tg warn">Not in a tier</span>{% endif %}</p>
  <p class="mut">Data confidence {{ detail.s.confidence }}%. {% if detail.elig.status in ('potential','verified_overlap','existing_reo') %}<span class="tg warn">Reo.Dev overlap: {{ detail.elig.label }}</span>{% endif %}</p></div></div>
@@ -97,8 +93,10 @@
  <div class="a-main"><h3><a href="{{ url_for('intel.gtm_page', open=r.key, show=show) }}#d">{{ r.name }}</a>{% if r.tier %} <span class="tg">Tier {{ r.tier }}</span>{% endif %}</h3>
   <div class="mut">Reader: {{ r.persona }}</div><div class="mut">Approach: {{ r.channel }}</div>
   <div class="a-next"><b>Next:</b> {{ r.next }}</div></div>
- <div class="a-score"><div class="lbl">Common Room customer</div><div><b>{{ r.cust.score }}</b><span class="of">/100</span> <span class="tg {{ 'warn' if r.cust.class != 'Confirmed' }}">{{ r.cust.label }}</span></div>
-  <small>{{ r.cust.usage }}</small><small>{{ r.cust.sources|length }} distinct source(s), {{ r.cust.independent_sources }} independent of Common Room{% if r.cust.class == 'Inferred' %}; inferred, not verified{% endif %}</small>
+ <div class="a-score"><div class="lbl">Company</div>{% set L = r.a.live %}
+  <div>{{ (L.get('core_product', {}).get('value') or 'What it sells: not researched yet')|truncate(170) }}</div>
+  <small>{{ [L.get('headquarters', {}).get('value'), L.get('employee_count', {}).get('value'), L.get('industry', {}).get('value')]|select|join(' · ') or 'Headquarters, size and industry: not found yet' }}</small>
+  {% if L.get('company_stage', {}).get('value') %}<small>{{ L.company_stage.value }}</small>{% endif %}
   {% if r.elig.status in ('potential','verified_overlap','existing_reo') %}<div><span class="tg warn">Reo.Dev overlap: {{ r.elig.label }}</span></div>{% endif %}</div>
  <div class="a-score"><div class="lbl">Reo.Dev prospect</div><div><b>{{ r.s.propensity }}</b><span class="of">/100</span></div>
   <small>could be {{ r.s.range[0] }} to {{ r.s.range[1] }} depending on what is unknown</small>

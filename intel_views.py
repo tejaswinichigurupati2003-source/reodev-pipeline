@@ -90,9 +90,8 @@ def overview():
     paths = sum(1 for r in g["all"] for i in r["a"].get("intros", []) if i["kind"] == "affiliation")
     ntk = sum(1 for r in g["tier1"] + g["tier2"] + g["tier3"] if toolkit.bespoke(r["key"]))
     lst = g["tier1"] + g["tier2"] + g["tier3"]
-    ev = {"strong": sum(1 for r in lst if r["cust"]["class"] in ("Confirmed", "Inferred")), "some": sum(1 for r in lst if r["cust"]["class"] == "Possible"),
-          "none": sum(1 for r in lst if r["cust"]["class"] in ("Insufficient", "Conflicting"))}
-    return render_template("intel_overview.html", g=g, lst=lst, ev=ev, byclass=byclass, neg=neg, paths=paths, ntk=ntk, stages=stages, total=len(accounts), verified=len(ver), queue=len(queue),
+    cov = {k: sum(1 for r in lst if (r["a"].get("live", {}).get(k) or {}).get("value")) for k in ("headquarters", "employee_count", "industry", "core_product", "revenue")}
+    return render_template("intel_overview.html", g=g, lst=lst, cov=cov, byclass=byclass, neg=neg, paths=paths, ntk=ntk, stages=stages, total=len(accounts), verified=len(ver), queue=len(queue),
                            current=sum(1 for a in accounts if a["status"] == intel.CURRENT), historical=sum(1 for a in accounts if a["status"] == intel.HISTORICAL),
                            conflicting=sum(1 for a in accounts if a["status"] == intel.CONFLICT),
                            people=sum(1 for a in queue if a.get("looks_like_person")), top=top, active="overview",

@@ -8,14 +8,15 @@
 details.panel summary{cursor:pointer}{% endblock %}
 {% block content %}
 <div class="head"><div><h1>Common Room customer intelligence</h1>
- <div class="sub">Reo.Dev gave us its official list of Common Room customers. Here is how good a prospect each is, what public evidence we found of its Common Room use, which may already be Reo.Dev customers, and a sales toolkit for the strongest.</div></div>
+ <div class="sub">Reo.Dev gave us its official list of Common Room customers. Here is how good a prospect each is, what each company is, which may already be Reo.Dev customers, and a sales toolkit for the strongest.</div></div>
  <div class="noprint"><a class="pill dark" href="{{ url_for('intel.execution_playbook_pdf') }}" target="_blank" rel="noopener">GTM execution playbook (PDF)</a></div></div>
 
 <div class="stages big">
  <div class="stage"><b>{{ lst|length }}</b><span>accounts on Reo.Dev's official list, ranked in Tiers 1 to 3</span></div>
- <div class="stage"><b>{{ ev.strong }}</b><span>of them with confirmed or inferred public evidence that they use Common Room</span></div>
- <div class="stage"><b>{{ ev.some }}</b><span>with some evidence, not enough to call it likely</span></div>
- <div class="stage"><b>{{ ev.none }}</b><span>with none found yet (not the same as not using it)</span></div>
+ <div class="stage"><b>{{ cov.core_product }}</b><span>with what they sell researched (of {{ lst|length }})</span></div>
+ <div class="stage"><b>{{ cov.headquarters }}</b><span>with headquarters found</span></div>
+ <div class="stage"><b>{{ cov.employee_count }}</b><span>with company size found</span></div>
+ <div class="stage"><b>{{ cov.revenue }}</b><span>with revenue found (only where a source reports it)</span></div>
  <div class="stage"><b>{{ ntk }}</b><span>account-specific sales toolkits</span></div>
  <div class="stage"><b>{{ neg }}</b><span>verified negative signals about Common Room (none found; none invented)</span></div></div>
 
@@ -29,10 +30,10 @@ details.panel summary{cursor:pointer}{% endblock %}
   <a class="card" href="{{ url_for('intel.execution_page') }}"><b>Campaign execution</b><span>Owners, next actions, status and results; actual kept apart from assumed.</span></a></div></div>
 
 <div class="panel" style="overflow:auto"><h2>The ten strongest targets</h2>
- <p class="mut">Ranked by Reo.Dev acquisition propensity among the accounts on Reo.Dev's list. The customer confidence column is a separate score of how strong our evidence is that the account uses Common Room.</p>
- <table><tr><th>#</th><th>Company</th><th>Common Room customer confidence</th><th>Reo.Dev propensity</th><th>Next step</th><th></th></tr>
+ <p class="mut">Ranked by Reo.Dev acquisition propensity among the accounts on Reo.Dev's list. </p>
+ <table><tr><th>#</th><th>Company</th><th>Company</th><th>Reo.Dev propensity</th><th>Next step</th><th></th></tr>
  {% for r in (g.tier1 + g.tier2)[:10] %}<tr><td>{{ r.rank }}</td><td><b>{{ r.name }}</b><div class="mut">Tier {{ r.tier }}</div></td>
-  <td><b>{{ r.cust.score }}</b>/100 <span class="tag">{{ r.cust.label }}</span><div class="mut">{{ r.cust.usage }}</div></td><td><b>{{ r.s.propensity }}</b><div class="mut">range {{ r.s.range[0] }} to {{ r.s.range[1] }}</div></td>
+  <td>{{ (r.a.live.get('core_product', {}).get('value') or 'Not researched yet')|truncate(110) }}<div class="mut">{{ [r.a.live.get('headquarters', {}).get('value'), r.a.live.get('employee_count', {}).get('value')]|select|join(' · ') }}</div></td><td><b>{{ r.s.propensity }}</b><div class="mut">range {{ r.s.range[0] }} to {{ r.s.range[1] }}</div></td>
   <td class="mut" style="max-width:34ch">{{ r.next }}</td><td><a class="btn" href="{{ url_for('intel.toolkit_page', key=r.key) }}">Toolkit</a></td></tr>{% endfor %}</table>
  <p style="margin-top:10px"><a class="btn" href="{{ url_for('intel.gtm_page') }}">See all tiers</a></p></div>
 
@@ -42,32 +43,7 @@ details.panel summary{cursor:pointer}{% endblock %}
   <li>Customer confidence and Reo.Dev prospect score are kept apart; unknown evidence is shown as unknown.</li>
   <li>Nothing is sent. Every message needs a person's approval, and a message never invents detail about how an account uses Common Room.</li></ul></div>
  <div class="panel"><h2>What is not yet known</h2><ul>
-  <li>Reo.Dev says every listed account uses Common Room. Our public evidence confirms it for only some, so most show "none found yet". That is a gap in what is public, not a finding about the account.</li>
   <li>Reo.Dev has not shared which accounts it already sells to (beyond Temporal, n8n and Couchbase), so overlap is unknown for most.</li>
   <li>Warm introductions: {{ paths }} stated path(s) found; most company pages carry no education or past employers, and Reo.Dev's leaders' own claims are unverified.</li>
   <li>Reo.Dev's offer wording and its enrichment comparison are its own claims; prospect-facing text keeps them out until approved.</li></ul></div></div>
-
-<details class="panel"><summary><b>Research pipeline status (the earlier verification workflow)</b></summary>
-<div class="stages">{% for label, n in stages %}<div class="stage"><b>{{ n }}</b><span>{{ label }}</span></div>{% endfor %}</div>
-
-<div class="two">
- <div class="panel"><h2>Where the research stands</h2>
-  <p class="mut">The order is fixed: import, verify, enrich, compare products, customer health, switching signals, prioritise, then primary research. An account cannot skip ahead.</p>
-  <table>{% for label, n in stages %}<tr><td>{{ label }}</td><td style="width:42%">{{ bar(n, total) }}</td><td style="text-align:right">{{ n }} / {{ total }}</td></tr>{% endfor %}</table>
-  <p class="mut" style="margin-top:12px">{{ assessed }} confirmed {{ 'customer is' if assessed == 1 else 'customers are' }} placed in a priority category. The rest say <b>Insufficient evidence</b> instead of getting a made-up score.</p>
-  {% if last_scraped %}<p class="mut">Last scraped: {{ last_scraped }}</p>{% endif %}
- </div>
- <div class="panel"><h2>Review queue</h2>
-  <p><b>{{ current }}</b> confirmed current and <b>{{ historical }}</b> confirmed historical customers (relationship documented, current use not established). <b>{{ queue }}</b> {{ 'company is' if queue == 1 else 'companies are' }} unverified or conflicting and are kept out of the confirmed database{% if people %}; {{ people }} of them look like people's names (quoted users on Common Room's customer page), not companies{% endif %}.{% if conflicting %} <b>{{ conflicting }}</b> have conflicting evidence.{% endif %}</p>
-  <a class="btn" href="{{ url_for('intel.companies', view='queue') }}">Open the review queue</a>
- </div>
-</div>
-
-<div class="panel"><h2>Priority categories</h2>
- {% if top %}<table><tr><th>Company</th><th>Category</th><th>Why</th></tr>
- {% for a in top %}<tr><td><a href="{{ url_for('intel.company', key=a.key) }}">{{ a.name }}</a></td><td>{{ prio(a.category) }}</td><td class="mut">{{ a.priority.why }}</td></tr>{% endfor %}</table>
- {% else %}<p class="mut">No account has enough evidence to be prioritised yet. Open a verified company, fill in its profile, add what you find about customer health, and mark that research complete.</p>{% endif %}
- <a class="btn" href="{{ url_for('intel.priority') }}">See every account</a>
-</div>
-</details>
 {% endblock %}

@@ -98,7 +98,6 @@ def internal_brief(r):
         w(f"- **Fit caveat:** {cv}")
     w(f"- Scores (hypothesis weights, not probabilities): propensity {s['propensity']}, fit {s['fit']}, switching evidence {s['switching']}, data confidence {s['confidence']}%. Missing: {', '.join(s['missing']) or 'nothing'}.\n")
     w("## 2. Customer relationships and competitive context")
-    w(f"- Common Room status: **{a['status']}**. {a['status_reason']}")
     w(f"- Reo.Dev overlap status: **{r['elig']['label']}**. {r['elig']['why']}")
     w("- Verified negative signals about Common Room itself: " + ("none." if s["dims"]["negative"]["assumed"] or s["dims"]["negative"]["value"] is None else s["dims"]["negative"]["why"]))
     for sg in a.get("signals", []):

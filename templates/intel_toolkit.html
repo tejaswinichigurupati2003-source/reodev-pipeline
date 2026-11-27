@@ -30,8 +30,6 @@ textarea.big{width:100%;min-height:320px;line-height:1.6;font-size:15px}
   <a class="pill" href="{{ url_for('intel.gtm_page', open=r.key, show='tier' ~ (r.tier or 1)) }}#d">Account evidence</a></div></div>
 
 <div class="chips">
- <span class="chip {{ 'ok' if r.cust.class in ('Confirmed','Inferred') else 'warn' }}">Common Room customer confidence {{ r.cust.score }}/100: {{ r.cust.label }}</span>
- <span class="chip">{{ r.cust.usage }}</span>
  {% if r.tier %}<span class="chip">Tier {{ r.tier }}, rank {{ r.rank }}</span>{% endif %}
  <span class="chip">Reo.Dev acquisition propensity {{ r.s.propensity }}/100</span>
  <span class="chip {{ 'ok' if r.states.toolkit else 'warn' }}">toolkit {{ 'ready' if r.states.toolkit else 'blocked' }}</span>
@@ -39,7 +37,6 @@ textarea.big{width:100%;min-height:320px;line-height:1.6;font-size:15px}
 
 <ol class="steps"><li><b>Read</b> the argument and the brief</li><li><b>Choose</b> who you will write to</li><li><b>Fill</b> the highlighted gaps and approve</li><li><b>Send it yourself</b>, then log it in Campaign execution</li></ol>
 
-{% if r.cust.class != 'Confirmed' %}<div class="callout warn"><b>Evidence note.</b> {{ r.cust.label }}. Never write that {{ r.name }} uses Common Room; write about how technical buyers evaluate products. {{ r.cust.why }}</div>{% endif %}
 {% if block %}<div class="callout warn"><b>The external toolkit is blocked:</b> {{ block|join('; ') }}.</div>{% endif %}
 
 {% if not b %}<div class="panel"><h2>No toolkit yet</h2><p class="mut">Toolkits are written automatically from the research record and checked before they are kept: every fact must cite a source from the record, emails go only to people in the record, and nothing weak is saved.</p>

@@ -36,7 +36,7 @@
  <table class="ex"><tr><th>Account</th><th>Segment</th><th>Owner, next action, due</th><th>Outreach, meeting, opportunity</th><th>Reason and source, value</th><th></th></tr>
  {% for r in shown %}{% set x = rows.get(r.key, {}) %}
  <form method="post" action="{{ url_for('intel.execution_save') }}" id="{{ r.key }}"><input type="hidden" name="csrf" value="{{ csrf() }}"><input type="hidden" name="key" value="{{ r.key }}"><input type="hidden" name="tier" value="{{ tier_open }}">
- <tr><td><b><a href="{{ url_for('intel.gtm_page', open=r.key, show='tier' ~ tier_open) }}#d">{{ r.name }}</a></b><div class="mut">{{ r.cust.label }}, {{ r.cust.score }}/100</div><div class="mut">propensity {{ r.s.propensity }}</div>
+ <tr><td><b><a href="{{ url_for('intel.gtm_page', open=r.key, show='tier' ~ tier_open) }}#d">{{ r.name }}</a></b><div class="mut">{{ r.a.live.get('headquarters', {}).get('value', '') }}</div><div class="mut">propensity {{ r.s.propensity }}</div>
    <div><span class="tg {{ '' if r.states.send else 'warn' }}">send {{ 'ready' if r.states.send else 'blocked' }}</span></div></td>
   <td>{{ r.segment }}</td>
   <td><input name="owner" placeholder="Owner" value="{{ x.get('owner', '') }}"><br><input name="next_action" placeholder="Next action" value="{{ x.get('next_action') or r.next }}"><br><input type="date" name="due_date" value="{{ x.get('due_date', '') }}"></td>

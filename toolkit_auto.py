@@ -54,8 +54,6 @@ def record(r):
     """The research record as plain text, and the set of URLs in it (the only sources a fact may cite)."""
     a, L, urls = r["a"], [], set()
     L.append(f"Company: {a['name']} ({a.get('domain') or 'no domain'}). Tier {r['tier']} on Reo.Dev's official account list of Common Room customers.")
-    cu = r["cust"]
-    L.append(f"Public evidence we hold that it uses Common Room: {cu['label']} ({cu['usage']}).")
     for f, v in (a.get("live") or {}).items():
         if (v or {}).get("value"):
             L.append(f"Profile, {f}: {v['value']}" + (f" [{v['source_url']}]" if v.get("source_url") else ""))

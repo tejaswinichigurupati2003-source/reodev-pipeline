@@ -43,25 +43,21 @@ def _build(title, add):
 def top5_pdf(g):
     top = g["tier1"][:5]
     neg = sum(1 for r in g["all"] for s in r["a"].get("signals", []) if s.get("about") == "common_room" and s.get("polarity") == "negative")
-    classes = {}
-    for r in g["all"]:
-        classes[r["cust"]["label"]] = classes.get(r["cust"]["label"], 0) + 1
+    fact = lambda r, k: ((r["a"].get("live") or {}).get(k) or {}).get("value") or ""
 
     def add(P, el, Spacer):
         P("h1", "Top 5 opportunity brief")
         P("sm", f"Reo.Dev competitive acquisition research, {date.today().isoformat()}. Built from public sources. Scores are evidence-strength heuristics and hypothesis weights, not probabilities.")
         P("h2", "How to read this")
-        P("p", "Two separate scores. Common Room customer confidence (0 to 100) is how strong the public evidence is that the company uses or used Common Room. Reo.Dev acquisition propensity is how good a prospect it would be. "
-               "Reo.Dev's official account list (which Reo.Dev says are all Common Room customers) decides which accounts are ranked; the confidence score is our own public evidence of Common Room use.")
-        P("p", "Customer universe: " + "; ".join(f"{n} {k.lower()}" for k, n in sorted(classes.items(), key=lambda kv: -kv[1])) + f". All {len(g['tier1']) + len(g['tier2']) + len(g['tier3'])} ranked accounts are on Reo.Dev's official list.")
+        P("p", "Reo.Dev's official account list (which Reo.Dev says are all Common Room customers) decides which accounts are ranked. Reo.Dev acquisition propensity says how good a prospect each would be: fit 30, switching evidence 30, buying signals 25, size 10, warm path 5.")
+        P("p", f"{len(g['tier1']) + len(g['tier2']) + len(g['tier3'])} accounts are ranked. Tier 1 is the top 20.")
         P("p", f"Verified negative signals about Common Room itself: {neg}. No account here is shown as dissatisfied. The reasons below are evidence of fit and hypotheses to test, not complaints.")
         for i, r in enumerate(top, 1):
-            a, cu, s = r["a"], r["cust"], r["s"]
+            a, s = r["a"], r["s"]
             P("h2", f"{i}. {r['name']}")
-            P("p", f"Common Room customer confidence: {cu['score']}/100, {cu['label']}. {cu['usage']}. Acquisition propensity: {s['propensity']}/100 (range {s['range'][0]} to {s['range'][1]} depending on what is unknown), Tier {r['tier']}, rank {r['rank']}.")
-            P("h3", "Evidence that they use Common Room")
-            for h, pts, why, url, dt in cu["sources"]:
-                P("sm", f"{why} ({dt or 'undated'}): {url}")
+            P("p", f"Acquisition propensity {s['propensity']}/100 (range {s['range'][0]} to {s['range'][1]} depending on what is unknown), Tier {r['tier']}, rank {r['rank']}.")
+            P("sm", " · ".join(x for x in (fact(r, "headquarters"), fact(r, "employee_count"), fact(r, "company_stage"), fact(r, "revenue")) if x) or "Headquarters, size and funding: not found yet.")
+            P("p", fact(r, "core_product") or "What it sells: not researched yet.")
             P("h3", "Why Reo.Dev may be relevant (hypotheses to test)")
             P("p", s["dims"]["fit"]["why"] + ".")
             P("p", "Buying or switching signals: " + (s["dims"]["intent"]["why"] if not s["dims"]["intent"]["assumed"] else "none found (unknown, not read as satisfied or dissatisfied)") + ".")
