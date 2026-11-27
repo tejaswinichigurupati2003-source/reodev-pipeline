@@ -840,7 +840,7 @@ def test_excel_export_has_the_twelve_sheets_and_is_formula_safe(client):
     assert gtm_export.safe("=HYPERLINK(1)") == "'=HYPERLINK(1)" and gtm_export.safe("-5+3").startswith("'")
     assert all(ws.freeze_panes == "A2" for ws in wb.worksheets)
     html = client.get("/intel/gtm").get_data(as_text=True)
-    assert "official account list" in html and "before a real send" in html and "Common Room customer confidence" in html
+    assert "official account list" in html and "before a real send" in html and "Common Room evidence" in html
     assert client.get("/intel/gtm?show=excluded").status_code == 200 and client.get("/intel/gtm?open=asana-com").status_code == 200
 
 
@@ -1270,3 +1270,54 @@ def test_reo_list_folds_the_same_company_and_holds_every_received_domain():
     inlist = lambda d: reo_list.ALIASES.get(d.lower(), d.lower()) in reo_list.SET            # what listed() does (the tests patch listed() itself)
     assert inlist("cyera.io") and inlist("CYERA.com") and inlist("segment.com") and not inlist("zoom.com")
     assert "cyera.io" not in reo_list.SET and "twilio.com" in reo_list.SET                  # an alias counts once, under the domain we keep
+
+
+def test_gemini_is_used_when_its_key_is_set_and_the_reply_is_parsed(monkeypatch):
+    import llm
+    monkeypatch.setenv("GEMINI_API_KEY", "k")
+    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+    assert llm.provider() == "gemini"
+    seen = {}
+
+    class R:
+        status_code = 200
+        headers = {}
+        def json(self):
+            return {"candidates": [{"content": {"parts": [{"text": '{"a": 1}'}]}}]}
+    monkeypatch.setattr(llm.requests, "post", lambda url, json=None, timeout=0, headers=None: seen.update(url=url, body=json, headers=headers) or R())
+    assert llm.generate_json("hello", {"type": "object", "required": ["a"]}, system="sys") == {"a": 1}
+    assert "generateContent" in seen["url"] and seen["headers"]["x-goog-api-key"] == "k"
+    assert seen["body"]["generationConfig"]["responseMimeType"] == "application/json" and seen["body"]["systemInstruction"]["parts"][0]["text"] == "sys"
+    monkeypatch.delenv("GEMINI_API_KEY")
+    assert llm.provider() == "openrouter"
+
+
+def test_automatic_toolkits_are_checked_in_code_before_they_are_kept(client, monkeypatch):
+    import intel_views
+    import llm
+    import toolkit
+    import toolkit_auto
+    g = intel_views._gtm()
+    r = next(x for x in g["tier1"] + g["tier2"] + g["tier3"] if not (toolkit.BESPOKE_DIR / f"{x['key']}.json").exists()) if any(
+        not (toolkit.BESPOKE_DIR / f"{x['key']}.json").exists() for x in g["tier1"] + g["tier2"] + g["tier3"]) else g["tier1"][0]
+    _, urls, names = toolkit_auto.record(r)
+    url = next(iter(urls), "https://example.com/x")
+    good = {"argument": "a thesis", "thin": False, "facts": [{"fact": "f", "source": url}, {"fact": "invented", "source": "https://made.up/x"}],
+            "external": [{"heading": f"h{i}", "items": ["a hypothesis to test"]} for i in range(5)], "emails": [], "before_sending": ["check"]}
+    if names:
+        good["emails"] = [{"to_name": names[0], "to_title": "t", "use": "u", "subject": "s", "body": "Hi,\n\nA question.\n\n[Sender name]\nReo.Dev"}]
+    assert toolkit_auto.check(good, r) == [] and all(f["source"] in urls for f in good["facts"]) and len(good["facts"]) == 1   # the invented source was dropped
+    bad = dict(good, external=[{"heading": "h", "items": ["Our trial costs $50 and your score is high"]}] * 5, emails=[])
+    assert any("forbidden" in w for w in toolkit_auto.check(bad, r))
+    stranger = dict(good, emails=[{"to_name": "Nobody Atall", "to_title": "t", "use": "u", "subject": "s", "body": "Hi\n\n[Sender name]\nReo.Dev"}])
+    assert any("not in the record" in w for w in toolkit_auto.check(stranger, r))
+    # a good draft is saved, shown from the database and a hand-written file would still win
+    monkeypatch.setattr(llm, "generate_json", lambda *a, **k: dict(good))
+    d = toolkit_auto.generate(r)
+    from db import connect
+    with connect() as conn:
+        toolkit_auto.save(conn, "zz-test", d)
+        assert "zz-test" in toolkit_auto.load_all(conn)
+    toolkit.set_auto({"zz-test": d})
+    assert toolkit.bespoke("zz-test")["argument"] == "a thesis" and toolkit.bespoke("no-such-account") is None
+    toolkit.set_auto({})

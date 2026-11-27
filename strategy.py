@@ -6,8 +6,8 @@ no performance numbers, additive positioning ("next to what you run"), a sourced
 """
 import re
 
-FUNNEL = [("1. The account universe", "Reo.Dev's official account list is the fixed universe of the campaign. It mixes accounts Reo.Dev knows use Common Room with lower-probability developer-tool companies, and does not say which is which."),
-          ("2. What we know about Common Room use", "A separate 0 to 100 score for each account: how strong our public evidence is that it uses Common Room. 'None found yet' is a gap, not a finding. A message never states use unless it is confirmed."),
+FUNNEL = [("1. The account universe", "Reo.Dev's official account list is the fixed universe of the campaign. Reo.Dev says every account on it is a Common Room customer, and that some may also be Reo.Dev customers, which we check for and exclude."),
+          ("2. What we can show about Common Room use", "A separate 0 to 100 score for each account: how strong our own public evidence is that it uses Common Room. 'None found yet' is a gap in what is public, not a finding about the account."),
           ("3. Reo.Dev prospect score and tiers", "Each account is ranked by acquisition propensity (fit 30, switching evidence 30, buying signals 25, size 10, warm path 5). Tier 1 is the top 20, Tier 2 the next 50, Tier 3 the rest of the list."),
           ("4. Contact strategy and execution", "Who owns the tooling, whether there is a warm path, then owners, next actions, due dates, responses, meetings and opportunity stages in the execution view."),
           ("5. Revenue measurement", "Reply, meeting and qualified-opportunity rates, pipeline and acquired ARR, with actual results kept apart from assumptions.")]

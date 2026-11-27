@@ -42,6 +42,8 @@ textarea.big{width:100%;min-height:320px;line-height:1.6;font-size:15px}
 {% if r.cust.class != 'Confirmed' %}<div class="callout warn"><b>Evidence note.</b> {{ r.cust.label }}. Never write that {{ r.name }} uses Common Room; write about how technical buyers evaluate products. {{ r.cust.why }}</div>{% endif %}
 {% if block %}<div class="callout warn"><b>The external toolkit is blocked:</b> {{ block|join('; ') }}.</div>{% endif %}
 
+{% if not b %}<div class="panel"><h2>No toolkit yet</h2><p class="mut">Toolkits are written automatically from the research record and checked before they are kept: every fact must cite a source from the record, emails go only to people in the record, and nothing weak is saved.</p>
+ <form method="post" action="{{ url_for('intel.toolkit_write') }}"><input type="hidden" name="csrf" value="{{ csrf() }}"><input type="hidden" name="key" value="{{ r.key }}"><button class="btn primary">Write this toolkit now</button></form></div>{% endif %}
 {% if b %}
 <div class="panel"><h2>The argument for {{ r.name }}</h2><div class="callout" style="margin:8px 0 0">{{ b.argument }}</div>
  {% if b.thin %}<p class="mut" style="margin-top:10px"><b>Thin evidence:</b> the research on this account is limited, so the brief is short. See the checks below.</p>{% endif %}

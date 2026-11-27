@@ -37,16 +37,50 @@ class LLMError(Exception):
     """An error from OpenRouter. `code` is the HTTP-style status code (429, 402, 401 ...)."""
 
     def __init__(self, code, message, retry_after=None):
-        super().__init__(f"OpenRouter error {code}: {message}")
+        super().__init__(f"LLM error {code}: {message}")
         self.code = code
         self.retry_after = retry_after
 
 
+GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+
+
+def provider():
+    """gemini when a Gemini key is set (or LLM_PROVIDER=gemini), otherwise openrouter."""
+    p = (os.getenv("LLM_PROVIDER") or "").lower()
+    return p if p in ("gemini", "openrouter") else ("gemini" if os.getenv("GEMINI_API_KEY") else "openrouter")
+
+
+def _call_gemini(prompt, schema, system, temperature):
+    """Google's Gemini API directly (a Google AI Studio key). JSON mode, with the schema stated in the prompt; generate_json checks the required fields."""
+    key = os.getenv("GEMINI_API_KEY")
+    model = os.getenv("GEMINI_MODEL") or (os.getenv("OPENROUTER_MODEL") or "").replace("google/", "") or "gemini-2.5-flash"
+    text = prompt + "\n\nReturn only a JSON object that matches this JSON schema:\n" + json.dumps(schema)
+    body = {"contents": [{"role": "user", "parts": [{"text": text}]}], "generationConfig": {"temperature": temperature, "responseMimeType": "application/json"}}
+    if system:
+        body["systemInstruction"] = {"parts": [{"text": system}]}
+    resp = requests.post(GEMINI_URL.format(model=model), json=body, timeout=120, headers={"x-goog-api-key": key})
+    try:
+        data = resp.json()
+    except ValueError:
+        data = {}
+    if resp.status_code != 200 or data.get("error"):
+        err = data.get("error") or {}
+        raise LLMError(err.get("code") if isinstance(err.get("code"), int) else resp.status_code, err.get("message") or resp.text[:200])
+    parts = (((data.get("candidates") or [{}])[0].get("content") or {}).get("parts")) or []
+    content = "".join(p.get("text", "") for p in parts)
+    if not content:
+        raise ValueError("The model returned no text")
+    return content
+
+
 def _call_model(prompt, schema, system, temperature):
-    """The ONLY function that talks to OpenRouter (tests replace it). Returns the raw reply text."""
+    """The ONLY function that talks to a model (tests replace it). Returns the raw reply text."""
+    if provider() == "gemini":
+        return _call_gemini(prompt, schema, system, temperature)
     key = os.getenv("OPENROUTER_API_KEY")
     if not key:
-        raise RuntimeError("OPENROUTER_API_KEY is not set (add it to .env)")
+        raise RuntimeError("No model key: set GEMINI_API_KEY (or OPENROUTER_API_KEY) in .env")
     model = os.getenv("OPENROUTER_MODEL")
     if not model:
         raise RuntimeError("OPENROUTER_MODEL is not set (add it to .env, e.g. google/gemini-3.8-flash)")

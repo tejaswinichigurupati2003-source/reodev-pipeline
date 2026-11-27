@@ -35,9 +35,9 @@ def main():
       "`files/toolkits/` (one internal brief, one external toolkit PDF and its covering email), `files/common-room-customer-research-notes.md`.\n")
     w("## 1. Headline\n")
     lst = g["tier1"] + g["tier2"] + g["tier3"]
-    w(f"- **The universe is Reo.Dev's official account list: {len(lst)} organisations** (219 domains received 2026-11-27; the same company under two domains counts once). The list does not say which accounts use Common Room.")
+    w(f"- **The universe is Reo.Dev's official account list: {len(lst)} organisations** (219 domains received 2026-11-27; the same company under two domains counts once). Reo.Dev says every listed account is a Common Room customer; some may also be Reo.Dev customers, which we check for.")
     w(f"- **Our public evidence that each uses Common Room** (a separate score, not the ranking): {byclass['Confirmed']} confirmed, {byclass['Inferred']} high-confidence inferred, {byclass['Possible']} possible, {byclass['Insufficient'] + byclass['Conflicting']} none found yet. "
-      "None found yet is a gap in public evidence, not a finding about the account, and no message may state that an account uses Common Room unless it is confirmed.")
+      "None found yet is a gap in public evidence, not a finding about the account.")
     w(f"- **{len(g['queue'])} Common Room customers we found are not on Reo.Dev's list** (confirmed or inferred from public sources): worth telling Reo.Dev about.")
     w("- **Reo.Dev overlap is not a blocker for research.** Temporal, n8n and Couchbase are existing Reo.Dev customers (per Reo.Dev) and are excluded; the rest of the overlap is unknown until a person records the check before a send.")
     w(f"- **Verified negative signals about Common Room itself: {len(neg)}.** The {len(ctx)} negative-looking signals on file are about the customers' own layoffs, mergers and restructuring: not evidence of dissatisfaction, so not counted.")

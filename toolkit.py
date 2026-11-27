@@ -30,10 +30,8 @@ def blockers(r):
         why.append("Existing Reo.Dev customer or verified overlap: not an acquisition target")
     if r["elig"]["review"]:
         why.append("Possible overlap with an existing Reo.Dev customer: manual review first")
-    if not [u for u in a.get("usecases", []) if u["status"] == "documented" and u["source_url"]]:
-        why.append("No documented, sourced use case yet")
     live = a.get("live", {})
-    for f, label in (("core_product", "what the company sells"), ("target_customers", "who it sells to")):
+    for f, label in (("core_product", "what the company sells"),):   # a sourced use case is not required: the toolkit can be built on how technical buyers evaluate the product
         if not (live.get(f) or {}).get("value", "").strip():
             why.append("Missing profile fact: " + label)
     return why
@@ -42,12 +40,21 @@ def blockers(r):
 BESPOKE_DIR = Path(__file__).resolve().parent / "bespoke"
 
 
+_AUTO = {}   # toolkits written automatically (toolkit_auto), loaded from the database with each ranking
+
+
+def set_auto(d):
+    _AUTO.clear()
+    _AUTO.update(d)
+
+
 def bespoke(key):
-    """Hand-written, account-specific toolkit content (bespoke/<key>.json), or None. Written from the research record and reviewed; the generic template is only a fallback."""
+    """The account-specific toolkit content: a hand-written file (bespoke/<key>.json) wins, else one written automatically (toolkit_auto), else None.
+    The generic template is never offered."""
     p = BESPOKE_DIR / f"{key}.json"
-    if not p.exists():
-        return None
-    return json.loads(p.read_text(encoding="utf-8"))
+    if p.exists():
+        return json.loads(p.read_text(encoding="utf-8"))
+    return _AUTO.get(key)
 
 
 def _fact(a, f):

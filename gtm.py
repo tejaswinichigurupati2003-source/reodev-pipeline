@@ -222,7 +222,7 @@ def build(rows, manual_rows, weights=None, watch_rows=(), other_records=(), long
             r["ready"], r["channel"] = "Not on Reo.Dev's list", "Outside the campaign universe"
             r["next"] = "A Common Room customer we found that Reo.Dev did not list: share it with Reo.Dev as an extra account, or leave it"
         elif r["cust"]["class"] != custclass.CONFIRMED:
-            r["next"] = f"Our public evidence that it uses Common Room: {r['cust']['label'].lower()}. Never state it in a message. " + r["next"]
+            r["next"] = f"Public evidence we hold of Common Room use: {r['cust']['label'].lower()}. Reo.Dev's list says it uses Common Room; invent no detail beyond the evidence. " + r["next"]
     return {"all": out, "tier1": [r for r in pool if r["tier"] == 1], "tier2": [r for r in pool if r["tier"] == 2], "tier3": [r for r in pool if r["tier"] == 3] + tail,
             "queue": sorted((r for r in out if r.get("watch")), key=lambda r: (-r["cust"]["score"], r["name"].lower())), "records": list(other_records),
             "excluded": [r for r in out if r["elig"]["excluded"]], "review": [r for r in out if r["elig"]["review"]],

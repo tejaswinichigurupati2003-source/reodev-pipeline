@@ -6,6 +6,7 @@
 {% block content %}
 <div class="head"><div><h1>Sales toolkits</h1>
  <div class="sub">An account-specific toolkit for each company: the argument, an email for each reader, and the one-page brief for the prospect. Open one to read it, copy an email and approve it.</div></div></div>
+<div class="panel"><p class="mut"><b>{{ rows|length }}</b> of the {{ g.tier1|length + g.tier2|length + g.tier3|length }} ranked accounts have a toolkit. The rest are written automatically: run <code>python make_toolkits.py --tiers 1 2</code> on a computer with a Gemini key, or open an account's toolkit page and press "Write this toolkit now".</p></div>
 <div class="panel" style="overflow:auto">
  {% if not rows %}<p class="mut">No toolkits have been written yet.</p>{% else %}
  <table class="tk"><tr><th>Account</th><th>Where it stands</th><th>The argument in brief</th><th>Readers</th><th></th></tr>

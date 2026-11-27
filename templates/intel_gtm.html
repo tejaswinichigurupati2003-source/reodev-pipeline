@@ -25,7 +25,7 @@
 .bar{display:inline-block;width:90px;height:8px;background:var(--line);border-radius:4px;vertical-align:middle}.bar i{display:block;height:8px;border-radius:4px;background:var(--acc)}
 </style>
 <div class="head"><div><h1>GTM tiers and overlap</h1>
- <div class="sub">The {{ g.tier1|length + g.tier2|length + g.tier3|length }} organisations on Reo.Dev's official account list, ranked by how good a Reo.Dev prospect each is. For every one we also show how strong our public evidence is that it uses Common Room.</div></div>
+ <div class="sub">The {{ g.tier1|length + g.tier2|length + g.tier3|length }} organisations on Reo.Dev's official account list, which Reo.Dev says are all Common Room customers. They are ranked by how good a Reo.Dev prospect each is. Separately, each shows what public evidence we found of its Common Room use, and whether it may already be a Reo.Dev customer.</div></div>
  <div class="noprint"><a class="pill dark" href="{{ url_for('intel.gtm_xlsx') }}">Download Excel (all records, 12 sheets)</a></div></div>
 
 <div class="tiles">
@@ -34,10 +34,10 @@
  <a href="{{ url_for('intel.gtm_page', show='tier3') }}"><b>{{ g.tier3|length }}</b><span>Tier 3<br>the rest of the list</span></a>
  <a href="{{ url_for('intel.gtm_page', show='queue') }}"><b>{{ g.queue|length }}</b><span>Not on Reo.Dev's list<br>Common Room customers we found</span></a>
  <a href="{{ url_for('intel.gtm_page', show='excluded') }}"><b>{{ g.excluded|length }}</b><span>Existing Reo.Dev<br>customers</span></a></div>
-<div class="panel brief-note"><p><b>The universe is fixed: Reo.Dev's official list of {{ g.tier1|length + g.tier2|length + g.tier3|length }} organisations.</b> Each is ranked by <b>Reo.Dev acquisition propensity</b> (fit, switching evidence, buying signals, size, warm path). Separately, each shows a <b>Common Room customer confidence</b> score: how strong our public evidence is that it uses Common Room. The two are never combined.</p>
+<div class="panel brief-note"><p><b>The universe is fixed: Reo.Dev's official list of {{ g.tier1|length + g.tier2|length + g.tier3|length }} organisations, which Reo.Dev says are all Common Room customers.</b> Each is ranked by <b>Reo.Dev acquisition propensity</b> (fit, switching evidence, buying signals, size, warm path). Separately, <b>Common Room evidence</b> shows what we can show ourselves from public sources. The two are never combined.</p>
  <details><summary>How to read this</summary>
-  <ul><li><b>The list does not say which accounts use Common Room.</b> Reo.Dev told us it mixes accounts with a relationship, a conversation or a detected Common Room script with lower-probability developer-tool companies that have a community, and it did not mark which is which. Being on the list is not evidence of use.</li>
-  <li><b>Common Room evidence</b> is what we found publicly: confirmed, inferred, possible, or none found yet. "None found yet" means we have not found evidence, not that the account does not use it. A message must never state that an account uses Common Room unless it is confirmed.</li>
+  <ul><li><b>Reo.Dev says every listed account is a Common Room customer.</b> Our public-evidence column (confirmed, inferred, possible, none found yet) is what we can show independently. "None found yet" means we have not found public evidence, not that the account does not use it.</li>
+  <li><b>Some listed accounts may also be Reo.Dev customers.</b> We look for Reo.Dev's own tracking script on each site and for mentions on Reo.Dev's pages; matches go to "Overlap: manual review" and are not contacted until Reo.Dev confirms.</li>
   <li><b>Tier 1</b> is the top {{ tier_sizes[0] }}, <b>Tier 2</b> the next {{ tier_sizes[1] }}, <b>Tier 3</b> the rest of the list.</li>
   <li><b>Not on Reo.Dev's list</b> holds Common Room customers we found that Reo.Dev did not list: worth telling Reo.Dev about.</li>
   <li>Reo.Dev overlap is unknown for most accounts. That never blocks research or drafting; before a real send a person records the overlap check. Missing evidence is shown as unknown, never as negative.</li></ul></details></div>
@@ -92,7 +92,7 @@
  <td>{{ 'Ask Reo.Dev which leader shares it, then request the introduction' if st == 'Potential' else 'Confirm the shared affiliation with the Reo.Dev leader' if st == 'Verified' else 'No path found: use persona outreach' }}</td></tr>{% endfor %}</table>
 {% else %}{% if show == 'excluded' %}<p class="mut">{{ label_excluded }}. Scores and evidence are kept for reference. {% if not rows %}None identified: Reo.Dev's customer list has not been shared, so this stays empty until it is.{% endif %}</p>{% endif %}
 {% if show == 'review' %}<p class="mut">Named on Reo.Dev's own public pages. A logo or quote alone is not proof, so these are not contacted until someone confirms with Reo.Dev.</p>{% endif %}
-{% if show == 'tier3' %}<p class="mut">The rest of Reo.Dev's list, ranked by the same prospect score. Most have no public Common Room evidence yet: they stay in the campaign because Reo.Dev listed them, and we never say in a message that they use Common Room.</p>{% endif %}
+{% if show == 'tier3' %}<p class="mut">The rest of Reo.Dev's list, ranked by the same prospect score. Most have no public evidence of Common Room use yet; Reo.Dev says they are customers, so they stay in the campaign. A message may say they use Common Room but never invents detail of how.</p>{% endif %}
 {% if show == 'queue' %}<p class="mut">Common Room customers we found (confirmed or inferred from public evidence) that are not on Reo.Dev's official list. They are outside the campaign universe; they are shown so Reo.Dev can decide whether to add them.</p>{% endif %}
 <div class="alist">
 {% for r in rows %}<article class="acct" id="{{ r.key }}">

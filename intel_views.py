@@ -3,6 +3,7 @@
 Order of the workflow: import -> verify -> enrich -> compare products -> customer health -> switching signals -> prioritise -> primary research.
 Primary research is only opened for an account that is a verified customer with enough secondary research behind it.
 """
+import os
 from urllib.parse import urlencode
 
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
@@ -25,6 +26,7 @@ import reo_customers
 import reo_list
 import reo_inputs
 import toolkit
+import toolkit_auto
 import toolkit_store
 import tenure
 import usecases
@@ -432,6 +434,7 @@ def _gtm_fresh():
         intel.init(conn)
         accounts = intel.load_all(conn)
         man = reo_customers.manual(conn)
+        toolkit.set_auto(toolkit_auto.load_all(conn))
     other = [{"name": a["name"], "domain": "", "type": "Person quoted on Common Room's page", "reason": "Not a company: a person's name on the customers page. Their employer is tracked as a company where one is known.",
               "source": a.get("source_url") or ""} for a in accounts if a.get("looks_like_person")]
     rows, off = [], []
@@ -645,6 +648,25 @@ def toolkits_index():
             continue
         rows.append({"r": r, "b": b, "t": saved.get(r["key"])})
     return render_template("intel_toolkits.html", rows=rows, g=g, labels=toolkit_store.LABEL, active="toolkits")
+
+
+@bp.post("/toolkit-write")
+def toolkit_write():
+    """Write this account's toolkit automatically (needs a model key on this deployment). The draft is checked in code and refused, not saved, if it fails."""
+    import llm
+    _csrf_ok()
+    key = request.form.get("key", "")
+    r = _row(_gtm(), key)
+    try:
+        if llm.provider() == "gemini" and not os.getenv("GEMINI_API_KEY") or (llm.provider() == "openrouter" and not os.getenv("OPENROUTER_API_KEY")):
+            raise ValueError("This site has no model key. Run `python make_toolkits.py --key " + key + "` on a computer with GEMINI_API_KEY in .env, or add the key to this deployment.")
+        d = toolkit_auto.generate(r)
+        with db.connect() as conn:
+            toolkit_auto.save(conn, key, d, llm.provider())
+        flash("The toolkit was written and checked. Read it before you use it.", "ok")
+    except (ValueError, RuntimeError) as e:
+        flash(str(e), "error")
+    return redirect(url_for("intel.toolkit_page", key=key))
 
 
 @bp.route("/sales-toolkit/<key>")

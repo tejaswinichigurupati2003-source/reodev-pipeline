@@ -52,7 +52,7 @@ def top5_pdf(g):
         P("sm", f"Reo.Dev competitive acquisition research, {date.today().isoformat()}. Built from public sources. Scores are evidence-strength heuristics and hypothesis weights, not probabilities.")
         P("h2", "How to read this")
         P("p", "Two separate scores. Common Room customer confidence (0 to 100) is how strong the public evidence is that the company uses or used Common Room. Reo.Dev acquisition propensity is how good a prospect it would be. "
-               "Reo.Dev's official account list decides which accounts are ranked; the list does not say which of them use Common Room.")
+               "Reo.Dev's official account list (which Reo.Dev says are all Common Room customers) decides which accounts are ranked; the confidence score is our own public evidence of Common Room use.")
         P("p", "Customer universe: " + "; ".join(f"{n} {k.lower()}" for k, n in sorted(classes.items(), key=lambda kv: -kv[1])) + f". All {len(g['tier1']) + len(g['tier2']) + len(g['tier3'])} ranked accounts are on Reo.Dev's official list; {len(g['queue'])} Common Room customers we found are not.")
         P("p", f"Verified negative signals about Common Room itself: {neg}. No account here is shown as dissatisfied. The reasons below are evidence of fit and hypotheses to test, not complaints.")
         for i, r in enumerate(top, 1):

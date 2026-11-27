@@ -6,7 +6,10 @@ script straight in the page (not through a tag manager), so 'not seen' means not
 
     python detect_script.py                  # every domain on Reo.Dev's list (and the other accounts we hold)
     python detect_script.py --domain x.com   # one
-Writes data/script_scan.json and adds one evidence row per company where the script was seen. Nothing is sent anywhere.
+The same page fetch also looks for REO.DEV's own tracking script (static.reo.dev): a company that loads it is almost certainly already a Reo.Dev customer (or trialling it),
+so it is marked 'potential overlap' for a person to confirm with Reo.Dev before any outreach. Reo.Dev told us some of its listed accounts are also its customers.
+
+Writes data/script_scan.json and adds one evidence row per company where Common Room's script was seen. Nothing is sent anywhere.
 """
 import argparse
 import json
@@ -20,6 +23,7 @@ import reo_list
 from scrapers import own_scraper
 
 SCRIPT = re.compile(r"(?:cdn|api)\.cr-relay\.com[\w/.\-]*", re.I)
+REO = re.compile(r"static\.reo\.dev[\w/.\-]*", re.I)
 OUT = io.DATA_DIR / "script_scan.json"
 
 
@@ -29,7 +33,8 @@ def scan(domain):
     except Exception as e:   # blocked, down, needs JavaScript: recorded as not scanned, never as 'not a customer'
         return {"domain": domain, "scanned": False, "error": str(e)[:120]}
     hits = sorted(set(SCRIPT.findall(doc["raw_html"])))
-    return {"domain": domain, "scanned": True, "found": bool(hits), "snippet": hits[0] if hits else "", "url": "https://" + domain + "/"}
+    reo = sorted(set(REO.findall(doc["raw_html"])))
+    return {"domain": domain, "scanned": True, "found": bool(hits), "snippet": hits[0] if hits else "", "reo": bool(reo), "reo_snippet": reo[0] if reo else "", "url": "https://" + domain + "/"}
 
 
 def main(argv=None):
@@ -40,12 +45,12 @@ def main(argv=None):
     with db.connect() as conn:
         intel.init(conn)
         accts = {a["domain"]: a for a in conn.rows("SELECT key, domain FROM ra_accounts WHERE domain IS NOT NULL AND domain <> ''")}
-    todo = [args.domain] if args.domain else [d for d in sorted(set(reo_list.DOMAINS) | set(accts)) if d not in done or not done[d].get("scanned")]
+    todo = [args.domain] if args.domain else [d for d in sorted(set(reo_list.DOMAINS) | set(accts)) if d not in done or not done[d].get("scanned") or "reo" not in done[d]]
     print(len(todo), "domains to scan", flush=True)
     for i, d in enumerate(todo, 1):
         done[d] = scan(d)
         r = done[d]
-        print(f"[{i}/{len(todo)}] {d}: " + ("SCRIPT SEEN" if r.get("found") else "not seen" if r["scanned"] else "not scanned: " + r["error"]), flush=True)
+        print(f"[{i}/{len(todo)}] {d}: " + ("SCRIPT SEEN" + (" + REO SCRIPT" if r.get("reo") else "") if r.get("found") else "REO SCRIPT SEEN" if r.get("reo") else "not seen" if r["scanned"] else "not scanned: " + r["error"]), flush=True)
         OUT.write_text(json.dumps(done, indent=1), encoding="utf-8")
     today = date.today().isoformat()
     with db.connect() as conn:
@@ -59,6 +64,15 @@ def main(argv=None):
                                    origin="scan:script", usage_date=today, retrieved_at=today)
                 n += 1
         print("evidence rows added:", n)
+        import reo_customers
+        reo_customers.init(conn)
+        marked = 0
+        for d, r in done.items():
+            a = accts.get(d)
+            if r.get("reo") and a and a["key"] not in reo_customers.manual(conn):
+                reo_customers.mark(conn, a["key"], "potential", f"Reo.Dev's own tracking script ({r['reo_snippet']}) is loaded on the company's home page. Seen {today}. Almost certainly already a Reo.Dev customer or trialling it: confirm with Reo.Dev before any outreach.", "", "script scan")
+                marked += 1
+        print("marked as possible Reo.Dev customers:", marked)
 
 
 if __name__ == "__main__":
