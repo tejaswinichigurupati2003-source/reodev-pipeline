@@ -6,5 +6,3 @@ __pycache__/
 .vercel
 .env*
 
-# Reo.Dev's confidential account list: never commit or publish it (it is shipped to the private deployment by hand)
-reo_list.csv

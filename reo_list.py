@@ -14,7 +14,7 @@ SOURCE = "Reo.Dev's official account list (CR Accounts List - Mesa.xlsx), receiv
 # domain on the list -> the domain we keep (same company under two domains, or a product of a listed parent)
 ALIASES = {"cyera.io": "cyera.com", "dagsterlabs.com": "dagster.io", "segment.com": "twilio.com", "5tran.co": "fivetran.com", "superconductive.com": "greatexpectations.io"}
 
-_FILE = Path(__file__).resolve().parent / "reo_list.csv"   # confidential: kept out of git, copied to the deployment by hand
+_FILE = Path(__file__).resolve().parent / "reo_list.csv"   # confidential (Reo.Dev's list): the GitHub repository is private; do not make it public
 RECEIVED_DOMAINS = []
 if _FILE.exists():
     with open(_FILE, encoding="utf-8", newline="") as _f:
