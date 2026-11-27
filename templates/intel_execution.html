@@ -50,7 +50,7 @@
 <h2 style="margin:22px 4px 10px">How the campaign runs</h2>
 <details class="panel"><summary><b style="font-size:18px">The funnel</b></summary>
  {% for n, d in strategy.FUNNEL %}<p><b>{{ n }}</b><br><span class="mut">{{ d }}</span></p>{% endfor %}
- <p class="mut">No account enters the displacement campaign only because it matches Reo.Dev's ICP: it needs Common Room evidence first. Confirmed or inferred: {{ g.counts.eligible }}; possible customers in the long tail: {{ g.counts.longtail_possible }}; waiting for evidence: {{ g.queue|length }}.</p></details>
+ <p class="mut">No account enters the campaign only because it matches Reo.Dev's ICP: it has to be on Reo.Dev's official list. {{ g.tier1|length + g.tier2|length + g.tier3|length }} accounts are on it; {{ g.queue|length }} further Common Room customers we found are not.</p></details>
 <details class="panel"><summary><b style="font-size:18px">A play for each tier</b></summary>
  {% for k in [1, 2, 3, 'queue'] %}{% set t = strategy.TIER_PLAYS[k] %}
   <h3>{{ t.name }}: {{ t.style }}</h3><p class="mut">Owner: {{ t.owner }}. Cadence: {{ t.cadence }}</p>

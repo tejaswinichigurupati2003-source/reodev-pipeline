@@ -27,3 +27,10 @@ def student_tools_on_by_default(monkeypatch):
     monkeypatch.setenv("STUDENT_TOOLS", "1")   # a test that reloads the app reads it from here
     import app as app_module
     monkeypatch.setattr(app_module, "STUDENT_TOOLS", True)
+
+
+@pytest.fixture(autouse=True)
+def every_test_account_is_on_the_list(monkeypatch):
+    """The real universe is Reo.Dev's official list. Tests use their own small data, so unless a test narrows the list, every account counts as listed."""
+    import reo_list
+    monkeypatch.setattr(reo_list, "listed", lambda d: True)

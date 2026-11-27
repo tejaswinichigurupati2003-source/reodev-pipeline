@@ -834,13 +834,13 @@ def test_excel_export_has_the_twelve_sheets_and_is_formula_safe(client):
     r = client.get("/intel/gtm.xlsx")
     assert r.status_code == 200
     wb = load_workbook(io.BytesIO(r.data))
-    assert wb.sheetnames == ["Master Accounts", "Tier 1 - Top 20", "Tier 2 - Next 30-50", "Tier 3 - Long Tail", "Common Room Research Queue", "Existing Customers - Overlap", "Top 5 Switching Signals", "Contacts & Warm Intros",
+    assert wb.sheetnames == ["Master Accounts", "Tier 1 - Top 20", "Tier 2 - Next 30-50", "Tier 3 - Long Tail", "Not on Reo.Dev List", "Existing Customers - Overlap", "Top 5 Switching Signals", "Contacts & Warm Intros",
                              "Evidence & Sources", "Scoring Methodology", "Data Gaps - Review Queue", "Scraper Performance"]
     import gtm_export
     assert gtm_export.safe("=HYPERLINK(1)") == "'=HYPERLINK(1)" and gtm_export.safe("-5+3").startswith("'")
     assert all(ws.freeze_panes == "A2" for ws in wb.worksheets)
     html = client.get("/intel/gtm").get_data(as_text=True)
-    assert "Research queue" in html and "before a real send" in html and "Common Room customer confidence" in html
+    assert "official account list" in html and "before a real send" in html and "Common Room customer confidence" in html
     assert client.get("/intel/gtm?show=excluded").status_code == 200 and client.get("/intel/gtm?open=asana-com").status_code == 200
 
 
@@ -1072,20 +1072,18 @@ def test_six_customer_classes_with_recency_and_contradiction():
     assert custclass.classify(_acct([]))["label"] == "Insufficient evidence"
 
 
-def test_only_confirmed_or_inferred_enter_tiers_and_the_rest_wait_in_the_research_queue(client):
-    import gtm
+def test_the_universe_is_reo_devs_list_and_an_unlisted_customer_is_shown_apart(client, monkeypatch):
     import intel_views
+    import reo_list
     g = intel_views._gtm()
-    for r in g["tier1"] + g["tier2"]:
-        assert r["cust"]["class"] in ("Confirmed", "Inferred") and not r.get("watch") and not r.get("longtail")
-    for r in g["tier3"]:   # the long tail holds confirmed or inferred accounts beyond Tier 2, then possible customers (30 or more points); never insufficient or conflicting
-        assert r["cust"]["class"] in ("Confirmed", "Inferred", "Possible") and not r.get("watch")
-        assert r["cust"]["class"] != "Possible" or r["cust"]["score"] >= 30
-    assert all(r["cust"]["class"] in ("Insufficient", "Conflicting") for r in g["queue"])
-    assert not any(r["states"]["send"] for r in g["tier3"] if r.get("longtail"))      # a possible customer is never sendable
-    assert all(r["tier"] is None for r in g["queue"])
+    assert len(g["tier1"] + g["tier2"] + g["tier3"]) >= 1 and all(r["tier"] for r in g["tier1"] + g["tier2"] + g["tier3"]) and not g["queue"]   # every test account is listed
     assert all(isinstance(r["states"], dict) and set(r["states"]) == {"research", "toolkit", "send", "send_why"} for r in g["all"])
     assert not any(r["states"]["send"] for r in g["all"] if r["elig"]["status"] == "unknown")   # unknown overlap blocks the send, never the research
+    monkeypatch.setattr(reo_list, "listed", lambda d: d == "asana.com")
+    g2 = intel_views._gtm()
+    ranked = [r["name"] for r in g2["tier1"] + g2["tier2"] + g2["tier3"]]
+    assert ranked == ["Asana"]                                                                       # only the listed account is ranked
+    assert all(r["tier"] is None and r["cust"]["class"] in ("Confirmed", "Inferred") for r in g2["queue"])   # an unlisted customer is shown apart, never ranked
 
 
 def test_aggregators_corroborate_but_never_count_as_a_distinct_source():
@@ -1262,3 +1260,13 @@ def test_outreach_board_and_contact_work_are_off_the_shared_site_too(client, mon
     assert client.get("/login", follow_redirects=False).status_code in (302, 200)
     monkeypatch.setattr(app_module, "STUDENT_TOOLS", True)
     assert client.get("/intel/outreach").status_code == 200 and "Outreach board" in client.get("/intel/").get_data(as_text=True)
+
+
+def test_reo_list_folds_the_same_company_and_holds_every_received_domain():
+    import reo_list
+    if not reo_list.RECEIVED_DOMAINS:
+        pytest.skip("reo_list.csv is confidential and is not in the repository")
+    assert len(reo_list.RECEIVED_DOMAINS) == 219 and len(reo_list.DOMAINS) == 214
+    inlist = lambda d: reo_list.ALIASES.get(d.lower(), d.lower()) in reo_list.SET            # what listed() does (the tests patch listed() itself)
+    assert inlist("cyera.io") and inlist("CYERA.com") and inlist("segment.com") and not inlist("zoom.com")
+    assert "cyera.io" not in reo_list.SET and "twilio.com" in reo_list.SET                  # an alias counts once, under the domain we keep

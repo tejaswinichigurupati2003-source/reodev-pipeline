@@ -53,7 +53,7 @@ def _src(r):
     return " ; ".join(sorted({u for d in r["s"]["dims"].values() for u in d["sources"]}))[:600]
 
 
-SETS = {"universe": ("Master Accounts", "Common Room Research Queue", "Evidence & Sources", "Scoring Methodology", "Data Gaps - Review Queue"),
+SETS = {"universe": ("Master Accounts", "Not on Reo.Dev List", "Evidence & Sources", "Scoring Methodology", "Data Gaps - Review Queue"),
         "targets": ("Tier 1 - Top 20", "Tier 2 - Next 30-50", "Tier 3 - Long Tail", "Existing Customers - Overlap", "Top 5 Switching Signals", "Contacts & Warm Intros", "Scoring Methodology")}
 
 
@@ -68,7 +68,7 @@ def build(g, evidence_rows, generated, which="all"):
         if r["elig"]["review"]:
             return "Overlap review (not contacted)"
         if r.get("watch"):
-            return "Common Room research queue"
+            return "Not on Reo.Dev's list"
         return f"Tier {r['tier']}" if r["tier"] else "Not ranked"
 
     def account_row(r):
@@ -103,9 +103,8 @@ def build(g, evidence_rows, generated, which="all"):
     _sheet(wb, "Master Accounts", head, [account_row(r) for r in ranked] + [record_row(x) for x in g.get("records", [])], {"Source links": 60, "Recommended next action": 44, "Common Room evidence (URL, date, points)": 70, "Exclusion or queue reason": 50})
     _sheet(wb, "Tier 1 - Top 20", head, [account_row(r) for r in g["tier1"]] or pad("Empty"), {"Source links": 60, "Recommended next action": 44, "Common Room evidence (URL, date, points)": 70})
     _sheet(wb, "Tier 2 - Next 30-50", head, [account_row(r) for r in g["tier2"]] or pad("Empty"), {"Source links": 60, "Recommended next action": 44, "Common Room evidence (URL, date, points)": 70})
-    pool = g["counts"]["eligible"]
-    _sheet(wb, "Tier 3 - Long Tail", head, [account_row(r) for r in g["tier3"]] or pad(f"Empty: the eligible pool (confirmed or inferred Common Room customers) is {pool}; Tier 1 takes {gtm.TIER1} and Tier 2 up to {gtm.TIER2_MAX}, so Tier 3 starts above {gtm.TIER1 + gtm.TIER2_MAX}. {len(g['queue'])} companies wait in the Common Room Research Queue."), {"Source links": 60})
-    _sheet(wb, "Common Room Research Queue", head, [account_row(r) for r in g["queue"]] or pad("Empty"), {"Source links": 60, "Common Room evidence (URL, date, points)": 70, "Exclusion or queue reason": 50})
+    _sheet(wb, "Tier 3 - Long Tail", head, [account_row(r) for r in g["tier3"]] or pad("Empty: the whole list fits in Tiers 1 and 2"), {"Source links": 60})
+    _sheet(wb, "Not on Reo.Dev List", head, [account_row(r) for r in g["queue"]] or pad("Empty"), {"Source links": 60, "Common Room evidence (URL, date, points)": 70, "Exclusion or queue reason": 50})
     ex = [[r["name"], r["elig"]["label"], reo_customers.LABEL_EXCLUDED if r["elig"]["excluded"] else "Manual review: do not contact", r["s"]["propensity"], r["elig"]["why"], " ; ".join(r["elig"]["sources"])]
           for r in g["excluded"] + g["review"]]
     _sheet(wb, "Existing Customers - Overlap", ["Company", "Status", "Treatment", "Propensity score (kept for reference)", "Why", "Sources"],
@@ -135,7 +134,8 @@ def build(g, evidence_rows, generated, which="all"):
     _sheet(wb, "Evidence & Sources", ["Company", "Kind", "Detail", "Source", "Published", "Independent", "Confidence"], evidence_rows, {"Detail": 70, "Source": 50})
     meth = [["Two separate scores", "Common Room customer evidence (does the company use Common Room?) is scored apart from Reo.Dev acquisition propensity (would it be a good prospect?)."],
             ["Customer evidence (0-100)", "Vendor page 30 (all commonroom.io pages count as one source); independent job post or own page naming Common Room 35; independent reference 25; older than 18 months 10; generic fit 0. Each site counts once."],
-            ["Customer classes", "Confirmed: direct evidence (case study, named testimonial, or two independent sources), whatever the score. High-confidence inferred: 60 or more, two or more sources, one independent of Common Room; inferred, not verified. Possible: 30 to 59, Insufficient evidence: under 30, Conflicting: contradicting evidence (all three wait in the Common Room Research Queue and are never ranked into a tier)."],
+            ["Universe", "Reo.Dev's official account list (reo_list.csv, received 2026-11-27) is the fixed universe. It holds only domains and does not say which accounts use Common Room. Being on it is not evidence of use."],
+            ["Customer classes (our public evidence)", "Confirmed: direct evidence (case study, named testimonial, or two independent sources). High-confidence inferred: 60 or more, two or more sources, one independent of Common Room. Possible: 30 to 59. Insufficient evidence: under 30 (none found yet, not a finding about the account). Conflicting: contradicting evidence. A message never states use unless confirmed."],
             ["Model", "100-point hypothesis model for acquisition propensity. Weights are strategic hypotheses, not validated switching probabilities."]]
     for k, w in gtm.WEIGHTS.items():
         meth.append([gtm.LABELS[k], f"{w} points"])
@@ -143,7 +143,7 @@ def build(g, evidence_rows, generated, which="all"):
              ["Confidence", "Share of the weight that rests on evidence."],
              ["Negative signals", "Only signals about Common Room itself. A customer's own layoffs, mergers or restructuring, and Common Room's acquisition, are not counted."],
              ["Eligibility", "Existing Reo.Dev customers are excluded; potential overlaps (a public logo) go to manual review. Reo.Dev's customer list is not available, so unknown overlap does not block research or drafting. Inferred accounts must never be told they use Common Room."],
-             ["Tiers", f"Tier 1: top {gtm.TIER1} ranked accounts; Tier 2: next up to {gtm.TIER2_MAX}; Tier 3: the rest. Counts are real: tiers are not padded."],
+             ["Tiers", f"Tier 1: top {gtm.TIER1} ranked accounts; Tier 2: next up to {gtm.TIER2_MAX}; Tier 3: the rest of the list. Counts are real: tiers are not padded."],
              ["Overlap list", "Reo.Dev's customer list (about 200) has not been shared. Public logos are only 'potential overlap', never proof."],
              ["Generated", generated]]
     _sheet(wb, "Scoring Methodology", ["Item", "Detail"], meth, {"Detail": 110})

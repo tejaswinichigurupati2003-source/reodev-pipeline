@@ -24,7 +24,7 @@ def main():
         reo_customers.init(c)
     g = intel_views._gtm()
     cnt = g["counts"]
-    byclass = {k: sum(1 for r in g["all"] if r["cust"]["class"] == k) for k in ("Confirmed", "Inferred", "Possible", "Insufficient", "Conflicting")}
+    byclass = {k: sum(1 for r in (g["tier1"] + g["tier2"] + g["tier3"]) if r["cust"]["class"] == k) for k in ("Confirmed", "Inferred", "Possible", "Insufficient", "Conflicting")}
     allr = g["all"]
     neg = [(r["name"], s) for r in allr for s in r["a"].get("signals", []) if s.get("about") == "common_room" and s.get("polarity") == "negative"]
     ctx = [(r["name"], s) for r in allr for s in r["a"].get("signals", []) if s.get("polarity") == "negative" and s.get("about") != "common_room"]
@@ -34,11 +34,12 @@ def main():
     w("What this contains, how it was built and what it cannot yet show. Every figure comes from the research database; nothing is invented. Companion files: the Excel workbook (dashboard: GTM tiers & overlap, 'Download Excel'), "
       "`files/toolkits/` (one internal brief, one external toolkit PDF and its covering email), `files/common-room-customer-research-notes.md`.\n")
     w("## 1. Headline\n")
-    w(f"- **Customer classification** (Common Room's customer list is private, so this is evidence-based): {byclass['Confirmed']} confirmed (direct public evidence), {byclass['Inferred']} high-confidence inferred "
-      f"(score of 60 or more, at least two distinct sources, one independent of Common Room; inferred, not verified), {byclass['Possible']} possible and {byclass['Insufficient']} insufficient or {byclass['Conflicting']} conflicting (the possible ones join the long tail; the rest wait in the Common Room research queue). "
-      f"{g['counts']['eligible']} confirmed or inferred accounts are ranked in Tiers 1 to 3, {g['counts']['longtail_possible']} possible customers are kept in the long tail, and {len(g['queue'])} are in the Common Room research queue and are not ranked.")
-    w("- Not companies: 34 further rows on the import are quoted people on Common Room's customers page; they were excluded rather than counted.")
-    w("- **Reo.Dev overlap is not a blocker for research.** Reo.Dev's customer list has not been shared. Two accounts (Temporal, ClickHouse) appear on Reo.Dev's own public pages and are held for review: a logo is not proof.")
+    lst = g["tier1"] + g["tier2"] + g["tier3"]
+    w(f"- **The universe is Reo.Dev's official account list: {len(lst)} organisations** (219 domains received 2026-11-27; the same company under two domains counts once). The list does not say which accounts use Common Room.")
+    w(f"- **Our public evidence that each uses Common Room** (a separate score, not the ranking): {byclass['Confirmed']} confirmed, {byclass['Inferred']} high-confidence inferred, {byclass['Possible']} possible, {byclass['Insufficient'] + byclass['Conflicting']} none found yet. "
+      "None found yet is a gap in public evidence, not a finding about the account, and no message may state that an account uses Common Room unless it is confirmed.")
+    w(f"- **{len(g['queue'])} Common Room customers we found are not on Reo.Dev's list** (confirmed or inferred from public sources): worth telling Reo.Dev about.")
+    w("- **Reo.Dev overlap is not a blocker for research.** Temporal, n8n and Couchbase are existing Reo.Dev customers (per Reo.Dev) and are excluded; the rest of the overlap is unknown until a person records the check before a send.")
     w(f"- **Verified negative signals about Common Room itself: {len(neg)}.** The {len(ctx)} negative-looking signals on file are about the customers' own layoffs, mergers and restructuring: not evidence of dissatisfaction, so not counted.")
     w(f"- Tiers: Tier 1 has {len(g['tier1'])} accounts, Tier 2 has {len(g['tier2'])}, Tier 3 has {len(g['tier3'])}. Tiers are not padded.\n")
     w("## 2. Top five opportunities: what kind of evidence each rests on\n")

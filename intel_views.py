@@ -22,6 +22,7 @@ import intros
 import network
 import playbook
 import reo_customers
+import reo_list
 import reo_inputs
 import toolkit
 import toolkit_store
@@ -81,7 +82,10 @@ def overview():
     neg = sum(1 for r in g["all"] for s in r["a"].get("signals", []) if s.get("about") == "common_room" and s.get("polarity") == "negative")
     paths = sum(1 for r in g["all"] for i in r["a"].get("intros", []) if i["kind"] == "affiliation")
     ntk = sum(1 for r in g["tier1"] + g["tier2"] + g["tier3"] if toolkit.bespoke(r["key"]))
-    return render_template("intel_overview.html", g=g, byclass=byclass, neg=neg, paths=paths, ntk=ntk, stages=stages, total=len(accounts), verified=len(ver), queue=len(queue),
+    lst = g["tier1"] + g["tier2"] + g["tier3"]
+    ev = {"strong": sum(1 for r in lst if r["cust"]["class"] in ("Confirmed", "Inferred")), "some": sum(1 for r in lst if r["cust"]["class"] == "Possible"),
+          "none": sum(1 for r in lst if r["cust"]["class"] in ("Insufficient", "Conflicting"))}
+    return render_template("intel_overview.html", g=g, lst=lst, ev=ev, byclass=byclass, neg=neg, paths=paths, ntk=ntk, stages=stages, total=len(accounts), verified=len(ver), queue=len(queue),
                            current=sum(1 for a in accounts if a["status"] == intel.CURRENT), historical=sum(1 for a in accounts if a["status"] == intel.HISTORICAL),
                            conflicting=sum(1 for a in accounts if a["status"] == intel.CONFLICT),
                            people=sum(1 for a in queue if a.get("looks_like_person")), top=top, active="overview",
@@ -422,31 +426,25 @@ def _gtm():
 
 
 def _gtm_fresh():
+    """The universe is Reo.Dev's official account list. Every listed organisation is ranked; a Common Room customer we found that is not on the list is shown apart,
+    and nothing else is silently dropped (people, duplicates and unlisted weak candidates are listed with the reason)."""
     with db.connect() as conn:
         intel.init(conn)
         accounts = intel.load_all(conn)
         man = reo_customers.manual(conn)
-    board = board_rows(accounts)
-    seen = {_canonical(a) for a in board}
-    rows, watch, tail, done, other = [], [], [], set(), []
-
-    def place(a):   # confirmed or inferred -> Tiers 1 to 3; possible (score 30 or more) -> the long tail; insufficient or conflicting -> the research queue
-        c = custclass.classify(a)["class"]
-        (rows if c in custclass.ELIGIBLE else tail if c == custclass.POSSIBLE else watch).append(a)
-    for a in board:
-        place(a)
+    other = [{"name": a["name"], "domain": "", "type": "Person quoted on Common Room's page", "reason": "Not a company: a person's name on the customers page. Their employer is tracked as a company where one is known.",
+              "source": a.get("source_url") or ""} for a in accounts if a.get("looks_like_person")]
+    rows, off = [], []
+    for a in board_rows([x for x in accounts if not x.get("looks_like_person")], all_rows=True):
         for x in a.get("also", []):
             other.append({"name": x["name"], "domain": x["domain"], "type": "Duplicate record", "reason": f"Same organisation as {a['name']}; folded into one row", "source": ""})
-    for a in accounts:   # not confirmed: inferred ones join the ranked universe (labelled inferred), the rest go to the Common Room research queue
-        c = _canonical(a)
-        if a.get("looks_like_person"):
-            other.append({"name": a["name"], "domain": "", "type": "Person quoted on Common Room's page", "reason": "Not a company: a person's name on the customers page. Their employer is tracked as a company where one is known.", "source": a.get("source_url") or ""})
-            continue
-        if a["confirmed"] or c in seen or c in done:
-            continue
-        done.add(c)
-        place(a)
-    return gtm.build(rows, man, watch_rows=watch, other_records=other, longtail_rows=tail)
+        if reo_list.listed(a.get("domain")) or any(reo_list.listed(x["domain"]) for x in a.get("also", [])):
+            rows.append(a)
+        elif custclass.classify(a)["class"] in custclass.ELIGIBLE:
+            off.append(a)
+        else:
+            other.append({"name": a["name"], "domain": a.get("domain") or "", "type": "Not on Reo.Dev's list", "reason": "Not on Reo.Dev's list, and only weak or no evidence that it uses Common Room: kept for reference, not ranked", "source": ""})
+    return gtm.build(rows, man, watch_rows=off, other_records=other)
 
 
 @bp.route("/gtm")
@@ -844,6 +842,9 @@ def _canonical(a):
         return ALIASES[a["key"]]
     if a["key"] in ALIASES.values():
         return a["key"]
+    d = (a.get("domain") or "").lower()
+    if d:   # the same company under two keys or two domains is one organisation
+        return "domain:" + reo_list.ALIASES.get(d, d)
     return discover_stem(a["name"])
 
 
@@ -851,12 +852,12 @@ def discover_stem(name):
     return "stem:" + ra_common.stem(name)
 
 
-def board_rows(accounts):
-    """Confirmed companies only (the review queue is separate), with duplicate rows of one organisation folded into a single row. The row kept is the one with
+def board_rows(accounts, all_rows=False):
+    """Confirmed companies only (the review queue is separate) or, with all_rows, every company, with duplicate rows of one organisation folded into a single row. The row kept is the one with
     the better score; the others are listed on it as 'also recorded as' and stay in the database."""
     groups = {}
     for a in accounts:
-        if a["confirmed"]:
+        if a["confirmed"] or all_rows:
             groups.setdefault(_canonical(a), []).append(a)
     rows = []
     for g in groups.values():

@@ -201,7 +201,7 @@ def build(rows, manual_rows, weights=None, watch_rows=(), other_records=(), long
         if "tier" not in r:
             r["rank"], r["tier"] = None, None
         r["ready"], r["people"] = readiness(r["a"], r["elig"])
-        eligible = (r["cust"]["class"] in custclass.ELIGIBLE or r.get("longtail")) and not r.get("watch")
+        eligible = not r.get("watch")   # every account on Reo.Dev's list is in the campaign; what we know about Common Room use is shown beside it
         blk = toolkit.blockers(r) if eligible and not r["elig"]["excluded"] and not r["elig"]["review"] else ["Not an eligible account"]
         r["states"] = {"research": eligible and not r["elig"]["excluded"] and not r["elig"]["review"], "toolkit": not blk,
                        "send": (not blk) and r["elig"]["sendable"],
@@ -219,10 +219,10 @@ def build(rows, manual_rows, weights=None, watch_rows=(), other_records=(), long
             r["ready"], r["channel"] = "Long tail: possible Common Room customer", "Nurture only; never state or imply they use Common Room"
             r["next"] = "Find an independent source naming Common Room as a tool they use; promote when it reaches the inferred bar"
         elif r.get("watch"):
-            r["ready"], r["channel"] = "Common Room research queue: " + r["cust"]["label"].lower(), "None: not a displacement target until Common Room evidence is found"
-            r["next"] = "Find independent evidence that they use Common Room (a job post, their own page or a talk)" if r["cust"]["class"] != custclass.CONFLICTING else "A person resolves the conflicting evidence"
-        elif r["cust"]["class"] == custclass.INFERRED:
-            r["next"] = "Outreach must not state that they use Common Room (inferred, not verified). " + r["next"]
+            r["ready"], r["channel"] = "Not on Reo.Dev's list", "Outside the campaign universe"
+            r["next"] = "A Common Room customer we found that Reo.Dev did not list: share it with Reo.Dev as an extra account, or leave it"
+        elif r["cust"]["class"] != custclass.CONFIRMED:
+            r["next"] = f"Our public evidence that it uses Common Room: {r['cust']['label'].lower()}. Never state it in a message. " + r["next"]
     return {"all": out, "tier1": [r for r in pool if r["tier"] == 1], "tier2": [r for r in pool if r["tier"] == 2], "tier3": [r for r in pool if r["tier"] == 3] + tail,
             "queue": sorted((r for r in out if r.get("watch")), key=lambda r: (-r["cust"]["score"], r["name"].lower())), "records": list(other_records),
             "excluded": [r for r in out if r["elig"]["excluded"]], "review": [r for r in out if r["elig"]["review"]],

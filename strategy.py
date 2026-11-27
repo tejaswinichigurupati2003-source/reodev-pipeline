@@ -6,10 +6,10 @@ no performance numbers, additive positioning ("next to what you run"), a sourced
 """
 import re
 
-FUNNEL = [("1. Common Room customer evidence", "Is there enough public evidence that the company uses or used Common Room? Scored 0 to 100 as evidence strength, not a probability. Output: the customer universe."),
-          ("2. Reo.Dev ICP and acquisition opportunity", "Only for companies that passed stage 1: is Reo.Dev relevant, and is there a reason to evaluate it? A separate score. Output: Tier 1, Tier 2 and Tier 3."),
-          ("3. Contact strategy", "Who owns the tooling, who uses it daily, and is there a credible warm path. Output: contacts and introduction research per account."),
-          ("4. Campaign execution", "Owners, next actions, due dates, responses, meetings and opportunity stages, tracked in the execution view."),
+FUNNEL = [("1. The account universe", "Reo.Dev's official account list is the fixed universe of the campaign. It mixes accounts Reo.Dev knows use Common Room with lower-probability developer-tool companies, and does not say which is which."),
+          ("2. What we know about Common Room use", "A separate 0 to 100 score for each account: how strong our public evidence is that it uses Common Room. 'None found yet' is a gap, not a finding. A message never states use unless it is confirmed."),
+          ("3. Reo.Dev prospect score and tiers", "Each account is ranked by acquisition propensity (fit 30, switching evidence 30, buying signals 25, size 10, warm path 5). Tier 1 is the top 20, Tier 2 the next 50, Tier 3 the rest of the list."),
+          ("4. Contact strategy and execution", "Who owns the tooling, whether there is a warm path, then owners, next actions, due dates, responses, meetings and opportunity stages in the execution view."),
           ("5. Revenue measurement", "Reply, meeting and qualified-opportunity rates, pipeline and acquired ARR, with actual results kept apart from assumptions.")]
 
 TIER_PLAYS = {
@@ -25,18 +25,18 @@ TIER_PLAYS = {
                     "Log every response, meeting, objection and buying signal in the execution view.",
                     "Promote an account to Tier 1 handling when a reply or new evidence justifies it."],
         "cadence": "Three touches over three weeks, email and LinkedIn, then pause."},
-    3: {"name": "Tier 3: the long tail", "style": "Low-touch nurture of confirmed, inferred and possible Common Room customers", "owner": "Marketing or GTM operations",
-        "actions": ["Educational content and product comparisons written for the segment; never state or imply that a possible customer uses Common Room.", "Invite to webinars; share relevant case studies and product updates.",
+    3: {"name": "Tier 3: the rest of Reo.Dev's list", "style": "Low-touch nurture", "owner": "Marketing or GTM operations",
+        "actions": ["Educational content and product comparisons written for the segment; never state or imply that an account uses Common Room unless that is confirmed.", "Invite to webinars; share relevant case studies and product updates.",
                     "Monitor for renewal, leadership and tooling changes; check Common Room evidence for recency.", "Look for an independent source naming Common Room; promote to Tier 2 when evidence and signals justify it."],
         "cadence": "Monthly content; review the account quarterly."},
-    "queue": {"name": "Common Room research queue", "style": "Evidence first, no displacement outreach", "owner": "Research",
-              "actions": ["Find an independent source that names Common Room as a tool the company uses (job post, own page, talk).", "Send nothing: they are not displacement targets until Common Room evidence exists.",
-                          "When evidence reaches the inferred threshold, rank the account into a tier."],
-              "cadence": "Review when new evidence is added."},
+    "queue": {"name": "Not on Reo.Dev's list", "style": "Outside the campaign universe", "owner": "Research, with Reo.Dev",
+              "actions": ["These are Common Room customers we found (confirmed or inferred from public evidence) that Reo.Dev's official list does not include.", "Tell Reo.Dev about them and let it decide whether to add them; send nothing meanwhile.",
+                          "If Reo.Dev adds one, it joins the tiers and is ranked like the rest."],
+              "cadence": "Review when Reo.Dev replies."},
 }
 
 TIMELINE = [("Weeks 1 to 2", "Validate and prepare", "Reo.Dev GTM lead with the research owner",
-             ["Finalise the customer universe and the segments; resolve conflicting evidence.", "Complete account research, contacts and warm-path checks for Tier 1.", "Fill message placeholders and get the sample approach confirmed as deliverable by Reo.Dev.",
+             ["Ask Reo.Dev which listed accounts it knows use Common Room (a relationship, a conversation or a detected script) and mark them; confirm the segments.", "Complete account research, contacts and warm-path checks for Tier 1.", "Fill message placeholders and get the sample approach confirmed as deliverable by Reo.Dev.",
               "Confirm the overlap exclusions with Reo.Dev where it can share them."],
              "A reviewed Tier 1 list with owners, a named first contact and an approved message per account."),
             ("Weeks 3 to 4", "Launch Tier 1, pilot Tier 2", "Founder for Tier 1; SDR for the Tier 2 pilot",
