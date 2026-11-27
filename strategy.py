@@ -29,14 +29,10 @@ TIER_PLAYS = {
         "actions": ["Educational content and product comparisons written for the segment; never state or imply that an account uses Common Room unless that is confirmed.", "Invite to webinars; share relevant case studies and product updates.",
                     "Monitor for renewal, leadership and tooling changes; check Common Room evidence for recency.", "Look for an independent source naming Common Room; promote to Tier 2 when evidence and signals justify it."],
         "cadence": "Monthly content; review the account quarterly."},
-    "queue": {"name": "Not on Reo.Dev's list", "style": "Outside the campaign universe", "owner": "Research, with Reo.Dev",
-              "actions": ["These are Common Room customers we found (confirmed or inferred from public evidence) that Reo.Dev's official list does not include.", "Tell Reo.Dev about them and let it decide whether to add them; send nothing meanwhile.",
-                          "If Reo.Dev adds one, it joins the tiers and is ranked like the rest."],
-              "cadence": "Review when Reo.Dev replies."},
 }
 
 TIMELINE = [("Weeks 1 to 2", "Validate and prepare", "Reo.Dev GTM lead with the research owner",
-             ["Ask Reo.Dev which listed accounts it knows use Common Room (a relationship, a conversation or a detected script) and mark them; confirm the segments.", "Complete account research, contacts and warm-path checks for Tier 1.", "Fill message placeholders and get the sample approach confirmed as deliverable by Reo.Dev.",
+             ["Ask Reo.Dev which listed accounts are already its customers, and confirm the segments.", "Complete account research, contacts and warm-path checks for Tier 1.", "Fill message placeholders and get the sample approach confirmed as deliverable by Reo.Dev.",
               "Confirm the overlap exclusions with Reo.Dev where it can share them."],
              "A reviewed Tier 1 list with owners, a named first contact and an approved message per account."),
             ("Weeks 3 to 4", "Launch Tier 1, pilot Tier 2", "Founder for Tier 1; SDR for the Tier 2 pilot",

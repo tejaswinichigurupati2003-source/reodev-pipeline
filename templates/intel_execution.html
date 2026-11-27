@@ -50,9 +50,9 @@
 <h2 style="margin:22px 4px 10px">How the campaign runs</h2>
 <details class="panel"><summary><b style="font-size:18px">The funnel</b></summary>
  {% for n, d in strategy.FUNNEL %}<p><b>{{ n }}</b><br><span class="mut">{{ d }}</span></p>{% endfor %}
- <p class="mut">No account enters the campaign only because it matches Reo.Dev's ICP: it has to be on Reo.Dev's official list. {{ g.tier1|length + g.tier2|length + g.tier3|length }} accounts are on it; {{ g.queue|length }} further Common Room customers we found are not.</p></details>
+ <p class="mut">No account enters the campaign only because it matches Reo.Dev's ICP: it has to be on Reo.Dev's official list. {{ g.tier1|length + g.tier2|length + g.tier3|length }} accounts are on it.</p></details>
 <details class="panel"><summary><b style="font-size:18px">A play for each tier</b></summary>
- {% for k in [1, 2, 3, 'queue'] %}{% set t = strategy.TIER_PLAYS[k] %}
+ {% for k in [1, 2, 3] %}{% set t = strategy.TIER_PLAYS[k] %}
   <h3>{{ t.name }}: {{ t.style }}</h3><p class="mut">Owner: {{ t.owner }}. Cadence: {{ t.cadence }}</p>
   <ul>{% for x in t.actions %}<li>{{ x }}</li>{% endfor %}</ul>{% endfor %}
  <p class="mut">{{ strategy.promotion_rule() }}</p></details>

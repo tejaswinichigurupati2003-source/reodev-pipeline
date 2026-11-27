@@ -53,7 +53,7 @@ def top5_pdf(g):
         P("h2", "How to read this")
         P("p", "Two separate scores. Common Room customer confidence (0 to 100) is how strong the public evidence is that the company uses or used Common Room. Reo.Dev acquisition propensity is how good a prospect it would be. "
                "Reo.Dev's official account list (which Reo.Dev says are all Common Room customers) decides which accounts are ranked; the confidence score is our own public evidence of Common Room use.")
-        P("p", "Customer universe: " + "; ".join(f"{n} {k.lower()}" for k, n in sorted(classes.items(), key=lambda kv: -kv[1])) + f". All {len(g['tier1']) + len(g['tier2']) + len(g['tier3'])} ranked accounts are on Reo.Dev's official list; {len(g['queue'])} Common Room customers we found are not.")
+        P("p", "Customer universe: " + "; ".join(f"{n} {k.lower()}" for k, n in sorted(classes.items(), key=lambda kv: -kv[1])) + f". All {len(g['tier1']) + len(g['tier2']) + len(g['tier3'])} ranked accounts are on Reo.Dev's official list.")
         P("p", f"Verified negative signals about Common Room itself: {neg}. No account here is shown as dissatisfied. The reasons below are evidence of fit and hypotheses to test, not complaints.")
         for i, r in enumerate(top, 1):
             a, cu, s = r["a"], r["cust"], r["s"]
@@ -91,9 +91,9 @@ def playbook_pdf(g):
         for n, d in strategy.FUNNEL:
             P("p", f"{n}: {d}")
         P("h2", "Today's numbers")
-        P("p", f"Tier 1: {len(g['tier1'])}. Tier 2: {len(g['tier2'])}. Tier 3: {len(g['tier3'])}. Not on Reo.Dev's list: {len(g['queue'])}. Segments among eligible accounts: " + "; ".join(f"{k} {v}" for k, v in sorted(seg_count.items(), key=lambda kv: -kv[1])) + ".")
+        P("p", f"Tier 1: {len(g['tier1'])}. Tier 2: {len(g['tier2'])}. Tier 3: {len(g['tier3'])}. Segments among eligible accounts: " + "; ".join(f"{k} {v}" for k, v in sorted(seg_count.items(), key=lambda kv: -kv[1])) + ".")
         P("h2", "A play for each tier")
-        for k in (1, 2, 3, "queue"):
+        for k in (1, 2, 3):
             t = strategy.TIER_PLAYS[k]
             P("h3", f"{t['name']}: {t['style']}")
             P("sm", f"Owner: {t['owner']}. Cadence: {t['cadence']}")

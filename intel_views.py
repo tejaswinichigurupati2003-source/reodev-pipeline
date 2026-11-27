@@ -42,9 +42,14 @@ def _csrf_ok():
     _check_csrf()
 
 
+def _on_list(accounts):
+    """Only the accounts Reo.Dev sent in its official list (people quoted on Common Room's page and companies we found elsewhere are not part of the site)."""
+    return [a for a in accounts if not a.get("looks_like_person") and reo_list.listed(a.get("domain"))]
+
+
 def _accounts():
     with db.connect() as conn:
-        return intel.load_all(conn)
+        return _on_list(intel.load_all(conn))
 
 
 def _one(key):
@@ -432,22 +437,15 @@ def _gtm_fresh():
     and nothing else is silently dropped (people, duplicates and unlisted weak candidates are listed with the reason)."""
     with db.connect() as conn:
         intel.init(conn)
-        accounts = intel.load_all(conn)
+        accounts = _on_list(intel.load_all(conn))
         man = reo_customers.manual(conn)
         toolkit.set_auto(toolkit_auto.load_all(conn))
-    other = [{"name": a["name"], "domain": "", "type": "Person quoted on Common Room's page", "reason": "Not a company: a person's name on the customers page. Their employer is tracked as a company where one is known.",
-              "source": a.get("source_url") or ""} for a in accounts if a.get("looks_like_person")]
-    rows, off = [], []
-    for a in board_rows([x for x in accounts if not x.get("looks_like_person")], all_rows=True):
+    other, rows = [], []
+    for a in board_rows(accounts, all_rows=True):
         for x in a.get("also", []):
             other.append({"name": x["name"], "domain": x["domain"], "type": "Duplicate record", "reason": f"Same organisation as {a['name']}; folded into one row", "source": ""})
-        if reo_list.listed(a.get("domain")) or any(reo_list.listed(x["domain"]) for x in a.get("also", [])):
-            rows.append(a)
-        elif custclass.classify(a)["class"] in custclass.ELIGIBLE:
-            off.append(a)
-        else:
-            other.append({"name": a["name"], "domain": a.get("domain") or "", "type": "Not on Reo.Dev's list", "reason": "Not on Reo.Dev's list, and only weak or no evidence that it uses Common Room: kept for reference, not ranked", "source": ""})
-    return gtm.build(rows, man, watch_rows=off, other_records=other)
+        rows.append(a)
+    return gtm.build(rows, man, other_records=other)
 
 
 @bp.route("/gtm")

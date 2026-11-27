@@ -53,7 +53,7 @@ def _src(r):
     return " ; ".join(sorted({u for d in r["s"]["dims"].values() for u in d["sources"]}))[:600]
 
 
-SETS = {"universe": ("Master Accounts", "Not on Reo.Dev List", "Evidence & Sources", "Scoring Methodology", "Data Gaps - Review Queue"),
+SETS = {"universe": ("Master Accounts", "Evidence & Sources", "Scoring Methodology", "Data Gaps - Review Queue"),
         "targets": ("Tier 1 - Top 20", "Tier 2 - Next 30-50", "Tier 3 - Long Tail", "Existing Customers - Overlap", "Top 5 Switching Signals", "Contacts & Warm Intros", "Scoring Methodology")}
 
 
@@ -104,7 +104,6 @@ def build(g, evidence_rows, generated, which="all"):
     _sheet(wb, "Tier 1 - Top 20", head, [account_row(r) for r in g["tier1"]] or pad("Empty"), {"Source links": 60, "Recommended next action": 44, "Common Room evidence (URL, date, points)": 70})
     _sheet(wb, "Tier 2 - Next 30-50", head, [account_row(r) for r in g["tier2"]] or pad("Empty"), {"Source links": 60, "Recommended next action": 44, "Common Room evidence (URL, date, points)": 70})
     _sheet(wb, "Tier 3 - Long Tail", head, [account_row(r) for r in g["tier3"]] or pad("Empty: the whole list fits in Tiers 1 and 2"), {"Source links": 60})
-    _sheet(wb, "Not on Reo.Dev List", head, [account_row(r) for r in g["queue"]] or pad("Empty"), {"Source links": 60, "Common Room evidence (URL, date, points)": 70, "Exclusion or queue reason": 50})
     ex = [[r["name"], r["elig"]["label"], reo_customers.LABEL_EXCLUDED if r["elig"]["excluded"] else "Manual review: do not contact", r["s"]["propensity"], r["elig"]["why"], " ; ".join(r["elig"]["sources"])]
           for r in g["excluded"] + g["review"]]
     _sheet(wb, "Existing Customers - Overlap", ["Company", "Status", "Treatment", "Propensity score (kept for reference)", "Why", "Sources"],

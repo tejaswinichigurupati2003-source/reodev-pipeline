@@ -150,8 +150,7 @@ def test_unverified_companies_stay_out_of_the_confirmed_database(client):
     confirmed = client.get("/intel/companies").get_data(as_text=True)
     assert "Asana" in confirmed and "Khaled AlSaleh" not in confirmed
     queue = client.get("/intel/companies?view=queue").get_data(as_text=True)
-    assert "Khaled AlSaleh" in queue and "looks like a person" not in confirmed
-    assert "Khaled" in client.get("/intel/companies?view=all").get_data(as_text=True)                  # never silently deleted
+    assert "Khaled AlSaleh" not in queue and "looks like a person" not in confirmed        # people quoted on Common Room's page are not part of the site
 
 
 def test_company_profile_shows_sources_and_unknown_and_lets_you_correct(client):
@@ -492,7 +491,7 @@ def test_csv_export_carries_status_dimensions_and_unknowns(client):
     a = by["Asana"]
     assert a["status"] == intel.HISTORICAL and a["current_use_established"] == "no" and a["independently_corroborated"] == "no" and a["verification_source"].startswith("https://www.commonroom.io")
     assert a["Headquarters"] == "Unknown" and a["last_confirmed_usage"] == "Unknown" and a["tenure_category"] == "Unknown" and a["questions_to_validate"]
-    assert by["Khaled AlSaleh"]["status"] == intel.UNVERIFIED
+    assert "Khaled AlSaleh" not in by                                                       # a quoted person is not an account
     only = list(csv.DictReader(client.get("/intel/export.csv?view=verified").get_data(as_text=True).lstrip("\ufeff").splitlines()))
     assert "Khaled AlSaleh" not in {r["company"] for r in only}
 
@@ -828,13 +827,13 @@ def test_scores_keep_unknown_apart_from_negative_and_ignore_company_context(conn
     assert gtm.score(a)["dims"]["negative"]["value"] == 1.0 and gtm.score(a)["switching"] > s["switching"]
 
 
-def test_excel_export_has_the_twelve_sheets_and_is_formula_safe(client):
+def test_excel_export_has_the_eleven_sheets_and_is_formula_safe(client):
     import io
     from openpyxl import load_workbook
     r = client.get("/intel/gtm.xlsx")
     assert r.status_code == 200
     wb = load_workbook(io.BytesIO(r.data))
-    assert wb.sheetnames == ["Master Accounts", "Tier 1 - Top 20", "Tier 2 - Next 30-50", "Tier 3 - Long Tail", "Not on Reo.Dev List", "Existing Customers - Overlap", "Top 5 Switching Signals", "Contacts & Warm Intros",
+    assert wb.sheetnames == ["Master Accounts", "Tier 1 - Top 20", "Tier 2 - Next 30-50", "Tier 3 - Long Tail", "Existing Customers - Overlap", "Top 5 Switching Signals", "Contacts & Warm Intros",
                              "Evidence & Sources", "Scoring Methodology", "Data Gaps - Review Queue", "Scraper Performance"]
     import gtm_export
     assert gtm_export.safe("=HYPERLINK(1)") == "'=HYPERLINK(1)" and gtm_export.safe("-5+3").startswith("'")
@@ -1123,7 +1122,7 @@ def test_strategy_sequences_never_assume_common_room_use_or_dissatisfaction():
         q = strategy.sequence(seg)
         assert len(q["touches"]) == 4 and q["hypothesis"].startswith("Hypothesis")
         assert not any(bad.search(t) for _, t in q["touches"]), seg
-    assert set(strategy.TIER_PLAYS) == {1, 2, 3, "queue"} and len(strategy.TIMELINE) == 4
+    assert set(strategy.TIER_PLAYS) == {1, 2, 3} and len(strategy.TIMELINE) == 4
 
 
 def test_deliverable_pdfs_and_split_workbooks_render(client):
