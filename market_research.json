@@ -572,7 +572,8 @@
    "formula": "TAM = dev-tool companies x annual contract value = 9,818 x $15,000 to 9,818 x $30,000",
    "result_range": "USD 147M - 295M per year (derived, not analyst)"
   },
-  "notes": "Top-down analyst intent/sales-intelligence figures (USD 1.2-3.7B in 2024) are much larger because they cover all B2B verticals and big-ticket vendors (6sense, ZoomInfo, Bombora). The bottom-up number is the developer-focused slice at SMB-style prices and is a rough derived estimate; Crunchbase hub membership is not a verified count of buyers."
+  "notes": "Top-down analyst intent/sales-intelligence figures (USD 1.2-3.7B in 2024) are much larger because they cover all B2B verticals and big-ticket vendors (6sense, ZoomInfo, Bombora). The bottom-up number is the developer-focused slice at SMB-style prices and is a rough derived estimate; Crunchbase hub membership is not a verified count of buyers.",
+  "headline": "$147M to $295M a year"
  },
  "sam": {
   "definition": "Dev-tool / technical-buyer companies Reo.Dev can actually serve: open-source-led and PLG developer-tool companies, AI infra, data infra, security vendors, roughly 20-2,000 staff, with enough developer activity to generate signals.",
@@ -622,7 +623,8 @@
    ],
    "formula": "SAM companies = 9,818 x 25% to 9,818 x 40% = 2,455 to 3,927; SAM = companies x ACV",
    "result_range": "2,455-3,927 companies; USD 37M - 118M per year (derived)"
-  }
+  },
+  "headline": "$37M to $118M a year (about 2,500 to 3,900 companies)"
  },
  "som": {
   "note": "Reo.Dev says it has 200+ customers in 40+ countries (Inc42, July 2026); ARR is not disclosed. The 213 Common Room customers on Reo.Dev's list are a first wedge: accounts already buying buyer-intelligence tooling and so educated on the category. Note Zoom acquired Common Room in July 2026, which may unsettle these accounts.",
@@ -655,7 +657,8 @@
    ],
    "formula": "Wedge value = 213 x ACV = 213 x $15,000 = $3.2M to 213 x $30,000 = $6.4M; obtainable at 5-15% win rate = 11-32 accounts = $0.16M - $0.96M. Reo.Dev implied ARR proxy = 200 x $15,000-$30,000 = $3.0M - $6.0M (illustrative, not disclosed)",
    "result_range": "wedge USD 3.2M-6.4M; obtainable USD 0.16M-0.96M per year (derived)"
-  }
+  },
+  "headline": "$3.2M to $6.4M a year, of which $0.16M to $0.96M is realistically winnable"
  },
  "market_context": [
   {

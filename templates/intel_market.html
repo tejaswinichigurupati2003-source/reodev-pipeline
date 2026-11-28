@@ -2,14 +2,14 @@
 {% block title %}Market &amp; positioning{% endblock %}
 {% block crumb %}Market &amp; positioning{% endblock %}
 {% block css %}.chip{font-size:12px;padding:2px 9px;border-radius:99px;background:var(--s6);color:var(--h6);white-space:nowrap}.chip.vc{background:var(--s2);color:var(--h2)}.chip.ind{background:var(--s5);color:var(--h5)}
-.wrap{max-width:1000px}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:10px 0}
+.wrap{max-width:1000px}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin:10px 0}
 .card{border:1px solid var(--line,#ddd);border-radius:10px;padding:12px 14px}.card h3{margin:0 0 6px;font-size:14px}.card p{margin:5px 0;font-size:13.5px;line-height:1.5}.card li{margin:4px 0;font-size:13px;line-height:1.45}.card ul{padding-left:18px;margin:4px 0}
 .bar{height:8px;background:var(--s5);border-radius:4px}.bar i{display:block;height:8px;border-radius:4px;background:var(--h5)}.src{font-size:11px;margin-left:3px}
 td,th{vertical-align:top;font-size:13px;line-height:1.45}.stmt{font-size:16px;line-height:1.6;margin:0}
-.short{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-top:12px}.short div{border-left:3px solid var(--h5);padding:2px 0 2px 10px;font-size:13.5px;line-height:1.45}.short b{display:block;font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
-details.sec{border:1px solid var(--line,#ddd);border-radius:12px;margin:14px 0;padding:0 16px}details.sec>summary{cursor:pointer;list-style:none;padding:14px 0}details.sec>summary::-webkit-details-marker{display:none}
-details.sec>summary h2{display:inline;margin:0;font-size:18px}details.sec>summary small{display:block;color:var(--mut);margin-top:3px;font-size:13px}details.sec>summary:before{content:"▸ ";color:var(--mut)}details.sec[open]>summary:before{content:"▾ "}
-details.sec>.in{padding:0 0 14px}.in h3.sub{margin:18px 0 6px;font-size:15px}details.more{margin:10px 0}details.more>summary{cursor:pointer;color:var(--h5);font-size:13.5px;padding:4px 0}
+.short{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-top:12px}.short div{border-left:3px solid var(--h5);padding:2px 0 2px 10px;font-size:13.5px;line-height:1.45}.short b{display:block;font-size:12.5px;color:var(--mut);}
+details.msec{background:var(--card);border-radius:18px;margin:0 0 12px;padding:0 20px;box-shadow:0 1px 2px #0000000d}details.msec>summary{cursor:pointer;list-style:none;padding:14px 0}details.msec>summary::-webkit-details-marker{display:none}
+details.msec>summary h2{display:inline;margin:0;font-size:18px}details.msec>summary small{display:block;color:var(--mut);margin-top:3px;font-size:13px}details.msec>summary:before{content:"▸ ";color:var(--mut)}details.msec[open]>summary:before{content:"▾ "}
+details.msec>.in{padding:0 0 14px}.in h3.sub{margin:18px 0 6px;font-size:15px}details.more{margin:10px 0}details.more>summary{cursor:pointer;color:var(--h5);font-size:13.5px;padding:4px 0}
 .mx td{padding:6px 8px}.mx details{margin-top:4px}.mx details summary{cursor:pointer;color:var(--h5);font-size:12px}
 @media(max-width:760px){.two{grid-template-columns:1fr}}{% endblock %}
 {% macro src(urls) %}{% for u in (urls if urls is iterable and urls is not string else [urls]) if u %}<a class="src" href="{{ u }}" target="_blank" rel="noopener">[{{ loop.index }}]</a>{% endfor %}{% endmacro %}
@@ -23,13 +23,13 @@ details.sec>.in{padding:0 0 14px}.in h3.sub{margin:18px 0 6px;font-size:15px}det
 
 {% if P.statement %}<div class="panel"><p class="stmt">{{ P.statement }}</p>
  <div class="short">
-  {% if I.why_these_industries %}<div><b>Where to play</b>{{ I.why_these_industries.split('. ')[0] }}.</div>{% endif %}
+  {% if I.segments %}<div><b>Where to play</b>{{ I.segments|map(attribute='name')|join(', ') }}.</div>{% endif %}
   <div><b>Your accounts</b>{{ regions.regions[0].n }} of {{ regions.total }} are headquartered in {{ regions.regions[0].name }}; {{ regions.regions[1].n if regions.regions|length > 1 else 0 }} in {{ regions.regions[1].name if regions.regions|length > 1 else '–' }}.</div>
-  {% if R.sam and R.sam.bottom_up %}<div><b>Market size</b>Serviceable market about {{ R.sam.bottom_up.result_range }}; first wedge {{ R.som.bottom_up.result_range if R.som and R.som.bottom_up else '–' }}.</div>{% endif %}
+  {% if R.sam and R.sam.headline %}<div><b>Market size</b>Serviceable market {{ R.sam.headline }}. Our estimate, not a published figure.</div>{% endif %}
   {% if R.porter %}<div><b>Competition</b>Rivalry {{ R.porter.rivalry.rating }}, substitutes {{ R.porter.substitutes.rating }}, buyer power {{ R.porter.buyer_power.rating }}.</div>{% endif %}
  </div><p class="mut" style="margin-top:12px">{{ P.note }}</p></div>{% endif %}
 
-<details class="sec" open><summary><h2>Positioning and competition</h2><small>The message pillars, how they show up in every message, the competitors, and the proof</small></summary><div class="in">
+<details class="msec"><summary><h2>Positioning and competition</h2><small>The message pillars, how they show up in every message, the competitors, and the proof</small></summary><div class="in">
 {% if P.pillars %}<div class="grid">{% for pl in P.pillars %}<div class="card"><h3>{{ pl.name }}</h3><p>{{ pl.line }}</p><p class="mut"><b>Proof:</b> {{ pl.proof }}</p><p class="mut"><b>Never say:</b> {{ pl.avoid }}</p></div>{% endfor %}</div>
 <h3 class="sub">How it shows up in every message</h3>
 <table><tr><th>Part</th><th>Rule</th><th>Pattern</th></tr>{% for m in P.message_parts or [] %}<tr><td><b>{{ m.part }}</b></td><td>{{ m.rule }}</td><td class="mut">{{ m.example }}</td></tr>{% endfor %}</table>
@@ -68,7 +68,7 @@ details.sec>.in{padding:0 0 14px}.in h3.sub{margin:18px 0 6px;font-size:15px}det
 {% if R.outcome_impact_common_room %}<details class="more"><summary>For comparison: Common Room's published outcomes ({{ R.outcome_impact_common_room|length }})</summary><table><tr><th>Customer</th><th>Result as published</th><th>Kind</th></tr>{% for o in R.outcome_impact_common_room %}<tr><td><b>{{ o.customer }}</b></td><td>{{ o.metric }}{{ src(o.url) }}</td><td>{{ tchip(o.type) }}</td></tr>{% endfor %}</table></details>{% endif %}{% endif %}
 </div></details>
 
-<details class="sec"><summary><h2>Industry, region and channel</h2><small>Which industries to target and why, where your {{ total }} accounts are, and the agencies and partners around them</small></summary><div class="in">
+<details class="msec"><summary><h2>Industry, region and channel</h2><small>Which industries to target and why, where your {{ total }} accounts are, and the agencies and partners around them</small></summary><div class="in">
 {% if I.why_these_industries %}<p class="stmt">{{ I.why_these_industries }}</p>
 <div class="grid">{% for s in I.segments or [] %}<div class="card"><h3>{{ s.name }}</h3><p>{{ s.why_fit }}</p>
  <details class="more"><summary>How they buy, adopt technology, and what is hard</summary><p><b>How they buy:</b> {{ s.how_they_buy }}</p><p><b>Technology adoption:</b> {{ s.tech_adoption }}</p><p><b>Core products:</b> {{ (s.core_products or [])|join(', ') }}</p>
@@ -94,9 +94,9 @@ details.sec>.in{padding:0 0 14px}.in h3.sub{margin:18px 0 6px;font-size:15px}det
 <details class="more"><summary>The {{ I.channel_and_agencies|length }} agencies and programs found</summary><table><tr><th>Partner</th><th>Kind</th><th>What they do</th><th>Regions</th><th>Relevance to Reo.Dev</th></tr>{% for a in I.channel_and_agencies %}<tr><td><b>{{ a.name }}</b>{{ src(a.url) }}</td><td>{{ a.kind }}</td><td>{{ a.what_they_do }}</td><td>{{ a.regions }}</td><td>{{ a.relevance_to_reo }}</td></tr>{% endfor %}</table></details>{% endif %}
 </div></details>
 
-<details class="sec"><summary><h2>Market size</h2><small>TAM, SAM and the first wedge, with the arithmetic and what is assumed</small></summary><div class="in">
+<details class="msec"><summary><h2>Market size</h2><small>TAM, SAM and the first wedge, with the arithmetic and what is assumed</small></summary><div class="in">
 <table><tr><th></th><th>Estimate (per year)</th><th>Who is counted</th></tr>
- {% for key, label in (('tam','TAM'),('sam','SAM'),('som','SOM')) %}{% set m = R.get(key) or {} %}{% if m.bottom_up %}<tr><td><b>{{ label }}</b></td><td class="big"><b>{{ m.bottom_up.result_range }}</b></td><td>{{ m.definition or m.note }}</td></tr>{% endif %}{% endfor %}</table>
+ {% for key, label in (('tam','TAM'),('sam','SAM'),('som','SOM')) %}{% set m = R.get(key) or {} %}{% if m.bottom_up %}<tr><td><b>{{ label }}</b></td><td><b>{{ m.headline or m.bottom_up.result_range }}</b></td><td>{{ m.definition or m.note }}</td></tr>{% endif %}{% endfor %}</table>
 <p class="mut">All three are our own estimates built from the sources and assumptions below; none is a published market figure.</p>
 {% for key, label in (('tam','TAM'),('sam','SAM'),('som','SOM')) %}{% set m = R.get(key) or {} %}{% if m %}
 <details class="more"><summary>How the {{ label }} was worked out</summary>
@@ -106,7 +106,7 @@ details.sec>.in{padding:0 0 14px}.in h3.sub{margin:18px 0 6px;font-size:15px}det
 {% if R.market_context %}<details class="more"><summary>Market context ({{ R.market_context|length }})</summary><ul>{% for c in R.market_context %}<li>{{ c.fact }}{{ src(c.url) }} {{ tchip(c.type) }}</li>{% endfor %}</ul></details>{% endif %}
 </div></details>
 
-<details class="sec"><summary><h2>SWOT and Porter's five forces</h2><small>The challenges (SWOT) and the opportunities in the market's structure (Porter's)</small></summary><div class="in">
+<details class="msec"><summary><h2>SWOT and Porter's five forces</h2><small>The challenges (SWOT) and the opportunities in the market's structure (Porter's)</small></summary><div class="in">
 {% if R.swot %}<div class="two">{% for k, label in (('strengths','Strengths'),('weaknesses','Weaknesses'),('opportunities','Opportunities'),('threats','Threats')) %}
  <div class="card"><h3>{{ label }}</h3><ul>{% for x in R.swot.get(k) or [] %}<li><b>{{ x.point }}</b>{% if x.evidence %}: {{ x.evidence }}{% endif %}{{ src(x.url) }}</li>{% endfor %}</ul></div>{% endfor %}</div>{% endif %}
 {% if R.porter %}<h3 class="sub">Porter's five forces</h3><div class="grid">{% for k, label in (('rivalry','Rivalry among competitors'),('new_entrants','Threat of new entrants'),('buyer_power','Buyer power'),('supplier_power','Supplier power'),('substitutes','Threat of substitutes')) %}{% set f = R.porter.get(k) or {} %}
