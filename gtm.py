@@ -70,6 +70,14 @@ def _dim_intent(a):
         return 1.0, "Evidence they evaluated an alternative", [s.get("source_url") for s in ev if s.get("source_url")][:3]
     if tc:
         return 0.7, "A tooling change is reported", [s.get("source_url") for s in tc if s.get("source_url")][:3]
+    hv, hu = _fact(a, "hiring_signals")
+    sv, su = _fact(a, "gtm_stack")
+    if hv and re.search(r"DevRel/community roles: [1-9]", hv):
+        return 0.6, "Hiring developer-relations or community people now", [hu]
+    if hv and re.search(r"GTM roles: [1-9]", hv):
+        return 0.4, "Hiring go-to-market people now", [hu]
+    if sv and "intent tools" in sv:
+        return 0.4, "Runs visitor-identification or intent tools on its site", [su]
     return None, "No adoption or buying-intent signal found", []
 
 

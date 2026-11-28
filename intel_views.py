@@ -853,7 +853,7 @@ def contacts_page():
 
 
 ALIASES = {"grammarly-com": "superhuman-com", "semgrep-com": "semgrep-dev"}   # Grammarly renamed itself Superhuman (Engadget, 2025-10-29): one organisation, two scraped rows
-BOARD_SORTS = {"priority": "Secondary research priority", "evidence": "Customer evidence", "tenure": "Tenure evidence", "readiness": "Interview readiness"}
+BOARD_SORTS = {"priority": "Reo.Dev GTM rank", "evidence": "Customer evidence", "tenure": "Tenure evidence", "readiness": "Interview readiness"}
 
 
 def _canonical(a):
@@ -920,7 +920,7 @@ def _filter_rows(rows, f):
 
 
 def _board_sort(rows, how):
-    keys = {"priority": lambda a: (-a["score"], -a["confidence"], a["name"].lower()),
+    keys = {"priority": lambda a: (a.get("gtm_rank", 10**6), a["name"].lower()),
             "evidence": lambda a: (intel.STATUS_ORDER[a["status"]], not a["rel"]["independent"], -next(d for d in a["priority"]["dims"] if d["key"] == "usage")["points"], a["name"].lower()),
             "tenure": lambda a: (a["tenure"]["bucket"] == "Unknown", -(a["tenure"].get("years_since") or 0), -a["score"]),
             "readiness": lambda a: (-a["readiness_rank"], -a["score"], a["name"].lower())}
@@ -949,7 +949,10 @@ def _sources(a):
 def outreach():
     """The one board. Companies, ranked by secondary research; contacts and outreach sit inside each company."""
     accounts = _accounts()
-    rows = board_rows(accounts)
+    rows = board_rows(accounts, all_rows=True)   # all listed accounts, not only confirmed ones
+    rank = {r["key"]: r["rank"] for r in _gtm()["all"]}
+    for a in rows:
+        a["gtm_rank"] = rank.get(a["key"]) or 10**6
     f = {k: request.args.get(k, "") for k in ("status", "category", "stage", "q")}
     for k in ("gaps", "mops", "growth", "incomplete"):
         f[k] = request.args.get(k) == "1"

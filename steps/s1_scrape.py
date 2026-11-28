@@ -5,14 +5,15 @@ Pages: homepage + docs/developers, community, careers, pricing, about. Max 6 pag
 We also record two cheap signals from the raw HTML of ALL fetched pages: a GitHub org link and
 community links (Discord, Slack, Discourse, forum), because those say "has a developer audience".
 """
+import time
 import re
 
 import pipeline_io as io
 from scrapers import own_scraper, smart
 
 OUTPUT_FILE = "step1_raw.json"
-PATHS = ["", "/docs", "/developers", "/community", "/careers", "/pricing", "/about"]
-MAX_PAGES = 6
+PATHS = ["", "/about", "/company", "/customers", "/docs", "/developers", "/community", "/careers", "/pricing"]
+MAX_PAGES = 8
 MAX_CHARS = 6000
 COMMUNITY_HOSTS = ("discord.gg", "discord.com/invite", "slack.com", "discourse", "community.", "forum.", "reddit.com/r/")
 
@@ -39,7 +40,14 @@ def run(domain, fresh=False, fetch=None):
             break
         url = f"https://{domain}{path}"
         try:
-            doc = fetch(url)
+            for attempt in range(3):   # a DNS blip reads as "not a public website"; try again before giving up
+                try:
+                    doc = fetch(url)
+                    break
+                except Exception as exc:
+                    if attempt == 2 or "not a public website" not in str(exc):
+                        raise
+                    time.sleep(3)
             pages[url] = {"ok": True, "text": doc["markdown"][:MAX_CHARS]}
             blobs.append(doc["raw_html"])
         except Exception as exc:  # 404 on /docs is normal: record and move on

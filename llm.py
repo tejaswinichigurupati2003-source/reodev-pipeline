@@ -46,9 +46,9 @@ GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:ge
 
 
 def provider():
-    """gemini when a Gemini key is set (or LLM_PROVIDER=gemini), otherwise openrouter."""
+    """LLM_PROVIDER if set; otherwise openrouter when its key is set, else gemini when its key is set."""
     p = (os.getenv("LLM_PROVIDER") or "").lower()
-    return p if p in ("gemini", "openrouter") else ("gemini" if os.getenv("GEMINI_API_KEY") else "openrouter")
+    return p if p in ("gemini", "openrouter") else ("openrouter" if os.getenv("OPENROUTER_API_KEY") or not os.getenv("GEMINI_API_KEY") else "gemini")
 
 
 def _call_gemini(prompt, schema, system, temperature):

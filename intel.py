@@ -39,7 +39,9 @@ FIELDS = [  # (key, label, counts toward "enrichment complete")
     ("geographic_presence", "Geographic presence", False), ("revenue", "Revenue (annual, if public)", False), ("industry", "Industry", True), ("sub_industry", "Sub-industry", False),
     ("business_model", "Business model", True), ("company_stage", "Company stage", True), ("core_product", "Core product", True),
     ("target_customers", "Target customers", True), ("developer_ecosystem", "Developer ecosystem relevance", False),
-    ("likely_use_cases", "Likely use cases for Common Room", True), ("cr_teams", "Publicly identifiable teams using customer or community intelligence tools", False)]
+    ("likely_use_cases", "Likely use cases for Common Room", True), ("cr_teams", "Publicly identifiable teams using customer or community intelligence tools", False),
+    ("gtm_stack", "GTM and intent tools on its website", False), ("open_roles", "Open roles (public job board)", False), ("hiring_signals", "Developer-relations and go-to-market hiring", False),
+    ("github_presence", "GitHub presence", False)]
 FIELD_LABEL = {k: l for k, l, _ in FIELDS}
 CORE = [k for k, _, core in FIELDS if core]
 ENRICH_MIN = 5      # of the 8 core fields must be known for a basic understanding of the business

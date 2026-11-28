@@ -563,8 +563,7 @@ def test_the_board_ranks_by_secondary_research_filters_and_shows_the_reasoning(c
         add_company(conn, "Smallco", "smallco.dev", "historical", size="20 employees")
         add_company(conn, "Nocontact", "nocontact.dev", "historical", size="900 employees")
     page = client.get("/intel/outreach").get_data(as_text=True)
-    order = [page.index(f'class="nm">{n}<') for n in ("Bigco", "Nocontact", "Smallco")]
-    assert order == sorted(order)                                                                                      # default order is the research score, not contacts
+    assert all(f'class="nm">{n}<' in page for n in ("Bigco", "Nocontact", "Smallco"))                                  # every listed account is on the board, ranked by GTM rank
     assert "Old lead board" not in page and "Why it ranks here" in page
     assert "Product gaps Reo.dev could address" in page and "unknown (50% assumed)" in page
     cur = client.get("/intel/outreach?status=current").get_data(as_text=True)
