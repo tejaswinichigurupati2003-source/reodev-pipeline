@@ -15,17 +15,11 @@ load_dotenv()
 
 
 def ask(name, domain):
-    model = os.getenv("GEMINI_MODEL") or "gemini-2.5-flash"
     q = (f"Find up to 3 people who currently work at {name} ({domain}) in these roles, in this order of preference: head or lead of developer relations / community / developer marketing; growth or demand generation; "
          "marketing operations or revenue operations; VP or head of marketing. Use Google Search. Answer as ONE JSON object: {\"people\": [{\"name\": full name, \"title\": current title, \"url\": a real public page that names this person at this company "
          "(team page, conference talk, blog author page, or linkedin.com/in/ profile), \"team\": one of 'Developer Relations','Community','Growth','Marketing Operations','Revenue Operations','Marketing'}]}. "
          "Only include people you found on a page you can cite and who appear to still work there. Return an empty list if unsure. Never guess names or URLs.")
-    body = {"contents": [{"role": "user", "parts": [{"text": q}]}], "tools": [{"google_search": {}}], "generationConfig": {"temperature": 0}}
-    r = requests.post(URL.format(model=model), json=body, headers={"x-goog-api-key": os.getenv("GEMINI_API_KEY")}, timeout=150)
-    d = r.json()
-    if r.status_code != 200:
-        raise RuntimeError((d.get("error") or {}).get("message", r.text[:150]))
-    return llm._parse_json("".join(p.get("text", "") for p in d["candidates"][0]["content"]["parts"])).get("people") or []
+    return (llm.search_json(q).get("people")) or []
 
 
 def main():

@@ -113,6 +113,35 @@ def _call_model(prompt, schema, system, temperature):
     return content
 
 
+def search_json(question, timeout=100):
+    """An answer to `question` as a JSON object, researched with live web search: Gemini + Google Search grounding first, and when Gemini is missing, slow or errors, OpenRouter's web-search plugin
+    (so both keys are used). The prompt must ask for JSON and for real source URLs."""
+    errors = []
+    if os.getenv("GEMINI_API_KEY"):
+        try:
+            model = os.getenv("GEMINI_MODEL") or "gemini-2.5-flash"
+            body = {"contents": [{"role": "user", "parts": [{"text": question}]}], "tools": [{"google_search": {}}], "generationConfig": {"temperature": 0}}
+            r = requests.post(GEMINI_URL.format(model=model), json=body, headers={"x-goog-api-key": os.getenv("GEMINI_API_KEY")}, timeout=timeout)
+            d = r.json()
+            if r.status_code != 200:
+                raise RuntimeError((d.get("error") or {}).get("message", r.text[:120]))
+            return _parse_json("".join(p.get("text", "") for p in d["candidates"][0]["content"]["parts"]))
+        except Exception as e:
+            errors.append("gemini: " + str(e)[:80])
+    if os.getenv("OPENROUTER_API_KEY") and os.getenv("OPENROUTER_MODEL"):
+        try:
+            body = {"model": os.getenv("OPENROUTER_MODEL"), "temperature": 0, "plugins": [{"id": "web", "max_results": 6}],
+                    "messages": [{"role": "user", "content": question + " Reply with the JSON object only."}]}
+            r = requests.post(URL, json=body, headers={"Authorization": "Bearer " + os.getenv("OPENROUTER_API_KEY")}, timeout=timeout + 40)
+            d = r.json()
+            if r.status_code != 200 or d.get("error"):
+                raise RuntimeError(str((d.get("error") or {}).get("message", r.text[:120])))
+            return _parse_json(d["choices"][0]["message"]["content"])
+        except Exception as e:
+            errors.append("openrouter: " + str(e)[:80])
+    raise RuntimeError("; ".join(errors) or "No model key set")
+
+
 def _parse_json(text):
     """Parse the reply; some models wrap JSON in ```json fences, so strip those first."""
     text = re.sub(r"^\s*```(?:json)?\s*|\s*```\s*$", "", text.strip())

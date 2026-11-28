@@ -19,19 +19,13 @@ DONE = io.DATA_DIR / "triggers_done.json"
 
 
 def ask(name, domain):
-    model = os.getenv("GEMINI_MODEL") or "gemini-2.5-flash"
     q = (f"Research {name} ({domain}) with Google Search. Answer as ONE JSON object with exactly these keys: "
          "triggers (list of up to 4 dated events from the last 12 months that change how it buys tools: funding round, new marketing/growth/revenue-operations/developer-relations leader, new CRM or data tool, major launch, layoffs; "
          "each {\"event\": text, \"date\": 'YYYY-MM' or null, \"url\": real page}), "
          "community (one sentence on its developer community: Discord / Slack / forum / GitHub Discussions, with member counts only if a page states them, else null), community_url, "
          "reddit (one or two sentences on what developers say about the company or product on Reddit or forums, neutral wording, or null if nothing found), reddit_url (a real reddit.com or forum thread URL, or null). "
          "Use null or [] for anything you cannot find. Never guess; never invent a URL.")
-    body = {"contents": [{"role": "user", "parts": [{"text": q}]}], "tools": [{"google_search": {}}], "generationConfig": {"temperature": 0}}
-    r = requests.post(URL.format(model=model), json=body, headers={"x-goog-api-key": os.getenv("GEMINI_API_KEY")}, timeout=150)
-    d = r.json()
-    if r.status_code != 200:
-        raise RuntimeError((d.get("error") or {}).get("message", r.text[:150]))
-    return llm._parse_json("".join(p.get("text", "") for p in d["candidates"][0]["content"]["parts"]))
+    return llm.search_json(q)
 
 
 def facts(res):
