@@ -463,22 +463,6 @@
   "tech_adoption_notes": "Reo.Dev's own framing: technical buyers adopt through open source, package installs, docs and self-hosted deployments before any sales contact, so intent shows up in repos, installs and telemetry rather than form fills or job titles. A generic customer-intelligence tool can see CRM/community/web activity, but installs and telemetry need dedicated collectors. This is the vendor's argument; not independently tested.",
   "url": "https://www.reo.dev"
  },
- "channel_partners": {
-  "reo": {
-   "agencies_or_partners": [],
-   "partner_program": null,
-   "marketplace_listings": [
-    "G2 and TrustRadius listings exist (profile pages, see caveats)"
-   ]
-  },
-  "common_room": {
-   "agencies_or_partners": [],
-   "partner_program": null,
-   "marketplace_listings": [
-    "AWS Marketplace listing 'Common Room - Customer Intelligence Platform'"
-   ]
-  }
- },
  "caveats": [
   "reo.dev/pricing, reo.dev/partners and commonroom.io/partners returned 404; no public Reo.Dev pricing or partner program found; Common Room partner program not found.",
   "G2 and CB Insights pages returned 403; G2 figures (Reo.Dev ~4.9 from ~73 reviews; Common Room ~4.5 from ~106-115) and TrustRadius were seen only in search snippets and are not included as sourced items; treat as unverified.",
@@ -496,7 +480,21 @@
   "No credible market-size figure for 'developer marketing' or 'open-source commercialization' as a software category was found; COSS company counts (800+, 1,000+) are used instead.",
   "Reo.Dev outcome claims and Common Room claims are vendor marketing, not independently verified. Koala shutdown and Clay Series D rest on single/third-party sources.",
   "Porter and SWOT ratings are analyst judgement built on the cited facts.",
-  "Reo.Dev's $11.3M Series A and $15.3M total raised come from a funding-news site; two other pages were seen only as search snippets."
+  "Reo.Dev's $11.3M Series A and $15.3M total raised come from a funding-news site; two other pages were seen only as search snippets.",
+  "Industry and channel research: Reo.Dev figures (100+ then 200+ customers, 150M signals, 100M profiles, customer results) are self-reported; counts differ between releases.",
+  "Industry and channel research: The GlobeNewswire release and the AccessNewswire release returned 403, so seed-round details come from pulse2 and Heavybit; the OECD page also returned 403 and its figures are from a search snippet.",
+  "Industry and channel research: Supabase valuations, Common Room funding, AWS ISV Accelerate figures, Gartner poll, GDPR practitioner notes and the LF global/Japan figures come from search snippets or pages I did not open; verify before citing.",
+  "Industry and channel research: Agency listicles (MarketerHire) are written by a firm that sells marketers, so rankings are not independent; none names client lists.",
+  "Industry and channel research: No sourced data found on developer-tool buying culture in Israel or India; no sourced revenue-share rate for Reo.Dev's partner program; Yard's business unverified.",
+  "Industry and channel research: BCG and Gartner-type developer-influence material dates from 2022-2024; Stack Overflow/Octoverse are 2025.",
+  "Competition research: G2, TrustRadius, SaaSWorthy, Vendr and several other sites returned 403/404; G2/TrustRadius figures come from search-result summaries, not pages I read.",
+  "Competition research: Koala shutdown and ZoomInfo's Vendr median (~$33,500/yr from 1,578 purchases) appear only in search summaries, so ZoomInfo's pricing_public is null.",
+  "Competition research: Reo.Dev price not published; the $29 figure on ColdIQ was unverified and not used.",
+  "Competition research: PostHog and Apollo pricing pages returned no dollar figures when fetched, so pricing_public is null. Clay's own page contradicts itself on Launch/Growth prices.",
+  "Competition research: Keyplay, Pocus, Unify, Warmly, HockeyStack not given full entries: Pocus covered inside Apollo; Unify pricing custom per search summary (no independent accuracy reviews found).",
+  "Competition research: Reddit and Hacker News coverage of Common Room/Reo reviews found nothing first-hand except the HN GitHub-scraping thread; the last 12,772 characters of that thread were not read.",
+  "Competition research: Many third-party sources are competitor blogs (ZoomInfo pipeline, Draft.dev, daily.dev, LeadCognition) marked accordingly; treat their numbers as directional.",
+  "Competition research: I did not find any independent study of identity-resolution accuracy or of Reo.Dev's privacy/consent practices."
  ],
  "tam": {
   "definition": "Software/dev-tool vendors that sell to developers or technical buyers and could buy a developer-intent / technical-GTM platform. Counted bottom-up from Crunchbase's Developer Tools hub; top-down analyst figures for the wider buyer-intent and sales-intelligence software markets are given as an upper bound only (they include non-developer buyers).",
@@ -911,42 +909,970 @@
    ]
   }
  },
- "competitors": [
-  {
-   "name": "Common Room (now Zoom)",
-   "what": "Buyer intelligence / Revenue OS: signals from community, product, CRM; Prospector, RoomieAI, 400M+ contact directory; vendor claims",
-   "positioning": "Broad multi-channel buyer intelligence; Essential $2,500/mo; acquired by Zoom July 2026",
-   "url": "https://www.commonroom.io/"
-  },
-  {
-   "name": "Clay",
-   "what": "Data enrichment and GTM workflow orchestration with credits-based pricing",
-   "positioning": "GTM engineering platform; $3.1B valuation Aug 2025",
-   "url": "https://builtin.com/articles/clay-secures-100m-20250808"
-  },
-  {
-   "name": "Scarf",
-   "what": "Open source package/usage analytics revealing companies using a project",
-   "positioning": "Free Starter, Basic $1,250/mo, Premium $5,000/mo",
-   "url": "https://about.scarf.sh/pricing/"
-  },
-  {
-   "name": "ZoomInfo",
-   "what": "Contact/company data and intent incumbent",
-   "positioning": "$1.25B 2025 revenue; slow growth",
-   "url": "https://zoominfotechnologiesinc.gcs-web.com/news-releases/news-release-details/zoominfo-announces-fourth-quarter-and-full-year-2025-financial"
-  },
-  {
-   "name": "6sense / Bombora / Demandbase",
-   "what": "Account-level B2B intent platforms",
-   "positioning": "Listed among key vendors in the intent data market report",
-   "url": "https://www.sphericalinsights.com/reports/b2b-buyer-intent-data-tool-market"
-  },
-  {
-   "name": "Apollo.io",
-   "what": "Prospecting database and sequencing",
-   "positioning": "Named by Inc42 as a Reo.Dev competitor",
-   "url": "https://inc42.com/buzz/exclusive-ai-sales-intelligence-startup-reo-dev-raises-11-3-mn-to-expand-in-us/"
-  }
- ]
+ "positioning": {
+  "statement": "For go-to-market teams at developer-tool, AI-infrastructure, data-infrastructure and security companies that sell to engineers, Reo.Dev is the technical buying-signal platform that shows which accounts, and which developers inside them, are evaluating your product, read from what engineers actually do in GitHub, package installs, documentation and open-source usage. Unlike community- and CRM-centred tools such as Common Room, which read what people say and click across many B2B sources, Reo.Dev reads what engineers run, so your reps reach the champion who is already using the product at the moment they are evaluating it.",
+  "note": "Drafted by us from Reo.Dev's own descriptions (vendor claims) and the research on this page; it is a starting statement to test with Reo.Dev, not approved copy. In every message it sits next to what the prospect already runs, never instead of it.",
+  "pillars": [
+   {
+    "name": "Evidence of use, not talk",
+    "line": "We read what engineers run: repositories, installs, docs and command-line activity, then tie it to a company.",
+    "proof": "A sourced fact about the prospect's own public footprint (its repository, its package downloads, its docs). Reo.Dev's published customer results only as labelled vendor claims.",
+    "avoid": "Better than Common Room. Any enrichment-rate comparison until Reo.Dev has verified the sample."
+   },
+   {
+    "name": "The right account at the right moment",
+    "line": "Accounts ranked by technical evaluation and fit, so reps work the ones already in motion.",
+    "proof": "The dated trigger or signal behind the account: a funding round, a DevRel or growth hire, a launch, growing package downloads.",
+    "avoid": "Any promise of meetings or pipeline. Any number that is not in the record."
+   },
+   {
+    "name": "Delivered where the team works",
+    "line": "The signal arrives in the CRM or in Slack, not in another dashboard.",
+    "proof": "Only integrations Reo.Dev confirms are live today.",
+    "avoid": "Naming integrations its own page lists as coming soon."
+   },
+   {
+    "name": "Additive and testable",
+    "line": "Run it next to what you use today on one narrow question, on your own data.",
+    "proof": "A specific, small test the prospect can run: for example, which accounts touched the open-source project this quarter that the current tool did not show.",
+    "avoid": "Replace, rip out, price, discounts or free periods in prospect-facing text."
+   }
+  ],
+  "message_parts": [
+   {
+    "part": "Subject line",
+    "rule": "Name the specific signal or the prospect's own product. No tool names, no claims.",
+    "example": "[Their repository or package]: who is evaluating it"
+   },
+   {
+    "part": "Opening line",
+    "rule": "One true, sourced fact about the prospect. This is the proof that you did the reading.",
+    "example": "[Company]'s [repository] has [fact from the record, with its source]."
+   },
+   {
+    "part": "Middle",
+    "rule": "Say what Reo.Dev reads for that company and why that differs from what community or CRM tools show. Position as additive.",
+    "example": "Alongside what you track today, Reo.Dev reads [installs, repository activity, docs] and ties it to the company."
+   },
+   {
+    "part": "Proof",
+    "rule": "At most one proof point, labelled as the vendor's own claim, and only one with real evidence behind it.",
+    "example": "[Customer] reports [exact published result], as stated on Reo.Dev's own page."
+   },
+   {
+    "part": "Ask",
+    "rule": "A small test on their data, not a demo or a switch.",
+    "example": "Worth a 20-minute look at one question: which accounts touched [project] last quarter?"
+   },
+   {
+    "part": "Sign-off",
+    "rule": "Placeholder sender and Reo.Dev; a person confirms it before anything is sent.",
+    "example": "[Sender name], Reo.Dev"
+   }
+  ],
+  "always": [
+   "Open with one true, sourced fact about the prospect.",
+   "Name the developer signal being read (repository, package, docs, community channel).",
+   "Label vendor claims as vendor claims.",
+   "Offer a narrow test on the prospect's own data.",
+   "Say it sits next to what they run today."
+  ],
+  "never": [
+   "Say anything about how the prospect uses Common Room beyond what is public.",
+   "Mention Common Room's acquisition or anyone's dissatisfaction.",
+   "State prices, discounts, free periods or offer terms.",
+   "Quote the enrichment-rate comparison until it is verified.",
+   "Promise meetings, pipeline or any result."
+  ]
+ },
+ "industry": {
+  "segments": [
+   {
+    "name": "AI infrastructure / LLM tooling",
+    "why_fit": "Reo.Dev's own customer page lists AI infrastructure first (Nvidia, CoreWeave, n8n, LangChain, ElevenLabs, CrewAI, Mastra). Products are adopted by engineers via pip/npm installs, GitHub and docs, which are exactly the signals Reo.Dev tracks; it also pitches an Agent Intent / MCP gateway signal for AI-agent evaluation.",
+    "how_they_buy": "Bottom-up: developers try the SDK or API first; BCG notes developers want free, self-service testing and sample code. Enterprise deal follows once usage is visible.",
+    "tech_adoption": "Very fast, experimental. GitHub Octoverse 2025: over 1.1M public repos import an LLM SDK (+178% YoY) and AI-related repos exceed 4.3M. Stack Overflow 2025: 84% of respondents use or plan to use AI tools, but 46% distrust output accuracy, so evaluation is hands-on.",
+    "core_products": [
+     "LLM frameworks/SDKs",
+     "agent orchestration",
+     "GPU/inference cloud",
+     "workflow automation",
+     "voice/model APIs"
+    ],
+    "difficulties": [
+     "usage is anonymous (installs, pulls, docs reads) with no named buyer",
+     "tools churn quickly as stacks change",
+     "tiny teams, no sales staff",
+     "free tiers create many users but few identifiable accounts"
+    ],
+    "growth_signal": "OECD (via search snippet, page returned 403 to me): AI firms took about 61% of global VC in 2025 (USD 258.7B of 427.1B), with IT infrastructure/hosting the largest slice at USD 109.3B. Other trackers give 48-53%, so definitions vary.",
+    "sources": [
+     "https://www.reo.dev",
+     "https://github.blog/news-insights/octoverse/octoverse-a-new-developer-joins-github-every-second-as-ai-leads-typescript-to-1/",
+     "https://survey.stackoverflow.co/2025/ai",
+     "https://bcg.com/publications/2022/developers-influence-in-enterprise-tech-sales",
+     "https://www.oecd.org/en/about/news/announcements/2026/02/ai-firms-capture-61-percent-of-global-venture-capital-in-2025.html"
+    ]
+   },
+   {
+    "name": "DevTools & DevOps platforms",
+    "why_fit": "Reo.Dev lists Temporal, CircleCI, WSO2, Buildkite, Unstructured, Antithesis, Unleash, GrowthBook as customers. These sell to engineers and platform teams; Reo.Dev's example targeting is orgs with 10+ platform engineers out of 100-200.",
+    "how_they_buy": "PLG/freemium or open core: individual engineers adopt, then platform/DevOps leads buy team or enterprise plans. BCG says DevOps engineers are the primary influencers for cloud-native platforms.",
+    "tech_adoption": "Self-serve trial, sandbox and docs-led. Linux Foundation 2025 survey: 45% of organizations use open source in development operations and 45% in database/data management.",
+    "core_products": [
+     "CI/CD",
+     "workflow orchestration",
+     "feature flags",
+     "testing",
+     "developer portals"
+    ],
+    "difficulties": [
+     "developers distrust sales outreach and ads",
+     "MQL-style funnels miss activation",
+     "signals scattered across GitHub, docs, package registries",
+     "need to turn individual use into a team or enterprise deal"
+    ],
+    "growth_signal": "BCG: developer-focused M&A of about USD 58B from 2018 to April 2021 versus about USD 8B in 2010-2017 (older, 2022 article).",
+    "sources": [
+     "https://www.reo.dev",
+     "https://bcg.com/publications/2022/developers-influence-in-enterprise-tech-sales",
+     "https://www.linuxfoundation.org/blog/the-state-of-open-source-software-in-2025",
+     "https://marketerhire.com/blog/devtools-marketing-agency"
+    ]
+   },
+   {
+    "name": "Data infrastructure (databases, ETL, observability)",
+    "why_fit": "Reo.Dev customers: Couchbase, Aerospike, Ververica, ClickHouse, DataHub, Vespa, Memgraph, Cube. DataHub is also a named Reo.Dev launch customer. Self-hosted deployments and Docker pulls are strong evidence of real evaluation.",
+    "how_they_buy": "Open source or self-hosted first, then a managed cloud or enterprise licence. BCG names observability as an infrastructure category where DevOps and cloud-native developers influence purchases.",
+    "tech_adoption": "Heavily open source: LF 2025 survey shows 45% of organizations use OSS for database/data management. Self-hosting means vendors often cannot see who runs their software.",
+    "core_products": [
+     "databases (graph, vector, key-value, search)",
+     "data catalogs/metadata",
+     "stream processing",
+     "semantic layer",
+     "observability"
+    ],
+    "difficulties": [
+     "self-hosted users are invisible to the vendor",
+     "free-rider use of the open-source edition",
+     "long evaluation and procurement for production data systems",
+     "crowded category with many open alternatives"
+    ],
+    "growth_signal": "Supabase (open-source Postgres platform): USD 2B valuation April 2025, USD 5B October 2025, USD 10.5B June 2026 per search snippets (pages not opened).",
+    "sources": [
+     "https://www.reo.dev",
+     "https://www.linuxfoundation.org/blog/the-state-of-open-source-software-in-2025",
+     "https://bcg.com/publications/2022/developers-influence-in-enterprise-tech-sales",
+     "https://pulse2.com/reo-dev-4-million-seed-funding/?noamp=mobile"
+    ]
+   },
+   {
+    "name": "Security (DevSecOps, identity, AI security)",
+    "why_fit": "Reo.Dev customers: Corelight, Promptfoo, Portkey, Nullify, Filigran, Aembit, Tigera, Ory; Chainguard is a launch customer. Security products aimed at developers are tried by engineers before a CISO signs.",
+    "how_they_buy": "Developer-led trial, then security/platform buyer. BCG lists application security (e.g. HashiCorp, Snyk) among categories where developers shape the shortlist.",
+    "tech_adoption": "Developers adopt free scanners and open-source tools first. LF survey: 26% of respondents say cybersecurity benefits most from OSS, and 78% say OSS improves security.",
+    "core_products": [
+     "code/supply-chain security",
+     "secrets and workload identity",
+     "LLM red-teaming/guardrails",
+     "network detection",
+     "container/Kubernetes security"
+    ],
+    "difficulties": [
+     "two audiences (engineer who tries, security leader who buys)",
+     "regulated, longer procurement",
+     "heavy competition and noisy marketing",
+     "outbound to security staff must avoid looking like spam"
+    ],
+    "growth_signal": "Israeli cyber startups raised a record USD 4.4B in 2025 across 130 rounds, up 9% (YL Ventures via SecurityWeek).",
+    "sources": [
+     "https://www.reo.dev",
+     "https://www.securityweek.com/israeli-cybersecurity-funding-hits-4-4-billion-record-high/",
+     "https://bcg.com/publications/2022/developers-influence-in-enterprise-tech-sales",
+     "https://www.linuxfoundation.org/blog/the-state-of-open-source-software-in-2025"
+    ]
+   },
+   {
+    "name": "Commercial open source (COSS) companies",
+    "why_fit": "Reo.Dev names Open Source as one of its three GTM motions and tracks GitHub interactions, Docker pulls and open-source telemetry. COSS firms have large communities but cannot tell which community members sit inside target accounts.",
+    "how_they_buy": "Open code drives standardization and usage; revenue comes later from organizations needing governance, support or hosting (HashiCorp CEO view in TechCrunch). LF: paid support is essential for 54% of mission-critical workloads.",
+    "tech_adoption": "Community first. LF/Serena 2025 report: COSS reaches Series A 20% faster and Series B 34% faster than closed-source peers; after funding, package downloads rise about 7x on average.",
+    "core_products": [
+     "open-core infrastructure software",
+     "managed cloud versions of OSS",
+     "enterprise editions",
+     "support subscriptions"
+    ],
+    "difficulties": [
+     "converting free users to paid",
+     "free-riding and hyperscaler/competitor reuse",
+     "community vs capital tension",
+     "identifying which community users belong to which company"
+    ],
+    "growth_signal": "LF/COSSA/Serena: COSS startups raised USD 26.4B in 2024; about 250 deals and USD 9B per year on average 2019-2024; median IPO valuation USD 1.3B vs USD 171M for closed-source; about 90% are infrastructure software.",
+    "sources": [
+     "https://www.linuxfoundation.org/press/linux-foundation-cossa-and-serena-report-shows-venture-investment-in-open-source-outperforms-proprietary-counterparts-and-benefits-communities",
+     "https://www.linuxfoundation.org/blog/the-data-is-in-for-coss-companies-community-is-the-ultimate-moat",
+     "https://techcrunch.com/2022/09/09/open-source-startups-have-a-natural-growth-model-plg/",
+     "https://www.reo.dev"
+    ]
+   },
+   {
+    "name": "API / backend platforms",
+    "why_fit": "Developer-first backend and API products (e.g. Supabase, Vercel, Stripe, Twilio as cited by MarketerHire) grow via first API call and docs. Reo.Dev tracks documentation engagement and integrates with doc tools (ReadMe, Docusaurus, Mintlify, Redocly, GitBook).",
+    "how_they_buy": "Docs-led, activation-led: hands-on trial (npm install / pip install) decides. MarketerHire suggests tracking activation (first API call) over MQLs.",
+    "tech_adoption": "Self-serve, usage-based. Developers evaluate by reading docs and source; BCG: cloud-native developers prioritise easy self-service testing.",
+    "core_products": [
+     "backend-as-a-service",
+     "API platforms",
+     "hosting/deployment",
+     "auth/messaging APIs"
+    ],
+    "difficulties": [
+     "huge sign-up volume, few qualified accounts",
+     "low activation (MarketerHire: under 30% at 30 days is a warning)",
+     "price-sensitive hobby users vs enterprise buyers",
+     "competition from AI coding tools that pick the stack"
+    ],
+    "growth_signal": "Supabase valuation path USD 2B (Apr 2025) to USD 5B (Oct 2025) to USD 10.5B (Jun 2026), from search snippets only; figures differ slightly across trackers.",
+    "sources": [
+     "https://marketerhire.com/blog/devtools-marketing-agency",
+     "https://bcg.com/publications/2022/developers-influence-in-enterprise-tech-sales",
+     "https://www.reo.dev",
+     "https://fortune.com/2025/04/22/exclusive-supabase-raises-200-million-series-d-at-2-billion-valuation/"
+    ]
+   }
+  ],
+  "why_these_industries": "Reo.Dev's product reads package installs, Docker pulls, GitHub activity, docs visits and self-hosted deployments, so it only works where buyers first try software themselves. The customer logos it shows cluster in four groups: AI infrastructure, DevTools, data infrastructure and security, with open source as an explicit GTM motion. These segments share a pattern: developers adopt first, a sales team must later find the paying account, and traditional intent tools miss the signals (Heavybit and the seed announcement both say this). They are also where capital is flowing: AI took roughly half or more of 2025 VC by most trackers, COSS startups raised USD 26.4B in 2024, and Israeli cyber hit a record. Segments with a long enterprise-only cycle and no free trial are a weaker fit.",
+  "adoption_facts": [
+   {
+    "fact": "84% of Stack Overflow 2025 respondents use or plan to use AI tools (76% in 2024); 50.6% of professional developers use them daily.",
+    "url": "https://survey.stackoverflow.co/2025/ai",
+    "type": "independent"
+   },
+   {
+    "fact": "Same survey: 46% distrust AI output accuracy vs 33% who trust it; 14.1% use AI agents daily at work. Suggests developers verify by hands-on trial.",
+    "url": "https://survey.stackoverflow.co/2025/ai",
+    "type": "independent"
+   },
+   {
+    "fact": "GitHub Octoverse 2025: 180M+ developers on GitHub, 36M+ joined in a year; 1.1M+ public repos import an LLM SDK (+178% YoY); 4.3M+ AI-related repos.",
+    "url": "https://github.blog/news-insights/octoverse/octoverse-a-new-developer-joins-github-every-second-as-ai-leads-typescript-to-1/",
+    "type": "vendor_claim"
+   },
+   {
+    "fact": "Linux Foundation 2025 survey: OSS use is 55% in operating systems, 49% cloud/containers, 45% databases and DevOps, 40% AI/ML; 83% see OSS as valuable to their future.",
+    "url": "https://www.linuxfoundation.org/blog/the-state-of-open-source-software-in-2025",
+    "type": "analyst"
+   },
+   {
+    "fact": "Only 26% of surveyed organizations have an OSPO and 34% a clear open source strategy, so many OSS users have no formal vendor relationship.",
+    "url": "https://www.linuxfoundation.org/blog/the-state-of-open-source-software-in-2025",
+    "type": "analyst"
+   },
+   {
+    "fact": "Paid support is essential for 54% of mission-critical workloads, 43% of sensitive-data systems and 38% of regulated environments (LF 2025), the commercial hook for COSS vendors.",
+    "url": "https://www.linuxfoundation.org/blog/the-state-of-open-source-software-in-2025",
+    "type": "analyst"
+   },
+   {
+    "fact": "COSS startups reach Series A 20% faster, Series B 34% faster; median IPO valuation USD 1.3B vs USD 171M closed-source; about 90% of COSS companies are infrastructure software.",
+    "url": "https://www.linuxfoundation.org/press/linux-foundation-cossa-and-serena-report-shows-venture-investment-in-open-source-outperforms-proprietary-counterparts-and-benefits-communities",
+    "type": "analyst"
+   },
+   {
+    "fact": "BCG: developers are creators, buyers and influencers; influence is strongest for application platforms and infrastructure software; they want free self-service testing.",
+    "url": "https://bcg.com/publications/2022/developers-influence-in-enterprise-tech-sales",
+    "type": "analyst"
+   },
+   {
+    "fact": "Heavybit: standard MarTech intent tools miss developer behavior; Reo tracks package installs, code interactions, signups and docs visits for bottom-up adoption.",
+    "url": "https://www.heavybit.com/press/heavybit-welcomes-reo",
+    "type": "vendor_claim"
+   },
+   {
+    "fact": "MarketerHire: devs evaluate via docs/source and hands-on install; suggests under 15% of paid budget on LinkedIn and activation over MQLs as the metric.",
+    "url": "https://marketerhire.com/blog/devtools-marketing-agency",
+    "type": "vendor_claim"
+   },
+   {
+    "fact": "Reo.Dev claims 50+ sources, 150M+ intent signals, 20M companies and 100M technical profiles (self-reported).",
+    "url": "https://www.reo.dev",
+    "type": "vendor_claim"
+   },
+   {
+    "fact": "Reo.Dev-reported customer results (unverified): 3x new sales opportunities, doubled discovery calls, 30% rise in monthly sign-ups.",
+    "url": "https://pulse2.com/reo-dev-4-million-seed-funding/?noamp=mobile",
+    "type": "vendor_claim"
+   }
+  ],
+  "regions": [
+   {
+    "name": "North America",
+    "dev_tool_ecosystem": "United States holds 65% of COSS IPO supply (LF/Serena). Draft.dev, Hackmamba and Common Room are US-based. Reo.Dev's seed funds its first US office, so it is entering this market.",
+    "buying_culture": "Self-serve and usage-based buying, heavy use of marketplaces and PLG; developers distrust ads and cold outreach. Procurement budgets are large but vendors compete for attention.",
+    "implication_for_outreach": "Lead with a specific signal (a repo, package or docs visit) and a technical note, not a generic sales pitch.",
+    "sources": [
+     "https://www.linuxfoundation.org/press/linux-foundation-cossa-and-serena-report-shows-venture-investment-in-open-source-outperforms-proprietary-counterparts-and-benefits-communities",
+     "https://pulse2.com/reo-dev-4-million-seed-funding/?noamp=mobile",
+     "https://draft.dev"
+    ]
+   },
+   {
+    "name": "Europe",
+    "dev_tool_ecosystem": "EU holds 25% of COSS IPO supply (LF/Serena). GitHub added about 6.3M net new developers in Germany, UK and France in a year (Octoverse 2025).",
+    "buying_culture": "Strong open-source and sovereignty orientation: LF Europe survey finds 52% say government OSS adoption should be a top investment, and 54% expect OSS to reduce lock-in. Only 34% have a formal OSS strategy and 22% an OSPO. Data-privacy rules apply to person-level signal use; practitioner sources say B2B outreach usually relies on legitimate interest but Germany is stricter (vendor blogs, not legal advice).",
+    "implication_for_outreach": "Prefer account-level signals and documented legitimate-interest or opt-in, and offer EU data hosting; avoid person-level scraping claims in Germany.",
+    "sources": [
+     "https://www.linuxfoundation.org/press/linux-foundation-europe-report-finds-open-source-drives-innovation-and-digital-sovereignty-but-strategic-maturity-gaps-persist",
+     "https://github.blog/news-insights/octoverse/octoverse-a-new-developer-joins-github-every-second-as-ai-leads-typescript-to-1/",
+     "https://www.leadfeeder.com/blog/b2b-outbound-sales-gdpr/",
+     "https://www.kapa.ai"
+    ]
+   },
+   {
+    "name": "Israel",
+    "dev_tool_ecosystem": "Israeli cyber startups raised a record USD 4.4B in 2025 across 130 rounds (+9%); 71 seed rounds, 44 led by US VCs (YL Ventures via SecurityWeek). Strong in security; I found no developer-tool-specific figure.",
+    "buying_culture": "Companies are often founded with a US sales focus from day one and backed by US VCs; engineering-led, security-heavy. No sourced data on local procurement norms.",
+    "implication_for_outreach": "Treat Israeli security and infra startups as US-facing accounts: pitch to technical founders and early GTM hires, in English, with a security-relevant signal.",
+    "sources": [
+     "https://www.securityweek.com/israeli-cybersecurity-funding-hits-4-4-billion-record-high/"
+    ]
+   },
+   {
+    "name": "India / APAC",
+    "dev_tool_ecosystem": "Octoverse 2025: India added 5M+ developers (about 14% of new accounts), has 21.9M (rank 2) and is projected to reach 57.5M by 2030; APAC (India, Japan, Indonesia) added about 13M net new developers. Reo.Dev's seed investors include India Quotient.",
+    "buying_culture": "Huge developer base and OSS contribution, but the segment's buyers for dev-tool products are mostly outside India or price-sensitive; LF Japan spotlight (search snippet) shows only 41% of surveyed Japanese organizations have an OSPO. I found no sourced procurement data for India.",
+    "implication_for_outreach": "India is a strong source of developer signals and talent (the user base), while paying accounts are mainly US/EU; do not read activity volume as buying intent.",
+    "sources": [
+     "https://github.blog/news-insights/octoverse/octoverse-a-new-developer-joins-github-every-second-as-ai-leads-typescript-to-1/",
+     "https://pulse2.com/reo-dev-4-million-seed-funding/?noamp=mobile"
+    ]
+   }
+  ],
+  "channel_and_agencies": [
+   {
+    "name": "Draft.dev",
+    "kind": "developer content/marketing agency (Reo.Dev partner)",
+    "what_they_do": "Technical content (tutorials, comparisons, videos) written with 300+ expert reviewers; plans start at USD 9K/month; clients include Docker, Cloudflare, Supabase, JetBrains, Redpanda, Auth0.",
+    "regions": "US (Chicago)",
+    "relevance_to_reo": "Listed on Reo.Dev's partner page; its devtool clients are Reo.Dev's target buyers.",
+    "url": "https://draft.dev",
+    "type": "vendor_claim"
+   },
+   {
+    "name": "Hackmamba",
+    "kind": "developer marketing agency (Reo.Dev partner)",
+    "what_they_do": "Technical content, docs, DevRel, paid and influencer marketing; claims 50+ devtool clients including Databricks, Auth0, Netlify, Sourcegraph, Replit, CodeRabbit.",
+    "regions": "US-based (founded 2021)",
+    "relevance_to_reo": "Listed Reo.Dev partner; could bring Reo.Dev into its clients' outbound and account research.",
+    "url": "https://hackmamba.io",
+    "type": "vendor_claim"
+   },
+   {
+    "name": "GTM Walnut",
+    "kind": "AI-native GTM/RevOps agency (Reo.Dev partner)",
+    "what_they_do": "GTM systems engineering, outbound automation, CRM/RevOps automation using Clay, n8n and Claude Code; says 40+ funded B2B SaaS clients.",
+    "regions": "Not stated on page",
+    "relevance_to_reo": "Listed Reo.Dev partner; closest model to a Clay-style outbound agency adding developer signals.",
+    "url": "https://www.gtmwalnut.com",
+    "type": "vendor_claim"
+   },
+   {
+    "name": "kapa.ai",
+    "kind": "technology partner (AI support agent for docs)",
+    "what_they_do": "AI support agent answering from docs and community threads; customers named: OpenAI, n8n, ClickHouse, Tailscale.",
+    "regions": "US and EU data hosting (HQ not stated)",
+    "relevance_to_reo": "Listed Reo.Dev partner; shares customers with Reo.Dev (n8n, ClickHouse) and holds docs-question data adjacent to intent.",
+    "url": "https://www.kapa.ai",
+    "type": "vendor_claim"
+   },
+   {
+    "name": "Schematic and Yard",
+    "kind": "other partners named on Reo.Dev's partner page",
+    "what_they_do": "Named with CEO testimonials; the page does not say what Yard does and I found nothing further on it.",
+    "regions": null,
+    "relevance_to_reo": "Listed Reo.Dev partners; role unverified.",
+    "url": "https://www.reo.dev/reo-partner-program",
+    "type": "vendor_claim"
+   },
+   {
+    "name": "Reo.Dev Partner Program",
+    "kind": "vendor's own channel program",
+    "what_they_do": "For firms serving technical markets: customer introductions, GTM enablement, co-hosted events and content, and a share of revenue from successful referrals (rate and terms not published; no tiers).",
+    "regions": "Not stated",
+    "relevance_to_reo": "Confirms Reo.Dev already runs a referral-revenue-share channel with agencies.",
+    "url": "https://www.reo.dev/reo-partner-program",
+    "type": "vendor_claim"
+   },
+   {
+    "name": "Catchy Agency",
+    "kind": "developer marketing agency",
+    "what_they_do": "Full-service developer marketing, DX audits, demand generation, with proprietary Developer Voice AI and Developer Signal Hub tools.",
+    "regions": "London",
+    "relevance_to_reo": "Europe-based candidate partner; also has its own signal tooling so may partly compete.",
+    "url": "https://marketerhire.com/blog/best-devtools-marketing-agencies",
+    "type": "vendor_claim"
+   },
+   {
+    "name": "Hoopy",
+    "kind": "developer marketing / DevRel agency",
+    "what_they_do": "DevRel strategy, technical content, community engagement.",
+    "regions": "Not stated",
+    "relevance_to_reo": "Candidate DevRel partner; not confirmed as a Reo.Dev partner.",
+    "url": "https://marketerhire.com/blog/best-devtools-marketing-agencies",
+    "type": "vendor_claim"
+   },
+   {
+    "name": "Devada (DZone Media)",
+    "kind": "developer media / content network",
+    "what_they_do": "Developer content and community network around DZone; claims 29M unique users a year.",
+    "regions": "Not stated",
+    "relevance_to_reo": "Media channel to reach developers; possible co-marketing.",
+    "url": "https://marketerhire.com/blog/best-devtools-marketing-agencies",
+    "type": "vendor_claim"
+   },
+   {
+    "name": "Clay Solutions Partner Program",
+    "kind": "RevOps/GTM-engineering agency ecosystem",
+    "what_they_do": "Clay program for GTM engineers, consultancies and agencies; four badge tiers (Artisan to Elite Studio); Partner Growth Fund; separate Integrations Partner track for data providers; no revenue share mentioned.",
+    "regions": "Global",
+    "relevance_to_reo": "Reo.Dev could join the Integrations track so Clay agencies can pull developer signals; Reo.Dev integrations page lists only Zapier, HubSpot, Salesloft, Apollo etc., not Clay.",
+    "url": "https://www.clay.com/blog/announcing-the-clay-partner-program",
+    "type": "vendor_claim"
+   },
+   {
+    "name": "Common Room GTM Partners",
+    "kind": "competitor's partner program",
+    "what_they_do": "Page describes a GTM Partners program only at a high level; no named partners or terms visible.",
+    "regions": null,
+    "relevance_to_reo": "Common Room (Seattle; started from developer-community work; launched 2021 with USD 52M per GeekWire via search) has a partner program but public detail is thin, so Reo.Dev's published referral share is a point of difference.",
+    "url": "https://www.commonroom.io/resources/gtm-partners-common-room/",
+    "type": "vendor_claim"
+   },
+   {
+    "name": "AWS Marketplace / ISV Accelerate co-sell",
+    "kind": "cloud marketplace / technology alliance",
+    "what_they_do": "AWS co-sell program for software vendors listed in AWS Marketplace; Canalys figure on AWS page: 80% of partners call Marketplace integral to co-sell (search snippet).",
+    "regions": "Global",
+    "relevance_to_reo": "Reo.Dev's site mentions no marketplace listing; relevant to Reo.Dev's customers (infra vendors) more than Reo.Dev itself.",
+    "url": "https://aws.amazon.com/partners/isv-accelerate",
+    "type": "vendor_claim"
+   }
+  ],
+  "channel_model_suggestion": "Referral first, co-sell second, no resale for now. Reo.Dev already pays a revenue share on agency referrals, and the agencies on its page (Draft.dev, Hackmamba, GTM Walnut) already sit inside devtool companies' budgets and trust, so referral costs little and needs no new contracts. Resale would need Reo.Dev to support pricing, onboarding and data-privacy terms through a third party, which is heavy for a seed-stage firm that only just announced its first US office. Add a light co-sell with Clay-type agencies by listing Reo.Dev signals as a data source, and pitch the 200-plus DevTools/AI/data/security accounts in the project through agencies that already serve them. Suggestion is derived from the sources, not a sourced fact.",
+  "caveats": [
+   "Reo.Dev figures (100+ then 200+ customers, 150M signals, 100M profiles, customer results) are self-reported; counts differ between releases.",
+   "The GlobeNewswire release and the AccessNewswire release returned 403, so seed-round details come from pulse2 and Heavybit; the OECD page also returned 403 and its figures are from a search snippet.",
+   "Supabase valuations, Common Room funding, AWS ISV Accelerate figures, Gartner poll, GDPR practitioner notes and the LF global/Japan figures come from search snippets or pages I did not open; verify before citing.",
+   "Agency listicles (MarketerHire) are written by a firm that sells marketers, so rankings are not independent; none names client lists.",
+   "No sourced data found on developer-tool buying culture in Israel or India; no sourced revenue-share rate for Reo.Dev's partner program; Yard's business unverified.",
+   "BCG and Gartner-type developer-influence material dates from 2022-2024; Stack Overflow/Octoverse are 2025."
+  ]
+ },
+ "competition": {
+  "competitors": [
+   {
+    "name": "Common Room",
+    "category": "Community and signal-based selling platform",
+    "primary_signal_source": "Community (GitHub, Slack, Discord etc.), product usage, website activity/deanonymization, Bombora topics, social engagement",
+    "ideal_customer": "Teams doing signal-based selling; logos on its product page include dev-tool firms (Temporal, Replit, Supabase, Docker, Vercel)",
+    "pricing_public": "Essential $2,500/mo billed annually (5 seats, up to 100k contacts); Advanced and Enterprise custom",
+    "strengths": [
+     "Broad signal coverage across community, product, web",
+     "Public entry price and tiering",
+     "Workflow/alerts included on all plans",
+     "Dev-tool customer logos on its site"
+    ],
+    "weaknesses": [
+     "G2 reviewers mention bad records, bumpy onboarding, Slack-only notifications (via search summary, individual reviews not all read)",
+     "Per Reo's own comparison, no package-install, CLI or telemetry signals (competitor claim)",
+     "Zoom signed a deal to acquire it on 2 July 2026; product roadmap uncertain (Draft.dev, speculative)"
+    ],
+    "where_reo_wins": "Reo reads package installs, Docker pulls, CLI and open-source telemetry that Common Room's own page does not list.",
+    "where_reo_loses": "Common Room has broader channel coverage, public pricing, a larger installed base and now a big-company parent.",
+    "switching_barrier": "Existing workflows, alerts and CRM syncs are built in Common Room; Reo says one customer (Unstructured) switched, so migration is possible.",
+    "sources": [
+     "https://www.commonroom.io/pricing/",
+     "https://www.commonroom.io/product/",
+     "https://www.reo.dev/reodotdev-vs-commonroom",
+     "https://draft.dev/learn/zoom-acquires-common-room"
+    ]
+   },
+   {
+    "name": "Clay",
+    "category": "Data enrichment and GTM workflow orchestration",
+    "primary_signal_source": "Third-party data providers plus web/CRM inputs; signals and web intent on paid plans; no first-party developer telemetry",
+    "ideal_customer": "GTM engineers/ops teams willing to build their own workflows",
+    "pricing_public": "Free $0; Launch listed $167/mo (annual tiers from $54/mo); Growth listed $446/mo (annual tiers from $185/mo); Enterprise custom. Page itself shows inconsistent figures (FAQ says $185 and $495).",
+    "strengths": [
+     "Free tier and transparent credit pricing",
+     "Can pull from many data sources and bring your own API key",
+     "Flexible for custom GitHub/enrichment workflows"
+    ],
+    "weaknesses": [
+     "Steep learning curve and credits burn fast per G2 summaries",
+     "Does not itself observe package installs or telemetry",
+     "Pricing overhaul in March 2026 (Clay post)"
+    ],
+    "where_reo_wins": "Reo supplies ready-made developer signals; Clay needs the team to assemble sources and logic.",
+    "where_reo_loses": "Clay is cheaper to start, free to try, and far more flexible for general enrichment and outbound.",
+    "switching_barrier": "Low: Clay is usually complementary and sits downstream; teams can send Reo data into it.",
+    "sources": [
+     "https://www.clay.com/pricing",
+     "https://www.reo.dev/blog/commonroom-alternatives"
+    ]
+   },
+   {
+    "name": "ZoomInfo",
+    "category": "B2B contact/company database and intent",
+    "primary_signal_source": "Proprietary B2B database, streaming intent, website visitors",
+    "ideal_customer": "Broad B2B sales orgs needing contacts at scale",
+    "pricing_public": null,
+    "strengths": [
+     "Large contact/company database",
+     "Established vendor, broad CRM integrations"
+    ],
+    "weaknesses": [
+     "No published price",
+     "Per Reo, weak on product telemetry and developer community signals; reported inaccuracy in niche industries (competitor claim)"
+    ],
+    "where_reo_wins": "Developer-specific behaviour (installs, docs, GitHub) that a general database does not capture.",
+    "where_reo_loses": "ZoomInfo has far larger contact coverage and is a standard enterprise purchase.",
+    "switching_barrier": "Annual contracts and data embedded in CRM and sales tooling; Reo more likely to be added than to replace it.",
+    "sources": [
+     "https://www.reo.dev/blog/commonroom-alternatives"
+    ]
+   },
+   {
+    "name": "6sense",
+    "category": "Enterprise ABM and third-party intent",
+    "primary_signal_source": "Account-level intent from third-party networks, website identification",
+    "ideal_customer": "Marketing-led ABM teams with budget and time for setup",
+    "pricing_public": null,
+    "strengths": [
+     "Intent data is the most-mentioned strength on G2 for Revenue Marketing (299 mentions per ZoomInfo's summary)",
+     "Integrates with Salesforce and HubSpot"
+    ],
+    "weaknesses": [
+     "Quote-only pricing",
+     "Learning curve is the top con; data accuracy complaints; G2 contact accuracy 6.1/10 vs Apollo 8.3/10 (search summary)",
+     "Weak on developer signals per Reo (competitor claim)"
+    ],
+    "where_reo_wins": "Person-level developer activity from sources outside web visits.",
+    "where_reo_loses": "6sense gives broad account coverage, ad orchestration and enterprise ABM reporting Reo does not claim.",
+    "switching_barrier": "Multi-quarter implementation and ad/CRM integration; G2 shows about 3 months to implement Revenue Marketing.",
+    "sources": [
+     "https://pipeline.zoominfo.com/sales/6sense-review",
+     "https://www.reo.dev/blog/commonroom-alternatives"
+    ]
+   },
+   {
+    "name": "Apollo.io",
+    "category": "Contact database, sequencing and sales engagement",
+    "primary_signal_source": "Contact database (230M+ contacts per its Pocus announcement) plus Pocus signals after March 2026",
+    "ideal_customer": "SDR teams and individual sellers doing outbound",
+    "pricing_public": null,
+    "strengths": [
+     "Free plan exists",
+     "Large contact database; acquired Pocus on 19 March 2026 for signal prioritisation",
+     "Reo itself integrates with Apollo"
+    ],
+    "weaknesses": [
+     "Not a developer-signal platform per Reo (competitor claim)",
+     "Pricing page fetched shows plan names but no dollar figures"
+    ],
+    "where_reo_wins": "Developer-native signals that identify who is evaluating before outreach.",
+    "where_reo_loses": "Apollo is cheaper, self-serve and bundles contacts plus sequencing.",
+    "switching_barrier": "Very low; Reo lists Apollo as an integration so they can coexist.",
+    "sources": [
+     "https://www.apollo.io/pricing",
+     "https://www.apollo.io/newsroom/announcements/apollo-acquires-pocus-to-advance-its-vision-for-an-ai-native-gtm-operating-system",
+     "https://www.reo.dev/"
+    ]
+   },
+   {
+    "name": "Bombora",
+    "category": "Third-party B2B intent data (Company Surge)",
+    "primary_signal_source": "Co-op of 5,500+ B2B media sites, topic surge scores, weekly updates",
+    "ideal_customer": "Marketing/ABM teams feeding intent into 6sense, Common Room, CRM",
+    "pricing_public": null,
+    "strengths": [
+     "Large topic taxonomy (20,100+ topics per ZoomInfo article)",
+     "Integrates with 100+ platforms"
+    ],
+    "weaknesses": [
+     "Account-level only, weekly updates, no execution tools",
+     "No public price; third-party estimates $25k to $150k+ per year (unverified, from competitor article)"
+    ],
+    "where_reo_wins": "Individual-level, first-party-style developer behaviour, not publisher-content surges.",
+    "where_reo_loses": "Bombora covers any topic across non-developer buyers (CIO, security leaders) where developer activity is thin.",
+    "switching_barrier": "Low; Bombora is a data feed often bundled into Common Room or 6sense.",
+    "sources": [
+     "https://pipeline.zoominfo.com/sales/bombora-pricing",
+     "https://www.commonroom.io/pricing/"
+    ]
+   },
+   {
+    "name": "Scarf",
+    "category": "Open-source distribution analytics and company-level signal",
+    "primary_signal_source": "Scarf Gateway for downloads, SDK telemetry, docs pixels, custom telemetry, registry integrations",
+    "ideal_customer": "Open-source maintainers and vendors with commercial offerings; foundations",
+    "pricing_public": "Free Starter $0; Basic $1,250/mo and Premium $5,000/mo (annual billing); pay-per-Company-Unlock overage from $2.40 to $3.00 (annual vs monthly, first tier)",
+    "strengths": [
+     "Free data collection and published price list",
+     "Strong distribution/package-pull coverage; says it stores no PII",
+     "Integrates with Common Room (optional add-on)"
+    ],
+    "weaknesses": [
+     "Company-level, not person-level, resolution; method not explained",
+     "Requires routing downloads through Scarf or embedding SDK",
+     "Raw event and OQL feed prices not published"
+    ],
+    "where_reo_wins": "Reo adds GitHub, community and website signals and maps to people and buying roles.",
+    "where_reo_loses": "Scarf is the cheaper, cleaner privacy story for pure package/pixel measurement with public pricing.",
+    "switching_barrier": "Reo does not need maintainers to re-route downloads; a team already instrumented with Scarf may see little gain.",
+    "sources": [
+     "https://about.scarf.sh/pricing.md",
+     "https://about.scarf.sh/platform"
+    ]
+   },
+   {
+    "name": "June",
+    "category": "B2B product analytics",
+    "primary_signal_source": "In-app product events",
+    "ideal_customer": "B2B SaaS product teams",
+    "pricing_public": null,
+    "strengths": [
+     "Was a lightweight B2B product analytics option"
+    ],
+    "weaknesses": [
+     "Shut down: June announced on 8 July 2025 that the standalone product would end on 8 August 2025 after its team joined Amplitude"
+    ],
+    "where_reo_wins": "June is no longer a live competitor.",
+    "where_reo_loses": "Not applicable; the product no longer exists.",
+    "switching_barrier": "None; former users have already had to migrate (30 days to export per June).",
+    "sources": [
+     "https://hn.jakechampion.name/reader/https://www.june.so/blog/a-new-chapter"
+    ]
+   },
+   {
+    "name": "Koala",
+    "category": "Website visitor intent and product signals (shut down)",
+    "primary_signal_source": "Website visitor identification, product/web engagement",
+    "ideal_customer": "B2B SaaS GTM teams",
+    "pricing_public": null,
+    "strengths": [
+     "Was known for real-time visitor identification"
+    ],
+    "weaknesses": [
+     "Reportedly shut down around 30 September 2025 after Cursor (Anysphere) hired its team in July 2025; evidence is search-result summaries of vendor blogs, not a page I read directly"
+    ],
+    "where_reo_wins": "Koala is not a live competitor if the shutdown reports are right.",
+    "where_reo_loses": "Not applicable.",
+    "switching_barrier": "None.",
+    "sources": [
+     "https://happierleads.com/koala-alternative",
+     "https://salesmotion.io/blog/koala-alternatives"
+    ]
+   },
+   {
+    "name": "PostHog",
+    "category": "Product analytics (substitute)",
+    "primary_signal_source": "First-party product events; person and group properties",
+    "ideal_customer": "Product and engineering teams measuring their own app",
+    "pricing_public": null,
+    "strengths": [
+     "Free start per its page; funnels, retention, paths, MCP/API access"
+    ],
+    "weaknesses": [
+     "Only sees users who are already in your product, not anonymous GitHub/package/community activity",
+     "Does not map to buying committee or sales actions"
+    ],
+    "where_reo_wins": "Sees evaluation activity before sign-up (installs, docs, GitHub) and routes it to sales.",
+    "where_reo_loses": "PostHog is free to start and already deployed by many engineering teams, so product-led usage may feel 'good enough'.",
+    "switching_barrier": "Low; usually complementary. Product data can be sent into Reo (Reo lists product sign-up enrichment).",
+    "sources": [
+     "https://posthog.com/docs/product-analytics",
+     "https://posthog.com/pricing"
+    ]
+   },
+   {
+    "name": "In-house scripts / GitHub scraping",
+    "category": "Do-it-yourself",
+    "primary_signal_source": "GitHub API and scraped public data, package registry stats",
+    "ideal_customer": "Engineering-heavy startups with spare developer time",
+    "pricing_public": "Free tooling; GitHub REST API gives 60 requests/hour unauthenticated and 5,000/hour authenticated",
+    "strengths": [
+     "Cheap and fully customisable",
+     "Full control of data"
+    ],
+    "weaknesses": [
+     "GitHub's Acceptable Use Policy bars using Service information for spam and unsolicited emails",
+     "Developer backlash: a Feb 2026 Hacker News thread complains of YC companies mining GitHub commit emails",
+     "Rate limits, identity matching and maintenance fall on you"
+    ],
+    "where_reo_wins": "Maintained identity resolution and multi-source coverage without building scrapers; but note Reo also uses GitHub data so the same privacy norms apply.",
+    "where_reo_loses": "A script costs nothing and may be enough for one repo and a short target list.",
+    "switching_barrier": "Sunk engineering effort and trust in own data; low money cost.",
+    "sources": [
+     "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api",
+     "https://docs.github.com/en/site-policy/acceptable-use-policies/github-acceptable-use-policies",
+     "https://hn.nuxt.dev/item/47163885"
+    ]
+   }
+  ],
+  "buyer_complaints": [
+   {
+    "theme": "Setup/learning curve and credit burn",
+    "detail": "G2 reviewers describe a steep learning curve for Clay and say credits burn quickly when testing, with no sandbox (via search summary of G2).",
+    "tool": "Clay",
+    "url": "https://g2.com/products/clay-com-clay/reviews?page=2",
+    "type": "independent"
+   },
+   {
+    "theme": "Data accuracy and false positives",
+    "detail": "Inaccurate data is the top Sales Intelligence con for 6sense (131 G2 mentions per ZoomInfo's write-up; ZoomInfo is a competitor); G2 contact accuracy shown as 6.1/10 vs Apollo 8.3/10 in search summary.",
+    "tool": "6sense",
+    "url": "https://pipeline.zoominfo.com/sales/6sense-review",
+    "type": "independent"
+   },
+   {
+    "theme": "Opaque pricing and add-on costs",
+    "detail": "Bombora and 6sense are quote-only; Bombora needs a separate contact provider and has partner/API add-on costs (competitor article).",
+    "tool": "Bombora, 6sense",
+    "url": "https://pipeline.zoominfo.com/sales/bombora-pricing",
+    "type": "vendor_claim"
+   },
+   {
+    "theme": "Developers resent scraped-email outreach",
+    "detail": "HN thread: developer received unsolicited emails believed harvested from GitHub commit metadata; a GitHub staffer said scraping for spam violates ToS; many said reports went unanswered.",
+    "tool": "In-house/GitHub scraping",
+    "url": "https://hn.nuxt.dev/item/47163885",
+    "type": "independent"
+   },
+   {
+    "theme": "Signals without a path to action",
+    "detail": "A SaaSHub user who tried Reo.Dev and Common Room said neither delivered the handoff to action (quoted second-hand via search summary; I did not open the page).",
+    "tool": "Reo.Dev, Common Room",
+    "url": "https://www.saashub.com/reo-dev",
+    "type": "independent"
+   },
+   {
+    "theme": "Weekly, account-only intent",
+    "detail": "A TrustRadius user said ZoomInfo's streaming intent updates daily versus Bombora weekly (search snippet).",
+    "tool": "Bombora",
+    "url": "https://www.trustradius.com/products/bombora/reviews/all",
+    "type": "independent"
+   },
+   {
+    "theme": "Reo.Dev reviewer cons",
+    "detail": "Search summary of review sites lists a learning curve for advanced filters, no free tier, basic reporting, narrow fit outside dev tools. I could not open G2/TrustRadius pages (403).",
+    "tool": "Reo.Dev",
+    "url": "https://www.saasworthy.com/product/reo-dev/reviews",
+    "type": "independent"
+   },
+   {
+    "theme": "Vendor acquisitions create roadmap uncertainty",
+    "detail": "Zoom-Common Room, Apollo-Pocus, HubSpot-Warmly noted as consolidation; Draft.dev says Common Room's future is unclear (speculative; publisher promotes Reo.Dev).",
+    "tool": "Common Room",
+    "url": "https://draft.dev/learn/zoom-acquires-common-room",
+    "type": "vendor_claim"
+   }
+  ],
+  "evaluation_criteria": [
+   {
+    "criterion": "Coverage of open-source and package signals (GitHub, npm/pip/Docker installs, docs)",
+    "why_technical_buyers_care": "Developers often evaluate in repos and docs before visiting a website; daily.dev says traditional intent tools flag them late (claim from a developer ad platform).",
+    "who_leads": "Head of DevRel / Technical GTM / Growth",
+    "url": "https://business.daily.dev/resources/intent-data-for-developer-marketing-identify-act-on-buying-signals/"
+   },
+   {
+    "criterion": "Identity resolution accuracy (account and person)",
+    "why_technical_buyers_care": "Reo claims 4x more GitHub profiles enriched than Common Room on a 35,000-contact sample; unverified. Matching anonymous developer activity to buyers is the core value.",
+    "who_leads": "RevOps / Sales ops",
+    "url": "https://www.reo.dev/reodotdev-vs-commonroom"
+   },
+   {
+    "criterion": "Privacy and developer trust",
+    "why_technical_buyers_care": "Scraped-email outreach draws public backlash and GitHub AUP forbids spam use of its data; vendors like Scarf stress no PII storage.",
+    "who_leads": "Legal/Security, DevRel",
+    "url": "https://docs.github.com/en/site-policy/acceptable-use-policies/github-acceptable-use-policies"
+   },
+   {
+    "criterion": "Pricing transparency and total cost",
+    "why_technical_buyers_care": "Common Room, Clay and Scarf publish prices; Reo, 6sense, Bombora and ZoomInfo do not.",
+    "who_leads": "Finance / head of sales",
+    "url": "https://about.scarf.sh/pricing.md"
+   },
+   {
+    "criterion": "Fit with CRM and sales stack",
+    "why_technical_buyers_care": "Reo lists HubSpot, Salesloft, Apollo, Intercom, Clearbit, Zapier, Slack and exports; signals must land where reps work.",
+    "who_leads": "RevOps",
+    "url": "https://www.reo.dev/"
+   },
+   {
+    "criterion": "Vendor stability",
+    "why_technical_buyers_care": "June and Koala shut down; Common Room, Pocus and Warmly were acquired within about a year.",
+    "who_leads": "Head of GTM / procurement",
+    "url": "https://draft.dev/learn/zoom-acquires-common-room"
+   },
+   {
+    "criterion": "Setup burden",
+    "why_technical_buyers_care": "Clay and 6sense reviewers cite learning curve; build-versus-buy is a real option for engineering-led teams.",
+    "who_leads": "GTM engineering / RevOps",
+    "url": "https://pipeline.zoominfo.com/sales/6sense-review"
+   }
+  ],
+  "message_proof_points": [
+   {
+    "claim_we_can_make": "Developer activity is more common in later-stage accounts and most of it is invisible to your CRM.",
+    "evidence": "Reo analysis of 50+ customer organisations: accounts with activity were 2.06x baseline at Opportunity and 3.18x at Customer stage; about 83.4% of active accounts were not in the CRM. Correlational, proprietary scoring, inconsistent band definitions.",
+    "url": "https://reodotdev.substack.com/p/does-developer-activity-actually",
+    "type": "vendor_claim",
+    "strength": "medium"
+   },
+   {
+    "claim_we_can_make": "Reo covers developer-native sources most general intent tools do not list: package installs, Docker pulls, CLI, open-source telemetry, MCP.",
+    "evidence": "Reo's homepage and comparison table; Draft.dev (promotes Reo) says most platforms do not cover these.",
+    "url": "https://www.reo.dev/reodotdev-vs-commonroom",
+    "type": "vendor_claim",
+    "strength": "medium"
+   },
+   {
+    "claim_we_can_make": "Named dev-tool companies report pipeline results from Reo-signaled accounts.",
+    "evidence": "Site testimonials: DataHub $1.01M pipeline in Q1, Unstructured 40% of pipeline and 20% more meetings, Memgraph doubled sales calls. Customer-reported.",
+    "url": "https://www.reo.dev/",
+    "type": "vendor_claim",
+    "strength": "medium"
+   },
+   {
+    "claim_we_can_make": "Reo users rate it highly on review sites.",
+    "evidence": "G2 average 4.9 from 73 reviews per search summary; small sample from the target market; I could not open G2.",
+    "url": "https://www.g2.com/products/reo-dev-reo-dev/reviews",
+    "type": "independent",
+    "strength": "weak"
+   },
+   {
+    "claim_we_can_make": "Customers have switched from Common Room to Reo.",
+    "evidence": "Unstructured quote on Reo's comparison page; a TrustRadius reviewer said Reo has better data (second-hand).",
+    "url": "https://www.reo.dev/reodotdev-vs-commonroom",
+    "type": "vendor_claim",
+    "strength": "weak"
+   },
+   {
+    "claim_we_can_make": "Common Room's future is uncertain after Zoom's deal.",
+    "evidence": "Zoom signed a definitive agreement on 2 July 2026; outcome unknown, author speculates.",
+    "url": "https://draft.dev/learn/zoom-acquires-common-room",
+    "type": "independent",
+    "strength": "weak"
+   },
+   {
+    "claim_we_can_make": "Developer trust in outreach is fragile, so signal quality and targeting matter.",
+    "evidence": "HN thread complaints about GitHub-scraped spam; commenters said targeted, personalised outreach based on someone's work is more welcome.",
+    "url": "https://hn.nuxt.dev/item/47163885",
+    "type": "independent",
+    "strength": "medium"
+   }
+  ],
+  "claims_to_avoid": [
+   {
+    "claim": "Reo has the lowest price / is cheaper than Common Room",
+    "why": "No Reo price found; a $29 figure on ColdIQ conflicts with quote-based listings and was not verified."
+   },
+   {
+    "claim": "Reo is 4x more accurate than Common Room",
+    "why": "Reo's own 35,000-contact sample, table labels unclear, no independent check."
+   },
+   {
+    "claim": "Reo guarantees X% pipeline or +200% meetings",
+    "why": "Homepage numbers (+200% meetings, 40% pipeline, +70% ROAS) are vendor-reported; no method disclosed."
+   },
+   {
+    "claim": "All logos on the Reo site are paying customers",
+    "why": "Page does not confirm each logo is a customer."
+   },
+   {
+    "claim": "60-70% of stargazers can be matched to LinkedIn / 40-55% to work emails",
+    "why": "daily.dev cites competing vendors; no independent study found."
+   },
+   {
+    "claim": "Reply rates of 15-35% from signal-based outreach",
+    "why": "Ranges in the same article are inconsistent; vendor-supplied."
+   },
+   {
+    "claim": "Reo is GDPR-safe / privacy-friendly",
+    "why": "I found no source on Reo's lawful basis or identity-resolution method; developer backlash to GitHub-derived outreach is documented."
+   },
+   {
+    "claim": "Koala and June are live competitors / Koala acquired by Cursor as fact",
+    "why": "June's shutdown is confirmed by its own post; Koala's is only from vendor blogs in search results."
+   },
+   {
+    "claim": "Common Room will be discontinued or folded into Zoom",
+    "why": "Speculation only."
+   },
+   {
+    "claim": "Stars predict purchase",
+    "why": "Daily.dev itself treats single stars as weak bookmarks."
+   }
+  ],
+  "category_language": [
+   {
+    "term": "Developer intent / developer intent platform",
+    "used_by": "Reo.Dev, I-Programmer headline, daily.dev",
+    "meaning": "Buying-interest signals derived from developer behaviour (GitHub, packages, docs) rather than website visits."
+   },
+   {
+    "term": "Technical GTM / Technical GTM Mesh",
+    "used_by": "Reo.Dev",
+    "meaning": "Go-to-market for technical products sold to technical buyers and their agents."
+   },
+   {
+    "term": "Signal-based selling",
+    "used_by": "Common Room",
+    "meaning": "Selling triggered by observed buyer activity."
+   },
+   {
+    "term": "Open Source Qualified Lead (OQL)",
+    "used_by": "Scarf",
+    "meaning": "A lead identified from open-source usage; sold as a paid feed."
+   },
+   {
+    "term": "Company Unlock",
+    "used_by": "Scarf",
+    "meaning": "Billing unit for revealing a company behind package or doc activity."
+   },
+   {
+    "term": "Company Surge / topic surge",
+    "used_by": "Bombora",
+    "meaning": "Score (0-100) of a company's research interest on a topic across publisher sites."
+   },
+   {
+    "term": "Deanonymization / website visitor identification",
+    "used_by": "Common Room, Unify, Reo",
+    "meaning": "Resolving anonymous traffic to companies, often by IP."
+   },
+   {
+    "term": "Product-led signals / PQL, PQA",
+    "used_by": "Common Room, Pocus, Unify (general GTM usage)",
+    "meaning": "Product usage used to qualify leads or accounts. Specific definitions not read in sources."
+   },
+   {
+    "term": "Context layer",
+    "used_by": "Common Room",
+    "meaning": "Unified view of signals across CRM, product, marketing and engagement."
+   }
+  ],
+  "caveats": [
+   "G2, TrustRadius, SaaSWorthy, Vendr and several other sites returned 403/404; G2/TrustRadius figures come from search-result summaries, not pages I read.",
+   "Koala shutdown and ZoomInfo's Vendr median (~$33,500/yr from 1,578 purchases) appear only in search summaries, so ZoomInfo's pricing_public is null.",
+   "Reo.Dev price not published; the $29 figure on ColdIQ was unverified and not used.",
+   "PostHog and Apollo pricing pages returned no dollar figures when fetched, so pricing_public is null. Clay's own page contradicts itself on Launch/Growth prices.",
+   "Keyplay, Pocus, Unify, Warmly, HockeyStack not given full entries: Pocus covered inside Apollo; Unify pricing custom per search summary (no independent accuracy reviews found).",
+   "Reddit and Hacker News coverage of Common Room/Reo reviews found nothing first-hand except the HN GitHub-scraping thread; the last 12,772 characters of that thread were not read.",
+   "Many third-party sources are competitor blogs (ZoomInfo pipeline, Draft.dev, daily.dev, LeadCognition) marked accordingly; treat their numbers as directional.",
+   "I did not find any independent study of identity-resolution accuracy or of Reo.Dev's privacy/consent practices."
+  ]
+ }
 }

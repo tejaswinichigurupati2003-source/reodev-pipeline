@@ -655,6 +655,8 @@ def market_page():
         research = json.loads((Path(__file__).resolve().parent / "market_research.json").read_text(encoding="utf-8"))
     except (OSError, ValueError):
         research = {}
+    blank = lambda x: {k: blank(v) for k, v in x.items()} if isinstance(x, dict) else [blank(v) for v in x] if isinstance(x, list) else ("" if x is None else x)
+    research = blank(research)   # a missing figure shows as blank, never as the word None
     return render_template("intel_market.html", active="market", research=research, regions=market_regions.breakdown(rows), industries=sorted(ind.items(), key=lambda kv: -kv[1])[:12], footprint=footprint, total=len(rows))
 
 
