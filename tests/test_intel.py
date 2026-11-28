@@ -1328,3 +1328,19 @@ def test_the_site_no_longer_asks_whether_a_listed_account_is_a_common_room_custo
         for gone in ("Customer verification", "Confirmed current customer", "Confirmed historical customer", "customer confidence", "Common Room customer confidence", "Useful customer to interview", "Adoption &amp; tenure"):
             assert gone not in html, (path, gone)
     assert "Company profile" in client.get("/intel/gtm?open=asana-com").get_data(as_text=True)
+
+
+def test_signals_turn_a_scan_into_sourced_facts_and_find_community_links():
+    import signals
+    html = '<a href="https://discord.gg/abc123">Join</a><a href="https://community.acme.com/">Forum</a><script src="https://cdn.segment.com/x.js"></script>'
+    assert set(signals.community(html)) == {"Discord", "Forum"} and signals.stack_in(html) == ["Segment"]
+    res = {"stack": ["Segment", "6sense"], "stack_url": "https://acme.com/", "community": signals.community(html), "docs": True, "signup": True,
+           "packages": {"npm": {"packages": ["acme"], "weekly": 1234567}}, "jobs": {"ats": "Ashby", "board": "https://jobs.ashbyhq.com/acme", "count": 9, "devrel": ["Developer Advocate"], "gtm": []}, "github": None}
+    f = {k: (v, u) for k, v, u in signals.facts(res)}
+    assert "intent tools: 6sense" in f["gtm_stack"][0] and "1,234,567" in f["developer_product"][0] and f["hiring_signals"][1] == "https://jobs.ashbyhq.com/acme" and "Discord" in f["community_footprint"][0]
+
+
+def test_regions_are_read_from_the_headquarters_and_never_guessed():
+    import market_regions as m
+    assert [m.country(x) for x in ("San Francisco, CA", "London, UK", "Tel Aviv, Israel", "Berlin, Germany", "", "Reykjavik")] == ["United States", "United Kingdom", "Israel", "Germany", "Unknown", "Other"]
+    assert m.region("United Kingdom") == "Europe" and m.region("United States") == "North America" and m.region("Unknown") == "Unknown"

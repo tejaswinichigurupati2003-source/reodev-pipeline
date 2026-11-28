@@ -3,7 +3,10 @@
 Order of the workflow: import -> verify -> enrich -> compare products -> customer health -> switching signals -> prioritise -> primary research.
 Primary research is only opened for an account that is a verified customer with enough secondary research behind it.
 """
+import json
 import os
+import re
+from pathlib import Path
 from urllib.parse import urlencode
 
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
@@ -629,6 +632,31 @@ def _email_html(body):
         t = str(escape(p)).replace("\n", "<br>")
         out.append("<p>" + re.sub(r"\[([^\]]+)\]", r"<mark>[\1]</mark>", t) + "</p>")
     return Markup("".join(out))
+
+
+@bp.route("/market")
+def market_page():
+    """Positioning of Reo.Dev against Common Room, the market, and what the 213 listed accounts look like (region, industry, developer footprint). The researched text is in market_research.json
+    (sourced, with vendor claims marked); the account figures are computed live from the research record."""
+    import market_regions
+    g = _gtm()
+    rows = g["tier1"] + g["tier2"] + g["tier3"]
+    fact = lambda r, k: ((r["a"].get("live") or {}).get(k) or {}).get("value") or ""
+    ind = {}
+    for r in rows:
+        v = fact(r, "industry").split(",")[0].split("/")[0].strip().title()
+        ind[v or "Unknown"] = ind.get(v or "Unknown", 0) + 1
+    has = lambda pat, k: sum(1 for r in rows if re.search(pat, fact(r, k), re.I))
+    footprint = [("Public docs or developer pages", has(r"docs", "developer_product")), ("Packages with 100k+ weekly downloads", has(r"(npm|PyPI) [\d,]{7,}", "developer_product")),
+                 ("Community channel linked (Discord, Slack, forum, Discussions)", has(r"Discord|Slack|Forum|Discussions", "community_footprint")), ("GitHub organisation found", has(r".", "github_presence")),
+                 ("Hiring DevRel or community roles now", has(r"DevRel/community roles: [1-9]", "hiring_signals")), ("Runs visitor-identification or intent tools", has(r"intent tools", "gtm_stack")),
+                 ("Recent funding or leadership change on record", has(r"raised|series [a-z]|funding|appointed", "why_now"))]
+    try:
+        research = json.loads((Path(__file__).resolve().parent / "market_research.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        research = {}
+    return render_template("intel_market.html", active="market", research=research, regions=market_regions.breakdown(rows), industries=sorted(ind.items(), key=lambda kv: -kv[1])[:12], footprint=footprint, total=len(rows))
+
 
 
 @bp.route("/toolkits")

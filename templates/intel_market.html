@@ -1,0 +1,86 @@
+{% extends "shell.html" %}
+{% block title %}Market &amp; positioning{% endblock %}
+{% block crumb %}Market &amp; positioning{% endblock %}
+{% block css %}.chip{font-size:12px;padding:2px 9px;border-radius:99px;background:var(--s6);color:var(--h6);white-space:nowrap}.chip.vc{background:var(--s2);color:var(--h2)}.chip.ind{background:var(--s5);color:var(--h5)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}.five{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.swot{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{border:1px solid var(--line,#ddd);border-radius:10px;padding:12px 14px}.card h3{margin:0 0 6px;font-size:14px}.card li{margin:4px 0;font-size:13px;line-height:1.45}.card ul{padding-left:18px;margin:0}
+.bar{height:8px;background:var(--s5);border-radius:4px}.bar i{display:block;height:8px;border-radius:4px;background:var(--h5)}.src{font-size:11px;margin-left:4px}
+td,th{vertical-align:top}.big{font-size:22px;font-weight:600}
+@media(max-width:760px){.two,.swot{grid-template-columns:1fr}}{% endblock %}
+{% macro src(urls) %}{% for u in (urls if urls is iterable and urls is not string else [urls]) if u %}<a class="src" href="{{ u }}" target="_blank" rel="noopener">[{{ loop.index }}]</a>{% endfor %}{% endmacro %}
+{% macro tchip(t) %}{% if t %}<span class="chip {{ 'vc' if t == 'vendor_claim' else 'ind' }}">{{ 'Vendor claim' if t == 'vendor_claim' else 'Independent' if t == 'independent' else t }}</span>{% endif %}{% endmacro %}
+{% block content %}
+{% set R = research %}
+<div class="head"><div><h1>Market &amp; positioning</h1>
+ <div class="sub">How Reo.Dev differs from Common Room, what outcomes Reo.Dev has published, where the {{ total }} listed accounts are, how big the market is, and the strengths, weaknesses and forces in play. Researched from public pages; every claim carries its source. A claim made by a company about itself is marked <span class="chip vc">Vendor claim</span>.</div></div></div>
+{% if not R %}<div class="panel"><p class="mut">The researched sections have not been loaded yet (<code>market_research.json</code> is missing). The account figures below are live.</p></div>{% endif %}
+
+<h2>1. Positioning: Reo.Dev against Common Room</h2>
+{% if R.usp %}<div class="two">
+ <div class="card"><h3>Reo.Dev: the one-line difference</h3><p>{{ R.usp.reo }}</p></div>
+ <div class="card"><h3>Common Room: the one-line difference</h3><p>{{ R.usp.common_room }}</p></div></div>{% endif %}
+{% if R.differentiators %}<div class="panel" style="overflow:auto"><h3>Where they differ</h3>
+ <table><tr><th>Dimension</th><th>Reo.Dev</th><th>Common Room</th><th>What it means for a Common Room customer</th></tr>
+ {% for d in R.differentiators %}<tr><td><b>{{ d.dimension }}</b></td><td>{{ d.reo }}</td><td>{{ d.common_room }}</td><td>{{ d.implication }}{{ src(d.sources) }}</td></tr>{% endfor %}</table></div>{% endif %}
+{% if R.reo and R.common_room %}<div class="two"><div class="card"><h3>Reo.Dev: company</h3><p>{{ R.reo.founded_funding_team }}</p></div><div class="card"><h3>Common Room: company</h3><p>{{ R.common_room.founded_funding_team }}</p></div></div>{% endif %}
+{% if R.reo %}<div class="two">
+ <div class="card"><h3>Reo.Dev: core product and signals</h3><ul>{% for m in R.reo.core_product_modules or [] %}<li><b>{{ m.name }}</b>: {{ m.what }}{{ src(m.url) }}</li>{% endfor %}</ul>
+  {% if R.reo.data_sources %}<p class="mut">Data sources: {{ R.reo.data_sources|join(', ') }}</p>{% endif %}{% if R.reo.who_it_sells_to %}<p class="mut">Sells to: {{ R.reo.who_it_sells_to|join('; ') }}</p>{% endif %}</div>
+ {% if R.common_room %}<div class="card"><h3>Common Room: core product and signals</h3><ul>{% for m in R.common_room.core_product_modules or [] %}<li><b>{{ m.name }}</b>: {{ m.what }}{{ src(m.url) }}</li>{% endfor %}</ul>
+  {% if R.common_room.data_sources %}<p class="mut">Data sources: {{ R.common_room.data_sources|join(', ') }}</p>{% endif %}{% if R.common_room.who_it_sells_to %}<p class="mut">Sells to: {{ R.common_room.who_it_sells_to|join('; ') }}</p>{% endif %}</div>{% endif %}</div>{% endif %}
+
+<div class="panel"><h3>From signal to outcome: how the difference reaches the buyer</h3>
+ <table><tr><th>GTM signal Reo.Dev reads</th><th>Why it is better for a technical buyer</th><th>What is delivered</th></tr>
+ <tr><td>GitHub stars, forks, contributors; package installs (npm, PyPI, Docker pulls); documentation and CLI activity</td><td>A developer evaluating a developer tool leaves traces in the code and the docs long before a form fill or a community post. Community-based tools see the conversation, not the use.</td><td>An account list ranked by actual product evaluation, with the developers behind it</td></tr>
+ <tr><td>Technology stack, engineering team size and mix, migrations</td><td>Tells a seller whether the account fits the product before a rep spends time</td><td>Account fit and timing in the CRM or in Slack</td></tr>
+ <tr><td>Open-source usage tied to a company</td><td>Turns free adoption into named accounts, which a seller can work</td><td>Pipeline from accounts already using the open-source product</td></tr></table>
+ <p class="mut">This table states how Reo.Dev describes its approach on its own pages; the outcomes it has published are below.</p></div>
+
+<h2>2. Outcomes Reo.Dev has published</h2>
+{% if R.outcome_impact %}<div class="panel" style="overflow:auto"><table><tr><th>Customer</th><th>Result as published</th><th>Context</th><th>Kind</th></tr>
+ {% for o in R.outcome_impact %}<tr><td><b>{{ o.customer }}</b></td><td>{{ o.metric }}</td><td class="mut">{{ o.context }}{{ ' (' ~ o.date ~ ')' if o.date }}{{ src(o.url) }}</td><td>{{ tchip(o.type) }}</td></tr>{% endfor %}</table>
+ <p class="mut">Almost all of these are the vendor's own figures or its customers' quotes on the vendor's site. None has been checked independently. Use them as claims to test, not as proof.</p></div>{% endif %}
+{% if R.outcome_impact_common_room %}<div class="panel" style="overflow:auto"><h3>For comparison: Common Room's published outcomes</h3><table><tr><th>Customer</th><th>Result as published</th><th>Kind</th></tr>
+ {% for o in R.outcome_impact_common_room %}<tr><td><b>{{ o.customer }}</b></td><td>{{ o.metric }}{{ src(o.url) }}</td><td>{{ tchip(o.type) }}</td></tr>{% endfor %}</table></div>{% endif %}
+
+<h2>3. Industry and technology adoption among the {{ total }} accounts</h2>
+<div class="two"><div class="panel"><h3>Industry (from the company profiles)</h3>
+ {% for name, n in industries %}<div style="display:flex;gap:8px;align-items:center;margin:5px 0"><span style="width:44%;font-size:13px">{{ name }}</span><div class="bar" style="flex:1"><i style="width:{{ (100*n/total)|round|int }}%"></i></div><b style="width:28px;text-align:right">{{ n }}</b></div>{% endfor %}</div>
+ <div class="panel"><h3>Developer footprint found by the scans</h3>
+ {% for name, n in footprint %}<div style="display:flex;gap:8px;align-items:center;margin:5px 0"><span style="width:52%;font-size:13px">{{ name }}</span><div class="bar" style="flex:1"><i style="width:{{ (100*n/total)|round|int }}%"></i></div><b style="width:28px;text-align:right">{{ n }}</b></div>{% endfor %}
+ <p class="mut">Counts of the {{ total }} accounts where the scan found it. "Not found" is not "no": a miss can be a blocked page or a differently named package.</p></div></div>
+{% if R.adoption_and_industry %}<div class="panel"><h3>The segments Reo.Dev targets</h3><p>{{ R.adoption_and_industry.customer_segments }}</p><p class="mut">{{ R.adoption_and_industry.tech_adoption_notes }}{{ src(R.adoption_and_industry.url) }}</p></div>{% endif %}
+
+<h2>4. Region</h2>
+<div class="panel" style="overflow:auto"><table><tr><th>Region (by headquarters)</th><th>Accounts</th><th>Share</th><th>Tier 1</th><th>Tier 2</th><th>Average score</th><th>Median size</th><th>Examples</th></tr>
+ {% for e in regions.regions %}<tr><td><b>{{ e.name }}</b></td><td>{{ e.n }}</td><td>{{ (100*e.n/regions.total)|round|int }}%</td><td>{{ e.t1 }}</td><td>{{ e.t2 }}</td><td>{{ e.avg_score }}</td><td>{{ e.median_size or '–' }}</td><td class="mut">{{ e.accts[:5]|join(', ') }}</td></tr>{% endfor %}</table>
+ <p class="mut">{{ regions.us_bay_area }} accounts are in the San Francisco Bay Area. {{ regions.unknown }} have no readable headquarters yet. Region is by headquarters only, not where the company sells or hires.</p>
+ <details><summary>By country</summary><table><tr><th>Country</th><th>Accounts</th><th>Tier 1</th><th>Tier 2</th><th>Average score</th></tr>
+ {% for e in regions.countries %}<tr><td>{{ e.name }}</td><td>{{ e.n }}</td><td>{{ e.t1 }}</td><td>{{ e.t2 }}</td><td>{{ e.avg_score }}</td></tr>{% endfor %}</table></details></div>
+
+<h2>5. Agencies and channel partners</h2>
+{% if R.channel_partners %}<div class="two">{% for who, label in (('reo','Reo.Dev'),('common_room','Common Room')) %}{% set c = R.channel_partners.get(who) or {} %}
+ <div class="card"><h3>{{ label }}</h3>{% if c.partner_program %}<p>{{ c.partner_program }}</p>{% endif %}
+  <ul>{% for p in c.agencies_or_partners or [] %}<li><b>{{ p.name }}</b> ({{ p.kind }}){{ src(p.url) }}</li>{% endfor %}{% for m in c.marketplace_listings or [] %}<li>{{ m }}</li>{% endfor %}</ul>
+  {% if not (c.agencies_or_partners or c.marketplace_listings or c.partner_program) %}<p class="mut">No public partner program or agency found.</p>{% endif %}</div>{% endfor %}</div>{% else %}<div class="panel"><p class="mut">Not researched yet.</p></div>{% endif %}
+
+<h2>6. Market size: TAM, SAM, SOM</h2>
+{% for key, label in (('tam','TAM: total addressable market'),('sam','SAM: serviceable market'),('som','SOM: first wedge')) %}{% set m = R.get(key) or {} %}{% if m %}
+<div class="panel"><h3>{{ label }}</h3><p>{{ m.definition or m.note }}</p>
+ {% if m.figures %}<table><tr><th>Figure</th><th>Value</th><th>Year</th><th>Kind</th></tr>{% for f in m.figures %}<tr><td>{{ f.label }}{{ src(f.url) }}</td><td>{{ f.value }}</td><td>{{ f.year }}</td><td>{{ tchip(f.type) }}</td></tr>{% endfor %}</table>{% endif %}
+ {% if m.bottom_up %}<p><b>Bottom-up estimate:</b> {{ m.bottom_up.result_range }}. <span class="mut">{{ m.bottom_up.formula }}</span></p>
+  <ul>{% for a in m.bottom_up.assumptions or [] %}<li>{{ a.name }}: {{ a.value }} <span class="mut">({{ a.source or 'assumption' }})</span></li>{% endfor %}</ul>{% endif %}
+ {% if m.notes %}<p class="mut">{{ m.notes }}</p>{% endif %}</div>{% endif %}{% endfor %}
+{% if R.market_context %}<div class="panel"><h3>Market context</h3><ul>{% for c in R.market_context %}<li>{{ c.fact }}{{ src(c.url) }} {{ tchip(c.type) }}</li>{% endfor %}</ul></div>{% endif %}
+
+<h2>7. SWOT: the challenges</h2>
+{% if R.swot %}<div class="swot">{% for k, label in (('strengths','Strengths'),('weaknesses','Weaknesses'),('opportunities','Opportunities'),('threats','Threats')) %}
+ <div class="card"><h3>{{ label }}</h3><ul>{% for x in R.swot.get(k) or [] %}<li><b>{{ x.point }}</b>{% if x.evidence %}: {{ x.evidence }}{% endif %}{{ src(x.url) }}</li>{% endfor %}</ul></div>{% endfor %}</div>{% endif %}
+
+<h2>8. Porter's five forces: the opportunities</h2>
+{% if R.porter %}<div class="five">{% for k, label in (('rivalry','Rivalry among competitors'),('new_entrants','Threat of new entrants'),('buyer_power','Buyer power'),('supplier_power','Supplier power'),('substitutes','Threat of substitutes')) %}{% set f = R.porter.get(k) or {} %}
+ <div class="card"><h3>{{ label }}: <span class="chip">{{ f.rating or '?' }}</span></h3><ul>{% for x in f.reasons or [] %}<li>{{ x.point }}{{ src(x.url) }}</li>{% endfor %}</ul></div>{% endfor %}</div>{% endif %}
+{% if R.competitors %}<div class="panel" style="overflow:auto"><h3>The competitive set</h3><table><tr><th>Name</th><th>What it does</th><th>Positioning</th></tr>{% for c in R.competitors %}<tr><td><b>{{ c.name }}</b>{{ src(c.url) }}</td><td>{{ c.what }}</td><td>{{ c.positioning }}</td></tr>{% endfor %}</table></div>{% endif %}
+
+{% if R.caveats %}<div class="panel"><h3>What could not be verified</h3><ul>{% for c in R.caveats %}<li class="mut">{{ c }}</li>{% endfor %}</ul></div>{% endif %}
+{% endblock %}

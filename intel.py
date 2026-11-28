@@ -41,7 +41,8 @@ FIELDS = [  # (key, label, counts toward "enrichment complete")
     ("target_customers", "Target customers", True), ("developer_ecosystem", "Developer ecosystem relevance", False),
     ("likely_use_cases", "Likely use cases for Common Room", True), ("cr_teams", "Publicly identifiable teams using customer or community intelligence tools", False),
     ("gtm_stack", "GTM and intent tools on its website", False), ("open_roles", "Open roles (public job board)", False), ("hiring_signals", "Developer-relations and go-to-market hiring", False),
-    ("github_presence", "GitHub presence", False)]
+    ("github_presence", "GitHub presence", False),
+    ("community_footprint", "Developer community footprint", False), ("reddit_discussion", "Reddit and forum discussion", False), ("developer_product", "Developer product (docs, packages, downloads)", False), ("why_now", "Buying triggers (why now)", False)]
 FIELD_LABEL = {k: l for k, l, _ in FIELDS}
 CORE = [k for k, _, core in FIELDS if core]
 ENRICH_MIN = 5      # of the 8 core fields must be known for a basic understanding of the business

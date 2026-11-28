@@ -20,10 +20,10 @@ def one(d):
 
 
 if __name__ == "__main__":
-    p = argparse.ArgumentParser(); p.add_argument("--workers", type=int, default=4); w = p.parse_args().workers
+    p = argparse.ArgumentParser(); p.add_argument("--workers", type=int, default=4); p.add_argument("--sync-only", action="store_true"); a = p.parse_args(); w = a.workers
+    res = {}
     with cf.ThreadPoolExecutor(w) as ex:
-        res = {}
-        for i, (d, r) in enumerate(ex.map(one, reo_list.DOMAINS), 1):
+        for i, (d, r) in enumerate(ex.map(lambda d: (d, "ok") if a.sync_only and io.exists(d, "step2_extracted.json") else one(d), reo_list.DOMAINS), 1):
             res[d] = r; print(f"[{i}/{len(reo_list.DOMAINS)}] {d}: {r}", flush=True)
     with db.connect() as conn:
         intel.init(conn)

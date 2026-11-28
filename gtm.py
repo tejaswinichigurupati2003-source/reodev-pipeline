@@ -74,6 +74,9 @@ def _dim_intent(a):
     sv, su = _fact(a, "gtm_stack")
     if hv and re.search(r"DevRel/community roles: [1-9]", hv):
         return 0.6, "Hiring developer-relations or community people now", [hu]
+    wv, wu = _fact(a, "why_now")
+    if wv and re.search(r"raised|series [a-z]|funding|appointed|joins as|hired|head of|vp ", wv, re.I):
+        return 0.5, "A recent funding round or leadership change", [wu]
     if hv and re.search(r"GTM roles: [1-9]", hv):
         return 0.4, "Hiring go-to-market people now", [hu]
     if sv and "intent tools" in sv:
@@ -85,6 +88,12 @@ def _dim_ecosystem(a):
     ucs = [u for u in a.get("usecases", []) if u["status"] == "documented"]
     eco, eu = _fact(a, "developer_ecosystem")
     lu, _ = _fact(a, "likely_use_cases")
+    dp, du = _fact(a, "developer_product")
+    cf, cu = _fact(a, "community_footprint")
+    gh, gu = _fact(a, "github_presence")
+    dev = (0.25 if dp else 0) + (0.25 if re.search(r"npm [\d,]{6,}|PyPI [\d,]{6,}", dp) else 0) + (0.25 if re.search(r"Discord|Slack|Forum|Discussions|Reddit", cf) else 0) + (0.25 if gh else 0)
+    if dev:   # public developer footprint found by the signals scan
+        return round(min(dev + (0.2 if ucs else 0), 1.0), 2), "Developer footprint: " + ", ".join(x for x, ok in (("docs/packages", dp), ("community channels", cf), ("GitHub", gh)) if ok), [x for x in (du, cu, gu) if x][:3]
     if not (ucs or eco or lu):
         return None, "No ecosystem or documented use case yet", []
     val = (0.4 if eco else 0) + (0.3 if ucs else 0) + (0.2 if len(ucs) >= 2 or any(u["independent"] for u in ucs) else 0) + (0.1 if lu else 0)

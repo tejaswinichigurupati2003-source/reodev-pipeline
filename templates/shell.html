@@ -67,6 +67,7 @@ td .meter{width:100%}
  <nav class="nav"><a href="{{ url_for('intel.overview') }}" class="{{ 'on' if active=='overview' }}">Overview</a>
   {% if student_tools %}<a href="{{ url_for('intel.outreach') }}" class="{{ 'on' if active in ('outreach','board') }}">Outreach board</a>{% endif %}
   <a href="{{ url_for('intel.gtm_page') }}" class="{{ 'on' if active=='gtm' }}">GTM tiers &amp; overlap</a>
+  <a href="{{ url_for('intel.market_page') }}" class="{{ 'on' if active=='market' }}">Market &amp; positioning</a>
   <a href="{{ url_for('intel.toolkits_index') }}" class="{{ 'on' if active=='toolkits' }}">Sales toolkits</a>
   <a href="{{ url_for('intel.execution_page') }}" class="{{ 'on' if active=='execution' }}">Campaign execution</a></nav>
  <div class="sec">Research</div>

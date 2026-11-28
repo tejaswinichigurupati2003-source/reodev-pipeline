@@ -73,6 +73,43 @@ def github(org):
         return None
 
 
+COMMUNITY = {"Discord": r'https?://(?:discord\.gg|discord\.com/invite)/[\w-]+', "Slack community": r'https?://[\w.-]+\.slack\.com/[^"\s]*|https?://slack\.[\w.-]+/[^"\s]*join[^"\s]*',
+             "Forum": r'https?://(?:community|discuss|forum|forums)\.[\w.-]+', "GitHub Discussions": r'https?://github\.com/[\w.-]+/[\w.-]+/discussions', "Reddit": r'https?://(?:www\.)?reddit\.com/r/[\w]+'}
+
+
+def community(html):
+    out = {}
+    for k, rx in COMMUNITY.items():
+        m = re.search(rx, html, re.I)
+        if m:
+            out[k] = m.group(0).rstrip("\\\"')")
+    return out
+
+
+def packages(domain, name=""):
+    """Weekly downloads of the company's npm and PyPI packages (public registries). Names are guessed from the domain, so a miss means 'not found', not 'none'."""
+    stem = re.sub(r"[^a-z0-9-]", "", domain.split(".")[0].lower())
+    out = {}
+    try:
+        r = requests.get("https://registry.npmjs.org/-/v1/search", params={"text": stem, "size": 10}, headers=UA, timeout=12).json()
+        hits = [o["package"]["name"] for o in r.get("objects", []) if re.match(rf"^(@{stem}/|{stem}$|{stem}-)", o["package"]["name"])][:3]
+        tot = 0
+        for n in hits:
+            d = requests.get(f"https://api.npmjs.org/downloads/point/last-week/{n}", headers=UA, timeout=12).json()
+            tot += d.get("downloads", 0)
+        if hits:
+            out["npm"] = {"packages": hits, "weekly": tot}
+    except Exception:
+        pass
+    try:
+        r = requests.get(f"https://pypistats.org/api/packages/{stem}/recent", headers=UA, timeout=12)
+        if r.status_code == 200:
+            out["pypi"] = {"package": stem, "weekly": r.json()["data"]["last_week"]}
+    except Exception:
+        pass
+    return out
+
+
 def scan(domain, name="", github_org=None):
     try:
         doc = own_scraper.fetch_doc("https://" + domain)
@@ -83,7 +120,8 @@ def scan(domain, name="", github_org=None):
     if not org and html:
         m = re.search(r'href="https://github\.com/([\w.-]+)/?"', html)
         org = m.group(1) if m and m.group(1).lower() not in ("sponsors", "features", "about", "pricing", "login") else None
-    return {"stack": st, "stack_url": "https://" + domain + "/", "jobs": jobs(domain, name), "github": github(org)}
+    return {"stack": st, "stack_url": "https://" + domain + "/", "jobs": jobs(domain, name), "github": github(org), "community": community(html), "packages": packages(domain, name),
+            "docs": bool(re.search(r'href="[^"]*(docs\.|/docs|/developers|/api)', html, re.I)), "signup": bool(re.search(r"sign ?up|get started|start for free|start building|try (it )?free", html, re.I))}
 
 
 def facts(res):
@@ -100,4 +138,10 @@ def facts(res):
     g = res.get("github")
     if g:
         out.append(("github_presence", f"GitHub organisation {g['org']}: {g['stars']:,} stars across its latest repositories, {g['followers']:,} followers; top repository {g['top_repo']} ({g['top_stars']:,} stars).", g["url"]))
+    c, pk = res.get("community") or {}, res.get("packages") or {}
+    if c:
+        out.append(("community_footprint", "Public community channels linked from its site: " + ", ".join(f"{k} ({v})" for k, v in c.items()) + ".", res["stack_url"]))
+    if pk or res.get("docs"):
+        bits = (["public docs or developer pages"] if res.get("docs") else []) + (["self-serve sign-up"] if res.get("signup") else []) +                ([f"npm {pk['npm']['weekly']:,} downloads a week ({', '.join(pk['npm']['packages'])})"] if pk.get("npm") else []) + ([f"PyPI {pk['pypi']['weekly']:,} downloads a week ({pk['pypi']['package']})"] if pk.get("pypi") else [])
+        out.append(("developer_product", "; ".join(bits) + ".", res["stack_url"]))
     return out

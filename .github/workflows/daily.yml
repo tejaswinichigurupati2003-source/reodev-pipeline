@@ -1,0 +1,24 @@
+# Daily refresh of the account signals: job boards, GTM tools, GitHub, community, packages, then buying triggers.
+# Needs repository secrets: DATABASE_URL (Neon), GEMINI_API_KEY. Optional: GITHUB_TOKEN_READ (a read-only personal token, lifts GitHub's 60/hour limit).
+name: daily-signals
+on:
+  schedule:
+    - cron: "30 3 * * *"
+  workflow_dispatch:
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -r requirements.txt
+      - run: python enrich_signals.py --fresh
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN_READ }}
+      - run: python enrich_triggers.py --redo
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}

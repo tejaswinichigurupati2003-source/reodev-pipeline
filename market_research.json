@@ -1,0 +1,952 @@
+{
+ "reo": {
+  "what_it_is": [
+   {
+    "text": "Go-to-market platform for companies selling developer tools to technical buyers; finds in-market accounts and people from developer activity and recommends outreach.",
+    "type": "vendor_claim",
+    "url": "https://www.reo.dev"
+   },
+   {
+    "text": "Described in funding coverage as an AI-native GTM platform that tracks technical activity (commits, forks, CLI use, package and container pulls, migrations).",
+    "type": "independent",
+    "url": "https://pulse2.com/reo-dev-raises-11-3-million-series-a-to-expand-ai-native-go-to-market-platform/"
+   }
+  ],
+  "core_product_modules": [
+   {
+    "name": "Accounts",
+    "what": "AI agents identify in-market accounts from technical buying signals",
+    "url": "https://www.reo.dev"
+   },
+   {
+    "name": "People",
+    "what": "Technical profile graph (stated 100M+ profiles) mapping people to roles/expertise to find buyers and champions",
+    "url": "https://www.reo.dev"
+   },
+   {
+    "name": "Signals",
+    "what": "Technical buying intent across a stated 50+ sources",
+    "url": "https://www.reo.dev"
+   },
+   {
+    "name": "Actions / Reo Agents",
+    "what": "Recommends next GTM play, personalised outreach; also Chrome plugin, community listening, job-change tracking",
+    "url": "https://www.reo.dev"
+   },
+   {
+    "name": "Agent Intent Gateway",
+    "what": "Captures intent signals from AI agents interacting with software via MCP",
+    "url": "https://pulse2.com/reo-dev-raises-11-3-million-series-a-to-expand-ai-native-go-to-market-platform/"
+   }
+  ],
+  "data_sources": [
+   {
+    "text": "Code and packages: GitHub activity, Docker pulls, npm and Python installs",
+    "url": "https://www.reo.dev"
+   },
+   {
+    "text": "Deployments/usage: self-hosted deployments, cloud usage, open-source telemetry, MCP gateways",
+    "url": "https://www.reo.dev"
+   },
+   {
+    "text": "Web/product: website visitor identification, docs, sign-up enrichment",
+    "url": "https://www.reo.dev"
+   },
+   {
+    "text": "Communities: Slack, Discord, Stack Overflow, Reddit",
+    "url": "https://www.reo.dev"
+   },
+   {
+    "text": "Integrations page also lists package managers (Brew, Cargo, Helm, Maven, etc.), docs platforms (GitBook, Mintlify, Readme), Hugging Face, JFrog/Cloudsmith, RB2B",
+    "url": "https://www.reo.dev/integrations"
+   }
+  ],
+  "who_it_sells_to": [
+   {
+    "text": "Sales development, sales, marketing and RevOps teams at companies selling to technical buyers; motions DevTool ABM, developer PLG, open-source GTM",
+    "url": "https://www.reo.dev"
+   },
+   {
+    "text": "Base concentrated in developer tools, AI infrastructure and technical business software; 200+ customers stated",
+    "url": "https://pulse2.com/reo-dev-raises-11-3-million-series-a-to-expand-ai-native-go-to-market-platform/"
+   }
+  ],
+  "pricing_model": null,
+  "integrations": [
+   {
+    "text": "Claude via MCP, Slack alerts, data export, Chrome plugin, CRM sync",
+    "url": "https://www.reo.dev"
+   },
+   {
+    "text": "Series A coverage names Salesforce, HubSpot, Salesloft, Outreach, Apollo, Claude",
+    "url": "https://pulse2.com/reo-dev-raises-11-3-million-series-a-to-expand-ai-native-go-to-market-platform/"
+   },
+   {
+    "text": "Integrations page lists HubSpot, Salesforce, Pipedrive, Zoho, Apollo, Outreach, Salesloft, Gmail, Slack, Zapier, webhooks, CSV, Reo.Dev API (page marked all 'Coming soon' when fetched)",
+    "url": "https://www.reo.dev/integrations"
+   }
+  ],
+  "founded_funding_team": "Bengaluru and San Francisco. Co-founder/CEO Achintya Gupta (previously co-founded Phyllo). $11.3M Series A led by Elevation Capital, July 2026, total raised $15.3M; seed $4M led by Heavybit; pre-seed $1.2M led by India Quotient. Sources: https://pulse2.com/reo-dev-raises-11-3-million-series-a-to-expand-ai-native-go-to-market-platform/ ; https://yourstory.com/2026/07/reodev-raises-113-million-series-a-elevation-capital (search snippet only); https://www.outlookbusiness.com/corporate/reodev-secures-12-million-in-pre-seed-funding-round-led-by-india-quotient (snippet only). Compliance claimed: SOC 2, CCPA, GDPR; Linux Foundation member."
+ },
+ "common_room": {
+  "what_it_is": [
+   {
+    "text": "Marketed as a buyer-intelligence 'Revenue OS' unifying CRM, product usage, marketing and conversation signals into one view per buyer; now paired with Zoom revenue tools.",
+    "type": "vendor_claim",
+    "url": "https://www.commonroom.io"
+   },
+   {
+    "text": "Seattle startup building go-to-market intelligence software with AI agents for research, prospecting and message drafting; origins in community intelligence.",
+    "type": "independent",
+    "url": "https://thenextweb.com/news/zoom-acquires-common-room-ai-sales"
+   }
+  ],
+  "core_product_modules": [
+   {
+    "name": "Buyer Intelligence / Person360",
+    "what": "Unified person-level view of buyers and signals",
+    "url": "https://www.commonroom.io"
+   },
+   {
+    "name": "Enrichment and Prospector",
+    "what": "Contact directory (stated 400M+ contacts) and prospecting",
+    "url": "https://www.commonroom.io"
+   },
+   {
+    "name": "AI Scoring, Buying Committee, Ads",
+    "what": "Prioritisation, committee mapping, ad audiences",
+    "url": "https://www.commonroom.io"
+   },
+   {
+    "name": "RoomieAI",
+    "what": "AI agents for account research and outreach",
+    "url": "https://www.commonroom.io"
+   },
+   {
+    "name": "MCP & CLI, Integrations",
+    "what": "Programmatic access and 50+ integrations",
+    "url": "https://www.commonroom.io"
+   }
+  ],
+  "data_sources": [
+   {
+    "text": "CRM, product usage, marketing and engagement signals, conversational intelligence; examples cited include web visits and GitHub activity",
+    "url": "https://www.commonroom.io"
+   },
+   {
+    "text": "CRM records and product usage combined with external buying signals",
+    "url": "https://thenextweb.com/news/zoom-acquires-common-room-ai-sales"
+   }
+  ],
+  "who_it_sells_to": [
+   {
+    "text": "AEs, SDRs, demand gen, ABM, RevOps; sales leaders/CROs; teams of roughly 50 to 1,000+ reps",
+    "url": "https://www.commonroom.io"
+   },
+   {
+    "text": "Customers reported: Notion, Okta, Snowflake, Anthropic",
+    "url": "https://thenextweb.com/news/zoom-acquires-common-room-ai-sales"
+   }
+  ],
+  "pricing_model": "Tiered subscription by seats, contacts and credits plus add-ons. Only Essential is public: $2,500/month billed annually (5 seats, up to 100k contacts, 5k RoomieAI credits, 2.5k Prospector credits, shared CSM). Advanced (15 seats, 250k contacts) and Enterprise (30 seats, 750k contacts) are custom. Source: https://www.commonroom.io/pricing/",
+  "integrations": [
+   {
+    "text": "Salesforce, HubSpot, Slack, Outreach and 50+ others; surfaces in Salesforce, Slack, email and browser extensions",
+    "url": "https://www.commonroom.io"
+   }
+  ],
+  "founded_funding_team": "Seattle; founded 2020 by Linda Lian (CEO), Viraj Mody (CTO), Tom Kleinpeter, Francis Luu. Emerged from stealth 2021 with $52M (investors Index, Madrona, Greylock and others). Zoom announced agreement to acquire Common Room on July 2, 2026, terms undisclosed, to fold into Zoom Revenue Accelerator. Sources: https://www.geekwire.com/2026/zoom-snaps-up-seattle-startup-common-room-to-bolster-ai-powered-sales-tools/ ; https://thenextweb.com/news/zoom-acquires-common-room-ai-sales ; Zoom release (search result, page returned 403): https://investors.zoom.us/news-releases/news-release-details/zoom-acquire-common-room-bringing-buyer-intelligence-its-ai"
+ },
+ "differentiators": [
+  {
+   "dimension": "Primary signal source",
+   "reo": "Developer and technical activity: GitHub, package/container installs (Docker, npm, pip, helm), CLI and open-source telemetry, docs, MCP/agent intent.",
+   "common_room": "Broad customer/buyer signals: CRM, product usage, marketing, conversations, web visits, GitHub and community activity.",
+   "implication": "If your buyers are engineers who install before they talk to sales, Reo.Dev sees install-stage activity that Common Room's generalist feed may not.",
+   "sources": [
+    "https://www.reo.dev",
+    "https://www.commonroom.io",
+    "https://www.reo.dev/reodotdev-vs-commonroom"
+   ]
+  },
+  {
+   "dimension": "ICP",
+   "reo": "Companies selling developer tools, AI infrastructure, data infrastructure and security to technical buyers.",
+   "common_room": "General B2B GTM teams, 50 to 1,000+ reps, across sales, demand gen and RevOps; also includes dev-tool customers (Temporal, Semgrep, Airbyte, Weaviate).",
+   "implication": "Both serve dev-tool companies; Reo.Dev is built only for them while Common Room is a broader platform that dev-tool firms also use.",
+   "sources": [
+    "https://www.reo.dev",
+    "https://www.commonroom.io/customers/"
+   ]
+  },
+  {
+   "dimension": "Identity resolution",
+   "reo": "Claims 100M+ technical profile graph and says it enriches 2.5x (or 4x, tables conflict) more GitHub contacts than Common Room on a 35,000-contact sample.",
+   "common_room": "400M+ contact directory with enrichment; Reo.Dev calls its GitHub identity resolution weak (vendor claim, unverified).",
+   "implication": "Ask both vendors to run the same sample of your own GitHub/sign-up users before trusting either match rate.",
+   "sources": [
+    "https://www.reo.dev/reodotdev-vs-commonroom",
+    "https://www.commonroom.io"
+   ]
+  },
+  {
+   "dimension": "Open-source/package signals",
+   "reo": "Tracks Docker, npm, pip, helm installs, CLI commands and open-source telemetry (vendor claim).",
+   "common_room": "Product-usage signals and GitHub activity are cited; Reo.Dev's page says Common Room does not cover package installs (vendor claim, not verified from Common Room's side).",
+   "implication": "If your adoption happens through open-source or package downloads, this is the clearest gap to test.",
+   "sources": [
+    "https://www.reo.dev/reodotdev-vs-commonroom",
+    "https://www.commonroom.io"
+   ]
+  },
+  {
+   "dimension": "Community/social signals",
+   "reo": "Slack, Discord, Stack Overflow, Reddit listening.",
+   "common_room": "Community roots; Reo.Dev says Common Room is limited to owned channels (vendor claim). One independent profile credits Common Room as stronger on community data.",
+   "implication": "Common Room is the safer pick if community is a main channel; Reo.Dev covers communities but it is not its core pitch.",
+   "sources": [
+    "https://www.reo.dev",
+    "https://www.reo.dev/reodotdev-vs-commonroom",
+    "https://www.cbinsights.com/compare/common-room-vs-reodev"
+   ]
+  },
+  {
+   "dimension": "Delivery (CRM/Slack/MCP)",
+   "reo": "Slack alerts, CRM sync, Chrome plugin, Claude via MCP; integrations page listed items as 'Coming soon'.",
+   "common_room": "Salesforce, HubSpot, Slack, Outreach and 50+ integrations; MCP & CLI; moving into Zoom Revenue Accelerator.",
+   "implication": "Common Room has the deeper, proven integration set; confirm Reo.Dev's CRM sync is live for your stack before switching.",
+   "sources": [
+    "https://www.reo.dev",
+    "https://www.reo.dev/integrations",
+    "https://www.commonroom.io"
+   ]
+  },
+  {
+   "dimension": "Pricing/packaging",
+   "reo": "No public pricing; free trial and demo offered; says flexible pricing.",
+   "common_room": "Essential $2,500/month billed annually public; higher tiers custom.",
+   "implication": "Common Room cost is easier to benchmark; Reo.Dev needs a quote to compare.",
+   "sources": [
+    "https://www.reo.dev",
+    "https://www.commonroom.io/pricing/"
+   ]
+  },
+  {
+   "dimension": "Time to value",
+   "reo": "Customer stories cite first meetings in the first week (Kodem) and Slack lists weekly (Volt).",
+   "common_room": "Says most teams are running within a week; Semgrep said up and running in a week.",
+   "implication": "Both claim about a week; neither is independently verified.",
+   "sources": [
+    "https://www.reo.dev/customer-stories/kodem-security-generates-3-meetings-in-the-first-week",
+    "https://www.commonroom.io/customers/semgrep-warm-outbound-grow-pipeline/"
+   ]
+  },
+  {
+   "dimension": "Company stability",
+   "reo": "Early stage: $15.3M raised, Series A July 2026.",
+   "common_room": "$52M raised; being acquired by Zoom (announced July 2, 2026).",
+   "implication": "A Common Room customer should expect roadmap and pricing changes under Zoom; Reo.Dev is smaller and newer.",
+   "sources": [
+    "https://pulse2.com/reo-dev-raises-11-3-million-series-a-to-expand-ai-native-go-to-market-platform/",
+    "https://www.geekwire.com/2026/zoom-snaps-up-seattle-startup-common-room-to-bolster-ai-powered-sales-tools/"
+   ]
+  }
+ ],
+ "usp": {
+  "reo": "Reo.Dev positions itself as the intent layer built for developer-led buying: it watches what engineers actually do (repos, installs, docs, open-source telemetry, AI-agent traffic) and turns that into ranked accounts and people for dev-tool sellers, with a dedicated CSM and founder access claimed.",
+  "common_room": "Common Room positions itself as a broad buyer-intelligence and AI revenue platform that unifies CRM, product, marketing and conversation signals, with enrichment, prospecting and RoomieAI agents, and is now being folded into Zoom's revenue suite."
+ },
+ "outcome_impact": [
+  {
+   "customer": "DataHub",
+   "metric": "$1.01M in pipeline; 18% of outbound pipeline influenced; 15 meetings booked; 7% of Q1 SQLs",
+   "context": "Q1 2026, Reo-signaled accounts; page uses 'influenced' and 'generated' interchangeably",
+   "type": "vendor_claim",
+   "url": "https://www.reo.dev/customer-stories/datahub",
+   "date": "Q1 2026 (no publication date)"
+  },
+  {
+   "customer": "Unstructured",
+   "metric": "40% of deal pipeline since March; 20% increase in initial meetings; 2 hours saved per rep per day",
+   "context": "Pipeline from companies Reo identified; no baseline or year given",
+   "type": "vendor_claim",
+   "url": "https://www.reo.dev/customer-stories/unstructured",
+   "date": null
+  },
+  {
+   "customer": "Unstructured (press)",
+   "metric": "40% of deal pipeline attributed; 20% increase in meetings booked",
+   "context": "Repeated in Series A coverage, derived from the company's release",
+   "type": "independent",
+   "url": "https://pulse2.com/reo-dev-raises-11-3-million-series-a-to-expand-ai-native-go-to-market-platform/",
+   "date": "2026-07-17"
+  },
+  {
+   "customer": "Memgraph",
+   "metric": "2x increase in sales calls",
+   "context": "No baseline or window",
+   "type": "vendor_claim",
+   "url": "https://www.reo.dev/customer-stories/memgraph",
+   "date": null
+  },
+  {
+   "customer": "Saleor",
+   "metric": "20% increase in meetings per month",
+   "context": "One salesperson and one marketer",
+   "type": "vendor_claim",
+   "url": "https://www.reo.dev/customer-stories/saleor",
+   "date": null
+  },
+  {
+   "customer": "Fluree",
+   "metric": "30% month-on-month increase in signups; 40 hours research time saved",
+   "context": "Open-source self-serve funnel; unclear if all signups",
+   "type": "vendor_claim",
+   "url": "https://www.reo.dev/customer-stories/fluree",
+   "date": null
+  },
+  {
+   "customer": "Kubegrade",
+   "metric": "22% response rate (25 responses); 5 positive demo requests from 113 developers",
+   "context": "LinkedIn campaign pre-product-launch for validation",
+   "type": "vendor_claim",
+   "url": "https://www.reo.dev/customer-stories/kubegrade",
+   "date": null
+  },
+  {
+   "customer": "Volt Active Data",
+   "metric": "6+ partner conversations in first four months; 20-30 accounts surfaced weekly",
+   "context": "Partner ecosystem growth, no signed deals reported",
+   "type": "vendor_claim",
+   "url": "https://www.reo.dev/customer-stories/volt-active-data",
+   "date": null
+  },
+  {
+   "customer": "Kodem Security",
+   "metric": "3 meetings in first week",
+   "context": "First week of full deployment",
+   "type": "vendor_claim",
+   "url": "https://www.reo.dev/customer-stories/kodem-security-generates-3-meetings-in-the-first-week",
+   "date": null
+  },
+  {
+   "customer": "Unattributed (reo.dev home and customer-stories page)",
+   "metric": "200% increase in meetings booked; 40% of deal pipeline attributed to Reo; 70% increase in ROAS; 10+ hours saved per SDR per week",
+   "context": "Headline numbers without named customer; the customer-stories page separately shows 2x meetings, 40hrs saved, 30% signups",
+   "type": "vendor_claim",
+   "url": "https://www.reo.dev",
+   "date": null
+  }
+ ],
+ "outcome_impact_common_room": [
+  {
+   "customer": "Semgrep",
+   "metric": "74% more pipeline in 1 quarter; 2.5x return in under a quarter",
+   "context": "Aug-Oct 2024 window; warm outbound",
+   "type": "vendor_claim",
+   "url": "https://www.commonroom.io/customers/semgrep-warm-outbound-grow-pipeline/",
+   "date": "Aug-Oct 2024"
+  },
+  {
+   "customer": "Notion",
+   "metric": "30% more meetings per rep",
+   "context": "Headline on customers page",
+   "type": "vendor_claim",
+   "url": "https://www.commonroom.io/customers/",
+   "date": null
+  },
+  {
+   "customer": "Workvivo",
+   "metric": "40% more meetings in 1 month",
+   "context": "Headline",
+   "type": "vendor_claim",
+   "url": "https://www.commonroom.io/customers/",
+   "date": null
+  },
+  {
+   "customer": "Superhuman",
+   "metric": "2.5x more meetings booked",
+   "context": "Headline",
+   "type": "vendor_claim",
+   "url": "https://www.commonroom.io/customers/",
+   "date": null
+  },
+  {
+   "customer": "Airbyte",
+   "metric": "2x+ YoY pipeline growth rate",
+   "context": "Headline",
+   "type": "vendor_claim",
+   "url": "https://www.commonroom.io/customers/",
+   "date": null
+  },
+  {
+   "customer": "Anyscale",
+   "metric": "2x more pipeline QoQ",
+   "context": "Headline",
+   "type": "vendor_claim",
+   "url": "https://www.commonroom.io/customers/",
+   "date": null
+  },
+  {
+   "customer": "Apollo GraphQL",
+   "metric": "26% of qualified leads",
+   "context": "Headline",
+   "type": "vendor_claim",
+   "url": "https://www.commonroom.io/customers/",
+   "date": null
+  },
+  {
+   "customer": "Weaviate",
+   "metric": "3x more pipeline",
+   "context": "Headline",
+   "type": "vendor_claim",
+   "url": "https://www.commonroom.io/customers/",
+   "date": null
+  },
+  {
+   "customer": "Temporal",
+   "metric": "50% of meetings booked",
+   "context": "Headline",
+   "type": "vendor_claim",
+   "url": "https://www.commonroom.io/customers/",
+   "date": null
+  },
+  {
+   "customer": "Pulumi",
+   "metric": "27% of meetings booked",
+   "context": "Headline",
+   "type": "vendor_claim",
+   "url": "https://www.commonroom.io/customers/",
+   "date": null
+  },
+  {
+   "customer": "Grammarly",
+   "metric": "50% higher reply rate",
+   "context": "Video story headline",
+   "type": "vendor_claim",
+   "url": "https://www.commonroom.io/customers/",
+   "date": null
+  },
+  {
+   "customer": "Homebot",
+   "metric": "250% ROI",
+   "context": "Headline",
+   "type": "vendor_claim",
+   "url": "https://www.commonroom.io/customers/",
+   "date": null
+  },
+  {
+   "customer": "Incident.io",
+   "metric": "2x faster pipegen",
+   "context": "Headline",
+   "type": "vendor_claim",
+   "url": "https://www.commonroom.io/customers/",
+   "date": null
+  },
+  {
+   "customer": "Squarespace",
+   "metric": "120,000 designers served with a team of ten",
+   "context": "Story title",
+   "type": "vendor_claim",
+   "url": "https://www.commonroom.io/customers/",
+   "date": null
+  }
+ ],
+ "adoption_and_industry": {
+  "industries_served_by_reo": [
+   "AI infrastructure (Nvidia, CoreWeave, n8n, LangChain, ElevenLabs)",
+   "DevTools (Temporal, CircleCI, Buildkite, GrowthBook)",
+   "Data infrastructure (Couchbase, ClickHouse, DataHub, Vespa, Memgraph)",
+   "Security (Corelight, Promptfoo, Nullify, Tigera)"
+  ],
+  "customer_segments": "AI infra, DevTools, Data infra, Security, per logos on reo.dev; over 200 customers per Series A coverage",
+  "tech_adoption_notes": "Reo.Dev's own framing: technical buyers adopt through open source, package installs, docs and self-hosted deployments before any sales contact, so intent shows up in repos, installs and telemetry rather than form fills or job titles. A generic customer-intelligence tool can see CRM/community/web activity, but installs and telemetry need dedicated collectors. This is the vendor's argument; not independently tested.",
+  "url": "https://www.reo.dev"
+ },
+ "channel_partners": {
+  "reo": {
+   "agencies_or_partners": [],
+   "partner_program": null,
+   "marketplace_listings": [
+    "G2 and TrustRadius listings exist (profile pages, see caveats)"
+   ]
+  },
+  "common_room": {
+   "agencies_or_partners": [],
+   "partner_program": null,
+   "marketplace_listings": [
+    "AWS Marketplace listing 'Common Room - Customer Intelligence Platform'"
+   ]
+  }
+ },
+ "caveats": [
+  "reo.dev/pricing, reo.dev/partners and commonroom.io/partners returned 404; no public Reo.Dev pricing or partner program found; Common Room partner program not found.",
+  "G2 and CB Insights pages returned 403; G2 figures (Reo.Dev ~4.9 from ~73 reviews; Common Room ~4.5 from ~106-115) and TrustRadius were seen only in search snippets and are not included as sourced items; treat as unverified.",
+  "Reo.Dev's comparison page is vendor-authored and its tables conflict (2.5x vs 4x GitHub enrichment; Common Room CSM terms); not verified against Common Room.",
+  "Reo.Dev integrations page showed every item 'Coming soon' when fetched, possibly a page rendering artifact; confirm live integrations with the vendor.",
+  "No publication dates on Reo.Dev customer stories (footer 2026 only); no independent case studies or featuredcustomers/casestudies.com listings found for either vendor.",
+  "Zoom release, Zoom blog and YourStory were found via search but not read directly (Zoom 403); acquisition facts rely on GeekWire and The Next Web, read directly. Closing status after July 2026 not checked.",
+  "Common Room customer metrics were read from the customers index page (and Semgrep story only); individual stories other than Semgrep not opened.",
+  "Funding details for Reo.Dev seed and pre-seed come from search snippets; the Series A figures come from the Pulse 2.0 article read directly.",
+  "Several pages could not be fetched (403): YourStory, GlobeNewswire, Crunchbase, CB Insights. Facts from them come from search-result summaries or from alternative pages I did read (Pulse2, Inc42). Crunchbase count 9,818 and Seedtable 2,579 are from search listings only.",
+  "Analyst market-size figures come from low-tier publishers with inconsistent definitions (USD 1.2B to 3.7B for 2024); one result of USD 117.66B was discarded as an outlier. They are not reliable for a developer-only slice.",
+  "No credible published figure for the number of companies with 20-2,000 staff that sell to developers; the 25-40% share is an explicit assumption.",
+  "No public Reo.Dev pricing or ARR; ACV proxies come from Scarf and Common Room price pages, so TAM/SAM/SOM are illustrative derived estimates.",
+  "Common Room customer count is not disclosed (2023 interview said 'hundreds'); Zoom deal price undisclosed, a $250M figure is single-source.",
+  "No credible market-size figure for 'developer marketing' or 'open-source commercialization' as a software category was found; COSS company counts (800+, 1,000+) are used instead.",
+  "Reo.Dev outcome claims and Common Room claims are vendor marketing, not independently verified. Koala shutdown and Clay Series D rest on single/third-party sources.",
+  "Porter and SWOT ratings are analyst judgement built on the cited facts.",
+  "Reo.Dev's $11.3M Series A and $15.3M total raised come from a funding-news site; two other pages were seen only as search snippets."
+ ],
+ "tam": {
+  "definition": "Software/dev-tool vendors that sell to developers or technical buyers and could buy a developer-intent / technical-GTM platform. Counted bottom-up from Crunchbase's Developer Tools hub; top-down analyst figures for the wider buyer-intent and sales-intelligence software markets are given as an upper bound only (they include non-developer buyers).",
+  "figures": [
+   {
+    "label": "Buyer intent software/tools market, 2024 (Data Horizzon)",
+    "value": "USD 2.1B, to 7.8B by 2033, CAGR 14.2%",
+    "year": 2024,
+    "url": "https://datahorizzonresearch.com/buyer-intent-tools-market-42007",
+    "type": "analyst"
+   },
+   {
+    "label": "B2B buyer intent data tool market, 2024 (Spherical Insights)",
+    "value": "USD 3.30B, to 17.95B by 2035, CAGR 16.65%",
+    "year": 2024,
+    "url": "https://www.sphericalinsights.com/reports/b2b-buyer-intent-data-tool-market",
+    "type": "analyst"
+   },
+   {
+    "label": "B2B intent data market 2024 (Verified Market Research, as reported by TechBullion)",
+    "value": "USD 1.2B, to 3.6B by 2028 (31.5% CAGR)",
+    "year": 2024,
+    "url": "https://techbullion.com/b2b-intent-data-platforms-identifying-in-market-buyers-before-they-raise-their-hand/",
+    "type": "analyst"
+   },
+   {
+    "label": "Sales intelligence market 2024 (IMARC)",
+    "value": "USD 3.7B, to 8.9B by 2033, CAGR 10.36%",
+    "year": 2024,
+    "url": "https://www.imarcgroup.com/sales-intelligence-market",
+    "type": "analyst"
+   },
+   {
+    "label": "Global developers (SlashData)",
+    "value": "~47-48M developers, 36.5M professional; growth slowed to ~10%",
+    "year": 2025,
+    "url": "https://www.slashdata.co/research/developer-population",
+    "type": "analyst"
+   },
+   {
+    "label": "Developer Tools companies on Crunchbase hub",
+    "value": "9,818 organizations (top 10,000 by Crunchbase rank); 1,395 in 'startups' hub",
+    "year": 2026,
+    "url": "https://crunchbase.com/hub/developer-tools-companies",
+    "type": "vendor"
+   }
+  ],
+  "bottom_up": {
+   "assumptions": [
+    {
+     "name": "Dev-tool companies (Crunchbase hub)",
+     "value": "9,818",
+     "url": "https://crunchbase.com/hub/developer-tools-companies",
+     "source": "https://crunchbase.com/hub/developer-tools-companies"
+    },
+    {
+     "name": "Low ACV proxy: Scarf Basic plan $1,250/mo annual",
+     "value": "$15,000/yr",
+     "url": "https://about.scarf.sh/pricing/",
+     "source": "https://about.scarf.sh/pricing/"
+    },
+    {
+     "name": "High ACV proxy: Common Room Essential $2,500/mo annual",
+     "value": "$30,000/yr",
+     "url": "https://www.commonroom.io/pricing/",
+     "source": "https://www.commonroom.io/pricing/"
+    },
+    {
+     "name": "Reo.Dev pricing",
+     "value": "not public; proxies used",
+     "url": "https://www.reo.dev",
+     "source": "https://www.reo.dev"
+    }
+   ],
+   "formula": "TAM = dev-tool companies x annual contract value = 9,818 x $15,000 to 9,818 x $30,000",
+   "result_range": "USD 147M - 295M per year (derived, not analyst)"
+  },
+  "notes": "Top-down analyst intent/sales-intelligence figures (USD 1.2-3.7B in 2024) are much larger because they cover all B2B verticals and big-ticket vendors (6sense, ZoomInfo, Bombora). The bottom-up number is the developer-focused slice at SMB-style prices and is a rough derived estimate; Crunchbase hub membership is not a verified count of buyers."
+ },
+ "sam": {
+  "definition": "Dev-tool / technical-buyer companies Reo.Dev can actually serve: open-source-led and PLG developer-tool companies, AI infra, data infra, security vendors, roughly 20-2,000 staff, with enough developer activity to generate signals.",
+  "figures": [
+   {
+    "label": "VC-backed commercial open source (COSS) companies analysed, 2000-2024",
+    "value": "800+ companies; ~90% in infrastructure software; $26.4B aggregate COSS funding in 2024",
+    "year": 2024,
+    "url": "https://www.linuxfoundation.org/press/linux-foundation-cossa-and-serena-report-shows-venture-investment-in-open-source-outperforms-proprietary-counterparts-and-benefits-communities",
+    "type": "analyst"
+   },
+   {
+    "label": "COSSmology directory of commercial open source companies",
+    "value": "over 1,000 companies catalogued",
+    "year": 2026,
+    "url": "https://heathermeeker.com/2026/05/05/announcing-cossmology-the-definitive-source-for-coss-business-data/",
+    "type": "vendor"
+   },
+   {
+    "label": "Specter DevTools landscape (Software 3.0 tooling)",
+    "value": "550+ companies mapped",
+    "year": 2025,
+    "url": "https://insights.tryspecter.com/devtools-landscape-2025",
+    "type": "vendor"
+   }
+  ],
+  "bottom_up": {
+   "assumptions": [
+    {
+     "name": "Dev-tool companies",
+     "value": "9,818",
+     "url": "https://crunchbase.com/hub/developer-tools-companies",
+     "source": "https://crunchbase.com/hub/developer-tools-companies"
+    },
+    {
+     "name": "Share with 20-2,000 staff and real developer-led motion",
+     "value": "25%-40% (no credible published figure found)",
+     "url": "assumption",
+     "source": "assumption"
+    },
+    {
+     "name": "ACV",
+     "value": "$15,000-$30,000",
+     "url": "https://about.scarf.sh/pricing/ and https://www.commonroom.io/pricing/",
+     "source": "https://about.scarf.sh/pricing/ and https://www.commonroom.io/pricing/"
+    }
+   ],
+   "formula": "SAM companies = 9,818 x 25% to 9,818 x 40% = 2,455 to 3,927; SAM = companies x ACV",
+   "result_range": "2,455-3,927 companies; USD 37M - 118M per year (derived)"
+  }
+ },
+ "som": {
+  "note": "Reo.Dev says it has 200+ customers in 40+ countries (Inc42, July 2026); ARR is not disclosed. The 213 Common Room customers on Reo.Dev's list are a first wedge: accounts already buying buyer-intelligence tooling and so educated on the category. Note Zoom acquired Common Room in July 2026, which may unsettle these accounts.",
+  "bottom_up": {
+   "assumptions": [
+    {
+     "name": "Common Room customers on Reo.Dev list",
+     "value": "213",
+     "url": "assumption (project data)",
+     "source": "assumption (project data)"
+    },
+    {
+     "name": "Reo.Dev customers (company claim)",
+     "value": "200+",
+     "url": "https://inc42.com/buzz/exclusive-ai-sales-intelligence-startup-reo-dev-raises-11-3-mn-to-expand-in-us/",
+     "source": "https://inc42.com/buzz/exclusive-ai-sales-intelligence-startup-reo-dev-raises-11-3-mn-to-expand-in-us/"
+    },
+    {
+     "name": "ACV proxy",
+     "value": "$15,000-$30,000",
+     "url": "https://about.scarf.sh/pricing/",
+     "source": "https://about.scarf.sh/pricing/"
+    },
+    {
+     "name": "Win rate on the 213 over 12-24 months",
+     "value": "5%-15% (assumption)",
+     "url": "assumption",
+     "source": "assumption"
+    }
+   ],
+   "formula": "Wedge value = 213 x ACV = 213 x $15,000 = $3.2M to 213 x $30,000 = $6.4M; obtainable at 5-15% win rate = 11-32 accounts = $0.16M - $0.96M. Reo.Dev implied ARR proxy = 200 x $15,000-$30,000 = $3.0M - $6.0M (illustrative, not disclosed)",
+   "result_range": "wedge USD 3.2M-6.4M; obtainable USD 0.16M-0.96M per year (derived)"
+  }
+ },
+ "market_context": [
+  {
+   "fact": "Reo.Dev raised $11.3M Series A (July 2026) led by Elevation Capital; $4M seed a year earlier led by Heavybit; $1.2M pre-seed. 200+ customers, about 75 staff, about two-thirds of revenue from the US; founded 2023.",
+   "url": "https://inc42.com/buzz/exclusive-ai-sales-intelligence-startup-reo-dev-raises-11-3-mn-to-expand-in-us/",
+   "type": "vendor"
+  },
+  {
+   "fact": "Seed announcement: 100+ developer-first customers (Chainguard, DataHub, LangChain, n8n), self-reported ~10x annual growth.",
+   "url": "https://pulse2.com/reo-dev-4-million-seed-funding/",
+   "type": "vendor"
+  },
+  {
+   "fact": "Zoom announced acquiring Common Room on July 2, 2026 and says it closed in July 2026; terms not disclosed. A single secondary report put it at $250M (unconfirmed).",
+   "url": "https://www.zoom.com/en/blog/zoom-to-acquire-common-room/",
+   "type": "vendor"
+  },
+  {
+   "fact": "Clay valued at $3.1B after a $100M Series C (Aug 2025); a later $115M Series D at $7.1B reported by TNW (single source).",
+   "url": "https://thenextweb.com/news/clay-raises-115m-series-d-7-1bn-valuation-wellington",
+   "type": "vendor"
+  },
+  {
+   "fact": "ZoomInfo 2025 revenue $1,249.5M (+3%), net revenue retention 90%, 2026 guidance $1.247-1.267B: the incumbent data vendor is growing slowly.",
+   "url": "https://zoominfotechnologiesinc.gcs-web.com/news-releases/news-release-details/zoominfo-announces-fourth-quarter-and-full-year-2025-financial",
+   "type": "vendor"
+  },
+  {
+   "fact": "Sales intelligence 2024 estimates range USD 3.1-7.5B with CAGR roughly 10-14% (Credence, IMARC, Fortune BI, MRFR); definitions differ widely.",
+   "url": "https://www.imarcgroup.com/sales-intelligence-market",
+   "type": "analyst"
+  },
+  {
+   "fact": "Linux Foundation/COSSA: 800+ VC-backed COSS companies; $26.4B funding in 2024; ~$9B per year and ~250 deals per year 2019-2024; COSS median IPO valuation $1.3B vs $171M closed-source.",
+   "url": "https://www.linuxfoundation.org/press/linux-foundation-cossa-and-serena-report-shows-venture-investment-in-open-source-outperforms-proprietary-counterparts-and-benefits-communities",
+   "type": "analyst"
+  },
+  {
+   "fact": "SlashData: ~47M developers (2025), growth slowed to ~10% from 21%.",
+   "url": "https://www.slashdata.co/research/developer-population",
+   "type": "analyst"
+  },
+  {
+   "fact": "Seedtable tracks 2,579 funded developer-tools companies; Crunchbase has 36 dev-tool unicorns (search-result listings, pages not fully read).",
+   "url": "https://crunchbase.com/hub/developer-tools-unicorn-startups",
+   "type": "vendor"
+  }
+ ],
+ "swot": {
+  "strengths": [
+   {
+    "point": "Dev-specific signal depth: 50+ sources incl. GitHub, Docker pulls, npm/PyPI installs, self-hosted telemetry, MCP gateways",
+    "evidence": "Reo.Dev site lists these sources; Common Room homepage emphasises broad buyer intelligence instead",
+    "url": "https://www.reo.dev"
+   },
+   {
+    "point": "Strong named customer proof in AI/infra/security (NVIDIA, Temporal, ClickHouse, n8n, LangChain)",
+    "evidence": "Logos on site; Inc42 names NVIDIA, Palo Alto Networks, ElevenLabs",
+    "url": "https://inc42.com/buzz/exclusive-ai-sales-intelligence-startup-reo-dev-raises-11-3-mn-to-expand-in-us/"
+   },
+   {
+    "point": "Customer-reported outcomes: DataHub $1.01M Q1 pipeline, Unstructured 40% of pipeline (self-reported)",
+    "evidence": "Reo.Dev homepage testimonials",
+    "url": "https://www.reo.dev"
+   },
+   {
+    "point": "Fresh capital and momentum: $11.3M Series A, 200+ customers within ~3 years",
+    "evidence": "Inc42",
+    "url": "https://inc42.com/buzz/exclusive-ai-sales-intelligence-startup-reo-dev-raises-11-3-mn-to-expand-in-us/"
+   },
+   {
+    "point": "Reviewers cite better dev-tool data quality than Common Room and Scarf, and better handoff to action (anecdotal)",
+    "evidence": "TrustRadius/SaaSHub review snippets from search results",
+    "url": "https://www.trustradius.com/compare-products/reo-dev"
+   }
+  ],
+  "weaknesses": [
+   {
+    "point": "Small team (~75) and small review base; thin third-party validation",
+    "evidence": "Inc42 headcount; TrustRadius shows very few ratings",
+    "url": "https://www.trustradius.com/compare-products/reo-dev"
+   },
+   {
+    "point": "Narrower integration set and no published pricing vs Common Room's 50+ integrations and public Essential price",
+    "evidence": "Common Room pricing page vs Reo.Dev site with only demo CTA",
+    "url": "https://www.commonroom.io/pricing/"
+   },
+   {
+    "point": "Customer base concentrated in dev-tool niche; revenue about two-thirds US while team is mostly India-based",
+    "evidence": "Inc42",
+    "url": "https://inc42.com/buzz/exclusive-ai-sales-intelligence-startup-reo-dev-raises-11-3-mn-to-expand-in-us/"
+   },
+   {
+    "point": "Headline data claims (100M profiles, 90B signals) are unaudited and inconsistent between pages (150M+ signals on site)",
+    "evidence": "Inc42 vs Reo.Dev site",
+    "url": "https://www.reo.dev"
+   },
+   {
+    "point": "Does not cover the full revenue workflow (calling, forecasting) that Zoom+Common Room now bundles",
+    "evidence": "Common Room homepage lists Engage, Dial, Forecast",
+    "url": "https://www.commonroom.io/"
+   }
+  ],
+  "opportunities": [
+   {
+    "point": "Common Room now owned by Zoom; Revenue OS direction may leave dev-tool niche customers wanting a specialist",
+    "evidence": "Zoom deal; Common Room homepage positions as Revenue OS replacing 8-10 tools",
+    "url": "https://www.zoom.com/en/blog/zoom-to-acquire-common-room/"
+   },
+   {
+    "point": "Developer-tools/COSS company base is large and VC-funded (800+ VC-backed COSS, $26.4B funding 2024)",
+    "evidence": "Linux Foundation/COSSA",
+    "url": "https://www.linuxfoundation.org/press/linux-foundation-cossa-and-serena-report-shows-venture-investment-in-open-source-outperforms-proprietary-counterparts-and-benefits-communities"
+   },
+   {
+    "point": "Agent intent / MCP signals as a new category (AI agents as buyers)",
+    "evidence": "Reo.Dev positioning 'technical buying signals and their agents'",
+    "url": "https://www.reo.dev"
+   },
+   {
+    "point": "Incumbent weak growth (ZoomInfo +3%, NRR 90%) signals openness to new tooling",
+    "evidence": "ZoomInfo FY2025 release",
+    "url": "https://zoominfotechnologiesinc.gcs-web.com/news-releases/news-release-details/zoominfo-announces-fourth-quarter-and-full-year-2025-financial"
+   },
+   {
+    "point": "Koala (intent tool) shut down Sept 2025, freeing customers",
+    "evidence": "Third-party search result; not verified from a primary page",
+    "url": "https://moderninbound.com/blog/clay-vs-koala"
+   }
+  ],
+  "threats": [
+   {
+    "point": "Zoom's distribution and bundling after acquiring Common Room",
+    "evidence": "Zoom blog",
+    "url": "https://www.zoom.com/en/blog/zoom-to-acquire-common-room/"
+   },
+   {
+    "point": "Clay's scale (valuation $3.1B+, GTM engineering mindshare) lets customers assemble custom signals",
+    "evidence": "Builtin / Crunchbase News coverage",
+    "url": "https://builtin.com/articles/clay-secures-100m-20250808"
+   },
+   {
+    "point": "Cheaper or free dev-signal tooling: Scarf free Starter tier; Common Room Prospector claims about 20% of ZoomInfo price",
+    "evidence": "Scarf and Common Room pricing pages",
+    "url": "https://about.scarf.sh/pricing/"
+   },
+   {
+    "point": "Data-access and privacy risk: GitHub bars scraping for unsolicited outreach; LinkedIn prohibits scraping; GDPR/CCPA",
+    "evidence": "GitHub AUP, LinkedIn User Agreement",
+    "url": "https://docs.github.com/en/site-policy/acceptable-use-policies/github-acceptable-use-policies"
+   },
+   {
+    "point": "Developer population growth slowing (~10%) and dev-tool buyers are budget-sensitive",
+    "evidence": "SlashData",
+    "url": "https://www.slashdata.co/research/developer-population"
+   }
+  ]
+ },
+ "porter": {
+  "rivalry": {
+   "rating": "high",
+   "reasons": [
+    {
+     "point": "Many overlapping vendors: Common Room (Zoom), Clay, ZoomInfo, 6sense, Apollo, Scarf, plus AI-native GTM startups named by Reo.Dev's own press",
+     "url": "https://inc42.com/buzz/exclusive-ai-sales-intelligence-startup-reo-dev-raises-11-3-mn-to-expand-in-us/"
+    },
+    {
+     "point": "Common Room explicitly names Clay and ZoomInfo and invites bakeoffs; Common Room claims it replaces 8-10 point tools",
+     "url": "https://www.commonroom.io/"
+    },
+    {
+     "point": "Price competition: Common Room $2,500/mo entry; Scarf from free to $5,000/mo",
+     "url": "https://www.commonroom.io/pricing/"
+    }
+   ]
+  },
+  "new_entrants": {
+   "rating": "medium-high",
+   "reasons": [
+    {
+     "point": "AI-native GTM startups proliferating and funded (Clay $3.1B valuation)",
+     "url": "https://builtin.com/articles/clay-secures-100m-20250808"
+    },
+    {
+     "point": "Low technical barrier: public GitHub/package data accessible via API (5,000 requests/hr authenticated)",
+     "url": "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+    },
+    {
+     "point": "Barrier: scale of identity-resolution data and customer telemetry (Reo.Dev claims 100M+ profiles, unaudited)",
+     "url": "https://www.reo.dev"
+    }
+   ]
+  },
+  "buyer_power": {
+   "rating": "high",
+   "reasons": [
+    {
+     "point": "Buyers are technical, can build in-house or combine Clay + scripts; ACVs are small, so switching is cheap",
+     "url": "https://www.clay.com/faq/what-is-changing"
+    },
+    {
+     "point": "Annual-only plans and public price ladders (Scarf, Common Room) set buyer reference prices",
+     "url": "https://about.scarf.sh/pricing/"
+    },
+    {
+     "point": "Dev-tool buyer universe is limited (hundreds to low thousands), so each customer matters",
+     "url": "https://crunchbase.com/hub/developer-tools-companies"
+    }
+   ]
+  },
+  "supplier_power": {
+   "rating": "medium",
+   "reasons": [
+    {
+     "point": "GitHub: public data but rate limits (60/hr unauthenticated, 5,000/hr authenticated) and AUP restricting scraping and unsolicited outreach",
+     "url": "https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api"
+    },
+    {
+     "point": "LinkedIn forbids scraping and bots in its User Agreement (Section 8.2), so professional-network data depends on licensed providers",
+     "url": "https://www.linkedin.com/legal/user-agreement"
+    },
+    {
+     "point": "Common Room itself resells Bombora surge topics, showing intent data is partly sourced from third parties",
+     "url": "https://www.commonroom.io/pricing/"
+    },
+    {
+     "point": "Package registries (npm, Docker, PyPI) are many and public, which limits any single supplier's leverage; Reo.Dev lists 50+ sources",
+     "url": "https://www.reo.dev"
+    }
+   ]
+  },
+  "substitutes": {
+   "rating": "high",
+   "reasons": [
+    {
+     "point": "Common Room / Zoom Revenue OS; ZoomInfo; Clay (workflow enrichment); Apollo",
+     "url": "https://www.commonroom.io/"
+    },
+    {
+     "point": "Scarf: open-source package analytics with company unlocks, free tier",
+     "url": "https://about.scarf.sh/pricing/"
+    },
+    {
+     "point": "In-house scripts plus product analytics and CRM (not evidenced from a page; analyst judgement)",
+     "url": "assumption"
+    },
+    {
+     "point": "Koala reportedly discontinued Sept 2025 (not verified from primary page)",
+     "url": "https://moderninbound.com/blog/clay-vs-koala"
+    }
+   ]
+  }
+ },
+ "competitors": [
+  {
+   "name": "Common Room (now Zoom)",
+   "what": "Buyer intelligence / Revenue OS: signals from community, product, CRM; Prospector, RoomieAI, 400M+ contact directory; vendor claims",
+   "positioning": "Broad multi-channel buyer intelligence; Essential $2,500/mo; acquired by Zoom July 2026",
+   "url": "https://www.commonroom.io/"
+  },
+  {
+   "name": "Clay",
+   "what": "Data enrichment and GTM workflow orchestration with credits-based pricing",
+   "positioning": "GTM engineering platform; $3.1B valuation Aug 2025",
+   "url": "https://builtin.com/articles/clay-secures-100m-20250808"
+  },
+  {
+   "name": "Scarf",
+   "what": "Open source package/usage analytics revealing companies using a project",
+   "positioning": "Free Starter, Basic $1,250/mo, Premium $5,000/mo",
+   "url": "https://about.scarf.sh/pricing/"
+  },
+  {
+   "name": "ZoomInfo",
+   "what": "Contact/company data and intent incumbent",
+   "positioning": "$1.25B 2025 revenue; slow growth",
+   "url": "https://zoominfotechnologiesinc.gcs-web.com/news-releases/news-release-details/zoominfo-announces-fourth-quarter-and-full-year-2025-financial"
+  },
+  {
+   "name": "6sense / Bombora / Demandbase",
+   "what": "Account-level B2B intent platforms",
+   "positioning": "Listed among key vendors in the intent data market report",
+   "url": "https://www.sphericalinsights.com/reports/b2b-buyer-intent-data-tool-market"
+  },
+  {
+   "name": "Apollo.io",
+   "what": "Prospecting database and sequencing",
+   "positioning": "Named by Inc42 as a Reo.Dev competitor",
+   "url": "https://inc42.com/buzz/exclusive-ai-sales-intelligence-startup-reo-dev-raises-11-3-mn-to-expand-in-us/"
+  }
+ ]
+}

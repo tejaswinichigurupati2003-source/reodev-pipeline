@@ -92,7 +92,9 @@ def prompt(r):
             "RULES: the prospect-facing text and emails must not contain: score, propensity, confidence, unverified, switching, dissatisfaction, zoom, acquisition, trial, discount, price, any number about results, or Reo.Dev's own performance figures. "
             "Position as additive next to what they run; never criticise Common Room; do not promise results. "
             "Reo.Dev's list says this company is a Common Room customer, so you may say plainly that it uses Common Room, but invent no detail of how, who runs it or since when beyond what the public evidence above states. Build the argument on how technical buyers evaluate its product. "
-            "If the record has a sourced use case or a public statement by the company, open with it.\n\n"
+            "If the record has a sourced use case or a public statement by the company, open with it. "
+            "Where the record has a buying-trigger, hiring, developer-community, GitHub, package-download or Reddit line, use it as the specific, dated reason to write now, and name the developer signal Reo.Dev would read for that company "
+            "(the repository, package or channel named in the record); never state a number that is not in the record.\n\n"
             f"EXAMPLE OF THE STANDARD (a different company; copy its depth and form, not its content):\n{json.dumps(shown, ensure_ascii=False)}")
 
 
