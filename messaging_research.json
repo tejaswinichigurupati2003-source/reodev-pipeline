@@ -1,0 +1,489 @@
+{
+ "summary": "The messages that work in this market share one shape: a short, plain note that opens with the prospect's own situation, makes one small offer of value on their own data, and asks one specific question. Three things are particular to Reo.Dev. First, replace headline match-rate claims with an offer to run a sample on the prospect's own data, because the whole category is distrusted on those numbers. Second, time the approach to the January to March renewal window and run beside the current tool instead of against it. Third, change the tone by region: direct and value-first in the US, softer and privacy-first in Europe.",
+ "told_us": [
+  "The target accounts were found mainly through Common Room's tracking script, which can outlive a contract, so say 'we noticed Common Room on your site' and never assume current use.",
+  "Roughly 20 to 30 percent of the 219 accounts have already been contacted by Reo.Dev. Four more are in its active pipeline: flag them, do not drop them.",
+  "Edge over Common Room: person-level detail (role, company, location) where Common Room gives a name only; about twice the anonymous visitors identified; strongest with commercial open-source companies. Price is higher now, so it is not an angle.",
+  "Replacement angles that have worked: data quality, champion mobility, and entering through a second team (sales) while DevRel stays on Common Room. Large enterprises with embedded workflows are the hardest.",
+  "Most renewals fall between January and March. Companies booking demos now are probably close to renewal. Enterprise cycles can run to 11 months.",
+  "Reo.Dev prioritises active need first, then warm connections, then referrals, then intent signals such as a new VP Marketing.",
+  "Their ABM approach is a two-week blitz per account that combines ads, lead forms, SDR outreach and event tracking.",
+  "They want fresh angles, not a channel strategy. US messages are direct and value-first; European ones are softer, platform-led and GDPR-forward before any specific claim."
+ ],
+ "patterns": [
+  {
+   "name": "Lead with their problem, not your product",
+   "what": "Open on the prospect's situation. Pitching the product in a cold email lowers replies, and buzzwords and vague return-on-investment language hurt.",
+   "evidence": "Gong: pitching the product cut reply rates by as much as 57% across 28 million emails.",
+   "sources": [
+    "https://www.gong.io/resources/labs/does-cold-email-even-work-any-more-heres-what-the-data-says/",
+    "https://www.gong.io/blog/do-execs-really-reply-to-cold-email-here-s-what-the-data-says"
+   ]
+  },
+  {
+   "name": "Offer something of value, not a meeting",
+   "what": "A sample, a benchmark or a short test on their own data beats a request for time, especially for senior readers.",
+   "evidence": "Gong's study of executives found value offers beat meeting requests; LinkedIn's B2B principle is 'give, then take'.",
+   "sources": [
+    "https://www.gong.io/blog/do-execs-really-reply-to-cold-email-here-s-what-the-data-says"
+   ]
+  },
+  {
+   "name": "Keep it short and plain",
+   "what": "Under 100 words, three or four sentences, no jargon. Technical buyers want concrete, specific context and a clear next step.",
+   "evidence": "Gong: reply rates drop sharply past 100 words. Instantly: best campaigns stay under 80. Lavender: vague calls to action underperform with engineers.",
+   "sources": [
+    "https://www.gong.io/resources/labs/does-cold-email-even-work-any-more-heres-what-the-data-says/",
+    "https://instantly.ai/report-page",
+    "https://lavender.ai/blog/benchmark-learnings-emailing-technical-buyers"
+   ]
+  },
+  {
+   "name": "One company-specific fact for senior readers",
+   "what": "A true detail about their company, such as a repository, a package, a launch or a hire, from the record. Generic personalisation backfires.",
+   "evidence": "Gong: a company-specific topic roughly triples replies from directors and above, with little effect on junior readers.",
+   "sources": [
+    "https://www.gong.io/resources/labs/4-data-backed-ways-to-increase-your-email-reply-rate-and-book-that-meeting/"
+   ]
+  },
+  {
+   "name": "Trigger beats list",
+   "what": "A dated reason to write now, such as a new leader, a hire or a funding round, outperforms a cold list. This matches Reo.Dev's own order: active need, warm connections, then intent signals.",
+   "evidence": "Recent job changers replied at 9.4% against 2.2% for long-tenured contacts (Databees, via Apollo; vendor data). Another audit saw far lower results, so treat it as directional.",
+   "sources": [
+    "https://www.apollo.io/insights/how-do-sdr-teams-use-job-change-and-promotion-signals-to-time-their-outreach"
+   ]
+  },
+  {
+   "name": "Offer a sample on their own data, and define the number",
+   "what": "The category is distrusted on match rates. Say what is counted, and let them test on their own traffic or sign-ups instead of quoting a headline percentage.",
+   "evidence": "Critics say RB2B's 70 to 80 percent mixes company-level and person-level matches; Warmly says demo rates run 3 to 5 times production. Vendors themselves recommend testing on your own traffic.",
+   "sources": [
+    "https://www.rb2b.com",
+    "https://6sense.com"
+   ]
+  },
+  {
+   "name": "Never quote their visit back to them",
+   "what": "Use visit data to choose and time accounts, not as the opening line. Citing a page view reads as surveillance.",
+   "evidence": "A documented case: the prospect asked how the sender knew, unsubscribed and booked a competitor's demo.",
+   "sources": [
+    "https://www.leadpipe.com/blog/warm-email-without-sounding-creepy/"
+   ]
+  },
+  {
+   "name": "Displace without attacking: time it, run beside, make it easy to try",
+   "what": "Mention timing neutrally, offer a side-by-side or parallel run so nothing is switched off, state how data comes across (S3 or API), and never criticise the incumbent.",
+   "evidence": "Practitioner guidance is to approach about 90 days before renewal and offer a 30-day parallel run. It is vendor guidance, not independently measured.",
+   "sources": [
+    "https://www.rb2b.com/warmly-alternative"
+   ]
+  },
+  {
+   "name": "One specific question as the call to action",
+   "what": "A single, low-friction question. In follow-ups, 'Thoughts?' lowers meetings booked even though it raises replies.",
+   "evidence": "Gong: 'Thoughts?' lowered meetings booked by about 20% and 'Hope all is well' raised them by about 24%. Instantly: top senders use a single call to action.",
+   "sources": [
+    "https://www.gong.io/resources/labs/7-tips-for-writing-the-perfect-follow-up-sales-email-according-to-science/",
+    "https://instantly.ai/report-page"
+   ]
+  },
+  {
+   "name": "Small, tight lists and several channels",
+   "what": "A few dozen accounts with a tailored note beat a blast. Add LinkedIn after the first email, and keep the pitch out of the connection note.",
+   "evidence": "Hunter: lists of 50 or fewer got 5.8% replies against 2.1% for 1,000 or more. Belkins: a note on a connection request lowered acceptance only slightly (25.3% against 27.6%) and raised replies (8.2% against 5.3%).",
+   "sources": [
+    "https://hunter.io/the-state-of-cold-email-2025",
+    "https://belkins.io/blog/linkedin-outreach-study"
+   ]
+  }
+ ],
+ "angles": [
+  {
+   "name": "A sample on your own traffic",
+   "when": "Any account with real developer traffic or sign-ups. Reo.Dev's own example of a strong angle. First touch.",
+   "why": "It replaces a claim the category distrusts with a test the prospect controls, and it offers value instead of asking for a meeting.",
+   "sources": [
+    "https://www.gong.io/blog/do-execs-really-reply-to-cold-email-here-s-what-the-data-says"
+   ],
+   "us": {
+    "email": {
+     "subject": "Who visits [project]?",
+     "body": "Hi [first name],\n\n[Company]'s [repository or docs] draws [a true fact from the record]. Most teams can see which companies visit, but not which engineer it was.\n\nReo.Dev can run a sample on your own traffic and show company, role and location for the developers behind it, so you can judge it against what you use today.\n\nWant the sample?\n\n[Sender name]\nReo.Dev"
+    },
+    "linkedin_note": {
+     "text": "Hi [first name], I work on developer-signal data at Reo.Dev and follow what [Company] is building with [project]. Glad to connect."
+    },
+    "linkedin_followup": {
+     "text": "Thanks for connecting. A question rather than a pitch: when someone visits or signs up for [project] today, how do you find out who they are and what they do? I can run a sample on your own data if that is useful."
+    },
+    "ad": {
+     "headline": "See who is behind your developer traffic",
+     "body": "Company, role and location for the engineers visiting your docs and repository. Ask for a sample on your own data.",
+     "cta": "Get a sample"
+    }
+   },
+   "eu": {
+    "email": {
+     "subject": "[Company] developer traffic",
+     "body": "Hello [first name],\n\nI would like to ask how [Company] learns who is behind visits and sign-ups to [project].\n\nReo.Dev works from public developer sources and your own site data, and we can describe exactly what is processed, on what lawful basis and where it is hosted before anything else [confirm with Reo.Dev]. If useful, we can run a small sample on your own data, under your control, so you can judge the quality against your current tool.\n\nMay I send a short note on the method first?\n\nKind regards,\n[Sender name]\nReo.Dev"
+    },
+    "linkedin_note": {
+     "text": "Hello [first name], I work on developer-signal data at Reo.Dev and follow [Company]'s work on [project]. I would be glad to connect."
+    },
+    "linkedin_followup": {
+     "text": "Thank you for connecting. A question rather than a pitch: how do you currently learn who is behind visits and sign-ups to [project]? I can share a short note on how we handle data in the EU, and a sample on your own data only if you ask for it."
+    },
+    "ad": {
+     "headline": "Know who uses your product, with privacy handled first",
+     "body": "Developer signals from public sources and your own site data, with data handling explained up front. Request a sample on your own data.",
+     "cta": "See the method"
+    }
+   },
+   "proof_needed": "Reo.Dev confirms what 'identified' means (person or company level), the real match rate and where EU data is hosted. Until then keep any percentage out of the copy.",
+   "avoid": "A headline percentage, and any mention of the specific pages they visited."
+  },
+  {
+   "name": "Before the renewal window",
+   "when": "January to March, starting now. For accounts with the Common Room script. Reo.Dev says renewals compress long cycles.",
+   "why": "Timing is the strongest reason to write, and a neutral, additive ask is easy to say yes to. A parallel run means nothing is switched off.",
+   "sources": [
+    "https://www.rb2b.com/warmly-alternative"
+   ],
+   "us": {
+    "email": {
+     "subject": "A question on timing",
+     "body": "Hi [first name],\n\nWe noticed Common Room on [Company]'s site, and early in the year is when many teams review their tools.\n\nIf it is up for review, would a side-by-side on your own data be useful? It would run next to your current tool, so nothing is switched off, and data can come across through S3 or an API.\n\nIf the timing is wrong, no problem.\n\n[Sender name]\nReo.Dev"
+    },
+    "linkedin_note": {
+     "text": "Hi [first name], I work on developer-signal data at Reo.Dev. Glad to connect with the [revenue operations or growth] team at [Company]."
+    },
+    "linkedin_followup": {
+     "text": "If your intent tooling is up for review this quarter, I can send a short note on how teams compare tools side by side without switching anything off. If not, no need to reply."
+    },
+    "ad": {
+     "headline": "Reviewing your intent tools this quarter?",
+     "body": "Compare developer-signal quality side by side, on your own data, while your current tool keeps running.",
+     "cta": "Plan a comparison"
+    }
+   },
+   "eu": {
+    "email": {
+     "subject": "Timing of a tool review",
+     "body": "Dear [first name],\n\nWe noticed Common Room on [Company]'s website. Many teams review their tools early in the year, so I wanted to ask, without assuming anything about your plans, whether a side-by-side comparison on your own data would be useful when the time comes.\n\nIt would run alongside your current tool, and we would agree how data is handled before anything starts.\n\nKind regards,\n[Sender name]\nReo.Dev"
+    },
+    "linkedin_note": {
+     "text": "Hello [first name], I work on developer-signal data at Reo.Dev. I would be glad to connect with the [revenue operations or growth] team at [Company]."
+    },
+    "linkedin_followup": {
+     "text": "Thank you for connecting. If your tooling is under review this year, I can send a short note on how teams compare tools side by side, with data handling agreed first. No reply is needed if the timing is wrong."
+    },
+    "ad": {
+     "headline": "A side-by-side comparison, on your terms",
+     "body": "Test developer-signal quality next to your current tool, with data handling agreed first.",
+     "cta": "Read the method"
+    }
+   },
+   "proof_needed": "Never claim to know the renewal date or that they still use Common Room; the script can outlive a contract. Reo.Dev to confirm what a parallel run involves.",
+   "avoid": "Criticising Common Room, and any mention of the acquisition."
+  },
+  {
+   "name": "Who is behind your open-source installs",
+   "when": "Commercial open-source companies, Reo.Dev's strongest edge. Needs a package, repository or docs fact in the record.",
+   "why": "It names the one problem open-source sellers have: usage they cannot attribute to a company. It is specific to the segment where Reo.Dev says it wins.",
+   "sources": [
+    "https://www.gong.io/resources/labs/4-data-backed-ways-to-increase-your-email-reply-rate-and-book-that-meeting/"
+   ],
+   "us": {
+    "email": {
+     "subject": "Who installs [project]?",
+     "body": "Hi [first name],\n\n[Project] has [a true fact from the record: downloads, stars or docs traffic]. For open-source companies the hard part is knowing which companies are behind the installs, and who the engineer is.\n\nReo.Dev reads installs, repository and docs activity and ties it to a company and a role.\n\nWorth seeing what it shows for [project]?\n\n[Sender name]\nReo.Dev"
+    },
+    "linkedin_note": {
+     "text": "Hi [first name], I follow [project] and work on developer-signal data at Reo.Dev. Glad to connect."
+    },
+    "linkedin_followup": {
+     "text": "Thanks for connecting. One question: for [project], do you know which companies are behind the installs? That is the gap we work on, and I am happy to show what it looks like for an open-source project."
+    },
+    "ad": {
+     "headline": "Find the companies behind your open-source installs",
+     "body": "Turn installs, stars and docs activity into named accounts and the engineers behind them.",
+     "cta": "See an example"
+    }
+   },
+   "eu": {
+    "email": {
+     "subject": "[Project] adoption",
+     "body": "Hello [first name],\n\n[Project] has [a true fact from the record]. A common question for open-source companies is which organisations are behind the usage.\n\nReo.Dev works from public developer signals such as repositories, packages and documentation, and we can explain exactly what is used and on what basis before any call.\n\nMay I send a short example for an open-source project?\n\nKind regards,\n[Sender name]\nReo.Dev"
+    },
+    "linkedin_note": {
+     "text": "Hello [first name], I follow [project] and work on developer-signal data at Reo.Dev. I would be glad to connect."
+    },
+    "linkedin_followup": {
+     "text": "Thank you for connecting. I wondered whether you know which organisations are behind the usage of [project]. I can share a short example, with a note on the public sources and how they are handled."
+    },
+    "ad": {
+     "headline": "Who is behind the usage of your open-source project?",
+     "body": "Public developer signals turned into account insight, with the sources and handling explained.",
+     "cta": "Read an example"
+    }
+   },
+   "proof_needed": "A true package, repository or docs fact for the account. Reo.Dev to confirm which signals it can read for that project.",
+   "avoid": "Numbers that are not in the record."
+  },
+  {
+   "name": "A second team, next to the first",
+   "when": "Accounts where DevRel or community likely uses Common Room. Reach sales, revenue operations or growth instead. Reo.Dev says this entry has worked.",
+   "why": "It asks nobody to give anything up. The community team keeps its tool, and a second team gets a different view.",
+   "sources": [],
+   "us": {
+    "email": {
+     "subject": "A view for sales",
+     "body": "Hi [first name],\n\nCommon Room appears on [Company]'s site, which usually serves the community side well. Sales teams often want something different: which companies and which engineers are evaluating the product, with role and location, inside the CRM.\n\nReo.Dev runs next to what the community team uses, so nothing changes for them.\n\nWould a 20-minute look at the sales view be useful?\n\n[Sender name]\nReo.Dev"
+    },
+    "linkedin_note": {
+     "text": "Hi [first name], I work on developer-signal data at Reo.Dev. Glad to connect with the sales side at [Company]."
+    },
+    "linkedin_followup": {
+     "text": "Thanks for connecting. A question: does your sales team see which companies and engineers are evaluating [Company]'s product, or only the community team? I can show what a sales-side view looks like."
+    }
+   },
+   "eu": {
+    "email": {
+     "subject": "A sales view of developer signals",
+     "body": "Dear [first name],\n\nI noticed Common Room on [Company]'s website. Community teams often use it, while sales teams ask for a different view: which organisations are evaluating the product.\n\nReo.Dev can run next to the existing tool, so the community team is not affected, and we can explain how data is handled first.\n\nWould a short conversation about the sales view be useful?\n\nKind regards,\n[Sender name]\nReo.Dev"
+    },
+    "linkedin_note": {
+     "text": "Hello [first name], I work on developer-signal data at Reo.Dev. I would be glad to connect with the sales team at [Company]."
+    },
+    "linkedin_followup": {
+     "text": "Thank you for connecting. Does your sales team have a view of which organisations are evaluating [Company]'s product? I can share a short description of how this works next to a community tool."
+    }
+   },
+   "proof_needed": "Do not assume which team owns Common Room; phrase it as 'appears on your site'.",
+   "avoid": "Telling them the community team is using it wrongly."
+  },
+  {
+   "name": "A new leader or a known contact has moved",
+   "when": "Only with a real, dated trigger in the record: a new head of marketing, growth or revenue operations, or a past contact who joined the company. Reo.Dev's second and fourth priorities.",
+   "why": "A trigger gives a true reason to write now, and the first months in a role are when tools get reviewed.",
+   "sources": [
+    "https://www.apollo.io/insights/how-do-sdr-teams-use-job-change-and-promotion-signals-to-time-their-outreach"
+   ],
+   "us": {
+    "email": {
+     "subject": "Congratulations, [first name]",
+     "body": "Hi [first name],\n\nCongratulations on joining [Company] as [title]. The first months are often when tools get a fresh look.\n\n[If true and verified: We worked together at [previous company], where the team used developer signals to see which engineers were evaluating the product.]\n\nIf it helps, I can send a two-line summary of how teams like [Company] see who is evaluating their product. No meeting needed.\n\n[Sender name]\nReo.Dev"
+    },
+    "linkedin_note": {
+     "text": "Hi [first name], congratulations on the new role at [Company]. I work on developer-signal data at Reo.Dev. Glad to connect."
+    },
+    "linkedin_followup": {
+     "text": "Thanks for connecting. If it would be useful as you settle in, I can send a short summary of how dev-tool teams see which engineers are evaluating their product. No reply needed otherwise."
+    }
+   },
+   "eu": {
+    "email": {
+     "subject": "Congratulations on the new role",
+     "body": "Dear [first name],\n\nCongratulations on joining [Company] as [title]. I hope the first weeks are going well.\n\nIf it would be helpful as you review your tools, I can send a short summary of how developer-tool teams see which organisations are evaluating their product, including how the data is handled.\n\nKind regards,\n[Sender name]\nReo.Dev"
+    },
+    "linkedin_note": {
+     "text": "Hello [first name], congratulations on joining [Company]. I work on developer-signal data at Reo.Dev and would be glad to connect."
+    },
+    "linkedin_followup": {
+     "text": "Thank you for connecting. If useful as you settle in, I can send a short summary of how developer-tool teams see who is evaluating their product. No reply is needed otherwise."
+    }
+   },
+   "proof_needed": "A real trigger from the record, and for the shared-history line, a verified past connection. Never invent a relationship.",
+   "avoid": "Congratulating on something you have not checked."
+  },
+  {
+   "name": "A data-quality check on your own list",
+   "when": "Accounts where GitHub or sign-up enrichment matters most: DevRel, growth, community. Reo.Dev hears this as the main complaint about Common Room.",
+   "why": "It puts the buyer in control of the test and makes the comparison theirs. Reo.Dev says the 63 versus 24 percent result can be used as supporting evidence if kept subtle.",
+   "sources": [],
+   "us": {
+    "email": {
+     "subject": "Your last 100 sign-ups",
+     "body": "Hi [first name],\n\nA quick test you can run yourself: take your last 100 sign-ups or GitHub stargazers and count how many your current tool gives a role, company and location for.\n\nWe can run the same list through Reo.Dev and show you the difference side by side.\n\n[Optional, only once confirmed: On GitHub handles, Reo.Dev's own comparison found [confirmed figure] enriched against [confirmed figure].]\n\nWant to compare on your list?\n\n[Sender name]\nReo.Dev"
+    },
+    "linkedin_note": {
+     "text": "Hi [first name], I work on developer-signal data at Reo.Dev. Glad to connect with the growth side at [Company]."
+    },
+    "linkedin_followup": {
+     "text": "Thanks for connecting. One idea: take your last 100 sign-ups and count how many your current tool gives a role, company and location for. If the answer is lower than you would like, I am happy to run the same list through ours."
+    },
+    "ad": {
+     "headline": "Test your data quality in 15 minutes",
+     "body": "Run your last 100 sign-ups through two tools. Count who has a role, company and location.",
+     "cta": "Run the comparison"
+    }
+   },
+   "eu": {
+    "email": {
+     "subject": "A data quality check",
+     "body": "Hello [first name],\n\nA simple check you can run yourself: take a sample of your recent sign-ups or GitHub stargazers and see how many your current tool gives a role, company and location for.\n\nWe can run the same list through Reo.Dev, processed under an agreement you control, and show you the difference side by side.\n\nWould that be of interest?\n\nKind regards,\n[Sender name]\nReo.Dev"
+    },
+    "linkedin_note": {
+     "text": "Hello [first name], I work on developer-signal data at Reo.Dev. I would be glad to connect with the growth team at [Company]."
+    },
+    "linkedin_followup": {
+     "text": "Thank you for connecting. A simple check: take a sample of recent sign-ups and see how many your current tool enriches with a role, company and location. I can run the same list through Reo.Dev under an agreement you control, if of interest."
+    },
+    "ad": {
+     "headline": "Compare data quality on your own list",
+     "body": "A side-by-side check of enrichment on your own sign-ups, with data handling agreed first.",
+     "cta": "See how it works"
+    }
+   },
+   "proof_needed": "Before quoting any percentage, Reo.Dev must confirm who owns the 35,000-contact sample, its sources, and that the figures measure GitHub identity enrichment. Name the feature, never claim it for the whole product, and keep it as supporting evidence.",
+   "avoid": "Making the whole message about Common Room's limits, or using the percentage without naming what it measures."
+  }
+ ],
+ "two_week_blitz": [
+  {
+   "days": "Throughout",
+   "touch": "Account-targeted LinkedIn ads",
+   "says": "The value-first ad for the chosen angle. Soft call to action ('Get a sample', 'Read the method'); about 95 percent of buyers are not in market, so never a hard 'buy now' ad."
+  },
+  {
+   "days": "Day 1",
+   "touch": "Email to the lead persona",
+   "says": "The angle, under 80 words, one question."
+  },
+  {
+   "days": "Day 3",
+   "touch": "LinkedIn connection request",
+   "says": "A short note with no pitch."
+  },
+  {
+   "days": "Day 5",
+   "touch": "Second email",
+   "says": "A short reply-style follow-up with a new, specific reason: a launch, a package fact or a hire. Not 'just following up'."
+  },
+  {
+   "days": "Day 8",
+   "touch": "LinkedIn message",
+   "says": "The one question from the angle, as a plain message."
+  },
+  {
+   "days": "Day 10",
+   "touch": "Second persona or a call",
+   "says": "A second team (for example sales or revenue operations), or a call to the lead persona."
+  },
+  {
+   "days": "Day 12",
+   "touch": "Lead form or sample page",
+   "says": "Point everyone reached to the sample request; track who opens or visits it."
+  },
+  {
+   "days": "Day 14",
+   "touch": "Close the loop",
+   "says": "A polite last note with a binary question. Then pause the account and note any trigger to revisit."
+  }
+ ],
+ "rules": {
+  "always": [
+   "Open with one true, sourced fact about their company, or with their situation.",
+   "Keep the first email under 80 words, with a 2 to 4 word subject line and no numbers in it.",
+   "Make one offer of value on their own data and ask one specific question.",
+   "Say 'we noticed Common Room on your site', never 'you use' or 'you are unhappy with'.",
+   "Run next to their current tool; offer a side-by-side.",
+   "Use the US or Europe version by where the company is headquartered.",
+   "Flag the four accounts already in Reo.Dev's pipeline and check with Reo.Dev before contacting any of them.",
+   "Keep the sender and sign-off as placeholders until a person approves each message."
+  ],
+  "never": [
+   "Open with their page visits or any behaviour you tracked.",
+   "Quote a headline match-rate or enrichment percentage until Reo.Dev has confirmed who owns the sample and what it measures.",
+   "Criticise Common Room, or mention its acquisition.",
+   "Lead with price: Reo.Dev's price is now higher than Common Room's.",
+   "Pitch in the LinkedIn connection request.",
+   "Use 'Thoughts?' or 'Just following up' in a follow-up.",
+   "Promise results, meetings or pipeline.",
+   "Claim to know a renewal date.",
+   "In Europe, promise person-level identification of visitors, or say no consent is needed."
+  ]
+ },
+ "how_others_say_it": [
+  {
+   "who": "Reo.Dev",
+   "hero": "The Technical GTM Mesh",
+   "angle": "Category-building ('Technical GTM Mesh', developer intent); outcome-led customer stories",
+   "proof": "Named customer plus one headline metric; no baseline or method stated",
+   "url": "https://www.reo.dev"
+  },
+  {
+   "who": "Common Room",
+   "hero": "Complete buyer intelligence that turns intent into pipeline.",
+   "angle": "Buyer intelligence and a revenue platform, now with Zoom; one platform for the whole journey",
+   "proof": "Named role plus a headline metric over a short window",
+   "url": "https://www.commonroom.io"
+  },
+  {
+   "who": "RB2B",
+   "hero": "Website visitor identification software (claims: identify 70-80% of website traffic)",
+   "angle": "Person-level (and company) identification of anonymous visitors, turned into pipeline; cheap and fast to set up; Free plan (company-level, 150 resolutions/month); 7-day full-feature trial, no card; paid from $79/mo",
+   "proof": "Install count (55k+ sites), G2 rating (4.5, 275+ reviews), SOC 2 Type II, logo wall, one SDR testimonial ('11 demos booked' from 100 enriched visitors); match rate stated by plan (15-20% free, ~30-40% Starter/Pro, up to 70-80% Pro+) with 'averages' disclaimer",
+   "url": "https://www.rb2b.com"
+  },
+  {
+   "who": "Warmly",
+   "hero": "Generate 3x More Qualified Pipeline (sub: 'What if every visitor was met by your best rep?')",
+   "angle": "AI-native, human-supervised: identify visitors at person level and engage them (chat, outreach) automatically; None visible; primary CTA Book a Demo",
+   "proof": "Logo wall, G2 4.8/5 (200+ reviews), GDPR note, named testimonials, short case outcome ('9 Opportunities in 2 Weeks'); page showed placeholder counts ('000 GTM teams', zeros in stats) at fetch time; no match-rate number on homepage",
+   "url": "https://www.warmly.ai"
+  },
+  {
+   "who": "Scarf",
+   "hero": "See which companies use your open source and what they do next",
+   "angle": "Link package downloads, docs visits and telemetry to the companies behind them; open-source usage as a sales signal; Track your project free; Starter plan includes 3 Company Unlocks and 25 Runs per month; Book a data review",
+   "proof": "Customer stat (Liquibase: 90-95% of new logo wins from community users), 2x response rate claim (Unstructured), logo list (IBM, Intel, Weaviate...), foundation partnerships (Apache, Linux Foundation, CNCF)",
+   "url": "https://about.scarf.sh/"
+  },
+  {
+   "who": "Clay",
+   "hero": "Build systems to grow revenue (sub: infrastructure to get any data, run agentic workflows, launch GTM plays)",
+   "angle": "GTM infrastructure layer: data sourcing waterfall, AI research agents, workflows, activation; Start free trial (structured data says 14-day Pro, no card); Get a demo",
+   "proof": "Named outcome metrics (Intercom +140% outbound pipeline, Verkada 3x reply rate, Rippling 2x demos), 500,000+ teams claim, 4.9 rating",
+   "url": "https://www.clay.com"
+  },
+  {
+   "who": "6sense",
+   "hero": "Your partner for Agentic GTM",
+   "angle": "Shared buyer intelligence for every team and agent: where buyers are and why ('Signals tell you what. We tell you why.'); Early visibility of in-market buyers; no free offer seen",
+   "proof": "Relative claim (match rates 10-15% higher than competitors), big customer metrics (600% conversion lift, 154% win-rate increase), security certifications (SOC 2, ISO 27001, ISO 42001), enterprise logos, quote from Ivanti",
+   "url": "https://6sense.com"
+  },
+  {
+   "who": "Apollo",
+   "hero": "Grow revenue with one connected GTM system",
+   "angle": "Consolidation (replace tool sprawl) plus agentic AI on a data foundation; Free sign-up, no card; demo secondary",
+   "proof": "Database scale (240M+ contacts, 30M+ accounts, 600k+ companies), customer lifts (meetings +47%/40%, deliverability 72% to 94%), SOC 2 / ISO / GDPR-CCPA badges",
+   "url": "https://www.apollo.io"
+  },
+  {
+   "who": "Unify",
+   "hero": "Outbound agents for every rep",
+   "angle": "AI-native single interface for list building, enrichment and sequencing ('Escape tab hell'); Consolidation pitch; no free offer seen",
+   "proof": "$786M+ pipeline powered, Campfire 2x outbound pipeline, up to 90% faster list-to-sequence, 5 tools into 1",
+   "url": "https://www.unifygtm.com"
+  }
+ ],
+ "gaps": [
+  "Few vendors define what 'identified' means (person or company level) or the denominator behind a match rate, which is why the claims are distrusted.",
+  "Reo.Dev's own comparison page contains two tables that disagree, and its customer-story metrics rarely give a baseline, time frame or method.",
+  "No vendor read here explains, for European visitors, how a signal becomes a person and on what lawful basis. That is an opening for a privacy-first message.",
+  "Almost nobody offers a test on the prospect's own data with the counting rules agreed in advance."
+ ],
+ "caveats": [
+  "The angles and all copy are our draft from the research and from what Reo.Dev said on the call. They have not been tested, and nothing has been sent.",
+  "Reply-rate numbers come from vendors that sell outreach tools and use different definitions, so use relative differences, not absolute rates. Gong's figures are correlational.",
+  "There is no independent data on replies to competitor-customer outreach, on outreach to revenue operations or marketing leaders at developer-tool companies, or on ad copy for this audience.",
+  "Regional evidence is thin: there is no head-to-head US and Europe study, and DACH and the Nordics rest on practitioner or vendor sources. The privacy points describe what sources say and are not legal advice; check them with counsel.",
+  "Reo.Dev's ads, its founders' LinkedIn posts and any public cold emails could not be retrieved, so we have no real Reo.Dev outreach copy to compare against.",
+  "The 40 percent, 2x and 63 versus 24 percent figures came from the call or from Reo.Dev's own tests and are not confirmed in writing.",
+  "Reply-rate definitions differ across sources (Belkins 0.45% uses replies/emails sent; Instantly 3.43% counts all replies incl. follow-ups; Woodpecker median 1.5%; Hunter 4.1-4.5%), so absolute numbers are not comparable; use relative lifts.",
+  "Nearly all data is from vendors who sell outreach tools (Gong, Lavender, Instantly, Reply.io, Woodpecker, Belkins, Apollo); Gong figures are correlational."
+ ]
+}

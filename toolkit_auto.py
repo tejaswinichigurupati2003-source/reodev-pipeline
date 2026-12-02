@@ -13,6 +13,7 @@ import re
 from pathlib import Path
 
 import llm
+import market_regions
 from ra_common import now
 
 SCHEMA = {
@@ -54,6 +55,10 @@ def record(r):
     """The research record as plain text, and the set of URLs in it (the only sources a fact may cite)."""
     a, L, urls = r["a"], [], set()
     L.append(f"Company: {a['name']} ({a.get('domain') or 'no domain'}). Tier {r['tier']} on Reo.Dev's official account list of Common Room customers.")
+    hq = ((a.get("live") or {}).get("headquarters") or {}).get("value") or ""
+    reg = market_regions.region(market_regions.country(hq))
+    L.append(f"Region (by headquarters): {reg}. " + ("Tone: direct and value-first, lead with a concrete offer of a sample." if reg == "North America" else
+             "Tone: softer and platform-led, state privacy and GDPR handling before any specific claim." if reg in ("Europe", "Israel / Middle East") else "Tone: neutral, plain and specific."))
     for f, v in (a.get("live") or {}).items():
         if (v or {}).get("value"):
             L.append(f"Profile, {f}: {v['value']}" + (f" [{v['source_url']}]" if v.get("source_url") else ""))
@@ -91,7 +96,9 @@ def prompt(r):
             "before_sending (checks, always including that Reo.Dev must confirm it can deliver any test promised).\n"
             "RULES: the prospect-facing text and emails must not contain: score, propensity, confidence, unverified, switching, dissatisfaction, zoom, acquisition, trial, discount, price, any number about results, or Reo.Dev's own performance figures. "
             "Position as additive next to what they run; never criticise Common Room; do not promise results. "
-            "Reo.Dev's list says this company is a Common Room customer, so you may say plainly that it uses Common Room, but invent no detail of how, who runs it or since when beyond what the public evidence above states. Build the argument on how technical buyers evaluate its product. "
+            "Reo.Dev's list says this company has Common Room's tracking script on its site; the script can outlive a contract, so write as 'we noticed Common Room on your site' and never assert current use. Invent no detail of how, who runs it or since when beyond what the public evidence above states. Build the argument on how technical buyers evaluate its product. "
+            "Follow the Region tone line in the record. Most software renewals fall between January and March, so a renewal-timed ask is fair, but never claim to know this company's renewal date or that it still uses Common Room "
+            "(its site script may outlive the contract). "
             "If the record has a sourced use case or a public statement by the company, open with it. "
             "Where the record has a buying-trigger, hiring, developer-community, GitHub, package-download or Reddit line, use it as the specific, dated reason to write now, and name the developer signal Reo.Dev would read for that company "
             "(the repository, package or channel named in the record); never state a number that is not in the record.\n\n"

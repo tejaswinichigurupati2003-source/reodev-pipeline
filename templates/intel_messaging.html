@@ -1,0 +1,52 @@
+{% extends "shell.html" %}
+{% block title %}Messaging{% endblock %}
+{% block crumb %}Messaging{% endblock %}
+{% block css %}.wrap{max-width:1000px}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin:10px 0}
+.card{border:1px solid var(--line,#ddd);border-radius:12px;padding:12px 15px}.card h3{margin:0 0 6px;font-size:15px}.card p{margin:6px 0;font-size:14px;line-height:1.55}.card ul{padding-left:18px;margin:4px 0}.card li{margin:4px 0;font-size:13.5px;line-height:1.5}
+.copy{background:var(--s6);border-radius:10px;padding:10px 12px;margin:6px 0;font-size:13.5px;line-height:1.55;white-space:pre-wrap}.copy b{display:block;font-size:12.5px;color:var(--mut);margin-bottom:3px}
+.src{font-size:11px;margin-left:3px}.lead{font-size:15.5px;line-height:1.6}h2.m{font-size:20px;margin:26px 0 8px}
+.ang{border-radius:18px;background:var(--card);padding:6px 20px;margin:0 0 12px;box-shadow:0 1px 2px #0000000d}.ang>summary{cursor:pointer;list-style:none;padding:14px 0;font-size:16px;font-weight:600}.ang>summary::-webkit-details-marker{display:none}.ang>summary:before{content:"▸ ";color:var(--mut)}.ang[open]>summary:before{content:"▾ "}
+.ang>summary small{display:block;font-weight:400;color:var(--mut);font-size:13px;margin-top:3px}
+.tg{display:flex;gap:6px;margin:8px 0}.tg button{border:1px solid var(--line,#ddd);background:none;border-radius:99px;padding:5px 14px;font:inherit;cursor:pointer;color:var(--mut)}.tg button.on{background:var(--dark);color:var(--bg1);border-color:var(--dark)}
+.reg{display:none}.reg.on{display:block}
+@media(max-width:760px){.two{grid-template-columns:1fr}}{% endblock %}
+{% macro src(urls) %}{% for u in (urls if urls is iterable and urls is not string else [urls]) if u %}<a class="src" href="{{ u }}" target="_blank" rel="noopener">[{{ loop.index }}]</a>{% endfor %}{% endmacro %}
+{% macro piece(label, x) %}{% if x and (x.body or x.text or x.headline) %}<div class="copy"><b>{{ label }}</b>{% if x.subject %}Subject: {{ x.subject }}
+{% endif %}{% if x.headline %}Headline: {{ x.headline }}
+{% endif %}{{ x.body or x.text }}{% if x.cta %}
+CTA: {{ x.cta }}{% endif %}</div>{% endif %}{% endmacro %}
+{% block content %}
+<div class="wrap">
+<div class="head"><div><h1>Messaging</h1>
+ <div class="sub">What messaging works in this market, and the email, LinkedIn and ad angles to use, with a US and a European version of each. Nothing here is sent. Anything in [square brackets] is a fact to fill in from the prospect's own record, or a figure Reo.Dev has not yet confirmed.</div></div></div>
+{% if not M %}<div class="panel"><p class="mut">The messaging research has not been loaded yet.</p></div>{% endif %}
+
+{% if M.summary %}<div class="panel"><p class="lead">{{ M.summary }}</p></div>{% endif %}
+
+{% if M.told_us %}<h2 class="m">What Reo.Dev told us</h2><div class="panel"><ul>{% for x in M.told_us %}<li>{{ x }}</li>{% endfor %}</ul><p class="mut">From the 2 December call and Reo.Dev's written answers. Verbal statements; none is yet in writing.</p></div>{% endif %}
+
+{% if M.patterns %}<h2 class="m">What works: ten patterns</h2>
+<div class="grid">{% for p in M.patterns %}<div class="card"><h3>{{ p.name }}</h3><p>{{ p.what }}</p><p class="mut"><b>Evidence:</b> {{ p.evidence }}{{ src(p.sources) }}</p></div>{% endfor %}</div>{% endif %}
+
+{% if M.angles %}<h2 class="m">The angles</h2>
+<p class="mut">Each angle has the situation it fits, then ready-to-edit copy. Switch between the US and Europe versions.</p>
+<div class="tg"><button class="on" data-r="us">US: direct, value-first</button><button data-r="eu">Europe: softer, privacy-first</button></div>
+{% for a in M.angles %}<details class="ang" {{ 'open' if loop.first }}><summary>{{ a.name }}<small>{{ a.when }}</small></summary>
+ <p><b>Why it works:</b> {{ a.why }}{{ src(a.sources) }}</p>
+ {% for r in ('us','eu') %}{% set v = a.get(r) or {} %}<div class="reg {{ 'on' if r == 'us' }}" data-r="{{ r }}">
+  {{ piece('Cold email', v.email) }}{{ piece('LinkedIn connection note', v.linkedin_note) }}{{ piece('LinkedIn follow-up', v.linkedin_followup) }}{{ piece('Ad', v.ad) }}</div>{% endfor %}
+ {% if a.proof_needed %}<p class="mut"><b>Needs before use:</b> {{ a.proof_needed }}</p>{% endif %}{% if a.avoid %}<p class="mut"><b>Avoid:</b> {{ a.avoid }}</p>{% endif %}
+</details>{% endfor %}{% endif %}
+
+{% if M.two_week_blitz %}<h2 class="m">The two-week account blitz</h2><div class="panel"><table><tr><th>Days</th><th>Touch</th><th>What it says</th></tr>{% for t in M.two_week_blitz %}<tr><td>{{ t.days }}</td><td><b>{{ t.touch }}</b></td><td>{{ t.says }}</td></tr>{% endfor %}</table></div>{% endif %}
+
+{% if M.rules %}<h2 class="m">Rules for every message</h2><div class="two"><div class="card"><h3>Always</h3><ul>{% for x in M.rules.always %}<li>{{ x }}</li>{% endfor %}</ul></div><div class="card"><h3>Never</h3><ul>{% for x in M.rules.never %}<li>{{ x }}</li>{% endfor %}</ul></div></div>{% endif %}
+
+{% if M.how_others_say_it %}<h2 class="m">How Reo.Dev, Common Room and others say it</h2>
+<div class="panel" style="overflow:auto"><table><tr><th>Who</th><th>Hero line</th><th>Angle and offer</th><th>Proof style</th></tr>{% for o in M.how_others_say_it %}<tr><td><b>{{ o.who }}</b>{{ src(o.url) }}</td><td>{{ o.hero }}</td><td>{{ o.angle }}</td><td>{{ o.proof }}</td></tr>{% endfor %}</table>
+ {% if M.gaps %}<p><b>What nobody says well:</b></p><ul>{% for g in M.gaps %}<li>{{ g }}</li>{% endfor %}</ul>{% endif %}</div>{% endif %}
+
+{% if M.caveats %}<details style="margin:10px 0"><summary class="mut" style="cursor:pointer">What could not be verified ({{ M.caveats|length }})</summary><ul>{% for c in M.caveats %}<li class="mut">{{ c }}</li>{% endfor %}</ul></details>{% endif %}
+</div>
+<script>(function(){var b=document.querySelectorAll(".tg button");b.forEach(function(x){x.onclick=function(){b.forEach(function(y){y.classList.toggle("on",y===x)});document.querySelectorAll(".reg").forEach(function(r){r.classList.toggle("on",r.dataset.r===x.dataset.r)})}})})()</script>
+{% endblock %}

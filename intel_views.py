@@ -634,6 +634,18 @@ def _email_html(body):
     return Markup("".join(out))
 
 
+@bp.route("/messaging")
+def messaging_page():
+    """Messaging patterns that work in this market and the angles to use (email, LinkedIn, ads), by persona and region. The text is in messaging_research.json: sourced patterns, and angles drafted by us from them
+    and from what Reo.Dev told us. Nothing here is sent; figures Reo.Dev has not confirmed are shown as [placeholders]."""
+    try:
+        M = json.loads((Path(__file__).resolve().parent / "messaging_research.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        M = {}
+    blank = lambda x: {k: blank(v) for k, v in x.items()} if isinstance(x, dict) else [blank(v) for v in x] if isinstance(x, list) else ("" if x is None else x)
+    return render_template("intel_messaging.html", active="messaging", M=blank(M))
+
+
 @bp.route("/market")
 def market_page():
     """Positioning of Reo.Dev against Common Room, the market, and what the 213 listed accounts look like (region, industry, developer footprint). The researched text is in market_research.json
