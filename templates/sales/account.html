@@ -1,0 +1,79 @@
+{% extends "sales/base.html" %}
+{% set active = 'accounts' %}
+{% block title %}{{ v.name }}{% endblock %}
+{% block css %}
+.crumb{display:flex;justify-content:space-between;font-size:14px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:start}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 14px}.meta .pill{background:var(--card);border:1px solid var(--line)}
+.why li{margin:0 0 12px;list-style:none}.why{padding:0;margin:0}.why b{display:block;font-size:13px;color:var(--mut);font-weight:600}.why a{font-size:13px}
+.ppl{display:grid;gap:10px}.p{border:1px solid var(--line);border-radius:12px;padding:10px 14px}.p b{display:block}.p span{color:var(--mut);font-size:14px}
+.tg{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:0 0 12px}.tg a{padding:5px 12px;border-radius:99px;border:1px solid var(--line);color:var(--mut);font-size:14px}.tg a.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.tg a:hover{text-decoration:none}
+.piece{border:1px solid var(--line);border-radius:12px;margin:0 0 12px;overflow:hidden}.piece .h{display:flex;justify-content:space-between;align-items:center;padding:8px 14px;background:var(--bg);font-size:13px;color:var(--mut)}
+.copy{white-space:pre-wrap;margin:0;padding:12px 14px;font:inherit;font-size:15px;line-height:1.6}.copy mark{background:var(--warnbg);color:var(--warn);border-radius:4px;padding:0 3px}
+.btn.sm{padding:4px 10px;font-size:13px}.note{font-size:14px;color:var(--mut)}
+.log{font-size:14px;color:var(--mut);margin:0;padding:0;list-style:none}.log li{padding:6px 0;border-top:1px solid var(--line)}
+.facts dt{font-size:13px;color:var(--mut);margin-top:10px}.facts dd{margin:0;font-size:15px}
+{% endblock %}
+{% block content %}
+<div class="crumb"><a href="{{ url_for('accounts') }}">← All accounts</a><span>{% if prev %}<a href="{{ url_for('account', key=prev.key) }}">← {{ prev.name }}</a>{% endif %}{% if prev and nxt %} · {% endif %}{% if nxt %}<a href="{{ url_for('account', key=nxt.key) }}">{{ nxt.name }} →</a>{% endif %}</span></div>
+<h1>{{ v.name }}</h1>
+<div class="meta"><span class="pill">#{{ v.rank }}{{ ' · Priority' if v.tier == 1 else ' · Next' if v.tier == 2 else '' }}</span>{% if v.hq %}<span class="pill">{{ v.hq }}</span>{% endif %}{% if v.size %}<span class="pill">{{ v.size }}</span>{% endif %}
+ {% if v.domain %}<a class="pill" href="https://{{ v.domain }}" target="_blank" rel="noopener">{{ v.domain }}</a>{% endif %}{% if v.flag %}<span class="pill flag">{{ FLAG_LABEL[v.flag] }}</span>{% endif %}</div>
+{% if v.does %}<p class="sub">{{ v.does }}</p>{% endif %}
+<div class="grid"><div>
+ <div class="card"><h2>Why now</h2>
+  {% if v.why %}<ul class="why">{% for w in v.why %}<li>{% if loop.first or loop.previtem.label != w.label %}<b>{{ w.label }}</b>{% endif %}{{ w.text }} {% if w.url %}<a href="{{ w.url }}" target="_blank" rel="noopener">source</a>{% endif %}</li>{% endfor %}</ul>
+  {% else %}<p class="mut">No recent signal found. Use the general message below and check their site first.</p>{% endif %}</div>
+
+ <div class="card"><h2>Who to contact</h2>
+  {% if v.contacts %}<div class="ppl">{% for c in v.contacts %}<div class="p"><b>{{ c.name }}</b><span>{{ c.title }}</span>
+   {% if c.link %}<div><a href="{{ c.link }}" target="_blank" rel="noopener">{{ 'LinkedIn' if 'linkedin.com' in c.link else 'Source' }}</a></div>{% endif %}
+   {% if c.confirm %}<div class="note">Found from a public page. Confirm they still hold this role before writing.</div>{% endif %}</div>{% endfor %}</div>
+  {% else %}<p class="mut">No contact found yet. Look for the head of developer relations, growth or revenue operations.</p>{% endif %}</div>
+
+ {% if kit %}<div class="card"><h2>Message</h2>
+  <div class="tg"><span class="note">Angle</span>
+   <form method="get" style="display:inline"><input type="hidden" name="region" value="{{ kit.region }}"><select name="angle" onchange="this.form.submit()" aria-label="Angle">{% for a in angles %}<option {{ 'selected' if a == kit.angle }}>{{ a }}</option>{% endfor %}</select></form>
+   <a class="{{ 'on' if kit.region=='us' }}" href="{{ url_for('account', key=v.key, angle=kit.angle, region='us') }}">US tone</a><a class="{{ 'on' if kit.region=='eu' }}" href="{{ url_for('account', key=v.key, angle=kit.angle, region='eu') }}">Europe tone</a></div>
+  <p class="note">{{ kit.when }}</p>
+  <label for="myname">Your name (fills the sign-off)</label><input id="myname" placeholder="First name" style="margin-bottom:12px">
+  {% for p in kit.pieces %}<div class="piece"><div class="h"><span>{{ p.label }}</span><button class="btn sm" type="button" data-copy>Copy</button></div><pre class="copy" data-subject="{{ p.subject }}">{% if p.subject %}Subject: {{ p.subject }}
+
+{% endif %}{{ p.body }}</pre></div>{% endfor %}
+  <p class="note">Highlighted [brackets] are for you to fill in from the facts above. {% if kit.needs %}<b>Before sending:</b> {{ kit.needs }}{% endif %}</p>
+  <p class="note">Nothing is sent from here. Copy it into your email or LinkedIn.</p></div>{% endif %}
+</div>
+
+<aside>
+ <form class="card" method="post" action="{{ url_for('save', key=v.key) }}"><h2>Status</h2><input type="hidden" name="csrf" value="{{ csrf() }}">
+  <label for="status">Where it stands</label><select id="status" name="status" style="width:100%">{% for k, label in STATUSES %}<option value="{{ k }}" {{ 'selected' if v.status==k }}>{{ label }}</option>{% endfor %}</select>
+  <label for="owner">Owner</label><input id="owner" name="owner" value="{{ v.owner }}" style="width:100%" placeholder="Who is working it">
+  <label for="flag">Flag</label><select id="flag" name="flag" style="width:100%">{% for k, label in FLAGS %}<option value="{{ k }}" {{ 'selected' if v.flag==k }}>{{ label }}</option>{% endfor %}</select>
+  <label for="note">Note</label><textarea id="note" name="note" placeholder="What happened, what is next">{{ v.note }}</textarea>
+  <p style="margin:14px 0 0"><button class="btn primary" type="submit">Save</button></p></form>
+ {% if facts %}<div class="card"><h2>About the company</h2><dl class="facts" style="margin:0">{% for l, t in facts %}<dt>{{ l }}</dt><dd>{{ t }}</dd>{% endfor %}</dl></div>{% endif %}
+ <div class="card" id="log"><h2>Activity</h2>{% if log %}<ul class="log">{% for x in log %}<li>{{ x.at }} · {{ x.who }}<br>{{ x.what }}</li>{% endfor %}</ul>{% else %}<p class="mut sm">Nothing logged yet.</p>{% endif %}</div>
+</aside></div>
+<script>
+(function(){
+  var KEY="reo_sales_name",inp=document.getElementById("myname"),saved="";
+  try{saved=localStorage.getItem(KEY)||""}catch(e){}
+  if(inp)inp.value=saved;
+  function raw(el){var t=el.dataset.raw;if(t===undefined){t=el.textContent;el.dataset.raw=t}return t}
+  function paint(){
+    var nm=(inp&&inp.value.trim())||"";
+    document.querySelectorAll(".copy").forEach(function(el){
+      var t=raw(el);if(nm)t=t.replace(/\[Sender name\]/g,nm);
+      el.dataset.out=t;
+      el.innerHTML=t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/\[[^\]]+\]/g,function(m){return "<mark>"+m+"</mark>"});
+    });
+  }
+  if(inp)inp.addEventListener("input",function(){try{localStorage.setItem(KEY,inp.value)}catch(e){}paint()});
+  document.querySelectorAll("[data-copy]").forEach(function(b){b.onclick=function(){
+    var el=b.closest(".piece").querySelector(".copy");
+    (navigator.clipboard?navigator.clipboard.writeText(el.dataset.out):Promise.reject()).then(function(){b.textContent="Copied";setTimeout(function(){b.textContent="Copy"},1500)},function(){b.textContent="Select and copy"});
+  }});
+  paint();
+})();
+</script>
+{% endblock %}

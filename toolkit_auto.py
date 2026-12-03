@@ -28,7 +28,7 @@ SCHEMA = {
     },
     "required": ["argument", "thin", "facts", "external", "emails", "before_sending"],
 }
-BANNED = re.compile(r"\bscore\b|propensity|confidence|unverified|switching|dissatisf|zoom|acquisition|acquired|\btrial\b|six months|free period|discount|\bprice|pricing|\$\s?\d|63\s?%|24\s?%", re.I)
+BANNED = re.compile(r"common ?room|competitor|incumbent|\bscore\b|propensity|confidence|unverified|switching|dissatisf|zoom|acquisition|acquired|\btrial\b|six months|free period|discount|\bprice|pricing|\$\s?\d|63\s?%|24\s?%", re.I)
 SIGNOFF = "[Sender name]\nReo.Dev"
 EXAMPLE = Path(__file__).resolve().parent / "bespoke" / "incident-io.json"
 
@@ -96,7 +96,7 @@ def prompt(r):
             "before_sending (checks, always including that Reo.Dev must confirm it can deliver any test promised).\n"
             "RULES: the prospect-facing text and emails must not contain: score, propensity, confidence, unverified, switching, dissatisfaction, zoom, acquisition, trial, discount, price, any number about results, or Reo.Dev's own performance figures. "
             "Position as additive next to what they run; never criticise Common Room; do not promise results. "
-            "Reo.Dev's list says this company has Common Room's tracking script on its site; the script can outlive a contract, so write as 'we noticed Common Room on your site' and never assert current use. Invent no detail of how, who runs it or since when beyond what the public evidence above states. Build the argument on how technical buyers evaluate its product. "
+            "Reo.Dev's list says this company has Common Room's tracking script on its site; the script can outlive a contract, so that fact is for the internal argument only. In the prospect brief and in every email never name Common Room or any other vendor or competitor; say 'your current tooling' if you must refer to it, and never assert what it is or that it is in use. Invent no detail of how, who runs it or since when beyond what the public evidence above states. Build the argument on how technical buyers evaluate its product. "
             "Follow the Region tone line in the record. Most software renewals fall between January and March, so a renewal-timed ask is fair, but never claim to know this company's renewal date or that it still uses Common Room "
             "(its site script may outlive the contract). "
             "If the record has a sourced use case or a public statement by the company, open with it. "

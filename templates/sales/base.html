@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}Accounts{% endblock %} · Reo.Dev sales</title>
+<style>
+:root{--bg:#f6f6f3;--ink:#1c1c1a;--mut:#6b6b66;--line:#e4e4de;--card:#fff;--acc:#2447b8;--accbg:#e8edfc;--ok:#1b6e3e;--okbg:#e4f3ea;--warn:#8a6200;--warnbg:#fdf3d8;--bad:#a2362b;--badbg:#fbe9e7}
+@media(prefers-color-scheme:dark){:root{--bg:#141413;--ink:#ecece6;--mut:#9a9a93;--line:#34342f;--card:#1e1e1c;--acc:#8fa8ff;--accbg:#1d2540;--ok:#7fdca0;--okbg:#17291f;--warn:#f0c868;--warnbg:#2d2815;--bad:#ff9d93;--badbg:#33201f}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
+.top{background:var(--card);border-bottom:1px solid var(--line)}.top .in{max-width:1100px;margin:0 auto;padding:12px 20px;display:flex;gap:22px;align-items:center}
+.brand{font-weight:700;color:var(--ink);letter-spacing:-.01em}.top a.nav{color:var(--mut);font-size:15px}.top a.nav.on{color:var(--ink);font-weight:600}.sp{flex:1}
+main{max-width:1100px;margin:0 auto;padding:26px 20px 70px}
+h1{font-size:30px;line-height:1.2;margin:0 0 6px;letter-spacing:-.02em}h2{font-size:18px;margin:0 0 10px}.sub{color:var(--mut);margin:0 0 20px;max-width:70ch}.mut{color:var(--mut)}.sm{font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:0 0 16px}
+.pill{display:inline-block;font-size:13px;padding:2px 10px;border-radius:99px;background:var(--line);color:var(--ink);white-space:nowrap}
+.pill.s-contacted,.pill.s-replied{background:var(--accbg);color:var(--acc)}.pill.s-meeting,.pill.s-won{background:var(--okbg);color:var(--ok)}.pill.s-lost{background:var(--badbg);color:var(--bad)}.pill.s-not_now{background:var(--warnbg);color:var(--warn)}
+.flag{background:var(--warnbg);color:var(--warn)}
+.btn{display:inline-block;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;border-radius:10px;font:inherit;font-size:15px;cursor:pointer}.btn:hover{text-decoration:none;border-color:var(--mut)}
+.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+input,select,textarea{font:inherit;font-size:15px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;max-width:100%}textarea{width:100%;min-height:76px}
+label{font-size:13px;color:var(--mut);display:block;margin:12px 0 4px}
+@media(max-width:700px){main{padding:18px 14px 60px}h1{font-size:25px}.top .in{gap:14px;padding:10px 14px;flex-wrap:wrap}}
+{% block css %}{% endblock %}
+</style></head><body>
+<div class="top"><div class="in"><span class="brand">Reo.Dev</span>
+<a class="nav {{ 'on' if active=='accounts' }}" href="{{ url_for('accounts') }}">Accounts</a><a class="nav {{ 'on' if active=='playbook' }}" href="{{ url_for('playbook') }}">Playbook</a>
+<span class="sp"></span><a class="nav" href="{{ url_for('export') }}">Export CSV</a></div></div>
+<main>{% block content %}{% endblock %}</main>
+</body></html>

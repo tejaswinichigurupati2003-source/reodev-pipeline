@@ -1,0 +1,7 @@
+{% extends "sales/base.html" %}
+{% block content %}
+<div class="card" style="max-width:380px;margin:60px auto">
+ <h1 style="font-size:24px">Reo.Dev sales</h1><p class="sub">Enter the team password.</p>
+ <form method="post"><input type="password" name="password" autofocus style="width:100%" aria-label="Password">{% if err %}<p class="sm" style="color:var(--bad)">{{ err }}</p>{% endif %}
+ <p><button class="btn primary" type="submit">Open</button></p></form></div>
+{% endblock %}

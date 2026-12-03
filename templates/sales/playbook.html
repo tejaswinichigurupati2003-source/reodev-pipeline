@@ -1,0 +1,33 @@
+{% extends "sales/base.html" %}
+{% set active = 'playbook' %}
+{% block title %}Playbook{% endblock %}
+{% block css %}
+.tg{display:flex;gap:6px;margin:0 0 14px}.tg button{border:1px solid var(--line);background:var(--card);color:var(--mut);border-radius:99px;padding:6px 14px;font:inherit;font-size:14px;cursor:pointer}.tg button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.reg{display:none}.reg.on{display:block}
+details.a{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:0 0 12px;padding:0 20px}details.a>summary{cursor:pointer;padding:15px 0;font-weight:600;font-size:17px;list-style:none}details.a>summary::-webkit-details-marker{display:none}details.a>summary:before{content:"▸ ";color:var(--mut)}details.a[open]>summary:before{content:"▾ "}
+details.a>summary small{display:block;font-weight:400;color:var(--mut);font-size:14px;margin-top:2px}
+.piece{border:1px solid var(--line);border-radius:12px;margin:0 0 12px;overflow:hidden}.piece .h{padding:7px 14px;background:var(--bg);font-size:13px;color:var(--mut)}
+.copy{white-space:pre-wrap;margin:0;padding:12px 14px;font:inherit;font-size:15px;line-height:1.6}.note{font-size:14px;color:var(--mut)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:760px){.two{grid-template-columns:1fr}}.two ul{margin:6px 0;padding-left:20px}.two li{margin:5px 0}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top;font-size:15px}th{font-size:13px;color:var(--mut)}
+{% endblock %}
+{% block content %}
+<h1>Playbook</h1>
+<p class="sub">How to write to these accounts. Each angle fits a situation; the account page picks one for you and lets you change it.</p>
+<div class="card"><h2>Rules</h2><div class="two">
+ <div><b>Always</b><ul>{% for x in M.rules.always or [] %}<li>{{ x }}</li>{% endfor %}</ul></div>
+ <div><b>Never</b><ul>{% for x in M.rules.never or [] %}<li>{{ x }}</li>{% endfor %}</ul></div></div></div>
+<h2 style="margin-top:26px">Angles</h2>
+<div class="tg"><button class="on" data-r="us">US tone</button><button data-r="eu">Europe tone</button></div>
+{% for a in M.angles or [] %}<details class="a"><summary>{{ a.name }}<small>{{ a.when }}</small></summary>
+ <p class="note"><b>Why it works:</b> {{ a.why }}</p>
+ {% for r in ('us','eu') %}{% set x = a.get(r) or {} %}<div class="reg {{ 'on' if r=='us' }}" data-r="{{ r }}">
+  {% for label, key in (('Email','email'),('LinkedIn connection note','linkedin_note'),('LinkedIn follow-up','linkedin_followup'),('Ad','ad')) %}{% set p = x.get(key) %}{% if p %}<div class="piece"><div class="h">{{ label }}</div><pre class="copy">{% if p.subject %}Subject: {{ p.subject }}
+
+{% endif %}{% if p.headline %}Headline: {{ p.headline }}
+{% endif %}{{ p.body or p.text }}{% if p.cta %}
+Button: {{ p.cta }}{% endif %}</pre></div>{% endif %}{% endfor %}</div>{% endfor %}
+ {% if a.proof_needed %}<p class="note"><b>Before sending:</b> {{ a.proof_needed }}</p>{% endif %}</details>{% endfor %}
+{% if M.two_week_blitz %}<h2 style="margin-top:26px">The two-week plan for one account</h2><div class="card"><table><tr><th>Day</th><th>Touch</th><th>What it says</th></tr>{% for t in M.two_week_blitz %}<tr><td>{{ t.days }}</td><td><b>{{ t.touch }}</b></td><td>{{ t.says }}</td></tr>{% endfor %}</table></div>{% endif %}
+<script>(function(){var b=document.querySelectorAll(".tg button");b.forEach(function(x){x.onclick=function(){b.forEach(function(y){y.classList.toggle("on",y===x)});document.querySelectorAll(".reg").forEach(function(r){r.classList.toggle("on",r.dataset.r===x.dataset.r)})}})})()</script>
+{% endblock %}

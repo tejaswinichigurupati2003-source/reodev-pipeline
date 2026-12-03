@@ -144,8 +144,8 @@
    "avoid": "A headline percentage, and any mention of the specific pages they visited."
   },
   {
-   "name": "Before the renewal window",
-   "when": "January to March, starting now. For accounts with the Common Room script. Reo.Dev says renewals compress long cycles.",
+   "name": "A good moment to compare",
+   "when": "January to March, starting now, for accounts Reo.Dev has flagged as likely to review their tooling.",
    "why": "Timing is the strongest reason to write, and a neutral, additive ask is easy to say yes to. A parallel run means nothing is switched off.",
    "sources": [
     "https://www.rb2b.com/warmly-alternative"
@@ -153,24 +153,24 @@
    "us": {
     "email": {
      "subject": "A question on timing",
-     "body": "Hi [first name],\n\nWe noticed Common Room on [Company]'s site, and early in the year is when many teams review their tools.\n\nIf it is up for review, would a side-by-side on your own data be useful? It would run next to your current tool, so nothing is switched off, and data can come across through S3 or an API.\n\nIf the timing is wrong, no problem.\n\n[Sender name]\nReo.Dev"
+     "body": "Hi [first name],\n\nEarly in the year is when many teams review the tools behind their developer and buyer signals.\n\nIf that is on your list at [Company], would a side-by-side on your own data be useful? It would run next to what you use today, so nothing is switched off, and data can come across through S3 or an API.\n\nIf the timing is wrong, no problem.\n\n[Sender name]\nReo.Dev"
     },
     "linkedin_note": {
      "text": "Hi [first name], I work on developer-signal data at Reo.Dev. Glad to connect with the [revenue operations or growth] team at [Company]."
     },
     "linkedin_followup": {
-     "text": "If your intent tooling is up for review this quarter, I can send a short note on how teams compare tools side by side without switching anything off. If not, no need to reply."
+     "text": "If your signal tooling is up for review this quarter, I can send a short note on how teams compare tools side by side without switching anything off. If not, no need to reply."
     },
     "ad": {
-     "headline": "Reviewing your intent tools this quarter?",
-     "body": "Compare developer-signal quality side by side, on your own data, while your current tool keeps running.",
+     "headline": "Reviewing your signal tools this quarter?",
+     "body": "Compare developer-signal quality side by side, on your own data, while your current setup keeps running.",
      "cta": "Plan a comparison"
     }
    },
    "eu": {
     "email": {
      "subject": "Timing of a tool review",
-     "body": "Dear [first name],\n\nWe noticed Common Room on [Company]'s website. Many teams review their tools early in the year, so I wanted to ask, without assuming anything about your plans, whether a side-by-side comparison on your own data would be useful when the time comes.\n\nIt would run alongside your current tool, and we would agree how data is handled before anything starts.\n\nKind regards,\n[Sender name]\nReo.Dev"
+     "body": "Dear [first name],\n\nMany teams review their tools early in the year, so I wanted to ask, without assuming anything about your plans, whether a side-by-side comparison on your own data would be useful at [Company] when the time comes.\n\nIt would run alongside what you use today, and we would agree how data is handled before anything starts.\n\nKind regards,\n[Sender name]\nReo.Dev"
     },
     "linkedin_note": {
      "text": "Hello [first name], I work on developer-signal data at Reo.Dev. I would be glad to connect with the [revenue operations or growth] team at [Company]."
@@ -184,8 +184,8 @@
      "cta": "Read the method"
     }
    },
-   "proof_needed": "Never claim to know the renewal date or that they still use Common Room; the script can outlive a contract. Reo.Dev to confirm what a parallel run involves.",
-   "avoid": "Criticising Common Room, and any mention of the acquisition."
+   "proof_needed": "Never claim to know a renewal date or what they currently use. Reo.Dev to confirm what a parallel run involves.",
+   "avoid": "Naming or criticising any vendor."
   },
   {
    "name": "Who is behind your open-source installs",
@@ -232,14 +232,14 @@
    "avoid": "Numbers that are not in the record."
   },
   {
-   "name": "A second team, next to the first",
-   "when": "Accounts where DevRel or community likely uses Common Room. Reach sales, revenue operations or growth instead. Reo.Dev says this entry has worked.",
+   "name": "A sales view, next to the community view",
+   "when": "Accounts where developer relations or community already has a view of its audience. Reach sales, revenue operations or growth instead. Reo.Dev says this entry has worked.",
    "why": "It asks nobody to give anything up. The community team keeps its tool, and a second team gets a different view.",
    "sources": [],
    "us": {
     "email": {
      "subject": "A view for sales",
-     "body": "Hi [first name],\n\nCommon Room appears on [Company]'s site, which usually serves the community side well. Sales teams often want something different: which companies and which engineers are evaluating the product, with role and location, inside the CRM.\n\nReo.Dev runs next to what the community team uses, so nothing changes for them.\n\nWould a 20-minute look at the sales view be useful?\n\n[Sender name]\nReo.Dev"
+     "body": "Hi [first name],\n\nCommunity and developer-relations teams usually have a good view of their audience. Sales teams often want something different: which companies and which engineers are evaluating the product, with role and location, inside the CRM.\n\nReo.Dev runs next to what the community team uses, so nothing changes for them.\n\nWould a 20-minute look at the sales view be useful?\n\n[Sender name]\nReo.Dev"
     },
     "linkedin_note": {
      "text": "Hi [first name], I work on developer-signal data at Reo.Dev. Glad to connect with the sales side at [Company]."
@@ -251,17 +251,17 @@
    "eu": {
     "email": {
      "subject": "A sales view of developer signals",
-     "body": "Dear [first name],\n\nI noticed Common Room on [Company]'s website. Community teams often use it, while sales teams ask for a different view: which organisations are evaluating the product.\n\nReo.Dev can run next to the existing tool, so the community team is not affected, and we can explain how data is handled first.\n\nWould a short conversation about the sales view be useful?\n\nKind regards,\n[Sender name]\nReo.Dev"
+     "body": "Dear [first name],\n\nCommunity teams often have a good view of their audience, while sales teams ask for a different one: which organisations are evaluating the product.\n\nReo.Dev can run next to the existing tools, so the community team is not affected, and we can explain how data is handled first.\n\nWould a short conversation about the sales view be useful?\n\nKind regards,\n[Sender name]\nReo.Dev"
     },
     "linkedin_note": {
      "text": "Hello [first name], I work on developer-signal data at Reo.Dev. I would be glad to connect with the sales team at [Company]."
     },
     "linkedin_followup": {
-     "text": "Thank you for connecting. Does your sales team have a view of which organisations are evaluating [Company]'s product? I can share a short description of how this works next to a community tool."
+     "text": "Thank you for connecting. Does your sales team have a view of which organisations are evaluating [Company]'s product? I can share a short description of how this works next to existing tools."
     }
    },
-   "proof_needed": "Do not assume which team owns Common Room; phrase it as 'appears on your site'.",
-   "avoid": "Telling them the community team is using it wrongly."
+   "proof_needed": "Do not assume which tools or teams they have.",
+   "avoid": "Telling them their current setup is wrong."
   },
   {
    "name": "A new leader or a known contact has moved",
@@ -387,22 +387,21 @@
    "Open with one true, sourced fact about their company, or with their situation.",
    "Keep the first email under 80 words, with a 2 to 4 word subject line and no numbers in it.",
    "Make one offer of value on their own data and ask one specific question.",
-   "Say 'we noticed Common Room on your site', never 'you use' or 'you are unhappy with'.",
    "Run next to their current tool; offer a side-by-side.",
    "Use the US or Europe version by where the company is headquartered.",
    "Flag the four accounts already in Reo.Dev's pipeline and check with Reo.Dev before contacting any of them.",
-   "Keep the sender and sign-off as placeholders until a person approves each message."
+   "Keep the sender and sign-off as placeholders until a person approves each message.",
+   "Never name a competitor or the vendor they use; say 'your current tooling'."
   ],
   "never": [
    "Open with their page visits or any behaviour you tracked.",
    "Quote a headline match-rate or enrichment percentage until Reo.Dev has confirmed who owns the sample and what it measures.",
-   "Criticise Common Room, or mention its acquisition.",
-   "Lead with price: Reo.Dev's price is now higher than Common Room's.",
    "Pitch in the LinkedIn connection request.",
    "Use 'Thoughts?' or 'Just following up' in a follow-up.",
    "Promise results, meetings or pipeline.",
    "Claim to know a renewal date.",
-   "In Europe, promise person-level identification of visitors, or say no consent is needed."
+   "In Europe, promise person-level identification of visitors, or say no consent is needed.",
+   "Name any competitor or vendor, or say they use or are unhappy with a tool."
   ]
  },
  "how_others_say_it": [
