@@ -1,0 +1,449 @@
+{
+ "timeline": [
+  {
+   "date": "2026-07-02",
+   "event": "Zoom announces a definitive agreement to acquire Common Room (financial terms not disclosed in the release).",
+   "url": "https://www.zoom.com/en/blog/zoom-to-acquire-common-room/",
+   "type": "official"
+  },
+  {
+   "date": "2026-07-03",
+   "event": "Press coverage (Computer Weekly, Next Web, GeekWire) reports the deal.",
+   "url": "https://www.geekwire.com/2026/zoom-snaps-up-seattle-startup-common-room-to-bolster-ai-powered-sales-tools/",
+   "type": "press"
+  },
+  {
+   "date": "2026-07",
+   "event": "Zoom's post says the transaction closed in July and welcomes CEO Linda Lian and the team.",
+   "url": "https://www.zoom.com/en/blog/zoom-to-acquire-common-room/",
+   "type": "official"
+  },
+  {
+   "date": "2026-07-17",
+   "event": "Closing date and $266.8M all-cash price attributed to Zoom's 10-Q by Salesmotion (a competitor); not verified against the filing.",
+   "url": "https://salesmotion.io/blog/zoom-acquires-common-room",
+   "type": "third_party"
+  },
+  {
+   "date": "2026-09-15",
+   "event": "Zoom launches revenue OS; Common Room by Zoom available through Zoom and as standalone product; Engage and Forecast added to ZRA.",
+   "url": "https://www.globenewswire.com/news-release/2026/09/15/3362161/0/en/zoom-unveils-ai-powered-revenue-os-to-unify-buyer-intelligence-customer-conversations-and-revenue-execution.html",
+   "type": "official"
+  },
+  {
+   "date": "2026-10-21",
+   "event": "Common Room publishes Zoomtopia recap on pairing with Zoom Revenue Accelerator and its roadmap themes.",
+   "url": "https://www.commonroom.io/blog/zoomtopia-recap/",
+   "type": "official"
+  },
+  {
+   "date": "2026-11",
+   "event": "Common Room pricing page shows Common Room/Zoom pricing toggle and Zoom product menu (page undated; resources dated Nov 17, 2026).",
+   "url": "https://www.commonroom.io/pricing/",
+   "type": "official"
+  }
+ ],
+ "hypotheses": [
+  {
+   "id": "H1",
+   "name": "Strategic reprioritisation",
+   "hypothesis": "Common Room's roadmap may align with Zoom's broader enterprise strategy",
+   "evidence_for": [
+    {
+     "fact": "Zoom calls Common Room a natural extension of Zoom Revenue Accelerator and says it extends Zoom's system of action upstream.",
+     "url": "https://www.zoom.com/en/blog/zoom-to-acquire-common-room/",
+     "date": "2026-07-02",
+     "type": "official"
+    },
+    {
+     "fact": "Common Room's own Zoomtopia recap positions it as the buyer intelligence layer with ZRA as the execution layer, aimed at sales leaders, SDR/AE managers and RevOps in mid-market and enterprise.",
+     "url": "https://www.commonroom.io/blog/zoomtopia-recap/",
+     "date": "2026-10-21",
+     "type": "official"
+    },
+    {
+     "fact": "Zoom released Common Room by Zoom, purchasable directly from Zoom, as part of a revenue OS launch.",
+     "url": "https://www.globenewswire.com/news-release/2026/09/15/3362161/0/en/zoom-unveils-ai-powered-revenue-os-to-unify-buyer-intelligence-customer-conversations-and-revenue-execution.html",
+     "date": "2026-09-15",
+     "type": "official"
+    },
+    {
+     "fact": "Common Room's site navigation now carries a Zoom product group (Revenue Accelerator, Auto Dialer, Engage, AI Coaching, Forecast) and a Common Room & Zoom page.",
+     "url": "https://www.commonroom.io/pricing/",
+     "date": "2026-12",
+     "type": "official"
+    },
+    {
+     "fact": "Zoom's Solvvy (2022) was folded into Contact Center and ended as a standalone product; the author infers Common Room may follow it (opinion by a competitor).",
+     "url": "https://salesmotion.io/blog/zoom-acquires-common-room",
+     "date": "2026-07",
+     "type": "third_party"
+    }
+   ],
+   "evidence_against": [
+    {
+     "fact": "Zoom's Workvivo (2023) kept its brand, team and standalone product; a possible alternative path.",
+     "url": "https://salesmotion.io/blog/zoom-acquires-common-room",
+     "date": "2026-07",
+     "type": "third_party"
+    },
+    {
+     "fact": "Common Room remains available as a standalone product and under its own name.",
+     "url": "https://www.globenewswire.com/news-release/2026/09/15/3362161/0/en/zoom-unveils-ai-powered-revenue-os-to-unify-buyer-intelligence-customer-conversations-and-revenue-execution.html",
+     "date": "2026-09-15",
+     "type": "official"
+    },
+    {
+     "fact": "Common Room's roadmap items named (RoomieAI agents, Ask CR Anything) are Common Room-led; no dates given.",
+     "url": "https://www.commonroom.io/blog/zoomtopia-recap/",
+     "date": "2026-10-21",
+     "type": "official"
+    }
+   ],
+   "not_known": [
+    "Whether Common Room will remain a separate product beyond the near term.",
+    "Any dated roadmap or integration timeline (UC Today says Zoom has not published one).",
+    "Whether developer/PLG signal features are prioritised, deprioritised or unchanged."
+   ],
+   "status": "partly_supported",
+   "confidence_note": "Zoom and Common Room both state the enterprise revenue-platform alignment; the fate of the standalone roadmap is not stated by any source.",
+   "signals_to_watch": [
+    "Common Room pricing page and nav: further Zoom bundling or toggle changes",
+    "Wording on Common Room homepage: Common Room vs Common Room by Zoom",
+    "New Zoom press releases mentioning Common Room",
+    "Common Room blog and product posts: share about Zoom vs developer/community topics"
+   ],
+   "validation_method": "Ask Common Room customers: has your Common Room contact, CSM or roadmap briefing changed since July? Monitor homepage, pricing and blog weekly and log changes."
+  },
+  {
+   "id": "H2",
+   "name": "Changes in target market",
+   "hypothesis": "Common Room may shift focus toward Zoom's revenue/sales and enterprise customers",
+   "evidence_for": [
+    {
+     "fact": "Common Room's Zoomtopia recap targets sales leaders, SDR and AE managers and RevOps, especially mid-market and enterprise.",
+     "url": "https://www.commonroom.io/blog/zoomtopia-recap/",
+     "date": "2026-10-21",
+     "type": "official"
+    },
+    {
+     "fact": "Zoom's stated fit is sellers needing buyer context before a call (Revenue Accelerator users).",
+     "url": "https://www.uctoday.com/unified-communications/what-zooms-common-room-acquisition-says-about-its-ai-strategy/",
+     "date": "2026-07",
+     "type": "press"
+    }
+   ],
+   "evidence_against": [
+    {
+     "fact": "Zoom's announcement lists Atlassian, Anthropic, Autodesk, Notion, Okta and Snowflake as Common Room customers, i.e. software and developer-adjacent companies.",
+     "url": "https://www.zoom.com/en/blog/zoom-to-acquire-common-room/",
+     "date": "2026-07-02",
+     "type": "official"
+    },
+    {
+     "fact": "The recap cites Semgrep (a developer-security company) and Jasper as customer proof points, and the footer lists Open Source solutions, MCP & CLI and Developers pages (the recap does not describe a developer strategy).",
+     "url": "https://www.commonroom.io/blog/zoomtopia-recap/",
+     "date": "2026-10-21",
+     "type": "official"
+    }
+   ],
+   "not_known": [
+    "Whether Common Room is changing its ideal customer profile or sales segments.",
+    "Whether community/developer-signal coverage (GitHub, open source) is being reduced or kept."
+   ],
+   "status": "partly_supported",
+   "confidence_note": "Messaging now leans to sales and RevOps buyers, but customer examples and site pages still include developer companies; no source states a market change.",
+   "signals_to_watch": [
+    "Case studies added or removed (developer vs sales-led companies)",
+    "Homepage persona and industry wording",
+    "Open roles in developer/community signal teams vs sales-tool teams",
+    "Community and GitHub integration documentation changes"
+   ],
+   "validation_method": "Ask developer-tool customers whether Common Room's recent outreach, webinars and roadmap talk is about sales teams or about developer/community signals."
+  },
+  {
+   "id": "H3",
+   "name": "Roadmap uncertainty for customers",
+   "hypothesis": "Customers may face uncertainty about product direction, support and integrations",
+   "evidence_for": [
+    {
+     "fact": "Zoom has not published an integration timeline for Common Room.",
+     "url": "https://www.uctoday.com/unified-communications/what-zooms-common-room-acquisition-says-about-its-ai-strategy/",
+     "date": "2026-07",
+     "type": "press"
+    },
+    {
+     "fact": "Competitor and agency commentary says customers not using Zoom's revenue products should watch standalone prioritisation (opinion).",
+     "url": "https://salesmotion.io/blog/zoom-acquires-common-room",
+     "date": "2026-07",
+     "type": "third_party"
+    },
+    {
+     "fact": "Zoom's Solvvy acquisition ended as a standalone product (precedent, not a statement about Common Room).",
+     "url": "https://draft.dev/learn/zoom-acquires-common-room",
+     "date": "2026-07",
+     "type": "third_party"
+    },
+    {
+     "fact": "Zoom is absorbing three recent acquisitions (BrightHire, Workvivo, Common Room) alongside core products.",
+     "url": "https://www.uctoday.com/unified-communications/what-zooms-common-room-acquisition-says-about-its-ai-strategy/",
+     "date": "2026-07",
+     "type": "press"
+    }
+   ],
+   "evidence_against": [
+    {
+     "fact": "CEO Linda Lian says Zoom's resources will accelerate the roadmap while continuing to serve customers.",
+     "url": "https://www.zoom.com/en/blog/zoom-to-acquire-common-room/",
+     "date": "2026-07-02",
+     "type": "official"
+    },
+    {
+     "fact": "Common Room says it remains available as a standalone product.",
+     "url": "https://www.globenewswire.com/news-release/2026/09/15/3362161/0/en/zoom-unveils-ai-powered-revenue-os-to-unify-buyer-intelligence-customer-conversations-and-revenue-execution.html",
+     "date": "2026-09-15",
+     "type": "official"
+    },
+    {
+     "fact": "The Zoomtopia recap names RoomieAI agents, Ask CR Anything and a revenue OS as roadmap themes (undated).",
+     "url": "https://www.commonroom.io/blog/zoomtopia-recap/",
+     "date": "2026-10-21",
+     "type": "official"
+    }
+   ],
+   "not_known": [
+    "Any customer-facing support, SLA, or integration deprecation notice.",
+    "Direct customer statements about confusion or disruption (none found)."
+   ],
+   "status": "partly_supported",
+   "confidence_note": "Uncertainty is asserted by commentators (several are competitors); no source documents actual customer disruption.",
+   "signals_to_watch": [
+    "Common Room status and docs pages: deprecated or changed integrations",
+    "Support or CSM staffing mentions in reviews",
+    "Customer-reported roadmap briefings",
+    "G2 and Reddit threads mentioning Zoom"
+   ],
+   "validation_method": "Ask: has anything changed in support responsiveness, integrations or roadmap communication since the acquisition? Does your team know where the product is going in 12 months?"
+  },
+  {
+   "id": "H4",
+   "name": "Commercial changes (pricing, packaging, contracts, success)",
+   "hypothesis": "Pricing, packaging, contract terms or customer success may change after the acquisition",
+   "evidence_for": [
+    {
+     "fact": "Common Room by Zoom is now purchasable directly from Zoom (new commercial route).",
+     "url": "https://www.globenewswire.com/news-release/2026/09/15/3362161/0/en/zoom-unveils-ai-powered-revenue-os-to-unify-buyer-intelligence-customer-conversations-and-revenue-execution.html",
+     "date": "2026-09-15",
+     "type": "official"
+    },
+    {
+     "fact": "Common Room's pricing page has a Common Room / Zoom pricing toggle, a Zoom pricing page, and a Common Room & Zoom offering page.",
+     "url": "https://www.commonroom.io/pricing/",
+     "date": "2026-12",
+     "type": "official"
+    },
+    {
+     "fact": "Published pricing lists Essential at $2,500/month billed annually, plus Advanced and Enterprise custom, with add-ons (e.g. product signal integration).",
+     "url": "https://www.commonroom.io/pricing/",
+     "date": "2026-12",
+     "type": "official"
+    }
+   ],
+   "evidence_against": [
+    {
+     "fact": "Salesmotion says no pricing or packaging changes were reported at the time, with Common Room still sold under its own name.",
+     "url": "https://salesmotion.io/blog/zoom-acquires-common-room",
+     "date": "2026-07",
+     "type": "third_party"
+    },
+    {
+     "fact": "The ZRA pricing page lists no bundle price, discount or combined contract term for Common Room and Zoom.",
+     "url": "https://www.commonroom.io/pricing/zra/",
+     "date": "2026-12",
+     "type": "official"
+    },
+    {
+     "fact": "A Zoom Revenue Accelerator FAQ states a full-suite purchase is not a requirement.",
+     "url": "https://www.commonroom.io/blog/zoomtopia-recap/",
+     "date": "2026-10-21",
+     "type": "official"
+    }
+   ],
+   "not_known": [
+    "Whether Common Room list prices or renewal uplifts changed since July (no dated baseline found).",
+    "Contract term, renewal or customer success model changes.",
+    "Whether Zoom contracts or bundles are used at renewal."
+   ],
+   "status": "unknown",
+   "confidence_note": "A new purchase route exists, but no source reports a change to Common Room price, packaging or contract terms; the pre-July baseline price was not captured.",
+   "signals_to_watch": [
+    "Weekly snapshot of commonroom.io/pricing (plan names, prices, credits, add-ons)",
+    "Zoom pricing page for Common Room or bundles",
+    "Customer reports of renewal quotes, multi-year pushes or Zoom bundling",
+    "Support/CSM tier changes (shared vs dedicated)"
+   ],
+   "validation_method": "Ask renewing prospects: did your renewal quote change vs last year, are you offered a Zoom bundle, and has your CSM changed? Store dated page snapshots to detect changes."
+  },
+  {
+   "id": "H5",
+   "name": "Positioning opening for a focused developer-intent vendor",
+   "hypothesis": "A broader Common Room may leave room for a vendor focused on developer intent",
+   "evidence_for": [
+    {
+     "fact": "Third-party comparison pages list Reo.Dev among alternatives after the acquisition; several are written by competing vendors.",
+     "url": "https://www.syftdata.com/common-room-alternative",
+     "date": "2026-07",
+     "type": "third_party"
+    },
+    {
+     "fact": "Draft.dev (a content-services vendor that promotes Reo.Dev without disclosed affiliation) argues developer-native intent may be a gap.",
+     "url": "https://draft.dev/learn/zoom-acquires-common-room",
+     "date": "2026-07",
+     "type": "third_party"
+    },
+    {
+     "fact": "Common Room's product-usage signal integration is sold as an add-on, per its pricing page.",
+     "url": "https://www.commonroom.io/pricing/",
+     "date": "2026-12",
+     "type": "official"
+    }
+   ],
+   "evidence_against": [
+    {
+     "fact": "Common Room still markets community and product signals, with developer companies as named customers and an Open Source solutions page.",
+     "url": "https://www.commonroom.io/blog/zoomtopia-recap/",
+     "date": "2026-10-21",
+     "type": "official"
+    },
+    {
+     "fact": "Another comparison says Common Room remains a legitimate option for community and social monitoring regardless of owner.",
+     "url": "https://www.syftdata.com/common-room-alternative",
+     "date": "2026-07",
+     "type": "third_party"
+    }
+   ],
+   "not_known": [
+    "Whether any Common Room customer has churned or evaluated alternatives because of the acquisition.",
+    "Whether Common Room developer features are being reduced."
+   ],
+   "status": "partly_supported",
+   "confidence_note": "The opening is argued mostly by vendors with a stake; no customer or analyst evidence of switching was found.",
+   "signals_to_watch": [
+    "Common Room's developer, GitHub and open-source page content",
+    "Competitor comparison pages and their wording",
+    "Prospect mentions of evaluating alternatives",
+    "Common Room site language moving from community/dev to RevOps/sales"
+   ],
+   "validation_method": "Ask: how much of your pipeline decision depends on developer-specific signals (GitHub, installs, docs, CLI) and does your current tooling cover them? Track replies by segment."
+  }
+ ],
+ "continued_investment_signals": [
+  {
+   "signal": "Dedicated Common Room by Zoom launch and standalone availability",
+   "detail": "Zoom's Sept 15 release says Common Room is purchasable via Zoom and remains available standalone.",
+   "url": "https://www.globenewswire.com/news-release/2026/09/15/3362161/0/en/zoom-unveils-ai-powered-revenue-os-to-unify-buyer-intelligence-customer-conversations-and-revenue-execution.html",
+   "date": "2026-09-15"
+  },
+  {
+   "signal": "Roadmap themes published",
+   "detail": "Zoomtopia recap names RoomieAI agents, Ask CR Anything and a revenue OS, plus MCP servers; no dates.",
+   "url": "https://www.commonroom.io/blog/zoomtopia-recap/",
+   "date": "2026-10-21"
+  },
+  {
+   "signal": "Open roles (aggregator snapshot)",
+   "detail": "Built In listed about 9 roles including backend and senior engineers, commercial AE, product manager, CSM, solutions consultant, renewals manager; listings may be stale and were not confirmed on Common Room's own careers page (it did not load).",
+   "url": "https://builtin.com/company/common-room/jobs",
+   "date": "2026 (undated)"
+  },
+  {
+   "signal": "Own pricing page and site retained",
+   "detail": "Common Room still publishes Essential, Advanced and Enterprise plans on its own site.",
+   "url": "https://www.commonroom.io/pricing/",
+   "date": "2026-12"
+  },
+  {
+   "signal": "CEO statement",
+   "detail": "Linda Lian says Zoom's resources let Common Room accelerate its roadmap and keep serving customers.",
+   "url": "https://www.zoom.com/en/blog/zoom-to-acquire-common-room/",
+   "date": "2026-07-02"
+  }
+ ],
+ "customer_and_analyst_reaction": [
+  {
+   "who": "Salesmotion (competing vendor)",
+   "what": "Says customers not on Zoom revenue products should watch roadmap priorities; infers possible Solvvy-style absorption.",
+   "url": "https://salesmotion.io/blog/zoom-acquires-common-room",
+   "type": "press",
+   "date": "2026-07"
+  },
+  {
+   "who": "Draft.dev (content vendor promoting Reo.Dev)",
+   "what": "Calls Solvvy vs Workvivo outcome genuinely unknown; argues developer-native intent may need a different layer.",
+   "url": "https://draft.dev/learn/zoom-acquires-common-room",
+   "type": "press",
+   "date": "2026-07"
+  },
+  {
+   "who": "UC Today (editor)",
+   "what": "Frames deal as Zoom extending upstream of calls; notes no integration timeline and Zoom's execution load.",
+   "url": "https://www.uctoday.com/unified-communications/what-zooms-common-room-acquisition-says-about-its-ai-strategy/",
+   "type": "analyst",
+   "date": "2026-07"
+  },
+  {
+   "who": "Syft (alternative vendor)",
+   "what": "Common Room alternative page; says pricing has never been public and keeps Common Room fine for community monitoring.",
+   "url": "https://www.syftdata.com/common-room-alternative",
+   "type": "press",
+   "date": "2026"
+  }
+ ],
+ "monitoring_sources": [
+  {
+   "source": "Common Room pricing page",
+   "what_to_watch": "Plan names, prices, credits, add-ons, Zoom toggle",
+   "url": "https://www.commonroom.io/pricing/",
+   "cadence": "weekly"
+  },
+  {
+   "source": "Zoom Revenue Accelerator pricing (via Common Room)",
+   "what_to_watch": "Bundles or Common Room pricing inside Zoom",
+   "url": "https://www.commonroom.io/pricing/zra/",
+   "cadence": "weekly"
+  },
+  {
+   "source": "Common Room blog",
+   "what_to_watch": "Zoom-related vs developer/community posts, roadmap statements",
+   "url": "https://www.commonroom.io/blog/",
+   "cadence": "weekly"
+  },
+  {
+   "source": "Built In Common Room jobs (proxy; careers page is dynamic)",
+   "what_to_watch": "Open role count and functions",
+   "url": "https://builtin.com/company/common-room/jobs",
+   "cadence": "weekly"
+  },
+  {
+   "source": "Zoom investor news and filings",
+   "what_to_watch": "Press releases and 10-Q/10-K mentions of Common Room",
+   "url": "https://investors.zoom.us/",
+   "cadence": "monthly"
+  },
+  {
+   "source": "Zoom newsroom blog",
+   "what_to_watch": "Revenue Accelerator and Common Room announcements",
+   "url": "https://www.zoom.com/en/blog/",
+   "cadence": "monthly"
+  }
+ ],
+ "caveats": [
+  "Not found: any Reddit, Hacker News, G2, Capterra or LinkedIn customer reaction; no direct customer statements exist in what I retrieved.",
+  "Most third-party commentary comes from vendors competing with Common Room, including one that promotes Reo.Dev.",
+  "The $266.8M price and July 17 closing date come from one competitor blog citing Zoom's 10-Q; unverified. Other outlets say terms were not disclosed.",
+  "Common Room's own careers page and changelog did not load (empty or 404); open-role data is from an aggregator snapshot; no changelog was found.",
+  "GeekWire and the Sept 15 GlobeNewswire page returned 403; their content was taken from search summaries and other fetched pages.",
+  "Pricing page snapshot is undated; no pre-acquisition baseline was captured, so price changes cannot be assessed.",
+  "No regulatory review or closing-condition issues were found; Zoom states the deal closed in July 2026."
+ ]
+}

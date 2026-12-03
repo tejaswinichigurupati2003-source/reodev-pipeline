@@ -12,11 +12,12 @@ import json
 import os
 import re
 import secrets
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 from flask import Flask, Response, abort, redirect, render_template, request, session, url_for
 
+import campaign_model as cm
 import db
 import intel_views
 import market_regions
@@ -38,6 +39,14 @@ ANGLE_OSS, ANGLE_LEADER, ANGLE_SAMPLE = "Who is behind your open-source installs
 def messaging():
     try:
         return json.loads((HERE / "messaging_research.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def content(name):
+    """A researched or drafted content file from content/<name>.json ({} when absent). Every file marks what is sourced, vendor-claimed, assumed or a target."""
+    try:
+        return json.loads((HERE / "content" / f"{name}.json").read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return {}
 
@@ -69,7 +78,7 @@ def login():
     if request.method == "POST":
         if PASSWORD and hmac.compare_digest(request.form.get("password", ""), PASSWORD):
             session["ok"] = True
-            return redirect(request.args.get("next") or url_for("accounts"))
+            return redirect(request.args.get("next") or url_for("overview"))
         err = "That password is not right."
     return render_template("sales/login.html", err=err)
 
@@ -133,6 +142,7 @@ def view(r, act):
     why = why_now(r)
     return {"key": r["key"], "name": r["name"], "rank": r["rank"], "tier": r["tier"], "domain": r["a"].get("domain") or "", "hq": hq, "region": reg, "size": first_sentence(fact(r, "employee_count"), 60),
             "does": first_sentence(fact(r, "core_product"), 220), "industry": fact(r, "sub_industry") or fact(r, "industry"), "why": why, "one": (why[0]["text"] if why else ""), "contacts": cs,
+            "seg": cm.segment(r), "band": cm.band(cm.headcount(r)), "acv": cm.acv(cm.headcount(r)), "f": cm.factors(r), "trigger": bool(fact(r, "why_now")),
             "status": act.get("status") or "new", "owner": act.get("owner") or "", "flag": act.get("flag") or "", "note": act.get("note") or "", "updated": act.get("updated_at") or ""}
 
 
@@ -205,24 +215,72 @@ def kit(r, v, angle_name=None, region=None):
 
 # ---------- pages ----------
 @app.route("/")
-def accounts():
-    vs, _ = load()
-    f = {k: request.args.get(k, "") for k in ("tab", "region", "status", "q", "flag")}
-    tab = f["tab"] if f["tab"] in ("priority", "next", "all") else "priority"
-    pool = [v for v in vs if (tab == "all") or (tab == "priority" and v["tier"] == 1) or (tab == "next" and v["tier"] == 2)]
-    if f["region"]:
-        pool = [v for v in pool if v["region"] == f["region"]]
-    if f["status"]:
-        pool = [v for v in pool if v["status"] == f["status"]]
-    if f["flag"]:
-        pool = [v for v in pool if v["flag"] == f["flag"]]
-    if f["q"]:
-        q = f["q"].lower()
-        pool = [v for v in pool if q in v["name"].lower() or q in v["domain"].lower()]
+def overview():
+    vs, raw = load()
+    plan = content("plan")
     counts = {k: sum(1 for v in vs if v["status"] == k) for k, _ in STATUSES}
-    tabs = {"priority": sum(1 for v in vs if v["tier"] == 1), "next": sum(1 for v in vs if v["tier"] == 2), "all": len(vs)}
-    regions = sorted({v["region"] for v in vs if v["region"] != "Unknown"})
-    return render_template("sales/accounts.html", rows=pool, f=f, tab=tab, counts=counts, tabs=tabs, regions=regions, total=len(vs))
+    opp = cm.opportunity([raw[v["key"]] for v in vs])
+    renew = (date(2027, 1, 1) - date.today()).days
+    nxt = (plan.get("daily_plan") or [{}])[0]
+    return render_template("sales/overview.html", vs=vs, counts=counts, opp=opp, renew=renew, top=vs[:5], nxt=nxt, total=len(vs), with_contact=sum(1 for v in vs if v["contacts"]),
+                           with_trigger=sum(1 for v in vs if v["trigger"]), regions={k: sum(1 for v in vs if v["region"] == k) for k in sorted({v["region"] for v in vs})})
+
+
+@app.route("/accounts")
+def accounts():
+    vs, raw = load()
+    rows = [{"key": v["key"], "name": v["name"], "does": v["does"], "one": v["one"], "region": v["region"], "seg": v["seg"], "band": v["band"], "acv": v["acv"], "f": v["f"], "status": v["status"],
+             "flag": v["flag"], "contact": (v["contacts"][0]["name"] + (", " + v["contacts"][0]["title"] if v["contacts"][0]["title"] else "")) if v["contacts"] else "", "tier0": v["tier"]} for v in vs]
+    segs = {}
+    for v in vs:
+        e = segs.setdefault(v["seg"], {"name": v["seg"], "n": 0, "acv": 0, "t1": 0, "score": 0})
+        e["n"] += 1
+        e["acv"] += v["acv"]
+        e["t1"] += v["tier"] == 1
+        e["score"] += cm.score(v["f"])
+    for e in segs.values():
+        e["avg"] = round(e.pop("score") / e["n"])
+    bands = {b[0]: 0 for b in cm.SIZE_BANDS}
+    bands["Size unknown"] = 0
+    for v in vs:
+        bands[v["band"]] += 1
+    approach = {x["segment"]: x for x in (content("assets_copy").get("pillars_by_segment") or [])}
+    opp = cm.opportunity([raw[v["key"]] for v in vs])
+    return render_template("sales/accounts.html", rows=rows, segs=sorted(segs.values(), key=lambda e: -e["n"]), bands=bands, weights=cm.DEFAULT_WEIGHTS, help=cm.FACTOR_HELP, opp=opp, approach=approach,
+                           statuses=STATUSES, regions=sorted({v["region"] for v in vs if v["region"] != "Unknown"}), total=len(vs))
+
+
+@app.route("/scenarios")
+def scenarios():
+    return render_template("sales/scenarios.html", E=content("evidence"), P=content("plan"))
+
+
+@app.route("/positioning")
+def positioning():
+    return render_template("sales/positioning.html", S=content("assets_strategy"), C=content("assets_copy"), M=messaging())
+
+
+@app.route("/campaign")
+def campaign():
+    return render_template("sales/campaign.html", C=content("assets_copy"), S=content("assets_strategy"), CH=content("channels"), M=messaging())
+
+
+@app.route("/plan")
+def plan():
+    return render_template("sales/plan.html", P=content("plan"))
+
+
+@app.route("/model")
+def model():
+    vs, _ = load()
+    avg = lambda xs: round(sum(x["acv"] for x in xs) / max(len(xs), 1))
+    D = content("model_defaults")
+    for i in D.get("inputs", []):
+        if i["k"] == "acv1":
+            i["v"] = avg([v for v in vs if v["tier"] == 1])
+        if i["k"] == "acv2":
+            i["v"] = avg([v for v in vs if v["tier"] == 2])
+    return render_template("sales/model.html", P=content("plan"), B=content("benchmarks"), D=D)
 
 
 @app.route("/a/<key>")
@@ -273,7 +331,7 @@ def save(key):
 
 @app.route("/playbook")
 def playbook():
-    return render_template("sales/playbook.html", M=messaging())
+    return redirect(url_for("campaign") + "#angles")
 
 
 @app.route("/export.csv")

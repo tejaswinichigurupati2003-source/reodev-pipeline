@@ -1,4 +1,4 @@
-# Deploys the Reo.Dev sales app as its own Vercel project ("reodev-sales"). Run from the repository folder after committing.
+# Deploys the Reo.Dev campaign center (sales_app.py) as its own Vercel project ("reodev-sales"). Run from the repository folder after committing.
 # First run: Vercel asks you to log in and to confirm the project name. Then set the secrets once (see the end of this file).
 $repo = $PSScriptRoot
 $dir = Join-Path $env:TEMP "reodev-sales"

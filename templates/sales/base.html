@@ -1,28 +1,51 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{% block title %}Accounts{% endblock %} · Reo.Dev sales</title>
+<title>{% block title %}Overview{% endblock %} · Reo.Dev campaign center</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geologica:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f6f6f3;--ink:#1c1c1a;--mut:#6b6b66;--line:#e4e4de;--card:#fff;--acc:#2447b8;--accbg:#e8edfc;--ok:#1b6e3e;--okbg:#e4f3ea;--warn:#8a6200;--warnbg:#fdf3d8;--bad:#a2362b;--badbg:#fbe9e7}
-@media(prefers-color-scheme:dark){:root{--bg:#141413;--ink:#ecece6;--mut:#9a9a93;--line:#34342f;--card:#1e1e1c;--acc:#8fa8ff;--accbg:#1d2540;--ok:#7fdca0;--okbg:#17291f;--warn:#f0c868;--warnbg:#2d2815;--bad:#ff9d93;--badbg:#33201f}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
-.top{background:var(--card);border-bottom:1px solid var(--line)}.top .in{max-width:1100px;margin:0 auto;padding:12px 20px;display:flex;gap:22px;align-items:center}
-.brand{font-weight:700;color:var(--ink);letter-spacing:-.01em}.top a.nav{color:var(--mut);font-size:15px}.top a.nav.on{color:var(--ink);font-weight:600}.sp{flex:1}
-main{max-width:1100px;margin:0 auto;padding:26px 20px 70px}
-h1{font-size:30px;line-height:1.2;margin:0 0 6px;letter-spacing:-.02em}h2{font-size:18px;margin:0 0 10px}.sub{color:var(--mut);margin:0 0 20px;max-width:70ch}.mut{color:var(--mut)}.sm{font-size:14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:0 0 16px}
-.pill{display:inline-block;font-size:13px;padding:2px 10px;border-radius:99px;background:var(--line);color:var(--ink);white-space:nowrap}
-.pill.s-contacted,.pill.s-replied{background:var(--accbg);color:var(--acc)}.pill.s-meeting,.pill.s-won{background:var(--okbg);color:var(--ok)}.pill.s-lost{background:var(--badbg);color:var(--bad)}.pill.s-not_now{background:var(--warnbg);color:var(--warn)}
-.flag{background:var(--warnbg);color:var(--warn)}
-.btn{display:inline-block;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;border-radius:10px;font:inherit;font-size:15px;cursor:pointer}.btn:hover{text-decoration:none;border-color:var(--mut)}
-.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-input,select,textarea{font:inherit;font-size:15px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;max-width:100%}textarea{width:100%;min-height:76px}
-label{font-size:13px;color:var(--mut);display:block;margin:12px 0 4px}
-@media(max-width:700px){main{padding:18px 14px 60px}h1{font-size:25px}.top .in{gap:14px;padding:10px 14px;flex-wrap:wrap}}
+/* Visual language follows reo.dev: Inter text, Geologica headings, navy ink, purple #6C45DC on white, lilac chips, 8px radii. */
+:root{--ink:#191B45;--head:#110831;--mut:#3D4460;--soft:#6B7090;--pri:#6C45DC;--pri2:#5636b8;--lilac:#EAE5FF;--bg:#F8F8F9;--bg2:#F3F5F7;--line:#E0E0E8;--card:#fff;--mint:#81EECF;--mintbg:#E3FAF3;--mintink:#0F6B52;--blue:#3898EC;--pink:#FFDDE1;--pinkink:#9B2335;--amb:#FFF3D6;--ambink:#8A5A00}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:#fff;color:var(--ink);font:15.3px/1.6 Inter,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:Geologica,Tahoma,sans-serif;color:var(--head);font-weight:500;margin:0}
+h1{font-size:44px;line-height:1.15;letter-spacing:-1.6px}h2{font-size:28px;line-height:1.25;letter-spacing:-.8px;margin:0 0 8px}h3{font-size:18px;line-height:1.35;letter-spacing:-.2px;margin:0 0 6px}
+p{margin:0 0 10px}a{color:var(--pri);text-decoration:none}a:hover{text-decoration:underline}
+.lead{font-size:18px;line-height:1.7;color:var(--mut);max-width:68ch;letter-spacing:-.2px}.mut{color:var(--mut)}.soft{color:var(--soft)}.sm{font-size:13.5px}
+.hd{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}.hd .in{max-width:1200px;margin:0 auto;padding:0 24px;display:flex;align-items:center;gap:6px;min-height:62px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-family:Geologica,sans-serif;font-weight:500;color:var(--head);font-size:18px;margin-right:18px;letter-spacing:-.3px}.brand:hover{text-decoration:none}.brand svg{flex:none}
+.hd nav{display:flex;gap:2px;flex-wrap:wrap}.hd nav a{color:var(--ink);padding:8px 12px;border-radius:8px;font-size:14.5px}.hd nav a:hover{background:var(--bg2);text-decoration:none}.hd nav a.on{background:var(--lilac);color:var(--pri);font-weight:500}
+.sp{flex:1}.proto{font-size:12.5px;color:var(--soft)}
+main{max-width:1200px;margin:0 auto;padding:0 24px 80px}
+.hero{padding:46px 0 26px}.eyebrow{display:inline-block;background:var(--lilac);color:var(--pri);font-size:12.5px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;padding:6px 12px;border-radius:4px;margin:0 0 18px}.eyebrow:before{content:"■ ";font-size:9px}
+.hero .lead{margin-top:14px}.sec{padding:34px 0 6px}.sec>.k{color:var(--pri);font-size:13px;font-weight:500;margin:0 0 6px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px 22px;margin:0 0 16px}.card.tint{background:var(--bg)}.card.pri{background:var(--lilac);border-color:#d8cdfa}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.g2>.card,.g3>.card,.g4>.card{margin:0}
+@media(max-width:900px){.g3,.g4{grid-template-columns:1fr 1fr}h1{font-size:34px}}@media(max-width:640px){.g2,.g3,.g4{grid-template-columns:1fr}h1{font-size:29px;letter-spacing:-1px}h2{font-size:23px}main{padding:0 16px 60px}.hd .in{padding:8px 16px}}
+.btn{display:inline-block;border-radius:8px;padding:9px 16px;font:500 14.5px Inter,sans-serif;cursor:pointer;border:1px solid var(--pri);background:transparent;color:var(--pri)}.btn:hover{text-decoration:none;background:var(--lilac)}
+.btn.fill{background:var(--pri);color:#fff}.btn.fill:hover{background:var(--pri2)}.btn.sm{padding:5px 11px;font-size:13px}
+.pill{display:inline-block;font-size:12.5px;padding:2px 10px;border-radius:99px;background:var(--lilac);color:var(--pri);white-space:nowrap;font-weight:500}
+.pill.g{background:var(--mintbg);color:var(--mintink)}.pill.a{background:var(--amb);color:var(--ambink)}.pill.r{background:var(--pink);color:var(--pinkink)}.pill.n{background:var(--bg2);color:var(--mut)}
+.num{font-family:Geologica,sans-serif;font-size:34px;font-weight:500;color:var(--head);letter-spacing:-1px;line-height:1.1}
+table{width:100%;border-collapse:collapse}th{text-align:left;font-size:12.5px;font-weight:500;color:var(--soft);padding:9px 12px;border-bottom:1px solid var(--line);background:var(--bg)}td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top;font-size:14.5px}
+.tw{border:1px solid var(--line);border-radius:12px;overflow:auto;margin:0 0 16px}.tw table td:last-child,.tw table th:last-child{}
+input,select,textarea{font:inherit;font-size:14.5px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px;max-width:100%}textarea{width:100%;min-height:74px}input:focus,select:focus,textarea:focus{outline:2px solid var(--lilac);border-color:var(--pri)}
+label{font-size:12.5px;color:var(--soft);display:block;margin:12px 0 4px}
+details.d{border:1px solid var(--line);border-radius:12px;margin:0 0 12px;background:#fff}details.d>summary{cursor:pointer;list-style:none;padding:14px 18px;font-weight:500;color:var(--head)}details.d>summary::-webkit-details-marker{display:none}details.d>summary:before{content:"+ ";color:var(--pri);font-weight:600}details.d[open]>summary:before{content:"– "}details.d>.b{padding:0 18px 16px}
+details.d>summary small{display:block;color:var(--soft);font-weight:400;font-size:13.5px;margin-top:2px;padding-left:16px}
+.copy{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px 14px;font:inherit;font-size:14.5px;line-height:1.6;margin:6px 0 12px}.copy mark{background:var(--amb);color:var(--ambink);border-radius:3px;padding:0 3px}
+.sub-nav{display:flex;gap:6px;flex-wrap:wrap;position:sticky;top:62px;background:#fff;padding:10px 0;border-bottom:1px solid var(--line);z-index:10;margin:0 0 6px}.sub-nav a{font-size:13.5px;padding:5px 12px;border-radius:99px;color:var(--mut);border:1px solid var(--line)}.sub-nav a:hover{background:var(--lilac);color:var(--pri);text-decoration:none}
+.tg{display:flex;gap:6px;margin:0 0 12px}.tg button{border:1px solid var(--line);background:#fff;color:var(--mut);border-radius:99px;padding:5px 14px;font:inherit;font-size:13.5px;cursor:pointer}.tg button.on{background:var(--pri);color:#fff;border-color:var(--pri)}.reg{display:none}.reg.on{display:block}
+ul.c{margin:6px 0;padding-left:20px}ul.c li{margin:5px 0}.kv{display:grid;grid-template-columns:140px 1fr;gap:6px 14px;font-size:14.5px}.kv dt{color:var(--soft)}.kv dd{margin:0}
+.foot{border-top:1px solid var(--line);margin-top:50px;padding:22px 0;color:var(--soft);font-size:13px}
+.note{background:var(--bg);border-left:3px solid var(--pri);padding:10px 14px;border-radius:0 8px 8px 0;font-size:14px;color:var(--mut);margin:0 0 14px}
+@media print{.hd,.sub-nav,.btn{display:none}}
 {% block css %}{% endblock %}
 </style></head><body>
-<div class="top"><div class="in"><span class="brand">Reo.Dev</span>
-<a class="nav {{ 'on' if active=='accounts' }}" href="{{ url_for('accounts') }}">Accounts</a><a class="nav {{ 'on' if active=='playbook' }}" href="{{ url_for('playbook') }}">Playbook</a>
-<span class="sp"></span><a class="nav" href="{{ url_for('export') }}">Export CSV</a></div></div>
-<main>{% block content %}{% endblock %}</main>
+<header class="hd"><div class="in">
+ <a class="brand" href="{{ url_for('overview') }}"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M13 1.5l10 5.75v11.5L13 24.5 3 18.75V7.25z" fill="#6C45DC"/><path d="M8.5 15.5v-5M13 17.5v-9M17.5 14v-3.5" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>Reo.Dev campaign center</a>
+ <nav>{% for ep, label in (('overview','Overview'),('accounts','Accounts'),('scenarios','Scenarios'),('positioning','Positioning'),('campaign','Campaign'),('plan','Plan'),('model','Model')) %}<a class="{{ 'on' if active==ep }}" href="{{ url_for(ep) }}">{{ label }}</a>{% endfor %}</nav>
+ <span class="sp"></span><span class="proto">Student prototype · Mesa BSL team</span></div></header>
+<main>{% block content %}{% endblock %}
+<div class="foot">Prepared by the Mesa BSL team for Reo.Dev as a student prototype. It is not an official Reo.Dev product. Figures marked assumption or target are not verified data; nothing here is sent to anyone.</div></main>
 </body></html>

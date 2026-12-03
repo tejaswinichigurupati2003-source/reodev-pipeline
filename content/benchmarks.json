@@ -1,0 +1,406 @@
+{
+ "funnel": [
+  {
+   "stage": "cold email reply",
+   "low": "0.45",
+   "base": "3.43",
+   "high": "5.5",
+   "unit": "%",
+   "basis": "Low: Belkins 2025 (7.53M emails, unique replies per email sent, auto-replies excluded). Base: Instantly 2026 average (sample undisclosed; vendor). High: Instantly top quartile 5.5%. Visionary Marketing reports a 2.1% median (28,400 leads; search summary only). Software/SaaS often under 2% per Cleverly (cited via lemlist, no sample). Tool vendors skew high.",
+   "url": "https://belkins.io/blog/cold-email-response-rates",
+   "type": "benchmark"
+  },
+  {
+   "stage": "cold email reply",
+   "low": "2",
+   "base": "3.43",
+   "high": "5.5",
+   "unit": "%",
+   "basis": "Instantly 2026 report as quoted on Instantly's own blog and lemlist; sample not disclosed.",
+   "url": "https://instantly.ai/blog/email-sequence-benchmarks-2026-whats-a-good-open-rate-reply-rate-and-cost-per-meeting/",
+   "type": "vendor_claim"
+  },
+  {
+   "stage": "reply to meeting",
+   "low": "3.5",
+   "base": "44 (derived)",
+   "high": "n/a",
+   "unit": "%",
+   "basis": "Low: Belkins, about 1,200 appointments from 34,393 replies = 3.5% (my calculation, whole-email programme, not positive replies). Base: lemlist's worked example implies about 44% (derived from 3.43% reply and a 1.5% meeting-booked midpoint; not a published rate). The two differ about 12x; neither publishes a positive-reply share.",
+   "url": "https://lemlist.com/blog/cold-email-benchmarks/",
+   "type": "practitioner"
+  },
+  {
+   "stage": "cold email reply",
+   "low": "0.5",
+   "base": "1.5",
+   "high": "2.5",
+   "unit": "%",
+   "basis": "This row is meeting-booked rate per email sent, not reply rate: 0.5%-2.5% attributed to Cleverly via lemlist; Belkins implies about 0.016% per email; Visionary Marketing 0.34% median (search summary only). Shown because it bounds emails-to-meeting directly.",
+   "url": "https://lemlist.com/blog/cold-email-benchmarks/",
+   "type": "practitioner"
+  },
+  {
+   "stage": "meeting held rate",
+   "low": "n/a",
+   "base": "85.9",
+   "high": "n/a",
+   "unit": "%",
+   "basis": "Cognism analysis of 196,000 prospects (search summary; Cognism sells data and calling). Not opened directly; treat as vendor claim. Belkins does not report held rate.",
+   "url": "https://www.cognism.com/reports/cold-calling-report-2026",
+   "type": "vendor_claim"
+  },
+  {
+   "stage": "meeting to qualified opportunity",
+   "low": "36",
+   "base": "42",
+   "high": "n/a",
+   "unit": "%",
+   "basis": "SQL-to-opportunity shown on Powered by Search: 42% small/mid B2B SaaS ($10M-$100M ARR), 36% enterprise (+$1B ARR). Underlying source and sample not stated on the page. SQL is not the same as a first meeting, so a cold-meeting-to-opp rate is likely lower (assumption).",
+   "url": "https://www.poweredbysearch.com/learn/b2b-saas-funnel-conversion-benchmarks/",
+   "type": "practitioner"
+  },
+  {
+   "stage": "opportunity to closed-won",
+   "low": "15",
+   "base": "21",
+   "high": "30",
+   "unit": "%",
+   "basis": "Search summary of Cirrus Insight and others: 15-30%, median about 21%, HubSpot survey 21%. Page not opened directly.",
+   "url": "https://www.cirrusinsight.com/blog/sales-conversion-rate-benchmarks",
+   "type": "practitioner"
+  },
+  {
+   "stage": "opportunity to closed-won",
+   "low": "31",
+   "base": "39",
+   "high": "n/a",
+   "unit": "%",
+   "basis": "Powered by Search: opportunity to close 39% small/mid SaaS, 31% enterprise; source/sample not stated; likely a later-stage opportunity definition, so higher than the 15-30% range.",
+   "url": "https://www.poweredbysearch.com/learn/b2b-saas-funnel-conversion-benchmarks/",
+   "type": "practitioner"
+  },
+  {
+   "stage": "trial to paid",
+   "low": "4",
+   "base": "15.5",
+   "high": "n/a",
+   "unit": "%",
+   "basis": "Redpoint survey of about 600 SaaS companies (via Tomasz Tunguz): median about 15.5% of trial leads convert when a salesperson is involved, about 4% without. Powered by Search also cites a Lenny's survey: 8-12% average, top performers 25% (no sample size). Reo's 15-day trial is sales-assisted.",
+   "url": "https://www.tomtunguz.com/top-10-learnings-from-the-redpoint-free-trial-survey/index.md",
+   "type": "benchmark"
+  },
+  {
+   "stage": "LinkedIn connection acceptance",
+   "low": "18.7",
+   "base": "25.3",
+   "high": "28.5",
+   "unit": "%",
+   "basis": "Belkins 2026 study (Jan-Dec 2025): 18.7% in Belkins' own 14,077 contact records (34 client projects); 25.3% with note and 27.6% without across Expandi's 11.5M requests. Expandi platform-wide 28.5% (13.2M requests, May 2025-Apr 2026; search summary). Tool vendors; no software-only cut.",
+   "url": "https://belkins.io/blog/linkedin-outreach-study",
+   "type": "vendor_claim"
+  },
+  {
+   "stage": "LinkedIn message reply",
+   "low": "5.3",
+   "base": "8.2",
+   "high": "10.4",
+   "unit": "%",
+   "basis": "5.3% (no note) and 8.2% (with note) per Belkins 2026 study; Expandi reports 10.4% of messages sent after an accepted request get a reply (search summary). Definitions differ (per request vs per message). Belkins: 1.3% of connected prospects booked a meeting.",
+   "url": "https://belkins.io/blog/linkedin-outreach-study",
+   "type": "vendor_claim"
+  },
+  {
+   "stage": "cold call connect rate",
+   "low": "5.4",
+   "base": "9.9",
+   "high": "13.3",
+   "unit": "%",
+   "basis": "Per dial. Belkins 2025: 9.9% per dial, 24.5% per prospect across attempts (175,000+ dials). Gong: 5.4% average, 13.3% top quartile (300M+ calls; via JustCall/Prospeo secondary write-ups, not verified).",
+   "url": "https://belkins.io/blog/cold-calling-benchmarks",
+   "type": "vendor_claim"
+  },
+  {
+   "stage": "call to meeting",
+   "low": "4.6",
+   "base": "4.6",
+   "high": "16.7",
+   "unit": "%",
+   "basis": "Conversation-to-meeting: Belkins 4.6% (about 1 meeting per 370 dials); Gong 4.6% average, 16.7% top quartile (secondary). Cognism reports 11.3% success for its own SDRs vs 2.7% league average (vendor).",
+   "url": "https://belkins.io/blog/cold-calling-benchmarks",
+   "type": "vendor_claim"
+  },
+  {
+   "stage": "ABM engaged-account rate",
+   "low": "15",
+   "base": "35",
+   "high": "75",
+   "unit": "%",
+   "basis": "Engaged target accounts within 90 days by tier, from an unnamed 2024 study as shown by The Starr Conspiracy (read; summary says n=235): 15-25% one-to-many, 35-50% one-to-few, 60-75% one-to-one. Other vendor blogs say 10-30% is strong for enterprise and 40-60% for strong programmes; 'engaged' ranges from one impression to multi-contact activity.",
+   "url": "https://www.thestarrconspiracy.com/insights/benchmarks/abm-demand-generation-agency-benchmarks-2025-2026",
+   "type": "practitioner"
+  },
+  {
+   "stage": "competitive displacement win rate",
+   "low": "15",
+   "base": "21",
+   "high": "30",
+   "unit": "%",
+   "basis": "No published displacement-vs-incumbent benchmark found. 21% is an average B2B competitive deal win rate attributed to Klue's 2024 report by a secondary page (not verified; the Starr Conspiracy positioning page I opened had no such figure). 15-30% is an unsourced analyst range cited by Cometly. Related: ABM pipeline-to-closed-won 26-34% vs 18-23% general enterprise (Starr Conspiracy). Reo.Dev has no closed-won from the replacement campaign yet.",
+   "url": "https://www.cometly.com/post/win-rate-benchmarks-b2b-saas",
+   "type": "practitioner"
+  },
+  {
+   "stage": "webinar registration to attendance",
+   "low": "33",
+   "base": "57",
+   "high": "60",
+   "unit": "%",
+   "basis": "ON24 2024 platform data: about 57% of B2B registrations attend (MarketingProfs summary); ON24 60% in 2025 (search summary). Goldcast 2025 dataset: 33% average attendance. Vendors; platform mix differs.",
+   "url": "https://www.marketingprofs.com/charts/2025/52917/b2b-webinar-benchmarks-conversion-attendance-and-personalization",
+   "type": "vendor_claim"
+  },
+  {
+   "stage": "retargeting click-through",
+   "low": "n/a",
+   "base": "0.67 (blended LinkedIn, not retargeting)",
+   "high": "n/a",
+   "unit": "%",
+   "basis": "No published retargeting-specific CTR or CPC found. Metadata 2025 blended LinkedIn CTR 0.67% across 138 B2B advertisers (search summary); vendor guides say retargeting beats cold but give no figure. Treat as assumption.",
+   "url": "https://metadata.io/resources/blog/b2b-paid-social-benchmarks",
+   "type": "vendor_claim"
+  }
+ ],
+ "paid_and_content_costs": [
+  {
+   "item": "LinkedIn Ads CPM",
+   "low": "35",
+   "base": "63.19",
+   "high": "78",
+   "unit": "USD per 1,000 impressions",
+   "basis": "Base: Metadata 2025 median, 138 B2B advertisers, $57.6M tracked spend (read). Low/high: Improvado B2B software about $35 and ZenABM median about $78 (search summary only).",
+   "url": "https://metadata.io/resources/blog/what-linkedin-ads-cost",
+   "type": "benchmark"
+  },
+  {
+   "item": "LinkedIn Ads CPC",
+   "low": "9.39",
+   "base": "9.39",
+   "high": "15.72",
+   "unit": "USD per click",
+   "basis": "Metadata 2025 median $9.39 (read). HockeyStack B2B SaaS $10.48-$15.72 and ZenABM $11.04 (search summary only). Director-and-above audiences about 2.6x IC cost per click (Digital Applied, summary only).",
+   "url": "https://metadata.io/resources/blog/what-linkedin-ads-cost",
+   "type": "benchmark"
+  },
+  {
+   "item": "cost per lead (B2B SaaS)",
+   "low": "125",
+   "base": "202",
+   "high": "300",
+   "unit": "USD per lead",
+   "basis": "Metadata 2025 median $202 (read). Gracker $125-$300 enterprise SaaS and TripleDart about $213 (search summary). SaaS Hero notes cost per closed customer can reach about $58,572 even at $202 CPL (summary only).",
+   "url": "https://metadata.io/resources/blog/what-linkedin-ads-cost",
+   "type": "benchmark"
+  },
+  {
+   "item": "retargeting CPC",
+   "low": "n/a",
+   "base": "n/a",
+   "high": "n/a",
+   "unit": "USD",
+   "basis": "No sourced retargeting CPC found. Not invented; model as an assumption (likely below cold CPC).",
+   "url": "",
+   "type": "n/a"
+  },
+  {
+   "item": "webinar cost per registrant",
+   "low": "42",
+   "base": "42",
+   "high": "96",
+   "unit": "USD per registrant (paid promotion)",
+   "basis": "One aggregation (Digital Applied, search summary only): LinkedIn promotion about $42 per senior B2B registrant, search $78, programmatic $96. Cost per attendee $34-$87 on $4,200-$12,400 budgets; per webinar lead average $72 (range $45-$98). Single source, unverified.",
+   "url": "https://www.goldcast.io/blog-post/2025-webinar-statistics-b2b-marketers-should-know",
+   "type": "vendor_claim"
+  },
+  {
+   "item": "content/creative production cost range",
+   "low": "60",
+   "base": "60-110",
+   "high": "225",
+   "unit": "USD per hour, freelance content marketer",
+   "basis": "goLance 2026 rate guide (summary only): $20-$225/hr, mid-level about $60, senior about $110. Fiverr guide: specialists in technical SaaS charge 30-40% more than generalists. No sourced video production or case study price found.",
+   "url": "https://golance.com/hiring/best-freelance-content-marketers-hourly-rate",
+   "type": "vendor_claim"
+  },
+  {
+   "item": "ABM platform cost",
+   "low": "21735",
+   "base": "62000",
+   "high": "150675",
+   "unit": "USD per year",
+   "basis": "Vendr marketplace medians (search summary only): Demandbase about $65K-$68.6K (164-187 purchases; range $21.7K-$150.7K; onboarding about $29K), 6sense about $58.6K-$62K (314 transactions; $50K to $300K+). Likely out of scope for this campaign; Reo.Dev's stack is Clay, Sales Navigator, HubSpot, Instantly.",
+   "url": "https://vendr.com/marketplace/6sense",
+   "type": "benchmark"
+  },
+  {
+   "item": "cost per marketing qualified account (ABM)",
+   "low": "400",
+   "base": "900-1200",
+   "high": "2800",
+   "unit": "USD per MQA",
+   "basis": "The Starr Conspiracy (read; underlying source undisclosed): $400-$900 SMB ABM, $1,200-$2,800 enterprise ABM.",
+   "url": "https://www.thestarrconspiracy.com/insights/benchmarks/abm-demand-generation-agency-benchmarks-2025-2026",
+   "type": "practitioner"
+  },
+  {
+   "item": "cost per meeting, cold email",
+   "low": "150",
+   "base": "152.73",
+   "high": "250",
+   "unit": "USD per meeting",
+   "basis": "Instantly blog (read; vendor, no sample): $152.73 cold email vs $2,777.78 cold calling; targets under $150 SMB, under $250 mid-market ($25K-$100K ACV). Includes software, data and rep time.",
+   "url": "https://instantly.ai/blog/email-sequence-benchmarks-2026-whats-a-good-open-rate-reply-rate-and-cost-per-meeting/",
+   "type": "vendor_claim"
+  }
+ ],
+ "tool_costs": [
+  {
+   "tool": "Clay",
+   "public_price": "Free $0; Launch $185/mo monthly or $167/mo annual (15K actions, 3K data credits); Growth $495/mo monthly or $446/mo annual (40K actions, 6K credits); Enterprise custom. Fetch notes the monthly figures are inferred from the FAQ.",
+   "url": "https://www.clay.com/pricing"
+  },
+  {
+   "tool": "Instantly",
+   "public_price": "Outreach: Growth $47/mo ($37.60 annual), Hypergrowth $107 ($85.58), Light Speed $358 ($286.30); bundles Starter $94 ($85), Scale $194 ($175), Agency $555 ($500); credits plans from $47. Enterprise/VIP custom.",
+   "url": "https://instantly.ai/pricing"
+  },
+  {
+   "tool": "LinkedIn Sales Navigator",
+   "public_price": "Core US$119.99/mo or US$1,079.88/yr per licence; Advanced US$159.99/mo or US$1,799.88/yr; Advanced Plus not published (quote). May exclude tax.",
+   "url": "https://business.linkedin.com/sales-solutions/compare-plans"
+  },
+  {
+   "tool": "HubSpot Sales/Marketing (starter/pro)",
+   "public_price": "Sales Hub per seat per month: Starter 'starts at' $7 (also shows $20); Professional $90 (also $100) with $1,500 onboarding; Enterprise $150 with $3,500 onboarding. Billing basis for each figure not labelled on the page. Marketing Hub not fetched.",
+   "url": "https://www.hubspot.com/pricing/sales"
+  },
+  {
+   "tool": "Apollo",
+   "public_price": null,
+   "url": "https://www.apollo.io/pricing"
+  },
+  {
+   "tool": "Apollo (third-party reported only)",
+   "public_price": "Comparison sites report Basic $49/user/mo annual, Professional $79 annual ($99 monthly), Organization $119 with 3-seat minimum. Apollo's own page as fetched showed no dollar amounts; credit allowances conflict. Confirm on apollo.io before use.",
+   "url": "https://pipeline.zoominfo.com/sales/apollo-pricing"
+  },
+  {
+   "tool": "Lemlist",
+   "public_price": "Email $69/mo monthly or $55 annual; Multichannel $109 monthly or $87 annual; Enterprise custom. FAQ says pricing is per user, but the Email plan is listed as unlimited users, so basis is unclear.",
+   "url": "https://www.lemlist.com/pricing"
+  }
+ ],
+ "people_costs": [
+  {
+   "role": "SDR",
+   "fully_loaded_cost_range": "USD 103K-165K (2025); USD 110K-173K (2026 projection)",
+   "ramp": "Bridge Group 2025: 3.0 months average (351 companies; secondary). Glencoco: 3-6 months at near-zero output; first qualified meeting 3-6 months in-house, 4-8 weeks outbound agency, 2-4 weeks SDR marketplace (Glencoco marketplace data).",
+   "basis": "Glencoco 2026 State of Sales Development, citing Bridge Group 2025 and others; no sample sizes; Glencoco sells a marketplace model. Median 8-10 qualified meetings per SDR per month (Optifai n=939, as cited).",
+   "url": "https://www.glencoco.com/2026-state-of-sales-development",
+   "type": "vendor_claim"
+  },
+  {
+   "role": "AE",
+   "fully_loaded_cost_range": "No sourced fully loaded figure. Bridge Group 2026 AE report (search summary): median OTE about $190K, median quota $960K ($875K SaaS), 4.6x quota-to-OTE. Add benefits and overhead yourself (assumption).",
+   "ramp": "6.2 months average in 2026 (Bridge Group via MarketScale; 5.7 in 2024, 4.3 in 2020)",
+   "basis": "Bridge Group 2026 AE Models, Motions & Metrics; search summaries only.",
+   "url": "https://www.bridgegroupinc.com/research/2026-ae-models-motions-metrics",
+   "type": "benchmark"
+  },
+  {
+   "role": "GTM engineer",
+   "fully_loaded_cost_range": "Salary only, not loaded: median $127.5K (Cognism, 1,000+ postings) to $159K (Cargo, 509 US postings, about 25% disclose pay); survey median $132K (State of GTM Engineering 2026, 228 respondents); Levels.fyi total comp median $141.9K; junior about $90K-$130K, senior $175K-$250K. Loading for benefits and overhead is an assumption.",
+   "ramp": "not found",
+   "basis": "Search summary only; secondary reporting.",
+   "url": "https://www.syncgtm.com/blog/gtm-engineer-salary",
+   "type": "practitioner"
+  },
+  {
+   "role": "marketing contractor",
+   "fully_loaded_cost_range": "USD 20-225 per hour; about 60 mid-level, about 110 senior; technical SaaS specialists 30-40% above generalists",
+   "ramp": "not found",
+   "basis": "goLance 2026 and Fiverr guides (search summary only); vendor rate guides, not a survey.",
+   "url": "https://golance.com/hiring/best-freelance-content-marketers-hourly-rate",
+   "type": "vendor_claim"
+  }
+ ],
+ "deal_economics": [
+  {
+   "point": "Average SaaS negotiated discount",
+   "value": "About 10% average (older SaaStr post citing Vendr, undated); Vendr marketing claims 11% average savings; Vertice says renewal savings above 24% in all 16 categories in Q3 2026. Redress Compliance: realised discounts about 5% to 70%+ across 11 vendors. VendorBenchmark (weak, sells data): enterprise 44.2% off list, mid-market 26.8%, startup 11.4%. Definitions differ. Search summaries only.",
+   "url": "https://www.saastr.com/vendr-the-average-saas-discount-is-about-10-and-trending-down",
+   "type": "benchmark"
+  },
+  {
+   "point": "Discount depth and growth",
+   "value": "McKinsey: customers in the 10-30% off-list cluster saw revenue per customer grow about 4% per quarter (summary only). OpenView: a commitment can be secured with a 5-10% discount rather than 20%.",
+   "url": "https://www.mckinsey.com/capabilities/growth-marketing-and-sales/our-insights/how-much-value-did-you-give-away-to-close-your-last-saas-deal",
+   "type": "practitioner"
+  },
+  {
+   "point": "Free periods, discounts and first-year revenue",
+   "value": "No study found that quantifies free-month incentives on LTV or churn. Mechanically (assumption): 6 free months on a 12-month term cuts first-year cash by 50%; 3 free months by 25%. Planhat notes discounts are often weighed only against year-1 ARR, ignoring later years.",
+   "url": "https://www.planhat.com/blog/multi-year-deals-the-basics/",
+   "type": "practitioner"
+  },
+  {
+   "point": "Net revenue retention, B2B SaaS overall",
+   "value": "SaaS Capital 2025 (read): median NRR 102% for $25K-$50K ACV (top quartile 111%, bottom quartile 97%); sample size not stated. Search summaries: all-company median 101% NRR and 91% GRR (SaaS Capital); Aleph x Benchmarkit 2026 median 102%, top quartile 110%.",
+   "url": "https://www.saas-capital.com/blog/good-retention-rate-for-saas-company/",
+   "type": "benchmark"
+  },
+  {
+   "point": "Net revenue retention, dev tools",
+   "value": "cust.co (low confidence): public dev tools $25K-$100K ACV median NRR 107.5% FY2027-Q2 (8 companies; latest quarter two contributors), IQR 100-118%, GRR 90%; the page also shows a conflicting 110% median. Do not rely on it for the model.",
+   "url": "https://website-1c5.pages.dev/nrr-benchmark/dev-tools/public/25k-100k-acv/",
+   "type": "practitioner"
+  },
+  {
+   "point": "Renewal-window dynamics",
+   "value": "Rework (vendor guide, attributing to Vendr; unverified): buyers starting 90+ days before expiry get price outcomes 18-24% better than those within 30 days; inside 30 days the window is effectively closed; a 60-day notice term means a day-90 deadline. Implication for Reo.Dev's January-March renewals: outreach should land October-December (inference). Search summary only.",
+   "url": "https://resources.rework.com/guides/saas-buying-framework/renewal-negotiation",
+   "type": "practitioner"
+  },
+  {
+   "point": "Sales-cycle compression at renewal",
+   "value": "Fullcast: renewals need fewer resources, shorter cycles and lower discount rates than new business (qualitative, no figure; search summary). Reo.Dev's own 4-6 weeks vs up to 11 months is the only quantified data.",
+   "url": "https://www.fullcast.com/content/contract-renewal/",
+   "type": "practitioner"
+  },
+  {
+   "point": "Contract length and churn",
+   "value": "Insivia: companies with 2+ year contracts tend to report lower annual dollar churn. SaaStr: a 5-year contract with 50% renewal churn can report 90% GRR, so retention headlines can mislead (search summary).",
+   "url": "https://insivia.com/quoter/as-with-unit-churn-companies-with-longer-contracts-2-years-tend-to-report-lower-annual-dollar-churn-2",
+   "type": "practitioner"
+  }
+ ],
+ "model_recommendations": {
+  "funnel_defaults": {
+   "emails_per_account": "Conservative 6 (3 emails to 2 contacts) / base 12 (4 emails to 3 contacts) / optimistic 20 (5 emails to 4 contacts). Assumption: no sourced benchmark for emails per account; this is campaign design.",
+   "reply_rate": "Conservative 1.5% / base 3.4% / optimistic 5.5%. Basis: Belkins 0.45% is the floor (all industries, 2025); Instantly 3.43% average and 5.5% top quartile; SaaS often under 2% (Cleverly). A named-account, trigger-based list should beat a cold average, but the figures are tool-vendor or unaudited, so start conservative.",
+   "reply_to_meeting": "Conservative 20% / base 30% / optimistic 45% (assumption). Published bounds: 3.5% (Belkins, whole programme) to about 44% (derived from lemlist example). Neither is a measured positive-reply to meeting rate; track it from the first batch.",
+   "meeting_to_opp": "Conservative 25% / base 35% / optimistic 42%. Basis: 36-42% SQL-to-opportunity (Powered by Search, source unstated); first cold meetings likely convert worse than SQLs (assumption). Apply a held rate of about 75-85% before this stage (Cognism 85.9% is a vendor figure; 75% is an assumption).",
+   "opp_to_win": "Conservative 15% / base 21% / optimistic 30%. Basis: 15-30% range and 21% competitive win rate (secondary, not verified). Reo.Dev has no closed-won from replacement campaigns and says embedded enterprise incumbents are hardest, so do not model above 21% for the Priority tier without data.",
+   "note": "Worked chain at base for 100 accounts: 1,200 emails x 3.4% = 41 replies x 30% = 12 meetings x 80% held = 10 x 35% = 3.4 opportunities x 21% = 0.7 wins. Conservative: 600 emails x 1.5% = 9 replies x 20% = 1.8 meetings = about 0.1 wins. Optimistic: 2,000 x 5.5% = 110 x 45% = 50 meetings x 85% x 42% = 18 opps x 30% = 5 wins (a ceiling, not a forecast). All arithmetic is mine. Model free periods and discounts explicitly, since they cut first-year cash (assumption)."
+  }
+ },
+ "caveats": [
+  "Most funnel numbers come from outreach-tool vendors (Instantly, lemlist, Expandi, Cognism, Gong via secondary write-ups) with undisclosed samples; they skew optimistic. The one large sample (Belkins, 7.5M emails) shows 0.45% reply, about 7x lower than Instantly's 3.43%.",
+  "No source found for competitive displacement win rates against an incumbent, retargeting CPC/CTR, emails per account, or the effect of free months on LTV. These are assumptions in the model.",
+  "Many figures come from search-result summaries and were not opened on the source page. Pages actually opened: Belkins cold email, LinkedIn and cold calling; Instantly blog and pricing; Metadata; Clay; Lemlist pricing and benchmarks; HubSpot Sales; LinkedIn Sales Navigator; Glencoco; Powered by Search; Starr Conspiracy (two pages); Tunguz/Redpoint; SaaS Capital; cust.co. Everything else is marked summary only.",
+  "Apollo's own pricing page showed no dollar amounts when fetched; Apollo prices come from third-party sites. Sales Navigator and HubSpot prices exclude tax and may vary by region; HubSpot Marketing Hub not checked.",
+  "cust.co dev-tools NRR is tiny-sample and internally inconsistent (107.5% vs 110%); default to SaaS Capital 102% for $25K-$50K ACV and treat higher dev-tools NRR as unverified.",
+  "Reo.Dev's own facts (4-6 week cycle, 15-day trial, January-March renewals) come from the context file, not these sources.",
+  "Deal-economics items are for internal modelling only; prospect-facing copy must not quote prices, free periods or discounts."
+ ]
+}

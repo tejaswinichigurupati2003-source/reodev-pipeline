@@ -1,0 +1,157 @@
+{
+ "note": "Every input is editable. 'Verified' means Reo.Dev stated it; 'assumption' is our estimate with its basis; 'target' is a goal. Reply and conversion rates come from tool-vendor benchmarks that skew optimistic, so the base case is deliberately conservative.",
+ "inputs": [
+  {
+   "k": "n1",
+   "label": "Priority accounts worked",
+   "v": 20,
+   "unit": "accounts",
+   "kind": "target",
+   "why": "The top 20 by the default weights."
+  },
+  {
+   "k": "n2",
+   "label": "Next accounts worked",
+   "v": 50,
+   "unit": "accounts",
+   "kind": "target",
+   "why": "Accounts ranked 21 to 70."
+  },
+  {
+   "k": "cpa",
+   "label": "Contacts reached per account",
+   "v": 2,
+   "unit": "people",
+   "kind": "assumption",
+   "why": "A lead persona and a second team (sales or revenue operations)."
+  },
+  {
+   "k": "r1",
+   "label": "Reply rate, Priority accounts",
+   "v": 5.8,
+   "unit": "%",
+   "kind": "assumption",
+   "why": "Hunter: lists of 50 or fewer replied at 5.8% (vendor data). Priority accounts get a tailored multichannel blitz."
+  },
+  {
+   "k": "r2",
+   "label": "Reply rate, Next accounts",
+   "v": 3.4,
+   "unit": "%",
+   "kind": "assumption",
+   "why": "Instantly's average of 3.43% (vendor data, sample undisclosed). Belkins found 0.45% across 7.5M emails, so this may be high."
+  },
+  {
+   "k": "up",
+   "label": "Multichannel uplift on replies",
+   "v": 1.3,
+   "unit": "x",
+   "kind": "assumption",
+   "why": "Email plus LinkedIn plus a call on Priority accounts. A secondary summary of Gong data says calling roughly doubles email replies; we use less."
+  },
+  {
+   "k": "warm",
+   "label": "Priority accounts with a warm introduction",
+   "v": 20,
+   "unit": "%",
+   "kind": "assumption",
+   "why": "Reo.Dev ranks warm connections second; share unknown until the list is checked against past contacts."
+  },
+  {
+   "k": "w2m",
+   "label": "Introduction to meeting",
+   "v": 50,
+   "unit": "%",
+   "kind": "assumption",
+   "why": "No benchmark found; set conservatively below the common claim for introductions."
+  },
+  {
+   "k": "r2m",
+   "label": "Reply to meeting",
+   "v": 30,
+   "unit": "%",
+   "kind": "assumption",
+   "why": "Benchmarks run from 3.5% (whole programme) to about 44%. The weakest link in the model: replace with Reo.Dev's real rate."
+  },
+  {
+   "k": "m2o",
+   "label": "Meeting to qualified opportunity",
+   "v": 35,
+   "unit": "%",
+   "kind": "assumption",
+   "why": "A sales-qualified-lead proxy from secondary sources."
+  },
+  {
+   "k": "o2w",
+   "label": "Opportunity to closed-won",
+   "v": 21,
+   "unit": "%",
+   "kind": "assumption",
+   "why": "Secondary sources; Reo.Dev has no closed-won record for this motion yet."
+  },
+  {
+   "k": "acv1",
+   "label": "Average first-year value, Priority",
+   "v": null,
+   "unit": "$",
+   "kind": "assumption",
+   "why": "From assumed size bands anchored on Reo.Dev's $1,250 a month startup plan and roughly $30K starting contract."
+  },
+  {
+   "k": "acv2",
+   "label": "Average first-year value, Next",
+   "v": null,
+   "unit": "$",
+   "kind": "assumption",
+   "why": "As above."
+  },
+  {
+   "k": "cshare",
+   "label": "Wins that get a concession",
+   "v": 50,
+   "unit": "%",
+   "kind": "assumption",
+   "why": "Reo.Dev says discounts can reach six months free depending on the deal."
+  },
+  {
+   "k": "cpct",
+   "label": "Average concession on those wins",
+   "v": 25,
+   "unit": "% of year one",
+   "kind": "assumption",
+   "why": "Proposed cap for a transition period; Reo.Dev's own ceiling of six months free is about 50%."
+  },
+  {
+   "k": "close",
+   "label": "Wins closing by 28 February",
+   "v": 65,
+   "unit": "%",
+   "kind": "assumption",
+   "why": "Cycle of 4 to 6 weeks (verified, Reo.Dev), but meetings start mid-January after the holiday pause."
+  },
+  {
+   "k": "cash",
+   "label": "Cash spend",
+   "v": 4730,
+   "unit": "$",
+   "kind": "assumption",
+   "why": "Ads $3,000, mailboxes $300, enrichment $500, landing page $500, 10% contingency. From the plan."
+  },
+  {
+   "k": "people",
+   "label": "Internal team time",
+   "v": 58000,
+   "unit": "$",
+   "kind": "assumption",
+   "why": "About 2.1 full-time equivalents for 12 weeks at about $120K a year each. SDR cost range found: $103K to $165K."
+  },
+  {
+   "k": "goal",
+   "label": "Closed-won deals you want",
+   "v": 3,
+   "unit": "deals",
+   "kind": "target",
+   "why": "Used only to show how many accounts that would take at these rates."
+  }
+ ]
+}

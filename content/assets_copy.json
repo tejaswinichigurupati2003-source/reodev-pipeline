@@ -1,0 +1,663 @@
+{
+ "segments": [
+  "Open source and community-led",
+  "AI, data and machine learning",
+  "Infrastructure and observability",
+  "Security",
+  "Developer tools and APIs",
+  "Other"
+ ],
+ "personas": [
+  {
+   "id": "devrel",
+   "name": "Developer relations and community lead",
+   "cares_about": "Showing which companies and roles sit behind GitHub, community and docs activity, and proving community work to the business.",
+   "trigger": "A launch, a contributor milestone, a new community channel, or a leader asking what the community is worth.",
+   "objection": "We keep our community tool; this is another thing to maintain.",
+   "message_pillar": "Reo.Dev adds company and role detail to the activity you already generate, next to your community tooling, so community work can be shown in business terms."
+  },
+  {
+   "id": "growth",
+   "name": "Growth and demand generation lead",
+   "cares_about": "Turning product sign-ups, package installs and docs visits into named accounts to work, without guessing.",
+   "trigger": "A sign-up spike, a new self-serve tier, or a quarter where pipeline from product activity is hard to explain.",
+   "objection": "Anonymous traffic is too noisy to act on.",
+   "message_pillar": "Reo.Dev resolves developer activity to account and role so growth can pick the accounts worth a human touch."
+  },
+  {
+   "id": "revops_mops",
+   "name": "Revenue operations and marketing operations",
+   "cares_about": "Clean data in the CRM, clear definitions of what counts as enriched, and workflows that keep running.",
+   "trigger": "A tooling review, a data-quality complaint from sales, or an upcoming contract date.",
+   "objection": "Another source means another sync to break.",
+   "message_pillar": "Reo.Dev imports by S3 or API, defines enrichment per feature, and can run beside current tooling so nothing breaks while you compare."
+  },
+  {
+   "id": "vp_marketing",
+   "name": "VP or head of marketing",
+   "cares_about": "Defensible pipeline attribution and a clear view of technical buyers before they raise a hand.",
+   "trigger": "A new leader in the seat, a planning cycle, a board question on developer-led pipeline.",
+   "objection": "Developer data is not a priority this quarter.",
+   "message_pillar": "Reo.Dev gives marketing a view of technical evaluators by account and role, tested on your own data before any decision."
+  },
+  {
+   "id": "sales_leader",
+   "name": "Sales leader (parallel entry)",
+   "cares_about": "Knowing which accounts show developer buying signals so reps call the right people at the right time.",
+   "trigger": "A new sales hire, a territory plan, a quota gap in developer-led accounts.",
+   "objection": "The community team owns this tool; sales cannot change it.",
+   "message_pillar": "Your sales team can use Reo.Dev beside whatever the community team runs, with no switch-off and no change to their workflows."
+  },
+  {
+   "id": "founder_gtm",
+   "name": "Founder or GTM lead at a small company",
+   "cares_about": "A lean way to see which companies are using the product and who to talk to, without a big stack.",
+   "trigger": "A first sales hire, rising open-source adoption, or a need to focus a small team.",
+   "objection": "We cannot spend time on another tool.",
+   "message_pillar": "Reo.Dev is quick to test: send an export, get a sample back, judge it in a day."
+  }
+ ],
+ "pillars_by_segment": [
+  {
+   "segment": "Open source and community-led",
+   "who_buys": "devrel, vp_marketing",
+   "pillar": "See who uses your open-source project inside companies, by role and location, from public developer sources.",
+   "proof_to_use": "Reo.Dev's reported strength with commercial open-source companies (verbal, to be confirmed); a sample on the project's own stars, forks and sign-ups; [a customer reference once approved].",
+   "avoid": "Do not say or imply the community tool is weak. Do not quote the prospect's own activity back to them. No figures until approved."
+  },
+  {
+   "segment": "AI, data and machine learning",
+   "who_buys": "growth, revops_mops",
+   "pillar": "Turn SDK installs, repository activity and sign-ups into named accounts and roles, so growth works the teams actually building.",
+   "proof_to_use": "GitHub identity enrichment comparison [63% vs 24%: confirm sample owner and sources first]; sample run on the prospect's own handles.",
+   "avoid": "No headline match-rate claim without defining what is counted. Do not promise person-level identification in Europe."
+  },
+  {
+   "segment": "Infrastructure and observability",
+   "who_buys": "revops_mops, vp_marketing",
+   "pillar": "One view of which accounts evaluate your product across docs, packages and sign-ups, importable by S3 or API next to your existing data.",
+   "proof_to_use": "S3 and API import path; a side-by-side sample on one list; [a reference from a data-infrastructure customer once approved].",
+   "avoid": "Do not minimise embedded workflows: list the two or three workflows they run and check each before any test."
+  },
+  {
+   "segment": "Security",
+   "who_buys": "vp_marketing, sales_leader",
+   "pillar": "Understand technical evaluators from public developer sources, with the data sources and handling stated up front.",
+   "proof_to_use": "Documented sources and handling note; company-level view first; sample on the prospect's own sign-ups.",
+   "avoid": "No surveillance language. Lead with sources and handling, never with what we saw about them."
+  },
+  {
+   "segment": "Developer tools and APIs",
+   "who_buys": "sales_leader, growth",
+   "pillar": "Give the sales team developer buying signals by account and role, alongside whatever the community team already runs.",
+   "proof_to_use": "Parallel-entry pattern (sales team on Reo.Dev while DevRel keeps current tooling); sample for three target accounts.",
+   "avoid": "Do not frame it as a replacement. No promised meetings or pipeline."
+  },
+  {
+   "segment": "Other",
+   "who_buys": "founder_gtm, vp_marketing",
+   "pillar": "A lean way to see which companies use your product and who to speak to, tested on your own data first.",
+   "proof_to_use": "Sample on the company's own sign-ups; quick S3 or API import.",
+   "avoid": "Do not assume developer data is a priority; qualify first. No commercial terms in first contact."
+  }
+ ],
+ "email_sequences": [
+  {
+   "segment": "Open source and community-led",
+   "persona": "devrel",
+   "goal": "Get a sample run on the project's own contributor and sign-up data.",
+   "touches": [
+    {
+     "day": 1,
+     "subject": "Your project's adopters",
+     "body_us": "Hi [first name],\n\n[A true fact from the record, e.g. a recent [project] release or contributor milestone.] We map who uses [project] inside companies, not only who stars it from public developer sources.\n\nWant a sample on your own data, so you can judge the detail yourself?\n\n[Sender name]\nReo.Dev",
+     "body_eu": "Dear [first name],\n\n[A true fact from the record, e.g. a recent [project] release or contributor milestone.] I work at Reo.Dev, which combines public developer sources into company-level and role-level views, with sources and handling documented first.\n\nMay I send a short note on sources and handling, to judge whether a sample is worthwhile?\n\n[Sender name]\nReo.Dev",
+     "purpose": "Open with a true fact, one plain offer, one question. No pitch deck, no figures."
+    },
+    {
+     "day": 3,
+     "subject": "One more reason",
+     "body_us": "Hi [first name], Community work is hard to show to the business. A company and role view of adopters is often what leadership asks for. Would that help you?\n\n[Sender name]\nReo.Dev",
+     "body_eu": "Dear [first name], Community work can be hard to evidence internally. A company-level view of adopters, from public sources, may help. Would that be relevant to you?\n\n[Sender name]\nReo.Dev",
+     "purpose": "New reason: the specific value to this persona."
+    },
+    {
+     "day": 6,
+     "subject": "A simple sample",
+     "body_us": "Hi [first name], A sample is simple: you share an export of [sign-ups or handles] by S3 or API and I return what resolves, with counts, so you can judge. Which list would you test?\n\n[Sender name]\nReo.Dev",
+     "body_eu": "Dear [first name], A sample is simple: you share an export by S3 or API and we return what can be resolved from public sources, with counts and a note on handling. Which list would you consider?\n\n[Sender name]\nReo.Dev",
+     "purpose": "New reason: how the sample works and that nothing is switched off."
+    },
+    {
+     "day": 10,
+     "subject": "Running alongside",
+     "body_us": "Hi [first name], Teams often run a second tool beside their community tooling for a quarter before deciding anything. When do you next review your signal tooling?\n\n[Sender name]\nReo.Dev",
+     "body_eu": "Dear [first name], Some teams run a second tool alongside their current community tooling during an evaluation. When do you next review your tooling?\n\n[Sender name]\nReo.Dev",
+     "purpose": "New reason: timing, tied to the January to March review window."
+    },
+    {
+     "day": 14,
+     "subject": "Close the loop?",
+     "body_us": "Hi [first name], I will close this out so I do not clutter your inbox. Should I check back in [month], or leave it here?\n\n[Sender name]\nReo.Dev",
+     "body_eu": "Dear [first name], I will close this thread so as not to intrude. Would you prefer that I check back in [month], or leave it here?\n\n[Sender name]\nReo.Dev",
+     "purpose": "Polite close with a binary question."
+    }
+   ]
+  },
+  {
+   "segment": "AI, data and machine learning",
+   "persona": "growth",
+   "goal": "Get a sample run on SDK installs and sign-ups to show account and role detail.",
+   "touches": [
+    {
+     "day": 1,
+     "subject": "Sign-ups into accounts",
+     "body_us": "Hi [first name],\n\n[A true fact from the record, e.g. a new SDK, model release or package from [Company].] We map which teams install and build on [project], by company and role from public developer sources.\n\nWant a sample on your own data, so you can judge the detail yourself?\n\n[Sender name]\nReo.Dev",
+     "body_eu": "Dear [first name],\n\n[A true fact from the record, e.g. a new SDK, model release or package from [Company].] I work at Reo.Dev, which combines public developer sources into company-level and role-level views, with sources and handling documented first.\n\nMay I send a short note on sources and handling, to judge whether a sample is worthwhile?\n\n[Sender name]\nReo.Dev",
+     "purpose": "Open with a true fact, one plain offer, one question. No pitch deck, no figures."
+    },
+    {
+     "day": 3,
+     "subject": "Which accounts matter",
+     "body_us": "Hi [first name], Sign-ups are easy to count and hard to act on. A sample would show which accounts are worth a human touch. Want me to run one?\n\n[Sender name]\nReo.Dev",
+     "body_eu": "Dear [first name], Sign-ups are easy to count and harder to act on. A sample could show which accounts merit attention. Would you like me to prepare one?\n\n[Sender name]\nReo.Dev",
+     "purpose": "New reason: the specific value to this persona."
+    },
+    {
+     "day": 6,
+     "subject": "Fair test",
+     "body_us": "Hi [first name], To test fairly: share [a sign-up export] by S3 or API, I send back the accounts and roles that resolve, with counts defined plainly. Which export would you use?\n\n[Sender name]\nReo.Dev",
+     "body_eu": "Dear [first name], To test fairly: share an export by S3 or API; we return the accounts and roles resolvable from public sources, with counts defined plainly. Which export would you use?\n\n[Sender name]\nReo.Dev",
+     "purpose": "New reason: how the sample works and that nothing is switched off."
+    },
+    {
+     "day": 10,
+     "subject": "Second source",
+     "body_us": "Hi [first name], Plenty of growth teams compare a second source on one list before changing anything. Is there a quarter where you review your signal tooling?\n\n[Sender name]\nReo.Dev",
+     "body_eu": "Dear [first name], Some growth teams compare a second source on a single list before deciding. When do you next review your signal tooling?\n\n[Sender name]\nReo.Dev",
+     "purpose": "New reason: timing, tied to the January to March review window."
+    },
+    {
+     "day": 14,
+     "subject": "Should I step back?",
+     "body_us": "Hi [first name], I will close this out so I do not clutter your inbox. Should I check back in [month], or leave it here?\n\n[Sender name]\nReo.Dev",
+     "body_eu": "Dear [first name], I will close this thread so as not to intrude. Would you prefer that I check back in [month], or leave it here?\n\n[Sender name]\nReo.Dev",
+     "purpose": "Polite close with a binary question."
+    }
+   ]
+  },
+  {
+   "segment": "Infrastructure and observability",
+   "persona": "revops_mops",
+   "goal": "Agree one list for a side-by-side sample and define what counts as enriched.",
+   "touches": [
+    {
+     "day": 1,
+     "subject": "Defining enriched",
+     "body_us": "Hi [first name],\n\n[A true fact from the record, e.g. a recent [Company] launch or open-source release.] We map which accounts evaluate your product across docs, packages and sign-ups, with role detail from public developer sources.\n\nWant a sample on your own data, so you can judge the detail yourself?\n\n[Sender name]\nReo.Dev",
+     "body_eu": "Dear [first name],\n\n[A true fact from the record, e.g. a recent [Company] launch or open-source release.] I work at Reo.Dev, which combines public developer sources into company-level and role-level views, with sources and handling documented first.\n\nMay I send a short note on sources and handling, to judge whether a sample is worthwhile?\n\n[Sender name]\nReo.Dev",
+     "purpose": "Open with a true fact, one plain offer, one question. No pitch deck, no figures."
+    },
+    {
+     "day": 3,
+     "subject": "What counts",
+     "body_us": "Hi [first name], Enrichment means different things per feature. I can show exactly what counts as enriched on one list. Is that useful before any tooling review?\n\n[Sender name]\nReo.Dev",
+     "body_eu": "Dear [first name], Enrichment is defined differently per feature. We can document exactly what is counted on one list. Would that be useful ahead of a tooling review?\n\n[Sender name]\nReo.Dev",
+     "purpose": "New reason: the specific value to this persona."
+    },
+    {
+     "day": 6,
+     "subject": "Nothing switched off",
+     "body_us": "Hi [first name], Nothing is switched off: import by S3 or API, run beside your current data, compare counts. Who on your team owns data imports?\n\n[Sender name]\nReo.Dev",
+     "body_eu": "Dear [first name], Nothing is switched off: import by S3 or API, run alongside your current data, compare counts. Who on your team owns data imports?\n\n[Sender name]\nReo.Dev",
+     "purpose": "New reason: how the sample works and that nothing is switched off."
+    },
+    {
+     "day": 10,
+     "subject": "Review timing",
+     "body_us": "Hi [first name], Contract dates drive most tooling decisions. When does your current signal tooling next come up for review?\n\n[Sender name]\nReo.Dev",
+     "body_eu": "Dear [first name], Contract dates usually shape tooling decisions. When does your current signal tooling next come up for review?\n\n[Sender name]\nReo.Dev",
+     "purpose": "New reason: timing, tied to the January to March review window."
+    },
+    {
+     "day": 14,
+     "subject": "Close the loop?",
+     "body_us": "Hi [first name], I will close this out so I do not clutter your inbox. Should I check back in [month], or leave it here?\n\n[Sender name]\nReo.Dev",
+     "body_eu": "Dear [first name], I will close this thread so as not to intrude. Would you prefer that I check back in [month], or leave it here?\n\n[Sender name]\nReo.Dev",
+     "purpose": "Polite close with a binary question."
+    }
+   ]
+  },
+  {
+   "segment": "Security",
+   "persona": "vp_marketing",
+   "goal": "Share a sources-and-handling note, then agree a sample on sign-ups.",
+   "touches": [
+    {
+     "day": 1,
+     "subject": "Sources and handling",
+     "body_us": "Hi [first name],\n\n[A true fact from the record, e.g. a recent [Company] launch, hire or announcement.] We map which technical evaluators look at your product before they fill in a form from public developer sources.\n\nWant a sample on your own data, so you can judge the detail yourself?\n\n[Sender name]\nReo.Dev",
+     "body_eu": "Dear [first name],\n\n[A true fact from the record, e.g. a recent [Company] launch, hire or announcement.] I work at Reo.Dev, which combines public developer sources into company-level and role-level views, with sources and handling documented first.\n\nMay I send a short note on sources and handling, to judge whether a sample is worthwhile?\n\n[Sender name]\nReo.Dev",
+     "purpose": "Open with a true fact, one plain offer, one question. No pitch deck, no figures."
+    },
+    {
+     "day": 3,
+     "subject": "Before anything else",
+     "body_us": "Hi [first name], Security buyers are careful, so I should be clear: the sources are public developer sources and I can send the handling note first. Shall I?\n\n[Sender name]\nReo.Dev",
+     "body_eu": "Dear [first name], As security buyers are rightly careful: the sources are public developer sources, and I can send the handling note before anything else. Shall I send it?\n\n[Sender name]\nReo.Dev",
+     "purpose": "New reason: the specific value to this persona."
+    },
+    {
+     "day": 6,
+     "subject": "Your data only",
+     "body_us": "Hi [first name], A sample uses only your own sign-ups, shared by S3 or API, and returns company and role detail with counts. Who would sign off on a data share?\n\n[Sender name]\nReo.Dev",
+     "body_eu": "Dear [first name], A sample uses only your own sign-ups, shared by S3 or API, and returns company-level detail with counts. Who would approve a data share?\n\n[Sender name]\nReo.Dev",
+     "purpose": "New reason: how the sample works and that nothing is switched off."
+    },
+    {
+     "day": 10,
+     "subject": "Review timing",
+     "body_us": "Hi [first name], If a tooling review is coming up, a second source on one list is low effort. When is your next review?\n\n[Sender name]\nReo.Dev",
+     "body_eu": "Dear [first name], If a tooling review is approaching, a second source on a single list involves little effort. When is your next review?\n\n[Sender name]\nReo.Dev",
+     "purpose": "New reason: timing, tied to the January to March review window."
+    },
+    {
+     "day": 14,
+     "subject": "Close the loop?",
+     "body_us": "Hi [first name], I will close this out so I do not clutter your inbox. Should I check back in [month], or leave it here?\n\n[Sender name]\nReo.Dev",
+     "body_eu": "Dear [first name], I will close this thread so as not to intrude. Would you prefer that I check back in [month], or leave it here?\n\n[Sender name]\nReo.Dev",
+     "purpose": "Polite close with a binary question."
+    }
+   ]
+  },
+  {
+   "segment": "Developer tools and APIs",
+   "persona": "sales_leader",
+   "goal": "Get a sample for three target accounts, run by the sales team beside current tooling.",
+   "touches": [
+    {
+     "day": 1,
+     "subject": "Beside community tooling",
+     "body_us": "Hi [first name],\n\n[A true fact from the record, e.g. a recent [Company] integration, API change or launch.] We map which accounts show developer buying activity, with the role of the person behind it from public developer sources.\n\nWant a sample on your own data, so you can judge the detail yourself?\n\n[Sender name]\nReo.Dev",
+     "body_eu": "Dear [first name],\n\n[A true fact from the record, e.g. a recent [Company] integration, API change or launch.] I work at Reo.Dev, which combines public developer sources into company-level and role-level views, with sources and handling documented first.\n\nMay I send a short note on sources and handling, to judge whether a sample is worthwhile?\n\n[Sender name]\nReo.Dev",
+     "purpose": "Open with a true fact, one plain offer, one question. No pitch deck, no figures."
+    },
+    {
+     "day": 3,
+     "subject": "Separate view",
+     "body_us": "Hi [first name], Your sales team does not need to change what the community team runs. They can use a separate view of accounts and roles. Would that help them?\n\n[Sender name]\nReo.Dev",
+     "body_eu": "Dear [first name], Your sales team need not change what the community team runs; a separate view by account and role can sit alongside it. Would that be useful to them?\n\n[Sender name]\nReo.Dev",
+     "purpose": "New reason: the specific value to this persona."
+    },
+    {
+     "day": 6,
+     "subject": "Three accounts",
+     "body_us": "Hi [first name], Easiest test: pick three target accounts and I return the developer activity and roles we can see from public sources. Which three?\n\n[Sender name]\nReo.Dev",
+     "body_eu": "Dear [first name], Easiest test: choose three target accounts and we return what is visible from public developer sources, with the handling note. Which three?\n\n[Sender name]\nReo.Dev",
+     "purpose": "New reason: how the sample works and that nothing is switched off."
+    },
+    {
+     "day": 10,
+     "subject": "Who decides",
+     "body_us": "Hi [first name], Sales teams often start on their own while community keeps its tooling. Who decides on sales tooling for the next quarter?\n\n[Sender name]\nReo.Dev",
+     "body_eu": "Dear [first name], Sales teams sometimes begin separately while community keeps its tooling. Who decides on sales tooling for the coming quarter?\n\n[Sender name]\nReo.Dev",
+     "purpose": "New reason: timing, tied to the January to March review window."
+    },
+    {
+     "day": 14,
+     "subject": "Close the loop?",
+     "body_us": "Hi [first name], I will close this out so I do not clutter your inbox. Should I check back in [month], or leave it here?\n\n[Sender name]\nReo.Dev",
+     "body_eu": "Dear [first name], I will close this thread so as not to intrude. Would you prefer that I check back in [month], or leave it here?\n\n[Sender name]\nReo.Dev",
+     "purpose": "Polite close with a binary question."
+    }
+   ]
+  },
+  {
+   "segment": "Other",
+   "persona": "founder_gtm",
+   "goal": "Get a quick sample on the company's own sign-ups.",
+   "touches": [
+    {
+     "day": 1,
+     "subject": "Quick sample",
+     "body_us": "Hi [first name],\n\n[A true fact from the record, e.g. a recent [Company] launch or customer announcement.] We map which companies use [product], and who to talk to from public developer sources.\n\nWant a sample on your own data, so you can judge the detail yourself?\n\n[Sender name]\nReo.Dev",
+     "body_eu": "Dear [first name],\n\n[A true fact from the record, e.g. a recent [Company] launch or customer announcement.] I work at Reo.Dev, which combines public developer sources into company-level and role-level views, with sources and handling documented first.\n\nMay I send a short note on sources and handling, to judge whether a sample is worthwhile?\n\n[Sender name]\nReo.Dev",
+     "purpose": "Open with a true fact, one plain offer, one question. No pitch deck, no figures."
+    },
+    {
+     "day": 3,
+     "subject": "Little time needed",
+     "body_us": "Hi [first name], At your size, a sample takes little time: an export in, a short list of companies and roles out. Should I send what that looks like?\n\n[Sender name]\nReo.Dev",
+     "body_eu": "Dear [first name], A sample takes little time: an export in, a short list of companies out, with sources stated. May I show you what that looks like?\n\n[Sender name]\nReo.Dev",
+     "purpose": "New reason: the specific value to this persona."
+    },
+    {
+     "day": 6,
+     "subject": "Easiest export",
+     "body_us": "Hi [first name], Share [a sign-up export] by S3 or API and I return the companies and roles that resolve, with counts. Which export is easiest?\n\n[Sender name]\nReo.Dev",
+     "body_eu": "Dear [first name], Share an export by S3 or API and we return the companies that resolve from public sources, with counts. Which export is easiest?\n\n[Sender name]\nReo.Dev",
+     "purpose": "New reason: how the sample works and that nothing is switched off."
+    },
+    {
+     "day": 10,
+     "subject": "Planning ahead",
+     "body_us": "Hi [first name], Many small teams test one source beside what they have. Is a first sales hire or planning cycle coming up?\n\n[Sender name]\nReo.Dev",
+     "body_eu": "Dear [first name], Some small teams test one source alongside what they have. Is a planning cycle coming up?\n\n[Sender name]\nReo.Dev",
+     "purpose": "New reason: timing, tied to the January to March review window."
+    },
+    {
+     "day": 14,
+     "subject": "Close the loop?",
+     "body_us": "Hi [first name], I will close this out so I do not clutter your inbox. Should I check back in [month], or leave it here?\n\n[Sender name]\nReo.Dev",
+     "body_eu": "Dear [first name], I will close this thread so as not to intrude. Would you prefer that I check back in [month], or leave it here?\n\n[Sender name]\nReo.Dev",
+     "purpose": "Polite close with a binary question."
+    }
+   ]
+  }
+ ],
+ "call_scripts": [
+  {
+   "persona": "devrel",
+   "opening": "Hi [first name], it is [Sender name] from Reo.Dev. I know I called out of the blue; do you have two minutes, or should I try another time?",
+   "reason_for_call": "I work with open-source and developer-tool teams on showing which companies and roles sit behind project activity. [A true fact from the record about their project.]",
+   "discovery_questions": [
+    "How do you show the business what the community contributes today?",
+    "Who outside the community team asks for that view, and how often?",
+    "What do you wish you could see about the people using [project] inside companies?",
+    "When do you next review the tools you use for community and signal data?",
+    "If you could test a second source on one list, which list would it be?"
+   ],
+   "talk_track": "We combine public developer sources, such as repositories, packages and docs, into company and role detail. It sits next to your community tooling. The simplest next step is a sample on your own data, so you judge the detail yourself and nothing changes for your team.",
+   "objections": [
+    {
+     "objection": "Developer data is not a priority for us right now.",
+     "response": "Understood, and I will not push. What would make it one: a launch, a new sales hire, a review? I will note that and come back then, with something useful rather than another call."
+    },
+    {
+     "objection": "We already have a system for this.",
+     "response": "That makes sense. Most teams do. This sits beside it. A sample on one list would show whether the extra detail is worth anything, and nothing is switched off."
+    }
+   ],
+   "voicemail": "Hi [first name], [Sender name] at Reo.Dev. I have a question about how [Company] sees which companies use [project]. I will send a short note by email; a reply there is enough. Thanks.",
+   "close": "Would a sample on [one list] work, and who else should see it? I will send a note today with what we would need."
+  },
+  {
+   "persona": "sales_leader",
+   "opening": "Hi [first name], [Sender name] at Reo.Dev. This is a cold call; may I take thirty seconds to say why, and you tell me if it is not for you?",
+   "reason_for_call": "Sales teams at developer-focused companies often cannot see which accounts show developer buying activity, or who is behind it. [A true fact from the record.]",
+   "discovery_questions": [
+    "How do your reps decide which developer-led accounts to call first?",
+    "What do they see today about who is evaluating the product?",
+    "Who owns the current signal tooling, and does sales have its own view?",
+    "What happens when a rep gets a sign-up with no company attached?",
+    "When do you plan territories and tooling for next quarter?"
+   ],
+   "talk_track": "A sales team can use Reo.Dev on its own, beside whatever the community team runs. You get developer activity by account and role from public sources. The test is three target accounts of your choice, and the data is yours to judge.",
+   "objections": [
+    {
+     "objection": "The community team owns that tool; we cannot change it.",
+     "response": "You would not have to. The parallel route is a separate sales view; the community team keeps what it has. Would three target accounts be a fair test?"
+    },
+    {
+     "objection": "Adoption: reps already find tools too complex.",
+     "response": "That is the right worry. Who would actually use it day to day? Let us shape the sample around those two or three questions they ask, and drop anything that adds clicks."
+    },
+    {
+     "objection": "We built something in-house for this.",
+     "response": "Many teams have. We do not need to replace it. The question is whether broader coverage across sources adds roles or accounts yours misses. A sample on one list answers that."
+    }
+   ],
+   "voicemail": "Hi [first name], [Sender name] at Reo.Dev. I have a simple idea for giving your sales team developer signals by account, without changing what community uses. I will email three lines; please reply there. Thank you.",
+   "close": "Which three accounts would you want to test, and who on your side should see the result?"
+  },
+  {
+   "persona": "vp_marketing",
+   "opening": "Hi [first name], [Sender name] at Reo.Dev. I am calling cold, so I will be brief: is now a bad time?",
+   "reason_for_call": "Marketing leaders at developer-focused companies are asked to show pipeline from technical buyers who never fill in a form. [A true fact from the record, such as a recent hire or launch.]",
+   "discovery_questions": [
+    "How do you currently attribute pipeline to developer activity?",
+    "What do you not see about technical evaluators before they raise a hand?",
+    "What did leadership last ask you that you could not answer with data?",
+    "How are decisions on marketing tooling made, and when is the next one?",
+    "What would a useful test look like for your team?"
+   ],
+   "talk_track": "We turn public developer activity into company and role detail, with sources and handling stated first. In Europe the view is company-level. A sample on your own sign-ups, shared by S3 or API, lets you judge it before anything else.",
+   "objections": [
+    {
+     "objection": "Our workflows are easier on our current tool.",
+     "response": "That is fair and I would not ask you to give up anything that works. List the two or three workflows that matter; we check whether each can be rebuilt and say plainly if one cannot."
+    },
+    {
+     "objection": "Contract timing: we are not looking until renewal.",
+     "response": "Understood. When is the review? A second source can run alongside what you have around that date; the commercial details can be discussed in writing once you have seen a sample [rep: use approved wording only]."
+    },
+    {
+     "objection": "What does it cost?",
+     "response": "Fair question. I would rather you judge value on your own data first, then I will send terms in writing. [Rep: no figures on the call unless approved.]"
+    }
+   ],
+   "voicemail": "Hi [first name], [Sender name] at Reo.Dev. I have a question on seeing technical evaluators before they fill in a form. A short email follows; a one-line reply is plenty. Thanks.",
+   "close": "Shall I send a note on sources and handling now, and agree one list for a sample after you have read it?"
+  },
+  {
+   "persona": "revops_mops",
+   "opening": "Hi [first name], [Sender name] at Reo.Dev. Cold call; two minutes, or shall I email instead?",
+   "reason_for_call": "Operations teams are the ones who have to explain what counts as enriched. I wanted to offer a clear definition on one of your own lists. [A true fact from the record.]",
+   "discovery_questions": [
+    "How does your team define an enriched record today?",
+    "What breaks when a new data source is added?",
+    "Where do imports come from, and how are they scheduled?",
+    "Who decides on a change of tooling, and when is the next review?",
+    "What would a safe side-by-side look like for you?"
+   ],
+   "talk_track": "We import by S3 or API, define enrichment per feature, and run beside your current data so nothing breaks. The sample shows counts you can check yourself.",
+   "objections": [
+    {
+     "objection": "Another source means another sync to maintain.",
+     "response": "Agreed that it is a cost. The sample is a one-off S3 or API import, no ongoing sync, so you can see the output before deciding anything."
+    }
+   ],
+   "voicemail": "Hi [first name], [Sender name] at Reo.Dev. A quick question on how you define an enriched record. Email follows; please reply there. Thanks.",
+   "close": "Which list would be safest to test, and who owns imports on your side?"
+  }
+ ],
+ "linkedin": [
+  {
+   "stage": "connect",
+   "persona": "all",
+   "text_us": "Hi [first name], I work on developer-intent data at Reo.Dev and follow how teams like [Company] build in the open. Would be good to be connected.",
+   "text_eu": "Dear [first name], I work at Reo.Dev on developer data. I follow the work at [Company] with interest and would be glad to connect.",
+   "note": "No pitch. Under 300 characters. Never quote a site visit."
+  },
+  {
+   "stage": "connect",
+   "persona": "devrel",
+   "text_us": "Hi [first name], [a true fact, e.g. nice work on the [project] release]. I am at Reo.Dev; would be glad to connect with others working on developer communities.",
+   "text_eu": "Dear [first name], I was interested to see [a true fact, e.g. the recent [project] release]. I would be glad to connect with others in developer communities.",
+   "note": "Use only a fact from the record."
+  },
+  {
+   "stage": "follow-up 1",
+   "persona": "growth",
+   "text_us": "Thanks for connecting, [first name]. One thing I look at: turning sign-ups and installs into named accounts. If useful I can run a small sample on your own data, so you see the detail first. Which export would you pick?",
+   "text_eu": "Thank you for connecting, [first name]. I work on turning public developer signals into company-level views, with sources stated first. May I send a short note on how that works?",
+   "note": "Day 3 after accept. One question only."
+  },
+  {
+   "stage": "follow-up 1",
+   "persona": "sales_leader",
+   "text_us": "Thanks for connecting, [first name]. Sales teams often cannot see who is behind developer activity. We can run a sample on three of your target accounts, beside whatever community uses. Which three would you pick?",
+   "text_eu": "Thank you for connecting, [first name]. Sales teams can lack a view of developer activity by account. May I send a short note on sources and handling, and a sample for a few accounts if useful?",
+   "note": "Parallel-entry angle."
+  },
+  {
+   "stage": "follow-up 2",
+   "persona": "all",
+   "text_us": "[first name], one new thought: if your team reviews signal tooling in [January to March], a second source on one list is low effort and nothing gets switched off. When is your next review?",
+   "text_eu": "[first name], a further thought: if you review signal tooling in the coming months, a second source on one list can be assessed alongside. When is your next review?",
+   "note": "Day 8. Timing angle, neutral."
+  },
+  {
+   "stage": "after meeting",
+   "persona": "all",
+   "text_us": "Thanks for your time today, [first name]. I will send the sample plan: [list], [import route], [date]. What did I miss that matters most to your team?",
+   "text_eu": "Thank you for your time today, [first name]. I will send the sample plan with sources and handling noted: [list], [import route], [date]. Is there anything you would like added?",
+   "note": "Send within one hour. Link the written plan."
+  },
+  {
+   "stage": "after no reply",
+   "persona": "all",
+   "text_us": "[first name], I will stop here. If developer signals become a priority, I am easy to find. Should I check back in [month], or leave it?",
+   "text_eu": "[first name], I will not intrude further. If developer signals become a priority, please do get in touch. Should I check back in [month], or leave it here?",
+   "note": "Day 14. Binary close."
+  }
+ ],
+ "ads": [
+  {
+   "id": "A1",
+   "audience": "LinkedIn: titles Head of Developer Relations, Community Manager, Developer Advocate; Priority 20 account list upload",
+   "platform": "LinkedIn",
+   "format": "single image",
+   "headline": "See who uses your project inside companies",
+   "body": "Public developer sources turned into company and role detail. Judge a sample on your own data.",
+   "cta": "See how it works",
+   "landing": "LP-A: Sample on your own data",
+   "variant_us": "Which companies use your open-source project?",
+   "variant_eu": "Understand your project's adopters, sources stated",
+   "stage": "awareness",
+   "compliance_note": "No named vendor. No figures, price or offer terms until approved."
+  },
+  {
+   "id": "A2",
+   "audience": "LinkedIn: VP Marketing, Head of Growth, Demand Generation; account list upload (Next 50)",
+   "platform": "LinkedIn",
+   "format": "single image",
+   "headline": "Technical buyers before they fill in a form",
+   "body": "Reo.Dev links developer activity to account and role. Ask for a sample on your own sign-ups.",
+   "cta": "Request a sample",
+   "landing": "LP-A: Sample on your own data",
+   "variant_us": "Which accounts are building on you?",
+   "variant_eu": "Developer activity, with sources stated first",
+   "stage": "awareness",
+   "compliance_note": "No named vendor. No figures, price or offer terms until approved."
+  },
+  {
+   "id": "A3",
+   "audience": "LinkedIn: Sales Leaders, RevOps, VP Sales at developer-focused companies; account list upload",
+   "platform": "LinkedIn",
+   "format": "video",
+   "headline": "Developer signals for your sales team",
+   "body": "A short walkthrough: public developer sources to named accounts and roles, beside current tooling.",
+   "cta": "Watch the walkthrough",
+   "landing": "LP-C: Run beside your current tooling",
+   "variant_us": "Give sales a view of who is evaluating",
+   "variant_eu": "A separate sales view, alongside community tooling",
+   "stage": "awareness",
+   "compliance_note": "No named vendor. No figures, price or offer terms until approved."
+  },
+  {
+   "id": "A4",
+   "audience": "LinkedIn: founders, heads of GTM at companies under 200 staff, open-source and AI tags",
+   "platform": "LinkedIn",
+   "format": "text",
+   "headline": "Which companies use your product?",
+   "body": "A quick, no-pressure sample on your own sign-ups. You judge the detail.",
+   "cta": "Ask for a sample",
+   "landing": "LP-A: Sample on your own data",
+   "variant_us": "Who is building on your product?",
+   "variant_eu": "Which organisations use your product, from public sources",
+   "stage": "awareness",
+   "compliance_note": "No named vendor. No figures, price or offer terms until approved."
+  },
+  {
+   "id": "A5",
+   "audience": "LinkedIn: Priority 20 and Next 50 account list upload; RevOps, MOps titles",
+   "platform": "LinkedIn",
+   "format": "document",
+   "headline": "What counts as enriched?",
+   "body": "A one-page guide: how enrichment is defined per feature, and how to test on one list.",
+   "cta": "Download the guide",
+   "landing": "LP-D: Defining enriched",
+   "variant_us": "Define enriched before you compare",
+   "variant_eu": "Enrichment defined per feature, sources documented",
+   "stage": "consideration",
+   "compliance_note": "No named vendor. No figures, price or offer terms until approved."
+  },
+  {
+   "id": "A6",
+   "audience": "LinkedIn and Google: security and developer-tool account list; DevRel and marketing titles",
+   "platform": "LinkedIn",
+   "format": "single image",
+   "headline": "Sources and handling, stated first",
+   "body": "How public developer sources are used, what is not collected, and how a sample is run.",
+   "cta": "Read the handling note",
+   "landing": "LP-B: Sources and handling",
+   "variant_us": "Know the sources before the sample",
+   "variant_eu": "Sources, handling and limits for European teams",
+   "stage": "consideration",
+   "compliance_note": "State sources and handling; do not promise person-level identification of EU visitors. Not legal advice."
+  },
+  {
+   "id": "A7",
+   "audience": "Retargeting pool: visitors to the Reo.Dev site and landing pages in the last 30 days (company-level, consented)",
+   "platform": "retargeting",
+   "format": "single image",
+   "headline": "Run it beside what you have",
+   "body": "Import by S3 or API and compare on one list. Nothing is switched off during the sample.",
+   "cta": "Plan a sample",
+   "landing": "LP-C: Run beside your current tooling",
+   "variant_us": "Compare a second source on one list",
+   "variant_eu": "Compare alongside your tooling, handling stated",
+   "stage": "consideration",
+   "compliance_note": "Retarget only consented visitors in regions that require consent. No named vendor."
+  },
+  {
+   "id": "A8",
+   "audience": "Google search: developer intent data, developer signals, GitHub enrichment (non-brand terms)",
+   "platform": "Google",
+   "format": "text",
+   "headline": "Developer data into named accounts",
+   "body": "Company and role detail from public developer sources. See a sample on your own data.",
+   "cta": "See a sample",
+   "landing": "LP-A: Sample on your own data",
+   "variant_us": "Turn GitHub activity into accounts",
+   "variant_eu": "GitHub activity as company-level views, sources stated",
+   "stage": "evaluation",
+   "compliance_note": "No named vendor. No figures, price or offer terms until approved."
+  },
+  {
+   "id": "A9",
+   "audience": "Retargeting pool: people who opened sample plan or handling note; sales-engaged contacts",
+   "platform": "retargeting",
+   "format": "single image",
+   "headline": "Your sample plan, in one place",
+   "body": "Lists, import route and dates for your sample. [Rep: link to the plan.]",
+   "cta": "Open the plan",
+   "landing": "LP-E: Sample plan",
+   "variant_us": "Your sample, step by step",
+   "variant_eu": "Your sample plan, with handling noted",
+   "stage": "evaluation",
+   "compliance_note": "Only for contacts already engaged. No terms or offer wording until approved."
+  },
+  {
+   "id": "A10",
+   "audience": "LinkedIn: champions who changed company; Sales Navigator list of past contacts at target accounts",
+   "platform": "LinkedIn",
+   "format": "single image",
+   "headline": "New role, same question about signals",
+   "body": "A fresh look at who is behind developer activity at your new company. Sample on request.",
+   "cta": "Request a sample",
+   "landing": "LP-F: Champion move",
+   "variant_us": "Starting somewhere new?",
+   "variant_eu": "New role? A view of developer activity, with sources stated",
+   "stage": "evaluation",
+   "compliance_note": "Use only where the contact is a known past relationship. Never state what their previous company uses."
+  }
+ ],
+ "voice_notes": "US: direct and value-first. Lead with the offer of a sample on their own data, then one question. Plain verbs, short lines.\nEurope: softer, formal greeting (Dear), platform-led. State sources and handling before any claim; use company-level wording; do not promise person-level identification of EU visitors. Not legal advice.\nBoth: never name another vendor, never quote the prospect's visits back, no price or offer terms, everything labelled draft.\nFigures such as the share of anonymous visitors identified stay as [bracketed placeholders] until Reo.Dev confirms them.",
+ "self_check": {
+  "words_in_touch_1_max": "47",
+  "no_competitor_named": true,
+  "no_price_or_discount": true
+ }
+}

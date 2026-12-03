@@ -1,0 +1,40 @@
+{% extends "sales/base.html" %}
+{% set active = 'overview' %}
+{% block content %}
+<section class="hero"><span class="eyebrow">For: Reo.Dev go-to-market team</span>
+ <h1>Win the right accounts<br>while renewal season is open</h1>
+ <p class="lead">A working campaign for turning Zoom's acquisition of Common Room into pipeline. It starts from the {{ total }} accounts Reo.Dev shared, ranks them, explains what may change and why Reo.Dev is worth evaluating, and gives your team the messages, plan and numbers to run it.</p>
+ <p style="margin-top:18px"><a class="btn fill" href="{{ url_for('accounts') }}">Open the account list</a> &nbsp; <a class="btn" href="{{ url_for('plan') }}">See the launch plan</a></p></section>
+
+<section class="g4" style="margin-top:8px">
+ <div class="card"><div class="num">{{ total }}</div><div class="mut sm">accounts scored on four factors</div></div>
+ <div class="card"><div class="num">{{ with_contact }}</div><div class="mut sm">have a named contact to start from</div></div>
+ <div class="card"><div class="num">${{ '%.1f'|format(opp.total / 1000000) }}M</div><div class="mut sm">first-year contract value in play across all {{ total }} (assumed sizes)</div></div>
+ <div class="card"><div class="num">{{ renew if renew > 0 else 0 }}</div><div class="mut sm">days until January, when most renewals fall</div></div>
+</section>
+
+<section class="sec"><p class="k">The five questions</p><h2>What each part answers</h2>
+ <div class="g3" style="margin-top:14px">
+  <a class="card" href="{{ url_for('accounts') }}" style="color:inherit"><span class="pill">A</span><h3 style="margin-top:8px">Where is the opportunity?</h3><p class="mut sm">Every account scored on fit, value, switching propensity and feasibility, with weights you can change, plus segments, a target list and an estimate of the total.</p></a>
+  <a class="card" href="{{ url_for('scenarios') }}" style="color:inherit"><span class="pill">B</span><h3 style="margin-top:8px">What is likely to change?</h3><p class="mut sm">Five hypotheses about the acquisition, each with the evidence for and against it, three scenarios the plan holds across, and how to test each one.</p></a>
+  <a class="card" href="{{ url_for('positioning') }}" style="color:inherit"><span class="pill">C</span><h3 style="margin-top:8px">Why choose Reo.Dev?</h3><p class="mut sm">A positioning statement, messages by segment and persona, objection handling, proof points and offers with limits on discounting.</p></a>
+  <a class="card" href="{{ url_for('campaign') }}" style="color:inherit"><span class="pill">D</span><h3 style="margin-top:8px">How to reach and convert?</h3><p class="mut sm">Channels ranked, then the real emails, call scripts, LinkedIn messages, ads, creative briefs, landing page and nurture cadence.</p></a>
+  <a class="card" href="{{ url_for('plan') }}" style="color:inherit"><span class="pill">E</span><h3 style="margin-top:8px">What happens each day?</h3><p class="mut sm">A day-by-day launch, a week-by-week roadmap through the January and February renewal window, owners, dependencies, decision gates and contingencies.</p></a>
+  <a class="card" href="{{ url_for('model') }}" style="color:inherit"><span class="pill">E</span><h3 style="margin-top:8px">What is it worth?</h3><p class="mut sm">The funnel, an editable revenue model with three scenarios, a dashboard specification, experiments and the weekly review rules.</p></a>
+ </div></section>
+
+<section class="sec"><p class="k">Start here</p><h2>Wave 1: the five highest-ranked accounts</h2>
+ <div class="tw"><table><thead><tr><th>#</th><th>Account</th><th>Why now</th><th>Contact</th><th>Status</th></tr></thead><tbody>
+ {% for v in top %}<tr><td>{{ v.rank }}</td><td><a href="{{ url_for('account', key=v.key) }}"><b>{{ v.name }}</b></a><div class="mut sm">{{ v.seg }}</div></td><td class="sm">{{ v.one or 'No recent signal found' }}</td>
+  <td class="sm">{% if v.contacts %}{{ v.contacts[0].name }}<div class="mut">{{ v.contacts[0].title }}</div>{% else %}<span class="mut">Not found yet</span>{% endif %}</td><td><span class="pill {{ 'n' if v.status=='new' else 'g' }}">{{ STATUS_LABEL[v.status] }}</span></td></tr>{% endfor %}</tbody></table></div>
+ <p class="sm mut">Ranking uses the default weights. Change them on the Accounts page and the order updates.</p></section>
+
+{% if nxt and nxt.tasks %}<section class="sec"><p class="k">This week</p><h2>{{ nxt.day }} {{ nxt.date }}: first day of the launch</h2>
+ <div class="card"><ul class="c" style="margin:0">{% for t in nxt.tasks %}<li><b>{{ t.owner }}:</b> {{ t.task }}</li>{% endfor %}</ul></div></section>{% endif %}
+
+<section class="sec"><p class="k">How to read the numbers</p><h2>Verified, assumed and target</h2>
+ <div class="g3"><div class="card"><span class="pill g">Verified</span><p class="sm" style="margin-top:8px">Read from a public page or stated by Reo.Dev in writing, with its source.</p></div>
+ <div class="card"><span class="pill a">Assumption</span><p class="sm" style="margin-top:8px">Our estimate where no figure exists, such as contract value by company size. Editable in the model.</p></div>
+ <div class="card"><span class="pill n">Target</span><p class="sm" style="margin-top:8px">A goal to aim at, never a forecast of what will happen.</p></div></div>
+ <p class="note" style="margin-top:14px">Acquisition effects are hypotheses to test, not facts. Nothing here states or implies a claim about Zoom or Common Room that has not been verified, and no message sent to a prospect names a competitor.</p></section>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "sales/base.html" %}
+{% set active = 'scenarios' %}
+{% block title %}Scenarios{% endblock %}
+{% macro src(u) %}{% if u %}<a class="sm" href="{{ u }}" target="_blank" rel="noopener">source</a>{% endif %}{% endmacro %}
+{% macro status(s) %}<span class="pill {{ 'g' if s == 'supported' else 'a' if s == 'partly_supported' else 'r' if s == 'not_supported' else 'n' }}">{{ {'supported':'Supported','partly_supported':'Partly supported','not_supported':'Not supported','unknown':'Not known'}.get(s, s) }}</span>{% endmacro %}
+{% block content %}
+<section class="hero" style="padding-bottom:6px"><span class="eyebrow">B · What is likely to change</span><h1>Scenarios and what to verify</h1>
+ <p class="lead">The acquisition is a fact. What it changes for customers is not yet known. This page separates what sources confirm from what is still a hypothesis, sets out three scenarios the plan holds across, and says how to test each hypothesis before spending on it.</p></section>
+<div class="sub-nav"><a href="#known">What is known</a><a href="#hyp">Five hypotheses</a><a href="#scen">Three scenarios</a><a href="#trig">Triggers and barriers</a><a href="#val">How to validate</a></div>
+
+<section class="sec" id="known"><p class="k">What is known</p><h2>The acquisition so far</h2>
+ {% if E.timeline %}<div class="tw"><table><thead><tr><th>Date</th><th>What happened</th><th>Kind</th></tr></thead><tbody>{% for t in E.timeline %}<tr><td style="white-space:nowrap">{{ t.date }}</td><td>{{ t.event }} {{ src(t.url) }}</td><td><span class="pill {{ 'g' if t.type == 'official' else 'n' }}">{{ t.type|replace('_',' ') }}</span></td></tr>{% endfor %}</tbody></table></div>{% endif %}
+ <p class="note">Deal terms beyond what Zoom published are single-source and unverified, so they are not used anywhere in this plan.</p></section>
+
+<section class="sec" id="hyp"><p class="k">The five hypotheses</p><h2>What may change, and the evidence</h2>
+ <div class="g2" style="grid-template-columns:1fr">{% for h in E.hypotheses or [] %}
+ <details class="d" {{ 'open' if loop.first }}><summary>{{ h.id }} · {{ h.name }} &nbsp;{{ status(h.status) }}<small>{{ h.hypothesis }}</small></summary><div class="b">
+  <p class="mut">{{ h.confidence_note }}</p>
+  <div class="g2"><div><h3 style="font-size:15px">Evidence for</h3>{% if h.evidence_for %}<ul class="c">{% for x in h.evidence_for %}<li>{{ x.fact }} {{ src(x.url) }} <span class="soft sm">{{ x.date }}</span></li>{% endfor %}</ul>{% else %}<p class="soft sm">None found.</p>{% endif %}</div>
+   <div><h3 style="font-size:15px">Evidence against</h3>{% if h.evidence_against %}<ul class="c">{% for x in h.evidence_against %}<li>{{ x.fact }} {{ src(x.url) }} <span class="soft sm">{{ x.date }}</span></li>{% endfor %}</ul>{% else %}<p class="soft sm">None found.</p>{% endif %}</div></div>
+  {% if h.not_known %}<h3 style="font-size:15px;margin-top:12px">Not known</h3><ul class="c">{% for x in h.not_known %}<li>{{ x }}</li>{% endfor %}</ul>{% endif %}
+  <div class="g2" style="margin-top:12px"><div class="card tint"><b>Signals to watch</b><ul class="c">{% for x in h.signals_to_watch or [] %}<li>{{ x }}</li>{% endfor %}</ul></div><div class="card tint"><b>How to test it</b><p class="sm" style="margin-top:6px">{{ h.validation_method }}</p></div></div></div></details>{% endfor %}</div>
+ {% if E.continued_investment_signals %}<details class="d"><summary>Signs the vendor keeps investing in its product ({{ E.continued_investment_signals|length }})<small>The adverse case: customers may have no reason to look elsewhere</small></summary><div class="b"><ul class="c">{% for x in E.continued_investment_signals %}<li><b>{{ x.signal }}</b>: {{ x.detail }} {{ src(x.url) }} <span class="soft sm">{{ x.date }}</span></li>{% endfor %}</ul></div></details>{% endif %}
+ {% if E.customer_and_analyst_reaction %}<details class="d"><summary>Public reaction found ({{ E.customer_and_analyst_reaction|length }})<small>Mostly from competing vendors, so treat it with care</small></summary><div class="b"><ul class="c">{% for x in E.customer_and_analyst_reaction %}<li><b>{{ x.who }}</b> ({{ x.type }}): {{ x.what }} {{ src(x.url) }}</li>{% endfor %}</ul></div></details>{% endif %}</section>
+
+<section class="sec" id="scen"><p class="k">Three scenarios</p><h2>The plan holds across all of them</h2>
+ <div class="g3">{% for s in P.scenarios or [] %}<div class="card"><span class="pill {{ 'g' if s.id == 'optimistic' else 'r' if s.id == 'adverse' else 'a' }}">{{ s.id|capitalize }}</span><h3 style="margin-top:8px">{{ s.name }}</h3>
+  <p class="sm mut">{{ s.what_happens }}</p><p class="sm"><b>Customers:</b> {{ s.customer_behaviour }}</p>
+  <p class="sm"><b>We would see:</b></p><ul class="c sm">{% for x in s.market_signals or [] %}<li>{{ x }}</li>{% endfor %}</ul>
+  <p class="sm"><b>Reo.Dev would:</b></p><ul class="c sm">{% for x in s.our_response or [] %}<li>{{ x }}</li>{% endfor %}</ul>
+  <p class="sm"><b>Effect on the plan:</b> {{ s.effect_on_plan }}</p><p class="sm soft">{{ s.probability_note }}</p></div>{% endfor %}</div>
+ {% if not P.scenarios %}<p class="mut">Scenario content has not been loaded.</p>{% endif %}</section>
+
+<section class="sec" id="trig"><p class="k">Triggers and barriers</p><h2>Why an account might move, and what holds it back</h2>
+ {% if P.switching_triggers %}<div class="tw"><table><thead><tr><th>Trigger</th><th>Who it affects</th><th>How to spot it</th><th>How to use it</th><th>Basis</th></tr></thead><tbody>{% for t in P.switching_triggers %}<tr><td><b>{{ t.trigger }}</b></td><td class="sm">{{ t.who_it_affects }}</td><td class="sm">{{ t.how_to_spot }}</td><td class="sm">{{ t.how_to_use }}</td><td><span class="pill {{ 'g' if t.status == 'reo_reported' else 'n' }}">{{ 'Reported by Reo.Dev' if t.status == 'reo_reported' else 'Hypothesis' }}</span></td></tr>{% endfor %}</tbody></table></div>{% endif %}
+ {% if P.barriers %}<div class="tw"><table><thead><tr><th>Barrier</th><th>Most affects</th><th>How to lower it</th></tr></thead><tbody>{% for t in P.barriers %}<tr><td><b>{{ t.barrier }}</b></td><td class="sm">{{ t.segments_most_affected }}</td><td class="sm">{{ t.how_to_lower }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}</section>
+
+<section class="sec" id="val"><p class="k">How to validate</p><h2>Hypotheses to test before committing resources</h2>
+ {% if P.validation_plan %}<div class="tw"><table><thead><tr><th>Hypothesis</th><th>Method</th><th>Question or check</th><th>Who and when</th><th>Decision rule</th></tr></thead><tbody>{% for t in P.validation_plan %}<tr><td><b>{{ t.hypothesis }}</b></td><td class="sm">{{ t.method }}</td><td class="sm">{{ t.question_or_check }}</td><td class="sm">{{ t.who }}<div class="soft">{{ t.when }}</div></td><td class="sm">{{ t.decision_rule }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+ {% if E.monitoring_sources %}<details class="d"><summary>What to monitor each week ({{ E.monitoring_sources|length }} sources)</summary><div class="b"><ul class="c">{% for x in E.monitoring_sources %}<li><b>{{ x.source }}</b> ({{ x.cadence }}): {{ x.what_to_watch }} {{ src(x.url) }}</li>{% endfor %}</ul></div></details>{% endif %}
+ {% if E.caveats %}<details class="d"><summary>What could not be verified</summary><div class="b"><ul class="c">{% for c in E.caveats %}<li class="sm mut">{{ c }}</li>{% endfor %}</ul></div></details>{% endif %}</section>
+{% endblock %}

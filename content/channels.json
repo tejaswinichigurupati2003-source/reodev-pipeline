@@ -1,0 +1,128 @@
+{
+ "note": "Scores are the team's judgement from 1 (weak) to 5 (strong); for cost, 5 means cheap. Evidence notes cite the research on the Playbook; reply-rate figures are vendor benchmarks and not specific to this audience. Overall = access 25%, conversion 35%, cost 20%, speed 20%.",
+ "weights": {
+  "access": 0.25,
+  "conversion": 0.35,
+  "cost": 0.2,
+  "speed": 0.2
+ },
+ "channels": [
+  {
+   "channel": "Referrals and warm introductions",
+   "priority": 1,
+   "access": 3,
+   "conversion": 5,
+   "cost": 5,
+   "speed": 4,
+   "role": "Highest-converting route. Reo.Dev already ranks warm connections and customer and investor referrals second and third.",
+   "theme": "A named person vouches; the ask is a short look, not a pitch.",
+   "owner": "Reo.Dev GTM lead and founders",
+   "evidence": "Reo.Dev's stated prioritisation order. No benchmark found for dev-tool referral conversion.",
+   "do": "List every Priority 20 account against past contacts, customers and investors this week; ask for introductions before any cold touch."
+  },
+  {
+   "channel": "Cold email to small, tailored lists",
+   "priority": 1,
+   "access": 4,
+   "conversion": 3,
+   "cost": 5,
+   "speed": 5,
+   "role": "The workhorse: cheapest and fastest, and works best when each list is small and each note is specific.",
+   "theme": "One true fact about the company, one offer of value on their own data, one question.",
+   "owner": "SDR with GTM engineer for sequences",
+   "evidence": "Lists of 50 or fewer replied at 5.8% against 2.1% for 1,000 or more (Hunter, vendor data); under 80 words and a single call to action perform best (Instantly, Gong).",
+   "do": "Send per account, not per list: Priority 20 first, with the five-touch sequence for the segment."
+  },
+  {
+   "channel": "LinkedIn outreach",
+   "priority": 1,
+   "access": 4,
+   "conversion": 3,
+   "cost": 4,
+   "speed": 4,
+   "role": "Second touch that makes the email feel human; also reaches contacts without a public email.",
+   "theme": "A connection note with no pitch, then one question.",
+   "owner": "SDR",
+   "evidence": "A note on a request lowered acceptance slightly (25.3% vs 27.6%) but raised replies (8.2% vs 5.3%) in Belkins' study of 15M contacts.",
+   "do": "Connect on day 3 of each sequence; message on day 8."
+  },
+  {
+   "channel": "Cold calls",
+   "priority": 2,
+   "access": 2,
+   "conversion": 3,
+   "cost": 3,
+   "speed": 5,
+   "role": "Adds a second channel on Priority 20 and reaches the second persona (sales or revenue operations).",
+   "theme": "Reason for the call, one discovery question, an offer of a sample.",
+   "owner": "SDR and AE",
+   "evidence": "A secondary summary of Gong data says calling roughly doubles email reply; not read on the primary page.",
+   "do": "Call only after an email and a LinkedIn touch, on the second persona."
+  },
+  {
+   "channel": "Paid LinkedIn ads to named accounts",
+   "priority": 2,
+   "access": 5,
+   "conversion": 2,
+   "cost": 2,
+   "speed": 4,
+   "role": "Air cover during each account's two-week blitz so the name is already familiar when the email arrives.",
+   "theme": "Value-first: a sample on your own data; never a hard buy-now ad to a cold market.",
+   "owner": "Marketing",
+   "evidence": "B2B SaaS CTR about 0.8 to 1.0% and CPC about $10 to $16 (HockeyStack benchmark); LinkedIn's own data says most buyers are out of market.",
+   "do": "Upload the Priority 20 account list and the persona titles; run only during blitz weeks; cap spend."
+  },
+  {
+   "channel": "Retargeting",
+   "priority": 2,
+   "access": 3,
+   "conversion": 3,
+   "cost": 4,
+   "speed": 4,
+   "role": "Keeps engaged accounts warm after an email or ad touch.",
+   "theme": "The sample or comparison checklist, a case story.",
+   "owner": "Marketing",
+   "evidence": "No audience-specific benchmark found; treat as a test.",
+   "do": "Retarget visitors to the landing page and anyone who opened two emails."
+  },
+  {
+   "channel": "Content: sample report, evaluation checklist, open-source attribution guide",
+   "priority": 2,
+   "access": 4,
+   "conversion": 2,
+   "cost": 3,
+   "speed": 2,
+   "role": "The assets every other channel points to; builds proof without a claim about anyone else.",
+   "theme": "Useful without a meeting: how to test signal quality on your own data.",
+   "owner": "Marketing with GTM engineer",
+   "evidence": "Gong's executive study: offering something of value beats asking for a meeting.",
+   "do": "Build the three assets in week 1; reuse in emails, ads and the landing page."
+  },
+  {
+   "channel": "Webinar or live workshop",
+   "priority": 3,
+   "access": 3,
+   "conversion": 3,
+   "cost": 2,
+   "speed": 2,
+   "role": "One event in January to convert engaged accounts and reach the second persona in groups.",
+   "theme": "Running a fair side-by-side test of developer signals on your own data.",
+   "owner": "Marketing, founders",
+   "evidence": "No benchmark retrieved for attendance and conversion in this segment.",
+   "do": "Decide at the week-4 gate; co-host with a customer if permission is given."
+  },
+  {
+   "channel": "Partners and agencies",
+   "priority": 3,
+   "access": 2,
+   "conversion": 3,
+   "cost": 4,
+   "speed": 1,
+   "role": "Developer-marketing agencies already sit inside these companies' budgets and trust.",
+   "theme": "Referral of accounts that need help running developer-led growth.",
+   "owner": "Reo.Dev leadership",
+   "evidence": "Reo.Dev has a partner program page and named partners; whether a referral fee exists is unconfirmed, and Reo.Dev pays no implementation fees.",
+   "do": "Confirm terms in the next call; do not plan revenue from it before February."
+  }
+ ]
+}

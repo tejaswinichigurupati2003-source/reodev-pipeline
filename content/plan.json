@@ -1,0 +1,1544 @@
+{
+ "scenarios": [
+  {
+   "id": "optimistic",
+   "name": "Customers question the roadmap",
+   "what_happens": "Hypothesis: after the Zoom deal, some Common Room customers hear about packaging or support changes, ask about roadmap and start looking at alternatives before renewal. Common Room keeps selling but is slower on developer-specific features. Hypothesis, not established fact.",
+   "customer_behaviour": "Renewal owners ask for a comparison, agree to a sample on their own data and accept a side-by-side evaluation. Parallel team entry (sales on Reo.Dev, DevRel stays) is accepted often.",
+   "market_signals": [
+    "Replies mention renewal timing or tool review without being asked",
+    "Prospects ask for a sample within the first exchange",
+    "Reo.Dev's own inbound demo bookings from listed domains rise",
+    "Public posts or community threads asking about alternatives",
+    "Four pipeline accounts move forward within three weeks"
+   ],
+   "our_response": [
+    "Move the Priority 20 blitz forward and add a second wave of Next 50 accounts in week 3 of January",
+    "Add a GTM engineer day per week for samples",
+    "Ask Reo.Dev to approve the transition-period wording early so AEs can use it",
+    "Collect two reference customers for the landing page"
+   ],
+   "effect_on_plan": "More meetings than capacity: the constraint becomes sample production and AE time, not lead volume. First win possible in the second half of February.",
+   "funnel_multipliers": {
+    "reply": 1.3,
+    "meeting": 1.3,
+    "opportunity": 1.2,
+    "win": 1.2,
+    "cycle_weeks": 4
+   },
+   "probability_note": "No numeric probability: judgement."
+  },
+  {
+   "id": "neutral",
+   "name": "Wait and watch with some renewal-driven movement",
+   "what_happens": "Hypothesis: most customers see little change in the first quarter; a minority with renewals in January to March and a data-quality complaint take meetings. Common Room continues to operate as before. Hypothesis, not established fact.",
+   "customer_behaviour": "Polite interest, slow replies, requests to come back nearer renewal. Evaluations run as side-by-side pilots; developer data competes with other priorities.",
+   "market_signals": [
+    "Reply rate near the assumed base of 4%",
+    "Replies are mostly 'not now' or 'ask me at renewal'",
+    "Meetings come from accounts with Reo.Dev history or a warm contact",
+    "Renewal dates cluster January to March as Reo.Dev said"
+   ],
+   "our_response": [
+    "Run the plan as written",
+    "Focus SDR time on renewal-window accounts and the warm-connection list",
+    "Nurture 'not now' accounts with one new signal every two to three weeks",
+    "Use the experiments to improve the angle weekly"
+   ],
+   "effect_on_plan": "Baseline. Pipeline is built in January; wins fall mostly after 26 Feb 2027 given the 4 to 6 week cycle.",
+   "funnel_multipliers": {
+    "reply": 1.0,
+    "meeting": 1.0,
+    "opportunity": 1.0,
+    "win": 1.0,
+    "cycle_weeks": 5
+   },
+   "probability_note": "No numeric probability: judgement."
+  },
+  {
+   "id": "adverse",
+   "name": "Common Room keeps investing and customers stay satisfied",
+   "what_happens": "Hypothesis: Common Room keeps shipping, support stays good, pricing is stable and customers renew without a review. The acquisition gives customers no reason to look. Contract terms and embedded workflows make switching costly. Hypothesis, not established fact.",
+   "customer_behaviour": "Replies say 'we are happy', 'we renewed' or 'developer data is not a priority now'. Large accounts with embedded data refuse; some accept only a parallel team entry.",
+   "market_signals": [
+    "Reply rate under 2% after 500 or more messages",
+    "Over half of replies cite a renewal already signed",
+    "Customer conversations show no concern about support or roadmap",
+    "Common Room posts product releases and customer wins regularly (check public pages every two weeks)",
+    "Meetings are held but do not reach qualified opportunity"
+   ],
+   "our_response": [
+    "Drop any message that implies change at the incumbent; lead with data quality and value on its own",
+    "Shift to parallel team entry: sell to sales or growth teams while DevRel keeps current tooling",
+    "Focus on accounts where developer data is a stated priority and on commercial open source, where Reo.Dev is strongest",
+    "Cut ad spend first; keep SDR and sample work",
+    "Ask lost accounts when they next review tools and reuse the learning in the next quarter"
+   ],
+   "effect_on_plan": "Pipeline falls to a fraction of baseline; the campaign still produces data on what buyers value and a nurture list for later renewals.",
+   "funnel_multipliers": {
+    "reply": 0.6,
+    "meeting": 0.6,
+    "opportunity": 0.8,
+    "win": 0.7,
+    "cycle_weeks": 7
+   },
+   "probability_note": "No numeric probability: judgement. The problem statement itself says satisfied customers are possible."
+  }
+ ],
+ "switching_triggers": [
+  {
+   "trigger": "Renewal date within 90 days",
+   "who_it_affects": "Accounts with a contract renewing January to March",
+   "how_to_spot": "Ask in discovery; renewal-timing question in the first reply; Reo.Dev AE notes",
+   "how_to_use": "Offer a sample before the renewal decision; discuss the transition period (wording pending approval)",
+   "status": "reo_reported"
+  },
+  {
+   "trigger": "Data quality gap: GitHub identity enrichment below expectations",
+   "who_it_affects": "Accounts with a large open-source community or many anonymous GitHub users",
+   "how_to_spot": "Reo.Dev reports it as the main blocker for six unhappy accounts; ask what share of GitHub activity they can attribute to a person",
+   "how_to_use": "Offer a data-quality check on a sample of their own handles, using [63% vs 24% placeholder, pending verification]",
+   "status": "reo_reported"
+  },
+  {
+   "trigger": "Value not justifying cost",
+   "who_it_affects": "Small and mid-size teams with low usage",
+   "how_to_spot": "Ask who logs in each week and which reports they use",
+   "how_to_use": "Show a side-by-side with one use case; do not lead with price because Reo.Dev's price is now higher",
+   "status": "reo_reported"
+  },
+  {
+   "trigger": "Support quality complaints",
+   "who_it_affects": "Teams with a small ops function that rely on vendor help",
+   "how_to_spot": "Mentions in discovery calls or public reviews",
+   "how_to_use": "Name the support route and onboarding owner in the offer; use a reference customer if allowed",
+   "status": "reo_reported"
+  },
+  {
+   "trigger": "Champion moved to a new company",
+   "who_it_affects": "Companies where a past contact or Reo.Dev user joined",
+   "how_to_spot": "Sales Navigator job-change alerts for past contacts and Reo.Dev users",
+   "how_to_use": "Warm message from the champion's new company; Reo.Dev's number two prioritisation signal",
+   "status": "reo_reported"
+  },
+  {
+   "trigger": "New relevant hire (for example VP Marketing, head of growth, DevRel lead)",
+   "who_it_affects": "Companies building a developer go-to-market team",
+   "how_to_spot": "Sales Navigator and Clay hiring alerts",
+   "how_to_use": "First 90 days are when tools often get reviewed (assumption); send an angle for the new owner",
+   "status": "reo_reported"
+  },
+  {
+   "trigger": "Roadmap or integration uncertainty after the acquisition",
+   "who_it_affects": "Customers that rely on specific integrations",
+   "how_to_spot": "Ask what they would need to see before renewing; log answers verbatim",
+   "how_to_use": "Offer a parallel evaluation; never state anything about the incumbent's plans",
+   "status": "hypothesis"
+  },
+  {
+   "trigger": "Pricing or packaging change at renewal",
+   "who_it_affects": "Customers whose renewal quote rises or changes shape",
+   "how_to_spot": "Ask about the renewal quote in the first call",
+   "how_to_use": "Offer a quarter-end proposal approved by Reo.Dev; weigh against deal economics",
+   "status": "hypothesis"
+  },
+  {
+   "trigger": "Developer data becomes a stated priority (launch, new community, open-source release)",
+   "who_it_affects": "Companies that launch a product or community programme",
+   "how_to_spot": "Clay alerts on launches; community and GitHub activity growth",
+   "how_to_use": "Time a value-first message to the launch; parallel team entry",
+   "status": "hypothesis"
+  },
+  {
+   "trigger": "A second team wants developer signals while DevRel keeps the incumbent",
+   "who_it_affects": "Larger companies with embedded data and workflows",
+   "how_to_spot": "Ask which team owns revenue signals",
+   "how_to_use": "Enter through sales or growth with a small pilot (Reo.Dev reports parallel entry has worked)",
+   "status": "reo_reported"
+  }
+ ],
+ "barriers": [
+  {
+   "barrier": "Contract and renewal lock-in",
+   "segments_most_affected": "Accounts that renewed early or signed multi-year",
+   "how_to_lower": "Ask for renewal date first; discuss a transition period around the contract; plan a follow-up at the next review date"
+  },
+  {
+   "barrier": "Embedded workflows and integrations (Reo.Dev says some are easier on the incumbent, e.g. VeloDB)",
+   "segments_most_affected": "Large enterprises and teams with many automations",
+   "how_to_lower": "List the two or three workflows they actually run before any trial; check each can be rebuilt via S3 or API; say plainly where one cannot"
+  },
+  {
+   "barrier": "Developer data is not a priority right now",
+   "segments_most_affected": "Companies without a developer-led motion this quarter (the more common reason for lost deals)",
+   "how_to_lower": "Do not push; nurture with a trigger to revisit; target launches and new communities"
+  },
+  {
+   "barrier": "No native integration: S3 and API imports needed",
+   "segments_most_affected": "Teams without engineering time for imports",
+   "how_to_lower": "GTM engineer builds the import in the trial; confirm what is live before promising; partners exist but Reo.Dev does not pay their fees"
+  },
+  {
+   "barrier": "Price is now higher than the incumbent's",
+   "segments_most_affected": "Startups and small teams",
+   "how_to_lower": "Never lead with price; use a pilot on one use case; any discount needs Reo.Dev approval and a deal-economics check"
+  },
+  {
+   "barrier": "Credibility of an unproven claim (the 63% vs 24% comparison, sample unverified)",
+   "segments_most_affected": "All accounts",
+   "how_to_lower": "Keep as a placeholder; offer a check on their own sample instead; verify with Reo.Dev before use"
+  },
+  {
+   "barrier": "Switching effort and risk of data gaps",
+   "segments_most_affected": "Data and operations owners",
+   "how_to_lower": "Run side by side for a period; keep the old tool until the new one matches on the workflows that matter"
+  },
+  {
+   "barrier": "Buying committee: the tool owner is not the budget owner",
+   "segments_most_affected": "Mid-size and large accounts",
+   "how_to_lower": "Second-persona entry experiment; one value summary for finance and one for DevRel"
+  },
+  {
+   "barrier": "GDPR and data handling concerns",
+   "segments_most_affected": "Europe and Israel accounts (42 of 213)",
+   "how_to_lower": "State sources and handling before any claim; company-level and public developer sources; do not promise person-level identification of EU visitors; not legal advice"
+  },
+  {
+   "barrier": "Fatigue: 20 to 30% already contacted by Reo.Dev",
+   "segments_most_affected": "Previously contacted accounts",
+   "how_to_lower": "Do not repeat the old message; give a new reason; check with the AE who owns the relationship first"
+  }
+ ],
+ "validation_plan": [
+  {
+   "hypothesis": "Customers are worried about roadmap or support after the acquisition",
+   "method": "customer conversation",
+   "question_or_check": "Ask: what would make you review your signal tooling this year? Log wording exactly; no leading questions about the incumbent",
+   "who": "Research team with SDR",
+   "when": "10 to 18 Dec, then ongoing",
+   "decision_rule": "If fewer than 3 of 10 conversations raise any concern, switch to the adverse plan (value-first, parallel entry)"
+  },
+  {
+   "hypothesis": "Renewals cluster January to March",
+   "method": "customer conversation",
+   "question_or_check": "Ask each reached account for the renewal month; compare with Reo.Dev's statement",
+   "who": "SDR",
+   "when": "From 7 Dec",
+   "decision_rule": "If over 60% of known renewals are after March, move the main push to March and April and cut the February target"
+  },
+  {
+   "hypothesis": "Data quality is the main switching trigger",
+   "method": "win-loss review",
+   "question_or_check": "Review the six unhappy accounts and all lost deals: record the stated blocker",
+   "who": "Reo.Dev GTM lead",
+   "when": "By 18 Dec (needs Reo.Dev data)",
+   "decision_rule": "If data quality is not the top reason in at least half, reorder angles to put value or support first"
+  },
+  {
+   "hypothesis": "The sample offer converts better than a meeting ask",
+   "method": "customer conversation",
+   "question_or_check": "Compare reply and meeting rates for E1 and E3",
+   "who": "GTM engineer",
+   "when": "14 Dec to 15 Jan",
+   "decision_rule": "Winner becomes the default; loser retired"
+  },
+  {
+   "hypothesis": "The developer enrichment gap is real on our accounts",
+   "method": "survey",
+   "question_or_check": "Run the data-quality check on 5 sample accounts; record the share of GitHub handles matched to a person by Reo.Dev",
+   "who": "GTM engineer",
+   "when": "By 22 Jan 2027",
+   "decision_rule": "If the gap is under 10 points on most samples (assumption), drop the data-quality angle"
+  },
+  {
+   "hypothesis": "Common Room is changing pricing, packaging or support",
+   "method": "page monitoring",
+   "question_or_check": "Check Common Room's public pricing, changelog, blog and status pages every two weeks; note dates and changes",
+   "who": "Research team",
+   "when": "Fortnightly from 14 Dec",
+   "decision_rule": "Only a dated public change counts as a signal; if none by 31 Jan, treat the world as neutral or adverse"
+  },
+  {
+   "hypothesis": "Customers will accept a side-by-side or parallel team entry",
+   "method": "customer conversation",
+   "question_or_check": "Ask in discovery: would a second team test this next to your current tool?",
+   "who": "AE",
+   "when": "From first meetings",
+   "decision_rule": "If under 20% agree (assumption), shift effort to accounts with a single owner and a renewal in the window"
+  },
+  {
+   "hypothesis": "Europe responds better to platform-led, GDPR-first messages",
+   "method": "survey",
+   "question_or_check": "Review E2 results; add a one-question reply survey to the landing page",
+   "who": "Marketing",
+   "when": "5 Jan to 5 Feb",
+   "decision_rule": "If Europe reply rate is under half the US rate, reduce Europe to 20 accounts and personalise more"
+  },
+  {
+   "hypothesis": "The offer (trial and transition period) is enough to start an evaluation",
+   "method": "win-loss review",
+   "question_or_check": "Log whether the prospect raises the offer before we do; ask lost accounts why",
+   "who": "AE",
+   "when": "W7 to W11",
+   "decision_rule": "If the offer is raised as an objection in over a third of meetings, ask Reo.Dev to review it"
+  },
+  {
+   "hypothesis": "Reference customers move deals forward",
+   "method": "customer conversation",
+   "question_or_check": "Count meetings that ask for a reference; compare conversion with and without one",
+   "who": "Founder",
+   "when": "From W6",
+   "decision_rule": "If references change nothing, stop spending founder time on getting more"
+  }
+ ],
+ "daily_plan": [
+  {
+   "date": "2026-12-07",
+   "day": "Mon",
+   "tasks": [
+    {
+     "task": "Confirm the 213 list, flags for contacted accounts and the four pipeline accounts (flag, do not drop)",
+     "owner": "research team",
+     "output": "Locked list with flags in HubSpot",
+     "depends_on": "Four account names from Reo.Dev"
+    },
+    {
+     "task": "Verify enrichment sample on 10 Priority 20 accounts",
+     "owner": "research team",
+     "output": "Sample check log: contact found, role, confirm-before-outreach",
+     "depends_on": "none"
+    },
+    {
+     "task": "Approve first-email wording, subject lines and offer wording (no durations, no prices)",
+     "owner": "Reo.Dev GTM lead",
+     "output": "Signed-off message set v1",
+     "depends_on": "Draft messages"
+    },
+    {
+     "task": "Create Instantly campaigns and Clay table; import Priority 20 with US and Europe variants",
+     "owner": "GTM engineer",
+     "output": "Sequences in draft",
+     "depends_on": "Approved wording"
+    },
+    {
+     "task": "Brief the team: roles, rules (never name a competitor), daily stand-up",
+     "owner": "Reo.Dev GTM lead",
+     "output": "One-page team brief",
+     "depends_on": "none"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-08",
+   "day": "Tue",
+   "tasks": [
+    {
+     "task": "Finish contact verification for Priority 20; mark every contact confirmed or dropped",
+     "owner": "research team",
+     "output": "Verified contact list",
+     "depends_on": "Day 1 sample"
+    },
+    {
+     "task": "Build Sales Navigator saved lists and job-change alerts for Priority 20 champions",
+     "owner": "SDR",
+     "output": "Saved lists and alerts",
+     "depends_on": "none"
+    },
+    {
+     "task": "Draft landing page copy (US and Europe) with placeholders for unverified claims",
+     "owner": "marketing",
+     "output": "Landing page copy v1",
+     "depends_on": "Approved wording"
+    },
+    {
+     "task": "Warm-path check: past contacts who moved, shared investors, existing AE relationships",
+     "owner": "Reo.Dev GTM lead",
+     "output": "Warm path per account",
+     "depends_on": "AE input"
+    },
+    {
+     "task": "Set up tracking: UTM and HubSpot properties for stage and flags",
+     "owner": "GTM engineer",
+     "output": "HubSpot fields live",
+     "depends_on": "none"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-09",
+   "day": "Wed",
+   "tasks": [
+    {
+     "task": "Build landing page and sample-request form; test GDPR notice for Europe",
+     "owner": "GTM engineer",
+     "output": "Page live in staging",
+     "depends_on": "Copy v1"
+    },
+    {
+     "task": "Write LinkedIn connection notes (no pitch) and first messages for Priority 20",
+     "owner": "SDR",
+     "output": "LinkedIn drafts approved by GTM lead",
+     "depends_on": "Approved wording"
+    },
+    {
+     "task": "Prepare ad creative briefs for LinkedIn retargeting and set a small test budget (assumption)",
+     "owner": "marketing",
+     "output": "Two ad variants for approval",
+     "depends_on": "Landing page URL"
+    },
+    {
+     "task": "Schedule first five customer conversations and write the question sheet",
+     "owner": "research team",
+     "output": "Calendar entries and question sheet",
+     "depends_on": "none"
+    },
+    {
+     "task": "Check domain warm-up and sending limits in Instantly",
+     "owner": "GTM engineer",
+     "output": "Sending plan per mailbox",
+     "depends_on": "none"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-10",
+   "day": "Thu",
+   "tasks": [
+    {
+     "task": "Send test emails to internal addresses; check rendering and spam score",
+     "owner": "GTM engineer",
+     "output": "Test results",
+     "depends_on": "Sequences built"
+    },
+    {
+     "task": "Final review of landing page and forms with Reo.Dev",
+     "owner": "Reo.Dev GTM lead",
+     "output": "Page approved or change list",
+     "depends_on": "Staging page"
+    },
+    {
+     "task": "Confirm reference customers and permission to name them",
+     "owner": "founder",
+     "output": "Names or a 'none yet' note",
+     "depends_on": "Reo.Dev decision"
+    },
+    {
+     "task": "Write the blitz schedule per account (ads, form, SDR, event tracking)",
+     "owner": "Reo.Dev GTM lead",
+     "output": "Blitz schedule for 20 accounts",
+     "depends_on": "none"
+    },
+    {
+     "task": "Snapshot Common Room's public pages (pricing, changelog); log dated items only",
+     "owner": "research team",
+     "output": "Baseline snapshot",
+     "depends_on": "none"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-11",
+   "day": "Fri",
+   "tasks": [
+    {
+     "task": "Gate 1 review: launch readiness",
+     "owner": "Reo.Dev GTM lead",
+     "output": "Go or hold decision recorded",
+     "depends_on": "All week-1 outputs"
+    },
+    {
+     "task": "Load Priority 20 into live sequences and schedule for Monday",
+     "owner": "GTM engineer",
+     "output": "Scheduled sends",
+     "depends_on": "Gate 1 go"
+    },
+    {
+     "task": "Publish landing page; switch on pixel and event tracking",
+     "owner": "marketing",
+     "output": "Live page and tracking",
+     "depends_on": "Gate 1 go"
+    },
+    {
+     "task": "Brief AEs on handoff rules for replies",
+     "owner": "Reo.Dev GTM lead",
+     "output": "Handoff rules in HubSpot",
+     "depends_on": "none"
+    },
+    {
+     "task": "Weekly review: one-page status",
+     "owner": "Reo.Dev GTM lead",
+     "output": "Status note",
+     "depends_on": "none"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-14",
+   "day": "Mon",
+   "tasks": [
+    {
+     "task": "Launch Priority 20 blitz wave 1: first 10 accounts (email, LinkedIn note, retargeting ads on)",
+     "owner": "SDR",
+     "output": "10 accounts at touch 1",
+     "depends_on": "Gate 1 go"
+    },
+    {
+     "task": "Monitor deliverability and bounce rate through day 1",
+     "owner": "GTM engineer",
+     "output": "Bounce under 3% or pause",
+     "depends_on": "Sends started"
+    },
+    {
+     "task": "Switch on LinkedIn ads at small budget (assumption)",
+     "owner": "marketing",
+     "output": "Ads live",
+     "depends_on": "Approved creative"
+    },
+    {
+     "task": "Log all replies and tag by reason",
+     "owner": "SDR",
+     "output": "Reply log",
+     "depends_on": "none"
+    },
+    {
+     "task": "Run customer conversations 1 and 2",
+     "owner": "research team",
+     "output": "Notes in shared log",
+     "depends_on": "none"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-15",
+   "day": "Tue",
+   "tasks": [
+    {
+     "task": "Launch wave 1b: next 10 Priority 20 accounts",
+     "owner": "SDR",
+     "output": "20 accounts at touch 1",
+     "depends_on": "Wave 1 deliverability OK"
+    },
+    {
+     "task": "Review replies; hand positive ones to AEs within 2 hours",
+     "owner": "SDR",
+     "output": "Handoffs in HubSpot",
+     "depends_on": "none"
+    },
+    {
+     "task": "Produce first samples for accounts that asked",
+     "owner": "GTM engineer",
+     "output": "Samples delivered",
+     "depends_on": "Reply with data consent"
+    },
+    {
+     "task": "Start experiment splits E1, E3 and E7",
+     "owner": "GTM engineer",
+     "output": "Splits live",
+     "depends_on": "none"
+    },
+    {
+     "task": "Customer conversations 3 and 4",
+     "owner": "research team",
+     "output": "Notes",
+     "depends_on": "none"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-16",
+   "day": "Wed",
+   "tasks": [
+    {
+     "task": "Send touch 2 (new angle, not a nudge) for wave 1",
+     "owner": "SDR",
+     "output": "Touch 2 sent",
+     "depends_on": "Touch 1 results"
+    },
+    {
+     "task": "Check ad performance and landing page conversion",
+     "owner": "marketing",
+     "output": "Daily numbers in dashboard",
+     "depends_on": "Ads live"
+    },
+    {
+     "task": "Fix form or tracking problems found",
+     "owner": "GTM engineer",
+     "output": "Issue list closed",
+     "depends_on": "none"
+    },
+    {
+     "task": "Review win-loss data from Reo.Dev (six unhappy accounts) if received",
+     "owner": "Reo.Dev GTM lead",
+     "output": "Blocker summary",
+     "depends_on": "Reo.Dev data"
+    },
+    {
+     "task": "Customer conversation 5",
+     "owner": "research team",
+     "output": "Notes",
+     "depends_on": "none"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-17",
+   "day": "Thu",
+   "tasks": [
+    {
+     "task": "Segment the Next 50 and write persona sequences",
+     "owner": "SDR",
+     "output": "50 accounts in Clay",
+     "depends_on": "Priority 20 data"
+    },
+    {
+     "task": "Write the holiday plan: reduced sends 21 Dec to 3 Jan, replies covered by a rota",
+     "owner": "Reo.Dev GTM lead",
+     "output": "Holiday schedule",
+     "depends_on": "none"
+    },
+    {
+     "task": "Build dashboard v1 with verified data, assumptions and targets kept apart",
+     "owner": "GTM engineer",
+     "output": "Dashboard v1",
+     "depends_on": "Data from HubSpot and Instantly"
+    },
+    {
+     "task": "Stop the weaker ad variant once it passes its decision threshold (E8)",
+     "owner": "marketing",
+     "output": "One variant stopped",
+     "depends_on": "Ad data"
+    },
+    {
+     "task": "Customer conversations 6 and 7",
+     "owner": "research team",
+     "output": "Notes",
+     "depends_on": "none"
+    }
+   ]
+  },
+  {
+   "date": "2026-12-18",
+   "day": "Fri",
+   "tasks": [
+    {
+     "task": "Gate 2 review: continue, adjust or stop before the holiday slowdown",
+     "owner": "Reo.Dev GTM lead",
+     "output": "Decision recorded",
+     "depends_on": "Wave 1 results"
+    },
+    {
+     "task": "Send touch 3 for wave 1 before the holiday",
+     "owner": "SDR",
+     "output": "Wave 1 complete",
+     "depends_on": "Gate 2"
+    },
+    {
+     "task": "Schedule one useful content email for 5 Jan",
+     "owner": "marketing",
+     "output": "Scheduled send",
+     "depends_on": "Content ready"
+    },
+    {
+     "task": "Hand over open replies and samples with owners and dates",
+     "owner": "Reo.Dev GTM lead",
+     "output": "Open items list",
+     "depends_on": "none"
+    },
+    {
+     "task": "Fortnightly review: reply, meeting and bounce results against targets",
+     "owner": "Reo.Dev GTM lead",
+     "output": "Review note and reallocation decision",
+     "depends_on": "Dashboard v1"
+    }
+   ]
+  }
+ ],
+ "weekly_roadmap": [
+  {
+   "week": "W1 7 Dec",
+   "focus": "Prepare and verify",
+   "objectives": [
+    "Confirm list, verify contacts, approve wording, set up stack, build landing page"
+   ],
+   "accounts_touched": "20 Priority 20 targeted, none reached",
+   "assets_due": [
+    "Landing page",
+    "20 verified contacts",
+    "sequences",
+    "ad creative briefs"
+   ],
+   "owner": "Reo.Dev GTM lead",
+   "budget_note": "Staff time internal; no ad spend yet (assumption)",
+   "checkpoint": "Gate 1 on 11 Dec"
+  },
+  {
+   "week": "W2 14 Dec",
+   "focus": "Launch Priority 20 blitz",
+   "objectives": [
+    "Reach all 20 Priority 20 accounts; first samples; first 7 customer conversations"
+   ],
+   "accounts_touched": "20 accounts, 3 touches each by 18 Dec",
+   "assets_due": [
+    "Samples",
+    "reply log",
+    "dashboard v1"
+   ],
+   "owner": "Reo.Dev GTM lead",
+   "budget_note": "Ads about $500 (assumption)",
+   "checkpoint": "Gate 2 on 18 Dec"
+  },
+  {
+   "week": "W3 21 Dec",
+   "focus": "Holiday: reduced activity",
+   "objectives": [
+    "Answer replies only; no new sends; monitor Common Room public pages"
+   ],
+   "accounts_touched": "Replies only",
+   "assets_due": [
+    "Holiday plan"
+   ],
+   "owner": "SDR",
+   "budget_note": "No new spend",
+   "checkpoint": "Reply cover rota confirmed"
+  },
+  {
+   "week": "W4 28 Dec",
+   "focus": "Holiday: reduced activity",
+   "objectives": [
+    "Replies only; plan January; prepare Next 50 content"
+   ],
+   "accounts_touched": "Replies only",
+   "assets_due": [
+    "Next 50 sequences ready"
+   ],
+   "owner": "Reo.Dev GTM lead",
+   "budget_note": "No new spend",
+   "checkpoint": "Plan check on 31 Dec"
+  },
+  {
+   "week": "W5 4 Jan",
+   "focus": "Relaunch and start Next 50 wave 1",
+   "objectives": [
+    "Restart cadence; content email; start the first 25 Next 50 accounts"
+   ],
+   "accounts_touched": "25 Next 50 accounts at touch 1",
+   "assets_due": [
+    "Updated message set"
+   ],
+   "owner": "SDR",
+   "budget_note": "Ads about $700 (assumption)",
+   "checkpoint": "Dashboard review on 8 Jan"
+  },
+  {
+   "week": "W6 11 Jan",
+   "focus": "Next 50 wave 2 and renewal focus",
+   "objectives": [
+    "Reach the remaining 25 Next 50; put renewal-window accounts first"
+   ],
+   "accounts_touched": "All 70 accounts touched at least once",
+   "assets_due": [
+    "Renewal date list"
+   ],
+   "owner": "SDR",
+   "budget_note": "Ads about $700 (assumption)",
+   "checkpoint": "Gate 3 on 15 Jan"
+  },
+  {
+   "week": "W7 18 Jan",
+   "focus": "Evaluations start",
+   "objectives": [
+    "Run samples and side-by-side evaluations; discovery calls with AEs"
+   ],
+   "accounts_touched": "Meetings with responders",
+   "assets_due": [
+    "Sample deliveries",
+    "migration notes"
+   ],
+   "owner": "AE",
+   "budget_note": "GTM engineer time at peak (assumption)",
+   "checkpoint": "Weekly review"
+  },
+  {
+   "week": "W8 25 Jan",
+   "focus": "Convert evaluations to proposals",
+   "objectives": [
+    "Proposals for qualified accounts; quarter-end offer proposed to Reo.Dev"
+   ],
+   "accounts_touched": "Accounts in evaluation",
+   "assets_due": [
+    "Proposal template",
+    "approved offer"
+   ],
+   "owner": "AE",
+   "budget_note": "Discount cap set by Reo.Dev (assumption)",
+   "checkpoint": "Gate 4 on 29 Jan"
+  },
+  {
+   "week": "W9 1 Feb",
+   "focus": "Second wave to non-responders",
+   "objectives": [
+    "New angle to non-responders and accounts with later renewals"
+   ],
+   "accounts_touched": "Next 50 non-responders and part of the other 143",
+   "assets_due": [
+    "New angle from experiment winners"
+   ],
+   "owner": "SDR",
+   "budget_note": "Ads about $700 (assumption)",
+   "checkpoint": "Weekly review"
+  },
+  {
+   "week": "W10 8 Feb",
+   "focus": "Pilots and proposals",
+   "objectives": [
+    "Pilots running, proposals out, objections logged"
+   ],
+   "accounts_touched": "Accounts in pilot or proposal",
+   "assets_due": [
+    "Objection log",
+    "case notes"
+   ],
+   "owner": "AE",
+   "budget_note": "Time only",
+   "checkpoint": "Weekly review"
+  },
+  {
+   "week": "W11 15 Feb",
+   "focus": "Close and nurture",
+   "objectives": [
+    "Push early starters to close; nurture the rest into March"
+   ],
+   "accounts_touched": "All active opportunities",
+   "assets_due": [
+    "Close plan per deal"
+   ],
+   "owner": "founder",
+   "budget_note": "Time only",
+   "checkpoint": "Gate 5 on 19 Feb"
+  },
+  {
+   "week": "W12 22 Feb",
+   "focus": "Review and next plan",
+   "objectives": [
+    "Review actuals against targets; document learnings; plan March to April"
+   ],
+   "accounts_touched": "All accounts",
+   "assets_due": [
+    "Final campaign review",
+    "next campaign plan"
+   ],
+   "owner": "Reo.Dev GTM lead",
+   "budget_note": "Spend review",
+   "checkpoint": "Final review on 26 Feb"
+  }
+ ],
+ "resources_and_budget": [
+  {
+   "item": "Reo.Dev GTM lead",
+   "quantity": "0.5 FTE for 12 weeks",
+   "cost_basis": "assumption",
+   "amount_usd": "internal time",
+   "note": "Existing team, not new cash"
+  },
+  {
+   "item": "SDR",
+   "quantity": "1 FTE for 12 weeks",
+   "cost_basis": "assumption",
+   "amount_usd": "internal time",
+   "note": "Sends, follow-ups, handoffs"
+  },
+  {
+   "item": "GTM engineer",
+   "quantity": "0.5 FTE for 12 weeks, 1 FTE in W7 to W8",
+   "cost_basis": "assumption",
+   "amount_usd": "internal time",
+   "note": "Samples and imports; Reo.Dev says there is no fixed cap per engineer"
+  },
+  {
+   "item": "Account executive",
+   "quantity": "0.3 FTE from W6",
+   "cost_basis": "assumption",
+   "amount_usd": "internal time",
+   "note": "Discovery and proposals"
+  },
+  {
+   "item": "Marketing",
+   "quantity": "0.3 FTE",
+   "cost_basis": "assumption",
+   "amount_usd": "internal time",
+   "note": "Landing page, ads, content"
+  },
+  {
+   "item": "Research team (Mesa BSL students)",
+   "quantity": "Verification, validation and weekly monitoring",
+   "cost_basis": "assumption",
+   "amount_usd": "0",
+   "note": "Support ends when the course ends"
+  },
+  {
+   "item": "LinkedIn ads",
+   "quantity": "About 6 weeks of retargeting and account-based ads",
+   "cost_basis": "assumption",
+   "amount_usd": "3000",
+   "note": "Cut first in the adverse scenario"
+  },
+  {
+   "item": "Instantly mailboxes and domains",
+   "quantity": "3 mailboxes and 2 sending domains",
+   "cost_basis": "assumption",
+   "amount_usd": "300",
+   "note": "Reo.Dev already uses Instantly; incremental cost only"
+  },
+  {
+   "item": "Clay credits",
+   "quantity": "Enrichment and intent alerts for 70 accounts",
+   "cost_basis": "assumption",
+   "amount_usd": "500",
+   "note": "Reo.Dev already uses Clay"
+  },
+  {
+   "item": "Sales Navigator seats",
+   "quantity": "Existing seats",
+   "cost_basis": "assumption",
+   "amount_usd": "0",
+   "note": "No extra seat assumed"
+  },
+  {
+   "item": "Landing page build and design",
+   "quantity": "1 page with US and Europe variants",
+   "cost_basis": "assumption",
+   "amount_usd": "500",
+   "note": "Mostly internal time"
+  },
+  {
+   "item": "Offer discount reserve",
+   "quantity": "One quarter-end deal",
+   "cost_basis": "assumption",
+   "amount_usd": "Set by Reo.Dev",
+   "note": "Reo.Dev decides; a free period up to six months was reported and is not to be quoted externally"
+  },
+  {
+   "item": "Contingency",
+   "quantity": "10 percent of cash items",
+   "cost_basis": "assumption",
+   "amount_usd": "430",
+   "note": "For the adverse or optimistic shift"
+  }
+ ],
+ "dependencies": [
+  {
+   "item": "Names of the four pipeline accounts",
+   "needed_from": "Reo.Dev (Muni)",
+   "needed_by": "7 Dec",
+   "if_late": "Hold those accounts until names arrive; risk of contacting an active deal"
+  },
+  {
+   "item": "Confirmed enrichment sample and contact verification",
+   "needed_from": "Research team and Reo.Dev",
+   "needed_by": "8 Dec",
+   "if_late": "Delay the blitz by a day per Priority 20 batch; send only to verified contacts"
+  },
+  {
+   "item": "Approval of offer wording and the 63% vs 24% placeholder",
+   "needed_from": "Reo.Dev GTM lead",
+   "needed_by": "10 Dec",
+   "if_late": "Launch without the comparison and without transition wording"
+  },
+  {
+   "item": "Reference customers and permission to name them",
+   "needed_from": "Reo.Dev founder",
+   "needed_by": "14 Jan",
+   "if_late": "Use anonymised proof; no names on the page"
+  },
+  {
+   "item": "Tag of high or low probability per account and the date the script was first seen",
+   "needed_from": "Reo.Dev",
+   "needed_by": "11 Dec",
+   "if_late": "Use our own ranking; accept lower precision"
+  },
+  {
+   "item": "Renewal dates for accounts (as available)",
+   "needed_from": "Reo.Dev AEs and customer conversations",
+   "needed_by": "31 Dec",
+   "if_late": "Assume January to March for all; ask in the first call"
+  },
+  {
+   "item": "Handoff rules: who owns accounts with existing AE relationships",
+   "needed_from": "Reo.Dev GTM lead",
+   "needed_by": "11 Dec",
+   "if_late": "Hold those accounts until rules are agreed"
+  },
+  {
+   "item": "Stack access: Clay, Sales Navigator, HubSpot, Instantly",
+   "needed_from": "Reo.Dev GTM engineer",
+   "needed_by": "7 Dec",
+   "if_late": "Use manual lists and CSV import; slower by about two days (assumption)"
+  },
+  {
+   "item": "Legal check on Europe messages and the form notice",
+   "needed_from": "Reo.Dev or its counsel",
+   "needed_by": "9 Dec",
+   "if_late": "Send only company-level, soft messages to Europe; hold the Europe launch to January"
+  },
+  {
+   "item": "Verified comparison method and sample owner",
+   "needed_from": "Reo.Dev",
+   "needed_by": "15 Jan",
+   "if_late": "Keep as a placeholder and offer a check on the prospect's own data"
+  }
+ ],
+ "decision_gates": [
+  {
+   "gate": "Gate 1: launch readiness",
+   "when": "Fri 11 Dec",
+   "evidence_required": "Wording approved; 20 contacts verified; landing page tested; sequences tested",
+   "go": "Launch Monday 14 Dec",
+   "hold": "Launch to the accounts that are ready; hold the rest up to 3 days",
+   "stop": "Do not launch until wording is approved; move to January if not approved by 18 Dec"
+  },
+  {
+   "gate": "Gate 2: pre-holiday check",
+   "when": "Fri 18 Dec",
+   "evidence_required": "Bounce under 3%; replies logged; no complaint; at least 3 customer conversations done",
+   "go": "Continue with Next 50 preparation and the reduced holiday cadence",
+   "hold": "Pause sends; fix deliverability or wording",
+   "stop": "Stop email; keep LinkedIn only"
+  },
+  {
+   "gate": "Gate 3: scale or adjust",
+   "when": "Fri 15 Jan 2027",
+   "evidence_required": "Reply rate against target, meetings booked, renewal dates for at least 30 accounts",
+   "go": "Reply at or above 4% (assumption): add a second wave",
+   "hold": "Reply 2 to 4%: change the angle using the experiment winner",
+   "stop": "Below 2% after 200 messages: switch to the adverse plan"
+  },
+  {
+   "gate": "Gate 4: scenario call",
+   "when": "Fri 29 Jan 2027",
+   "evidence_required": "Meetings held, qualified opportunities, concerns raised in conversations, dated public changes at the incumbent",
+   "go": "Optimistic or neutral: keep spend and plan proposals",
+   "hold": "Mixed: hold ads, keep SDR effort",
+   "stop": "Adverse: cut ads, shift to parallel entry and nurture"
+  },
+  {
+   "gate": "Gate 5: close push",
+   "when": "Fri 19 Feb 2027",
+   "evidence_required": "Opportunities at proposal; offer approved; objections known",
+   "go": "Push deals with a started evaluation; ask for decision dates",
+   "hold": "Extend to March for the others",
+   "stop": "Stop pushing deals with no active owner"
+  }
+ ],
+ "contingencies": [
+  {
+   "scenario": "optimistic",
+   "trigger": "More than 8 meetings booked in one week or sample requests exceed capacity (assumption)",
+   "actions": [
+    "Add a second GTM engineer day per week; queue samples by renewal date; delay Next 50 wave 2 by a week; ask Reo.Dev for AE cover"
+   ]
+  },
+  {
+   "scenario": "optimistic",
+   "trigger": "Four or more opportunities at proposal before 29 Jan",
+   "actions": [
+    "Ask Reo.Dev to approve the quarter-end offer early; start reference collection at once"
+   ]
+  },
+  {
+   "scenario": "neutral",
+   "trigger": "Reply rate between 2% and 4% at Gate 3",
+   "actions": [
+    "Run the winning angle from E1 to E3; narrow to renewal-window accounts; keep ads at base"
+   ]
+  },
+  {
+   "scenario": "neutral",
+   "trigger": "Four meetings held and no qualified opportunity",
+   "actions": [
+    "Review objections with the AE; check whether the sample showed a clear gain; make the next step a side-by-side pilot"
+   ]
+  },
+  {
+   "scenario": "adverse",
+   "trigger": "Reply rate under 2% or more than half of replies say renewed or happy",
+   "actions": [
+    "Cut ad spend; reposition to value-first and parallel team entry; focus on commercial open source; extend into March to April"
+   ]
+  },
+  {
+   "scenario": "adverse",
+   "trigger": "Common Room publishes strong public customer wins and product updates",
+   "actions": [
+    "Do not mention it in messages; shift to nurture and quarterly check-ins; re-rank accounts by developer-data priority"
+   ]
+  },
+  {
+   "scenario": "neutral",
+   "trigger": "Holiday slowdown: replies in the first week of January are below half the December rate",
+   "actions": [
+    "Treat as seasonal; hold judgement until 15 Jan; do not change the angle early"
+   ]
+  },
+  {
+   "scenario": "adverse",
+   "trigger": "Deliverability problem or complaints about messages",
+   "actions": [
+    "Pause email for 48 hours; check domains and list quality; use LinkedIn only until fixed"
+   ]
+  }
+ ],
+ "funnel_framework": [
+  {
+   "stage": "Targeted",
+   "definition": "Account on Reo.Dev's list, in the Priority 20 or Next 50, contacts verified",
+   "owner": "Research team",
+   "data_source": "Account list and sample check",
+   "status": "verified"
+  },
+  {
+   "stage": "Reached",
+   "definition": "At least one message delivered to a verified contact (email delivered or LinkedIn accepted)",
+   "owner": "SDR",
+   "data_source": "Instantly, Sales Navigator",
+   "status": "verified"
+  },
+  {
+   "stage": "Engaged",
+   "definition": "Opened more than twice, clicked, visited the landing page or followed on LinkedIn",
+   "owner": "SDR",
+   "data_source": "Instantly, ad and page tracking",
+   "status": "assumption"
+  },
+  {
+   "stage": "Replied",
+   "definition": "Any human reply (positive, neutral or negative); automatic replies excluded",
+   "owner": "SDR",
+   "data_source": "Instantly and HubSpot",
+   "status": "verified"
+  },
+  {
+   "stage": "Meeting held",
+   "definition": "A scheduled call took place with a decision-maker or influencer",
+   "owner": "AE",
+   "data_source": "HubSpot",
+   "status": "verified"
+  },
+  {
+   "stage": "Qualified opportunity",
+   "definition": "Named owner, a stated use case, renewal date known and next step agreed",
+   "owner": "AE",
+   "data_source": "HubSpot",
+   "status": "assumption"
+  },
+  {
+   "stage": "Evaluation (side-by-side or pilot)",
+   "definition": "Trial or sample on the account's own data started",
+   "owner": "GTM engineer",
+   "data_source": "HubSpot and Reo.Dev platform",
+   "status": "assumption"
+  },
+  {
+   "stage": "Proposal",
+   "definition": "A written proposal with price and start date has been sent",
+   "owner": "AE",
+   "data_source": "HubSpot",
+   "status": "assumption"
+  },
+  {
+   "stage": "Closed-won",
+   "definition": "Signed contract recorded by Reo.Dev; no replacement-campaign deal has closed yet",
+   "owner": "Reo.Dev GTM lead",
+   "data_source": "HubSpot and contract record",
+   "status": "target"
+  }
+ ],
+ "dashboard_spec": {
+  "views": [
+   {
+    "name": "Executive weekly",
+    "audience": "Founder and Reo.Dev GTM lead",
+    "metrics": [
+     {
+      "metric": "Accounts reached",
+      "definition": "Accounts with at least one delivered message",
+      "source": "HubSpot",
+      "refresh": "Daily",
+      "alert": "Below plan by 20% for 3 days"
+     },
+     {
+      "metric": "Reply rate",
+      "definition": "Replies divided by messages delivered",
+      "source": "Instantly",
+      "refresh": "Daily",
+      "alert": "Below 2% after 200 messages"
+     },
+     {
+      "metric": "Meetings held",
+      "definition": "Meetings that took place",
+      "source": "HubSpot",
+      "refresh": "Daily",
+      "alert": "Zero for 5 working days after Gate 2"
+     },
+     {
+      "metric": "Qualified opportunities",
+      "definition": "Count and value, assumed and actual shown separately",
+      "source": "HubSpot",
+      "refresh": "Weekly",
+      "alert": "Below 50% of plan at Gate 4"
+     },
+     {
+      "metric": "Pipeline value",
+      "definition": "Opportunities at qualified or later",
+      "source": "HubSpot",
+      "refresh": "Weekly",
+      "alert": "Below plan at Gate 4"
+     },
+     {
+      "metric": "Spend per meeting",
+      "definition": "Cash spend divided by meetings held",
+      "source": "Finance and ad platform",
+      "refresh": "Weekly",
+      "alert": "Above $1,000 (assumption)"
+     }
+    ]
+   },
+   {
+    "name": "SDR and AE working view",
+    "audience": "SDR and AE",
+    "metrics": [
+     {
+      "metric": "Replies waiting for a response",
+      "definition": "Positive replies not answered",
+      "source": "HubSpot",
+      "refresh": "Hourly",
+      "alert": "Older than 2 hours"
+     },
+     {
+      "metric": "Touches due today",
+      "definition": "Accounts with next touch due",
+      "source": "HubSpot",
+      "refresh": "Daily",
+      "alert": "Any overdue"
+     },
+     {
+      "metric": "Meeting no-show rate",
+      "definition": "No-shows divided by booked",
+      "source": "HubSpot",
+      "refresh": "Weekly",
+      "alert": "Above 25% (assumption)"
+     }
+    ]
+   },
+   {
+    "name": "Deliverability and channel",
+    "audience": "GTM engineer and marketing",
+    "metrics": [
+     {
+      "metric": "Bounce rate",
+      "definition": "Bounces divided by sent",
+      "source": "Instantly",
+      "refresh": "Daily",
+      "alert": "Above 3%"
+     },
+     {
+      "metric": "Spam complaint rate",
+      "definition": "Complaints divided by sent",
+      "source": "Instantly",
+      "refresh": "Daily",
+      "alert": "Above 0.1%"
+     },
+     {
+      "metric": "Ad click-through and form conversion",
+      "definition": "Clicks over impressions; forms over visits",
+      "source": "Ad platform and landing page",
+      "refresh": "Daily",
+      "alert": "Form conversion under 1% after 500 visits (assumption)"
+     }
+    ]
+   },
+   {
+    "name": "Scenario and market watch",
+    "audience": "Reo.Dev GTM lead and research team",
+    "metrics": [
+     {
+      "metric": "Share of replies citing renewed or happy",
+      "definition": "Tagged replies divided by replies",
+      "source": "HubSpot tags",
+      "refresh": "Weekly",
+      "alert": "Above 50% means adverse"
+     },
+     {
+      "metric": "Dated public changes at the incumbent",
+      "definition": "Count of dated changes from public pages",
+      "source": "Research log",
+      "refresh": "Fortnightly",
+      "alert": "Any change in pricing or support policy"
+     },
+     {
+      "metric": "Renewal dates collected",
+      "definition": "Accounts with a known renewal month",
+      "source": "HubSpot",
+      "refresh": "Weekly",
+      "alert": "Under 30 by 15 Jan"
+     }
+    ]
+   }
+  ],
+  "data_quality_rules": [
+   "Separate verified data (HubSpot, Instantly, signed contracts), assumptions (our funnel rates and values) and targets (goals) in every view; label each metric.",
+   "Never show an assumed deal value as pipeline without the label 'assumed'.",
+   "A meeting counts only when it took place; a booked meeting is a separate count.",
+   "Every reply is tagged with a reason by a person within one working day.",
+   "Exclude automatic replies and out-of-office from reply rate.",
+   "Mark the four pipeline accounts and accounts with an AE relationship so they are not counted as campaign results.",
+   "Record the source and date of every claim about the incumbent; undated claims are not used.",
+   "Holiday weeks (21 Dec to 3 Jan) are shown separately and not used to judge the angles."
+  ]
+ },
+ "experiments": [
+  {
+   "id": "E1",
+   "hypothesis": "Offering a sample on the account's own data gets more replies than a data-quality check",
+   "variants": [
+    "A: sample offer",
+    "B: data-quality check"
+   ],
+   "metric": "Reply rate, then meeting rate",
+   "sample": "40 accounts per variant (80 total from Priority 20 and Next 50), about 120 messages per variant over three touches; detects only large differences",
+   "duration": "14 Dec to 15 Jan (pause over holidays)",
+   "stop_rule": "Stop a variant if bounce is above 3% or a complaint arrives; call a winner only if one leads by 3 reply points or more (assumption)",
+   "decision": "Winner becomes the default for the Next 50"
+  },
+  {
+   "id": "E2",
+   "hypothesis": "A softer, GDPR-first message beats the US direct form in Europe",
+   "variants": [
+    "A: US direct value-first",
+    "B: Europe platform-led, GDPR-first"
+   ],
+   "metric": "Reply and meeting rate by region",
+   "sample": "Europe and Israel accounts in the target set versus 30 US accounts; small sample, directional only",
+   "duration": "5 Jan to 5 Feb",
+   "stop_rule": "Stop Europe sends if any data protection complaint arrives",
+   "decision": "Keep the better tone per region; reduce Europe volume if still low"
+  },
+  {
+   "id": "E3",
+   "hypothesis": "A value offer outperforms a direct meeting ask",
+   "variants": [
+    "A: 'want a sample?'",
+    "B: 'can we book 20 minutes?'"
+   ],
+   "metric": "Reply rate and meeting rate",
+   "sample": "40 accounts per variant, split by alternating down the tier ranking",
+   "duration": "14 Dec to 15 Jan",
+   "stop_rule": "Stop a variant that has no replies after 40 sends",
+   "decision": "Use the winner as touch 1 and the other as touch 3"
+  },
+  {
+   "id": "E4",
+   "hypothesis": "Sending Tuesday to Thursday mornings beats Monday and Friday afternoons",
+   "variants": [
+    "A: Tue to Thu 9 to 11 local time",
+    "B: Mon or Fri afternoon"
+   ],
+   "metric": "Open and reply rate",
+   "sample": "200 sends per variant, available in January when the Next 50 is live",
+   "duration": "5 Jan to 29 Jan",
+   "stop_rule": "Stop after 200 sends per variant",
+   "decision": "Set the send window in Instantly for all later sends"
+  },
+  {
+   "id": "E5",
+   "hypothesis": "LinkedIn first then email gets more replies than email first",
+   "variants": [
+    "A: LinkedIn note first, email on day 3",
+    "B: email first, LinkedIn on day 3"
+   ],
+   "metric": "Reply rate and meeting rate",
+   "sample": "25 accounts per variant from the Next 50",
+   "duration": "5 Jan to 5 Feb",
+   "stop_rule": "Stop if LinkedIn restricts the account",
+   "decision": "Set channel order for the rest of the Next 50"
+  },
+  {
+   "id": "E6",
+   "hypothesis": "A second-persona entry (growth or sales) gets meetings where the first persona (DevRel) does not reply",
+   "variants": [
+    "A: DevRel only",
+    "B: DevRel then sales or growth lead after touch 2"
+   ],
+   "metric": "Meeting rate per account",
+   "sample": "20 non-responding accounts per variant after touch 2",
+   "duration": "5 Jan to 5 Feb",
+   "stop_rule": "Stop if the first persona objects to the second approach",
+   "decision": "Add or drop second-persona entry in the sequences"
+  },
+  {
+   "id": "E7",
+   "hypothesis": "A landing page with a sample request form converts better than one with a book-a-call button",
+   "variants": [
+    "A: sample request form",
+    "B: calendar link"
+   ],
+   "metric": "Form completion rate",
+   "sample": "About 300 visits per variant (assumption); check at Gate 3 and extend if fewer",
+   "duration": "14 Dec to 29 Jan",
+   "stop_rule": "Stop and rewrite if conversion is under 0.5% at 300 visits (assumption)",
+   "decision": "Keep the better page and use it as the ad destination"
+  },
+  {
+   "id": "E8",
+   "hypothesis": "A text-led ad gets more landing visits at lower cost than a single-image ad",
+   "variants": [
+    "A: single image",
+    "B: text-led document ad"
+   ],
+   "metric": "Cost per landing page visit and form rate",
+   "sample": "About 5,000 impressions per variant (assumption)",
+   "duration": "14 Dec to 15 Jan",
+   "stop_rule": "Stop the weaker variant after 100 clicks or $300 spend, whichever comes first (assumption)",
+   "decision": "Put the remaining ad budget behind the winner"
+  }
+ ],
+ "review_rules": [
+  {
+   "cadence": "weekly",
+   "review": "Every Friday: reply rate, meetings, deliverability and spend by tier and region",
+   "reallocate_if": "Any tier or channel is below half of target for two weeks",
+   "action": "Move SDR hours from the weakest tier to the strongest; pause the weakest channel"
+  },
+  {
+   "cadence": "weekly",
+   "review": "Reply log tags: renewal, happy, not priority, wrong person",
+   "reallocate_if": "More than 50% are 'happy' or 'renewed'",
+   "action": "Apply the adverse plan steps; stop messages that imply change"
+  },
+  {
+   "cadence": "weekly",
+   "review": "Samples and evaluations in progress against GTM engineer time",
+   "reallocate_if": "Queue longer than 5 working days",
+   "action": "Pause new outreach in the lowest tier; add engineer time"
+  },
+  {
+   "cadence": "fortnightly",
+   "review": "Experiment results E1 to E8 against stop rules",
+   "reallocate_if": "A variant reaches its stop rule or a clear lead",
+   "action": "Declare the winner, move budget and start the next experiment"
+  },
+  {
+   "cadence": "fortnightly",
+   "review": "Common Room public pages and customer conversations for dated changes",
+   "reallocate_if": "A dated pricing, packaging or support change appears",
+   "action": "Add an angle only if the change is public and sourced; do not infer from rumour"
+  },
+  {
+   "cadence": "fortnightly",
+   "review": "Spend per meeting and per qualified opportunity",
+   "reallocate_if": "Cost per meeting above the limit for two review cycles",
+   "action": "Cut ad spend by half and move to SDR-led touches"
+  },
+  {
+   "cadence": "fortnightly",
+   "review": "Accounts with a known renewal in the window versus accounts touched",
+   "reallocate_if": "Renewal-window accounts get under 50% of effort",
+   "action": "Re-rank accounts and put renewal-window accounts at the top of the queue"
+  },
+  {
+   "cadence": "weekly",
+   "review": "Holiday weeks 21 Dec to 3 Jan",
+   "reallocate_if": "Replies arrive but no one covers them",
+   "action": "Assign a reply rota; measure seasonality separately"
+  }
+ ],
+ "kpis_by_stage": [
+  {
+   "stage": "Targeted",
+   "kpi": "Accounts targeted (Priority 20 plus Next 50)",
+   "target_low": "40",
+   "target_base": "70",
+   "target_high": "90",
+   "kind": "target"
+  },
+  {
+   "stage": "Reached",
+   "kpi": "Targeted accounts with a delivered message by 29 Jan",
+   "target_low": "50",
+   "target_base": "65",
+   "target_high": "80",
+   "kind": "target"
+  },
+  {
+   "stage": "Engaged",
+   "kpi": "Engaged accounts as a share of reached",
+   "target_low": "15%",
+   "target_base": "25%",
+   "target_high": "35%",
+   "kind": "assumption"
+  },
+  {
+   "stage": "Replied",
+   "kpi": "Reply rate on messages delivered (any human reply)",
+   "target_low": "2%",
+   "target_base": "4%",
+   "target_high": "7%",
+   "kind": "assumption"
+  },
+  {
+   "stage": "Replied",
+   "kpi": "Accounts with at least one reply, out of 70",
+   "target_low": "8",
+   "target_base": "14",
+   "target_high": "22",
+   "kind": "assumption"
+  },
+  {
+   "stage": "Meeting held",
+   "kpi": "Distinct accounts with a meeting held by 26 Feb",
+   "target_low": "3",
+   "target_base": "7",
+   "target_high": "12",
+   "kind": "assumption"
+  },
+  {
+   "stage": "Qualified opportunity",
+   "kpi": "Qualified opportunities as a share of meetings",
+   "target_low": "25%",
+   "target_base": "40%",
+   "target_high": "55%",
+   "kind": "assumption"
+  },
+  {
+   "stage": "Evaluation (side-by-side or pilot)",
+   "kpi": "Accounts in evaluation by 26 Feb",
+   "target_low": "1",
+   "target_base": "3",
+   "target_high": "5",
+   "kind": "assumption"
+  },
+  {
+   "stage": "Proposal",
+   "kpi": "Proposals sent by 26 Feb",
+   "target_low": "1",
+   "target_base": "2",
+   "target_high": "4",
+   "kind": "assumption"
+  },
+  {
+   "stage": "Closed-won",
+   "kpi": "Closed-won by 26 Feb 2027 (a 4 to 6 week cycle makes this unlikely for most accounts)",
+   "target_low": "0",
+   "target_base": "1",
+   "target_high": "2",
+   "kind": "target"
+  },
+  {
+   "stage": "Closed-won",
+   "kpi": "Win rate from opportunities (no replacement-campaign record exists, so unverified)",
+   "target_low": "10%",
+   "target_base": "20%",
+   "target_high": "30%",
+   "kind": "assumption"
+  }
+ ]
+}

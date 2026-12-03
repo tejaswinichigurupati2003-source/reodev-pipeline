@@ -1,0 +1,30 @@
+{% extends "sales/base.html" %}
+{% set active = 'plan' %}
+{% block title %}Plan{% endblock %}
+{% block content %}
+<section class="hero" style="padding-bottom:6px"><span class="eyebrow">E · What happens each day</span><h1>Execution plan</h1>
+ <p class="lead">A day-by-day launch from Monday 7 December, then a week-by-week roadmap through the January and February renewal window, with owners, dependencies, decision gates and contingencies. Dates, budgets and staffing are proposals for Reo.Dev to adjust.</p></section>
+<div class="sub-nav"><a href="#daily">Day by day</a><a href="#weekly">Week by week</a><a href="#gates">Decision gates</a><a href="#deps">Dependencies</a><a href="#res">Resources and budget</a><a href="#cont">Contingencies</a></div>
+
+<section class="sec" id="daily"><p class="k">Launch</p><h2>Day by day, 7 to 18 December</h2>
+ {% for d in P.daily_plan or [] %}<details class="d" {{ 'open' if loop.first }}><summary>{{ d.day }} {{ d.date }}<small>{{ d.tasks|length }} tasks</small></summary><div class="b"><div class="tw" style="margin:0"><table><thead><tr><th>Task</th><th>Owner</th><th>Output</th><th>Depends on</th></tr></thead><tbody>
+  {% for t in d.tasks %}<tr><td>{{ t.task }}</td><td class="sm">{{ t.owner }}</td><td class="sm">{{ t.output }}</td><td class="sm soft">{{ t.depends_on }}</td></tr>{% endfor %}</tbody></table></div></div></details>{% endfor %}</section>
+
+<section class="sec" id="weekly"><p class="k">Roadmap</p><h2>Week by week through the renewal window</h2>
+ <div class="tw"><table><thead><tr><th>Week</th><th>Focus</th><th>Objectives</th><th>Accounts</th><th>Assets due</th><th>Owner</th><th>Checkpoint</th></tr></thead><tbody>
+ {% for w in P.weekly_roadmap or [] %}<tr><td style="white-space:nowrap"><b>{{ w.week }}</b></td><td class="sm">{{ w.focus }}</td><td class="sm">{{ (w.objectives or [])|join('; ') }}</td><td class="sm">{{ w.accounts_touched }}</td><td class="sm">{{ (w.assets_due or [])|join(', ') }}</td><td class="sm">{{ w.owner }}<div class="soft">{{ w.budget_note }}</div></td><td class="sm">{{ w.checkpoint }}</td></tr>{% endfor %}</tbody></table></div></section>
+
+<section class="sec" id="gates"><p class="k">Decision gates</p><h2>When to go, hold or stop</h2>
+ <div class="g2" style="grid-template-columns:1fr 1fr">{% for g in P.decision_gates or [] %}<div class="card"><span class="pill">{{ g.when }}</span><h3 style="margin-top:8px">{{ g.gate }}</h3><p class="sm mut"><b>Evidence needed:</b> {{ g.evidence_required }}</p>
+  <p class="sm"><span class="pill g">Go</span> {{ g.go }}</p><p class="sm"><span class="pill a">Hold</span> {{ g.hold }}</p><p class="sm"><span class="pill r">Stop</span> {{ g.stop }}</p></div>{% endfor %}</div></section>
+
+<section class="sec" id="deps"><p class="k">Dependencies</p><h2>What we need, from whom, by when</h2>
+ <div class="tw"><table><thead><tr><th>Item</th><th>Needed from</th><th>By</th><th>If it is late</th></tr></thead><tbody>{% for d in P.dependencies or [] %}<tr><td><b>{{ d.item }}</b></td><td class="sm">{{ d.needed_from }}</td><td class="sm" style="white-space:nowrap">{{ d.needed_by }}</td><td class="sm">{{ d.if_late }}</td></tr>{% endfor %}</tbody></table></div></section>
+
+<section class="sec" id="res"><p class="k">Resources</p><h2>People and budget</h2>
+ <div class="tw"><table><thead><tr><th>Item</th><th>Quantity</th><th>Amount</th><th>Basis</th></tr></thead><tbody>{% for r in P.resources_and_budget or [] %}<tr><td><b>{{ r.item }}</b></td><td class="sm">{{ r.quantity }}</td><td class="sm">{% if r.amount_usd and r.amount_usd|string != '0' %}${{ r.amount_usd }}{% else %}{{ r.amount_usd or '–' }}{% endif %}</td><td><span class="pill a" style="font-size:11.5px">{{ r.cost_basis }}</span> <span class="sm soft">{{ r.note }}</span></td></tr>{% endfor %}</tbody></table></div>
+ <p class="sm mut">Cash items are small; the real cost is team time. Any discount reserve is for Reo.Dev to set.</p></section>
+
+<section class="sec" id="cont"><p class="k">Contingencies</p><h2>If the world turns out differently</h2>
+ <div class="g3">{% for c in P.contingencies or [] %}<div class="card"><span class="pill {{ 'g' if c.scenario == 'optimistic' else 'r' if c.scenario == 'adverse' else 'a' }}">{{ c.scenario }}</span><p class="sm" style="margin-top:8px"><b>If:</b> {{ c.trigger }}</p><ul class="c sm">{% for a in c.actions or [] %}<li>{{ a }}</li>{% endfor %}</ul></div>{% endfor %}</div></section>
+{% endblock %}

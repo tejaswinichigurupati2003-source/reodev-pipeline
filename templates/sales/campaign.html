@@ -1,0 +1,74 @@
+{% extends "sales/base.html" %}
+{% set active = 'campaign' %}
+{% block title %}Campaign{% endblock %}
+{% block css %}.copy{margin:6px 0 10px}.lab{font-size:12.5px;color:var(--soft);margin:10px 0 2px}.sc{font-family:Geologica,sans-serif;font-weight:500;color:var(--head)}{% endblock %}
+{% macro piece(label, text) %}{% if text %}<div class="lab">{{ label }}</div><pre class="copy">{{ text }}</pre>{% endif %}{% endmacro %}
+{% block content %}
+{% set W = CH.weights or {} %}
+<section class="hero" style="padding-bottom:6px"><span class="eyebrow">D · How to reach and convert</span><h1>Campaign</h1>
+ <p class="lead">Which channels to prioritise, then the actual messages for each: emails, call scripts, LinkedIn notes, ads, creative briefs, landing page and nurture. All of it is draft copy for a person to edit and send; none names a competitor. Anything in [brackets] is a fact the rep fills in.</p></section>
+<div class="sub-nav"><a href="#channels">Channels</a><a href="#angles">Angles</a><a href="#email">Email sequences</a><a href="#calls">Calls</a><a href="#linkedin">LinkedIn</a><a href="#ads">Ads</a><a href="#briefs">Creative briefs</a><a href="#landing">Landing page</a><a href="#nurture">Nurture</a><a href="#enable">Sales enablement</a></div>
+
+<section class="sec" id="channels"><p class="k">Channel prioritisation</p><h2>Where to spend effort first</h2>
+ <p class="mut">{{ CH.note }}</p>
+ <div class="tw"><table><thead><tr><th>Channel</th><th>Priority</th><th>Access</th><th>Conversion</th><th>Cost</th><th>Speed</th><th>Overall</th><th>Role and first move</th></tr></thead><tbody>
+ {% for c in (CH.channels or []) %}{% set ov = ((c.access * W.access + c.conversion * W.conversion + c.cost * W.cost + c.speed * W.speed) * 20)|round|int %}<tr>
+  <td><b>{{ c.channel }}</b><div class="sm soft">{{ c.owner }}</div></td><td><span class="pill {{ 'g' if c.priority == 1 else 'a' if c.priority == 2 else 'n' }}">{{ c.priority }}</span></td><td>{{ c.access }}</td><td>{{ c.conversion }}</td><td>{{ c.cost }}</td><td>{{ c.speed }}</td><td class="sc">{{ ov }}</td>
+  <td class="sm">{{ c.role }}<div class="mut" style="margin-top:4px"><b>Theme:</b> {{ c.theme }}</div><div class="mut" style="margin-top:4px"><b>Do:</b> {{ c.do }}</div><div class="soft" style="margin-top:4px">{{ c.evidence }}</div></td></tr>{% endfor %}</tbody></table></div></section>
+
+<section class="sec" id="angles"><p class="k">Angles</p><h2>Six angles, each with US and Europe versions</h2>
+ <p class="mut">Pick the angle that fits the account's situation. The account page chooses one for you.</p>
+ <div class="tg"><button class="on" data-r="us">US: direct, value-first</button><button data-r="eu">Europe: softer, privacy-first</button></div>
+ {% for a in M.angles or [] %}<details class="d"><summary>{{ a.name }}<small>{{ a.when }}</small></summary><div class="b"><p class="sm mut"><b>Why it works:</b> {{ a.why }}</p>
+  {% for r in ('us','eu') %}{% set x = a.get(r) or {} %}<div class="reg {{ 'on' if r=='us' }}" data-r="{{ r }}">
+   {% for label, key in (('Email','email'),('LinkedIn connection note','linkedin_note'),('LinkedIn follow-up','linkedin_followup'),('Ad','ad')) %}{% set p = x.get(key) %}{% if p %}{{ piece(label, ('Subject: ' ~ p.subject ~ '\n\n' if p.subject else '') ~ ('Headline: ' ~ p.headline ~ '\n' if p.headline else '') ~ (p.body or p.text) ~ ('\nButton: ' ~ p.cta if p.cta else '')) }}{% endif %}{% endfor %}</div>{% endfor %}
+  {% if a.proof_needed %}<p class="sm soft"><b>Before sending:</b> {{ a.proof_needed }}</p>{% endif %}</div></details>{% endfor %}</section>
+
+<section class="sec" id="email"><p class="k">Email sequences</p><h2>Five touches over about two weeks, by segment</h2>
+ {% if C.voice_notes %}<p class="note">{{ C.voice_notes }}</p>{% endif %}
+ {% for s in C.email_sequences or [] %}<details class="d"><summary>{{ s.segment }}<small>{{ s.goal }}</small></summary><div class="b">
+  {% for t in s.touches or [] %}<div class="lab">Day {{ t.day }} · {{ t.purpose }}</div>
+   <div class="reg on" data-r="us"><pre class="copy">Subject: {{ t.subject }}
+
+{{ t.body_us }}</pre></div><div class="reg" data-r="eu"><pre class="copy">Subject: {{ t.subject }}
+
+{{ t.body_eu }}</pre></div>{% endfor %}</div></details>{% endfor %}</section>
+
+<section class="sec" id="calls"><p class="k">Call scripts</p><h2>By persona</h2>
+ {% for c in C.call_scripts or [] %}{% set pn = (C.personas or [])|selectattr('id','equalto',c.persona)|list %}<details class="d"><summary>{{ pn[0].name if pn else c.persona }}</summary><div class="b">
+  {{ piece('Opening', c.opening) }}{{ piece('Reason for the call', c.reason_for_call) }}
+  <div class="lab">Discovery questions</div><ul class="c">{% for q in c.discovery_questions or [] %}<li>{{ q }}</li>{% endfor %}</ul>
+  {{ piece('Talk track', c.talk_track) }}
+  <div class="lab">Objections</div><ul class="c">{% for o in c.objections or [] %}<li><b>{{ o.objection }}</b> {{ o.response }}</li>{% endfor %}</ul>
+  {{ piece('Voicemail', c.voicemail) }}{{ piece('Close', c.close) }}</div></details>{% endfor %}</section>
+
+<section class="sec" id="linkedin"><p class="k">LinkedIn</p><h2>Connection, follow-ups and after the meeting</h2>
+ <div class="tw"><table><thead><tr><th>Stage</th><th>US</th><th>Europe</th></tr></thead><tbody>{% for l in C.linkedin or [] %}<tr><td><b>{{ l.stage }}</b><div class="sm soft">{{ l.persona }}</div></td><td class="sm">{{ l.text_us }}</td><td class="sm">{{ l.text_eu }}<div class="soft" style="margin-top:4px">{{ l.note }}</div></td></tr>{% endfor %}</tbody></table></div></section>
+
+<section class="sec" id="ads"><p class="k">Ad copy</p><h2>Ten ads across awareness, consideration and evaluation</h2>
+ <div class="tw"><table><thead><tr><th></th><th>Audience</th><th>Headline and body</th><th>Alternatives</th><th>Landing</th></tr></thead><tbody>{% for a in C.ads or [] %}<tr><td><b>{{ a.id }}</b><div><span class="pill n" style="font-size:11.5px">{{ a.stage }}</span></div></td><td class="sm">{{ a.platform }}, {{ a.format }}<div class="soft">{{ a.audience }}</div></td>
+  <td class="sm"><b>{{ a.headline }}</b><div>{{ a.body }}</div><div class="mut" style="margin-top:3px">Button: {{ a.cta }}</div></td><td class="sm">US: {{ a.variant_us }}<br>Europe: {{ a.variant_eu }}</td><td class="sm">{{ a.landing }}<div class="soft">{{ a.compliance_note }}</div></td></tr>{% endfor %}</tbody></table></div></section>
+
+<section class="sec" id="briefs"><p class="k">Creative briefs</p><h2>What marketing builds</h2>
+ <div class="g2" style="grid-template-columns:1fr 1fr">{% for b in S.creative_briefs or [] %}<div class="card"><h3>{{ b.name }}</h3><p class="sm mut"><b>Objective:</b> {{ b.objective }}</p><p class="sm"><b>Audience:</b> {{ b.audience }} · <b>Format:</b> {{ b.format }}</p><p class="sm"><b>Key message:</b> {{ b.key_message }}</p>
+  <p class="sm mut"><b>Visual direction:</b> {{ b.visual_direction }}</p><ul class="c sm">{% for p in b.copy_points or [] %}<li>{{ p }}</li>{% endfor %}</ul><p class="sm soft">{{ b.specs }} · {{ b.owner }} · about {{ b.effort_days }} days (assumption)</p></div>{% endfor %}</div></section>
+
+<section class="sec" id="landing"><p class="k">Landing page</p><h2>Messaging for the page every ad and email points to</h2>
+ <div class="tg"><button class="on" data-r="us">US version</button><button data-r="eu">Europe version</button></div>
+ {% for lp in S.landing_pages or [] %}{% set r = 'eu' if lp.variant|lower == 'europe' else 'us' %}<div class="reg {{ 'on' if r == 'us' }}" data-r="{{ r }}"><div class="card"><span class="pill">/{{ lp.slug }}</span><h3 style="font-size:24px;margin:10px 0 4px">{{ lp.hero.h1 }}</h3><p class="mut">{{ lp.hero.sub }}</p><p><span class="btn fill">{{ lp.hero.cta }}</span></p>
+  {% for s in lp.sections or [] %}<h3 style="margin-top:16px;font-size:16px">{{ s.title }}</h3><p class="sm mut">{{ s.body }}</p><ul class="c sm">{% for b in s.bullets or [] %}<li>{{ b }}</li>{% endfor %}</ul>{% endfor %}
+  <p class="sm"><b>Proof block:</b> {{ lp.proof_block }}</p>
+  <details class="d"><summary>FAQ and form</summary><div class="b">{% for f in lp.faq or [] %}<p class="sm"><b>{{ f.q }}</b><br>{{ f.a }}</p>{% endfor %}<p class="sm soft">Form fields: {{ (lp.form_fields or [])|join(', ') }}. {{ lp.compliance_note }}</p></div></details></div></div>{% endfor %}</section>
+
+<section class="sec" id="nurture"><p class="k">Nurture</p><h2>From awareness to close</h2>
+ <div class="tw"><table><thead><tr><th>Stage</th><th>Goal</th><th>Touches</th><th>Moves on when</th></tr></thead><tbody>{% for n in S.nurture or [] %}<tr><td><b>{{ n.stage|capitalize }}</b></td><td class="sm">{{ n.goal }}</td>
+  <td class="sm">{% for t in n.touches or [] %}<div style="margin-bottom:5px"><span class="soft">Wk {{ t.week }} · {{ t.channel }}:</span> {{ t.asset }}. {{ t.message }}</div>{% endfor %}</td><td class="sm">{{ n.moves_to_next_when }}<div class="soft">Exit: {{ n.exit_criteria }}</div></td></tr>{% endfor %}</tbody></table></div></section>
+
+<section class="sec" id="enable"><p class="k">Sales enablement</p><h2>Demo, webinar and referral motion</h2>
+ {% set E = S.enablement or {} %}
+ {% if E.demo_flow %}<details class="d" open><summary>Demo flow<small>{{ E.demo_positioning }}</small></summary><div class="b"><div class="tw" style="margin:0"><table><thead><tr><th>#</th><th>Show</th><th>Say</th><th>Proof</th></tr></thead><tbody>{% for d in E.demo_flow %}<tr><td>{{ d.step }}</td><td class="sm">{{ d.what_to_show }}</td><td class="sm">{{ d.talk_track }}</td><td class="sm">{{ d.proof }}</td></tr>{% endfor %}</tbody></table></div></div></details>{% endif %}
+ {% if E.webinar_outline %}<details class="d"><summary>Webinar: {{ E.webinar_outline.title }}<small>{{ E.webinar_outline.audience }}</small></summary><div class="b"><ul class="c">{% for a in E.webinar_outline.agenda or [] %}<li>{{ a }}</li>{% endfor %}</ul><p class="sm soft">Call to action: {{ E.webinar_outline.cta }}</p></div></details>{% endif %}
+ {% if E.referral_motion %}<details class="d"><summary>Referral motion</summary><div class="b"><p>{{ E.referral_motion }}</p></div></details>{% endif %}</section>
+
+<script>(function(){var b=document.querySelectorAll(".tg button");b.forEach(function(x){x.onclick=function(){var r=x.dataset.r;document.querySelectorAll(".tg button").forEach(function(y){y.classList.toggle("on",y.dataset.r===r)});document.querySelectorAll(".reg").forEach(function(e){e.classList.toggle("on",e.dataset.r===r)})}})})()</script>
+{% endblock %}

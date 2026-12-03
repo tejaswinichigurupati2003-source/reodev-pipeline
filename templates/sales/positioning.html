@@ -1,0 +1,40 @@
+{% extends "sales/base.html" %}
+{% set active = 'positioning' %}
+{% block title %}Positioning{% endblock %}
+{% macro tag(s) %}<span class="pill {{ 'g' if s == 'exists' else 'a' if s in ('needs permission','unverified') else 'n' }}">{{ s }}</span>{% endmacro %}
+{% block content %}
+{% set P = S.positioning or {} %}
+<section class="hero" style="padding-bottom:6px"><span class="eyebrow">C · Why choose Reo.Dev</span><h1>Positioning and offers</h1>
+ <p class="lead">What to say, to whom, with what proof, and what to offer. It never names a competitor or speculates about one, and every claim is marked as verified, vendor-reported or still to confirm.</p></section>
+<div class="sub-nav"><a href="#statement">Statement</a><a href="#segments">By segment</a><a href="#personas">By persona</a><a href="#objections">Objections</a><a href="#proof">Proof</a><a href="#offers">Offers</a><a href="#compare">Comparison</a></div>
+
+<section class="sec" id="statement"><p class="k">Positioning statement</p>
+ <div class="card pri"><p class="lead" style="margin:0;color:var(--head);font-size:19px">{{ P.statement }}</p></div>
+ {% if P.value_proposition %}<h2>{{ P.value_proposition.headline }}</h2><div class="g3">{% for p in P.value_proposition.three_points or [] %}<div class="card"><h3>{{ p.point }}</h3><p class="sm mut">{{ p.evidence }}</p></div>{% endfor %}</div>{% endif %}
+ {% if P.what_not_to_say %}<details class="d" style="margin-top:14px"><summary>What not to say ({{ P.what_not_to_say|length }})</summary><div class="b"><ul class="c">{% for x in P.what_not_to_say %}<li>{{ x }}</li>{% endfor %}</ul></div></details>{% endif %}</section>
+
+<section class="sec" id="segments"><p class="k">By segment</p><h2>Messaging pillars by segment</h2>
+ <div class="tw"><table><thead><tr><th>Segment</th><th>Message</th><th>Differentiator and proof</th><th>Avoid</th></tr></thead><tbody>
+ {% for b in P.by_segment or [] %}<tr><td><b>{{ b.segment }}</b></td><td class="sm">{{ b.statement }}</td><td class="sm">{{ b.differentiator }}<div class="soft" style="margin-top:4px">{{ b.proof }}</div></td><td class="sm">{% for pp in C.pillars_by_segment or [] %}{% if pp.segment == b.segment %}{{ pp.avoid }}{% endif %}{% endfor %}</td></tr>{% endfor %}</tbody></table></div></section>
+
+<section class="sec" id="personas"><p class="k">By persona</p><h2>Who we write to and what they care about</h2>
+ <div class="g3">{% for p in C.personas or [] %}<div class="card"><h3>{{ p.name }}</h3><p class="sm mut"><b>Cares about:</b> {{ p.cares_about }}</p><p class="sm mut"><b>Trigger:</b> {{ p.trigger }}</p><p class="sm mut"><b>Likely objection:</b> {{ p.objection }}</p><p class="sm"><b>Message:</b> {{ p.message_pillar }}</p></div>{% endfor %}</div></section>
+
+<section class="sec" id="objections"><p class="k">Objection handling</p><h2>What they say, and how to answer</h2>
+ {% for o in S.objections or [] %}<details class="d"><summary>“{{ o.objection }}”</summary><div class="b"><p class="sm soft">Why they say it: {{ o.why_they_say_it }}</p><p><b>Response:</b> {{ o.response }}</p><p class="sm mut"><b>Proof or asset:</b> {{ o.proof_or_asset }}</p><p class="sm mut"><b>When to walk away:</b> {{ o.when_to_walk_away }}</p></div></details>{% endfor %}</section>
+
+<section class="sec" id="proof"><p class="k">Proof points</p><h2>What we can show, and what still needs doing</h2>
+ <div class="tw"><table><thead><tr><th>Asset</th><th>What it proves</th><th>Status</th><th>Strength</th><th>How to get it</th></tr></thead><tbody>
+ {% for a in S.proof_library or [] %}<tr><td><b>{{ a.asset }}</b></td><td class="sm">{{ a.what_it_proves }}</td><td>{{ tag(a.status) }}</td><td class="sm">{{ a.strength }}</td><td class="sm">{{ a.how_to_get_it }} <span class="soft">{{ a.owner }}</span></td></tr>{% endfor %}</tbody></table></div>
+ <p class="note">Reo.Dev's published customer results are its own claims and have not been verified independently. The enrichment comparison and any figure about visitors identified stay as placeholders until Reo.Dev confirms the sample and what it measures.</p></section>
+
+<section class="sec" id="offers"><p class="k">Offer strategy</p><h2>What to offer, to whom, and the limit</h2>
+ <p class="mut">Reo.Dev's stated terms: a 15-day trial, up to six months free depending on the deal, a free transition period around an existing contract, and S3 or API imports. Everything else below is a proposal that needs Reo.Dev's approval. Concessions are capped against first-year contract value so a win does not cost more than it brings.</p>
+ <div class="tw"><table><thead><tr><th>Offer</th><th>Eligibility</th><th>Why</th><th>Expected effect</th><th>Guardrail</th><th>Approval</th></tr></thead><tbody>
+ {% for o in S.offers or [] %}<tr><td><b>{{ o.name }}</b><div class="sm mut">{{ o.what }}</div></td><td class="sm">{{ o.eligibility }}</td><td class="sm">{{ o.rationale }}</td><td class="sm">{{ o.expected_impact }}</td><td class="sm">{{ o.guardrail }}</td><td class="sm">{{ o.approval }}<div class="soft" style="margin-top:4px">Say: {{ o.prospect_facing_wording }}</div></td></tr>{% endfor %}</tbody></table></div></section>
+
+<section class="sec" id="compare"><p class="k">Comparison material</p><h2>A fair side-by-side, with no one named</h2>
+ {% set cp = (S.enablement or {}).comparison_one_pager %}{% if cp %}<div class="card"><h3>{{ cp.title }}</h3><div class="g2">{% for s in cp.sections or [] %}<div><b>{{ s.heading }}</b><ul class="c">{% for x in s.points or [] %}<li>{{ x }}</li>{% endfor %}</ul></div>{% endfor %}</div>
+  <p class="sm soft">Rules: {{ (cp.rules or [])|join(' ') }}</p></div>{% endif %}
+ {% set bc = (S.enablement or {}).battlecard_internal %}{% if bc %}<details class="d"><summary>Internal battlecard: what they say and what you say</summary><div class="b"><div class="tw"><table><thead><tr><th>They say</th><th>You say</th><th>Do not say</th></tr></thead><tbody>{% for w in bc.when_they_say or [] %}<tr><td class="sm">{{ w.they_say }}</td><td class="sm">{{ w.you_say }}</td><td class="sm">{{ w.do_not_say }}</td></tr>{% endfor %}</tbody></table></div></div></details>{% endif %}</section>
+{% endblock %}
