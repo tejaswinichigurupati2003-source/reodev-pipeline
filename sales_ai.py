@@ -21,7 +21,16 @@ import llm
 
 DAILY_CAP = int(os.getenv("AI_DAILY_CAP", "300"))
 VISITOR_CAP = int(os.getenv("AI_VISITOR_CAP", "40"))
-BANNED = re.compile(r"common ?room|zoom|acquisition|acquired|competitor|incumbent|discount|free period|\btrial\b|\bpric(e|ing)|\$\s?\d|\b(63|24|40)\s?%|guarantee|dissatisf|unhappy|churn", re.I)
+BANNED = re.compile(r"common ?room|zoom|competitor|incumbent|discount|free period|\btrial\b|\bpric(e|ing)|\b(63|24|40)\s?%|guarantee|dissatisf|unhappy|churn", re.I)
+FACTS = re.compile(r"acquisition|acquired|acquires|\$\s?\d[\d,.]*", re.I)   # allowed only when the prospect's own record says it (their funding, their deals)
+
+
+def violates(text, rec=""):
+    """True when outbound text names a competitor, a price or an unconfirmed figure, or mentions money or an acquisition that is not in the account's own record."""
+    if BANNED.search(text or ""):
+        return True
+    low = (rec or "").lower().replace(" ", "")
+    return any(m.group(0).lower().replace(" ", "") not in low for m in FACTS.finditer(text or ""))
 VISIT = re.compile(r"you (visited|viewed|checked|were on)|your visit|page ?views?|saw you|noticed you", re.I)
 SIGNOFF = "[Sender name]\nReo.Dev"
 SYSTEM = ("You write for the sales team at Reo.Dev, a platform that shows which companies and which developers are evaluating a developer-facing product, read from GitHub, package installs, documentation and open-source usage. "
@@ -31,15 +40,25 @@ RULES = ("RULES: never name any competitor or vendor, never mention an acquisiti
          "ask exactly one specific question; keep unknown facts as [square-bracket placeholders]; the email must end with the two lines '[Sender name]' then 'Reo.Dev'.")
 
 
+def _example(sc):
+    """The schema as an empty example object, so the model sees the nested keys it must fill."""
+    t = sc.get("type")
+    if t == "object":
+        return {k: _example(v) for k, v in sc.get("properties", {}).items()}
+    if t == "array":
+        return [_example(sc.get("items", {}))]
+    return 0 if t == "integer" else ""
+
+
 def _gen(prompt, schema, system, temperature):
     """One JSON answer from a fast, non-reasoning model (SALES_AI_MODEL, default google/gemini-3.5-flash-lite on OpenRouter: about 2 seconds). Falls back to llm.generate_json without an OpenRouter key.
-    The schema's keys are named in the prompt and checked after, so a malformed answer is retried once."""
+    The expected shape is shown in the prompt and the top-level keys are checked after, so a malformed answer is retried once."""
     key = os.getenv("OPENROUTER_API_KEY")
     if not key:
         return llm.generate_json(prompt, schema, system=system, temperature=temperature)
-    keys = ", ".join(schema["properties"])
+    shape = json.dumps(_example(schema))
     body = {"model": os.getenv("SALES_AI_MODEL", "google/gemini-3.5-flash-lite"), "temperature": temperature, "response_format": {"type": "json_object"},
-            "messages": [{"role": "system", "content": system}, {"role": "user", "content": prompt + "\n\nReply with one JSON object with exactly these keys: " + keys + "."}]}
+            "messages": [{"role": "system", "content": system}, {"role": "user", "content": prompt + "\n\nReply with one JSON object in exactly this shape, filling every field: " + shape}]}
     last = None
     for _ in range(2):
         try:
@@ -97,13 +116,12 @@ def record(v, contact=None):
 DRAFT_SCHEMA = {"type": "object", "properties": {"subject": {"type": "string"}, "email": {"type": "string"}, "linkedin_note": {"type": "string"}, "followup": {"type": "string"}}, "required": ["subject", "email", "linkedin_note", "followup"]}
 
 
-def check_draft(d):
+def check_draft(d, rec=""):
     """Reasons a draft must be refused (empty list = passes)."""
     why = []
     allt = " ".join(str(d.get(k, "")) for k in ("subject", "email", "linkedin_note", "followup"))
-    m = BANNED.search(allt)
-    if m:
-        why.append(f"it contains a forbidden word or figure: '{m.group(0)}'")
+    if violates(allt, rec):
+        why.append("it contains a forbidden word, a price, or a figure or deal that is not in the record")
     if VISIT.search(allt):
         why.append("it mentions the prospect's page visit")
     body = (d.get("email") or "").strip()
@@ -133,7 +151,7 @@ def draft(v, contact, angle, region):
     for _ in range(2):
         d = _gen(prompt + fb, DRAFT_SCHEMA, SYSTEM, 0.4)
         d = {k: (d.get(k) or "").strip() for k in DRAFT_SCHEMA["required"]}
-        why = check_draft(d)
+        why = check_draft(d, record(v, contact))
         if not why:
             return {"draft": d, "checks": ["No competitor or acquisition named", "No price or unconfirmed figure", "No page visit quoted", "Under 80 words, one question", "Signed off for you to fill in"]}
         fb = "\n\nYOUR LAST DRAFT WAS REFUSED BECAUSE: " + "; ".join(why) + ". Fix every point."
@@ -196,3 +214,169 @@ def ask(q, rows):
     d = _gen(p, ASK_SCHEMA, SYSTEM, 0.0)
     known = {r["key"] for r in rows}
     return {"answer": str(d.get("answer", ""))[:400], "keys": [k for k in d.get("keys", []) if k in known][:15]}
+
+
+# ---------- play: a research-led, multichannel plan for one account ----------
+CHANNELS = ["Warm introduction", "Email", "LinkedIn message", "Phone call", "LinkedIn ads", "Retargeting", "Community or GitHub", "Content or event"]
+FORMATS = {"Teaser insight": "give a small, true finding about their own public footprint before asking for anything",
+           "Timely congratulation": "tie the note to a dated event (funding, launch, hire) and the question it raises",
+           "Test on your own data": "invite them to run a quick count on their own sign-ups or traffic",
+           "Peer story": "a similar company's published result, labelled as that company's own claim",
+           "Community first": "help in their public channel or repository before any pitch",
+           "Adoption question": "ask a real question about who adopts their open-source project",
+           "Hiring trigger": "tie it to a role they are hiring for and how teams measure that role",
+           "Event tie-in": "invite them to something relevant happening now"}
+# Meeting probability per person reached, low / base / high, from published benchmarks (vendor data; see content/benchmarks.json). None = no benchmark: test it.
+# Email 3.43% reply (0.45 to 5.5) x 30% of replies become meetings (15 to 44, assumption); LinkedIn 8.2% reply (5.3 to 10.4) x 30%; calls 24.5% reached over attempts x 4.6% conversation-to-meeting (up to 16.7%).
+CHANNEL_MODEL = {"Warm introduction": {"p": (0.25, 0.50, 0.65), "unit": "per introduction made", "basis": "Assumption: no benchmark found; Reo.Dev ranks warm paths second"},
+                 "Email": {"p": (0.001, 0.010, 0.024), "unit": "per person", "basis": "Reply 3.43% (0.45 to 5.5) x 30% of replies to meetings (Instantly, Belkins: vendor data)"},
+                 "LinkedIn message": {"p": (0.008, 0.025, 0.045), "unit": "per person", "basis": "Reply 8.2% (5.3 to 10.4) x 30% (Belkins 2026, vendor data)"},
+                 "Phone call": {"p": (0.003, 0.011, 0.041), "unit": "per person", "basis": "24.5% reached over attempts x 4.6% conversation-to-meeting, 16.7% top quartile (Belkins, Gong)"},
+                 "LinkedIn ads": {"p": None, "unit": "assist", "basis": "Builds familiarity; about $9 to $16 a click and about $200 a lead (Metadata 2025). No benchmark for meetings from named-account ads"},
+                 "Retargeting": {"p": None, "unit": "assist", "basis": "No retargeting benchmark found; treat as a test"},
+                 "Community or GitHub": {"p": None, "unit": "assist", "basis": "No benchmark; earns trust, rarely books a meeting directly"},
+                 "Content or event": {"p": None, "unit": "assist", "basis": "Webinar attendance about 57% of registrants (ON24); meeting rate unknown"}}
+PLAY_SCHEMA = {"type": "object", "properties": {"hooks": {"type": "array", "items": {"type": "object", "properties": {"fact": {"type": "string"}, "so_what": {"type": "string"}, "format": {"type": "string"}}, "required": ["fact", "so_what", "format"]}},
+                                                "targets": {"type": "array", "items": {"type": "object", "properties": {"role": {"type": "string"}, "name": {"type": "string"}, "priority": {"type": "string"}, "why": {"type": "string"}, "channels": {"type": "array", "items": {"type": "string"}}}, "required": ["role", "name", "priority", "why", "channels"]}},
+                                                "avoid": {"type": "array", "items": {"type": "object", "properties": {"who": {"type": "string"}, "why": {"type": "string"}}, "required": ["who", "why"]}},
+                                                "steps": {"type": "array", "items": {"type": "object", "properties": {"day": {"type": "integer"}, "channel": {"type": "string"}, "audience": {"type": "string"}, "concept": {"type": "string"}, "hook": {"type": "integer"}}, "required": ["day", "channel", "audience", "concept", "hook"]}},
+                                                "watch": {"type": "string"}}, "required": ["hooks", "targets", "avoid", "steps", "watch"]}
+
+
+def _tokens(text):
+    return {w for w in re.findall(r"[a-z0-9][a-z0-9.\-]{3,}", (text or "").lower())}
+
+
+SYNONYMS = {"intro": "Warm introduction", "referral": "Warm introduction", "warm": "Warm introduction", "email": "Email", "linkedin ad": "LinkedIn ads", "ads": "LinkedIn ads", "ad": "LinkedIn ads", "linkedin": "LinkedIn message",
+            "call": "Phone call", "phone": "Phone call", "retarget": "Retargeting", "github": "Community or GitHub", "community": "Community or GitHub", "discord": "Community or GitHub", "event": "Content or event", "webinar": "Content or event",
+            "content": "Content or event", "workshop": "Content or event"}
+
+
+def canon(c):
+    """Map what the model wrote to one of the allowed channels ('' if none fits)."""
+    t = (c or "").strip().lower()
+    for ch in CHANNELS:
+        if t == ch.lower():
+            return ch
+    for k in sorted(SYNONYMS, key=len, reverse=True):
+        if k in t:
+            return SYNONYMS[k]
+    return ""
+
+
+def check_play(d, v, known_names):
+    """Reasons a play is refused; fixes what it can (drops unknown channels)."""
+    why = []
+    text = json.dumps(d)
+    if violates(text, record(v)) or VISIT.search(text):
+        why.append("it names a competitor, a price, a figure or deal that is not in the record, or a page visit")
+    for x in d.get("steps", []):
+        x["channel"] = canon(x.get("channel"))
+    d["steps"] = [x for x in d.get("steps", []) if x.get("channel") in CHANNELS][:7]
+    if len({x["channel"] for x in d["steps"]}) < 3:
+        why.append("it needs steps on at least 3 different channels from the allowed list")
+    rec = _tokens(record(v)) - _tokens("the and with that this for from their have are has was were will which about into over under more most than they them what when where while")
+    hooks = d.get("hooks", [])[:3]
+    d["hooks"] = hooks
+    if not hooks or any(len(_tokens(h.get("fact")) & rec) < 2 for h in hooks):
+        why.append("every hook must state a specific fact that appears in the record, not a generality")
+    for h in hooks:
+        if h.get("format") not in FORMATS:
+            h["format"] = "Teaser insight"
+    for t in d.get("targets", []):
+        if t.get("name") and t["name"] not in known_names:
+            t["name"] = ""   # never invent a person
+        t["channels"] = [c for c in dict.fromkeys(canon(c) for c in t.get("channels", [])) if c]
+        if t.get("priority") not in ("lead", "second", "influencer"):
+            t["priority"] = "second"
+    d["targets"] = d.get("targets", [])[:4]
+    if d["targets"] and not any(t["priority"] == "lead" for t in d["targets"]):
+        d["targets"][0]["priority"] = "lead"
+    d["avoid"] = d.get("avoid", [])[:3]
+    for x in d["steps"]:
+        x["hook"] = x["hook"] if isinstance(x.get("hook"), int) and 0 <= x["hook"] < len(hooks) else 0
+        x["day"] = max(1, min(14, int(x.get("day") or 1)))
+    return why
+
+
+def expected(d):
+    """Chance of at least one meeting from the plan, low / base / high, computed from the benchmark table, not by the model. People per channel come from the plan's targets.
+    Channels overlap (the same person sees several touches), so the combined chance is cut by 30% (assumption)."""
+    people = {}
+    for x in d.get("steps", []):   # distinct people reached on each channel, from the steps the plan actually takes
+        people.setdefault(x["channel"], set()).add((x.get("audience") or "").strip().lower())
+    people = {c: len(v) for c, v in people.items()}
+    out = {"channels": {}, "combined": None}
+    comb = [1.0, 1.0, 1.0]
+    for c in CHANNELS:
+        m = CHANNEL_MODEL[c]
+        n = people.get(c, 0)
+        if m["p"] and n:
+            r = [round(1 - (1 - p) ** n, 4) for p in m["p"]]
+            out["channels"][c] = {"people": n, "meeting": r, "unit": m["unit"], "basis": m["basis"]}
+            comb = [comb[i] * (1 - r[i]) for i in range(3)]
+        else:
+            out["channels"][c] = {"people": n, "meeting": None, "unit": m["unit"], "basis": m["basis"]}
+    out["combined"] = [round(0.7 * (1 - x), 3) for x in comb]
+    return out
+
+
+def play(v, contacts_known):
+    allowed = ", ".join(CHANNELS)
+    fm = "\n".join(f"- {k}: {x}" for k, x in FORMATS.items())
+    names = ", ".join(f"{c['name']} ({c['title'] or 'role unknown'})" for c in v["contacts"]) or "none found"
+    prompt = (f"RECORD\n{record(v)}\nPeople on record: {names}\n\nTASK: plan how Reo.Dev's team should approach this one account over 14 days. Be specific to this company and fresh: use its own dated events, numbers and roles, never generalities.\n"
+              f"hooks: 3 timely reasons to reach out, each a specific fact from the record (fact), what it implies for them (so_what, under 25 words), and a creative format from this list:\n{fm}\n"
+              f"targets: up to 4 people or roles to reach, in order (priority lead, second or influencer), why each (under 20 words), the channels for each from [{allowed}]. Use a name only if it is in the people on record, else leave name empty. Include a second team (for example sales or revenue operations) when the record suggests a community or developer-relations owner.\n"
+              "avoid: up to 3 kinds of people or moments NOT to approach and why (for example the wrong seniority, a person we could not verify, a period right after a launch or layoff).\n"
+              f"steps: 5 to 7 steps across different channels from [{allowed}], each with a day (1 to 14), the audience, a concept of under 35 words that makes the creative idea concrete (what is said, shown or made, tied to a hook), and hook (index 0 to 2). "
+              "Use at least 4 different channels. Start warm when a warm path is plausible; use ads only to warm named titles at this company; put a call after at least one written touch. "
+              "Each concept must say something concrete that is made, shown or said (for example 'a one-page teaser of three patterns in their public package numbers', 'a question about X'), never just 'follow up' or 'engage'. The last step is a short, polite close. "
+              "Mark the first target priority lead.\n"
+              f"watch: the main risk or a trigger to revisit later, under 25 words. {RULES}")
+    fb = ""
+    for _ in range(2):
+        d = _gen(prompt + fb, PLAY_SCHEMA, SYSTEM, 0.5)
+        why = check_play(d, v, contacts_known)
+        if not why:
+            d["expected"] = expected(d)
+            return d
+        fb = "\n\nYOUR LAST PLAN WAS REFUSED BECAUSE: " + "; ".join(why) + ". Fix every point."
+    raise ValueError("The plan broke the rules twice: " + "; ".join(why))
+
+
+# ---------- asset: the actual copy for one channel ----------
+ASSET_SPEC = {"Warm introduction": ("a forwardable note to a mutual connection asking for an introduction", {"note": 70}),
+              "Email": ("a first email", {"subject": 6, "body": 80}),
+              "LinkedIn message": ("a LinkedIn connection note and, for after they accept, a first message", {"connect_note": 45, "message": 60}),
+              "Phone call": ("a call opener, one discovery question and a voicemail", {"opener": 30, "question": 25, "voicemail": 35}),
+              "LinkedIn ads": ("an ad for named job titles at this company only", {"headline": 11, "body": 25, "button": 4, "audience": 30}),
+              "Retargeting": ("an ad for people who already visited the landing page", {"headline": 11, "body": 25, "button": 4}),
+              "Community or GitHub": ("a genuinely useful contribution idea in their public channel or repository, with no pitch", {"idea": 50, "first_line": 40}),
+              "Content or event": ("an invitation to a short workshop or a useful resource", {"invite": 70})}
+
+
+def asset(v, contact, channel, step, hook, region):
+    desc, limits = ASSET_SPEC[channel]
+    tone = "Direct and value-first." if region == "us" else "Softer, formal and privacy-first: say the data comes from public developer sources and is handled with care before any claim."
+    schema = {"type": "object", "properties": {k: {"type": "string"} for k in limits}, "required": list(limits)}
+    lim = "; ".join(f"{k} under {n} words" for k, n in limits.items())
+    prompt = (f"RECORD\n{record(v, contact)}\n\nHOOK: {hook['fact']} Implication: {hook['so_what']} Creative format: {hook['format']} ({FORMATS.get(hook['format'], '')}).\nPLAN STEP: day {step['day']}, {step['channel']}, audience {step['audience']}. Concept: {step['concept']}\nTONE: {tone}\n\n"
+              f"TASK: write {desc}. Make the hook the first thing they read. {lim}. Address by first name only if a person is given, else '[first name]'. Emails and notes to a person end with the two lines '[Sender name]' then 'Reo.Dev'. {RULES}")
+    fb = ""
+    for _ in range(2):
+        d = _gen(prompt + fb, schema, SYSTEM, 0.5)
+        d = {k: str(d.get(k, "")).strip() for k in limits}
+        text = " ".join(d.values())
+        why = []
+        if violates(text, record(v, contact)) or VISIT.search(text):
+            why.append("it contains a forbidden word, a price, a figure or deal not in the record, or mentions a page visit")
+        for k, n in limits.items():
+            if words(d[k]) > n * 1.25 + 3:
+                why.append(f"{k} is too long")
+        if channel in ("Email", "Warm introduction", "LinkedIn message") and not any(x.rstrip().endswith("Reo.Dev") for x in d.values() if x):
+            why.append("it must end with '[Sender name]' then 'Reo.Dev'")
+        if not why:
+            return d
+        fb = "\n\nYOUR LAST DRAFT WAS REFUSED BECAUSE: " + "; ".join(why) + ". Fix every point."
+    raise ValueError("The copy broke the rules twice: " + "; ".join(why))

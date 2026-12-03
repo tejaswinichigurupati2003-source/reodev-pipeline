@@ -5,15 +5,18 @@
 .crumb{display:flex;justify-content:space-between;font-size:14px;margin:22px 0 2px}
 .ag{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:start}@media(max-width:940px){.ag{grid-template-columns:1fr}}
 .meta{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}
-.ai{display:flex;align-items:center;gap:8px;margin:0 0 10px}.ai .tag{background:var(--pri);color:#fff;font-size:11.5px;border-radius:4px;padding:1px 7px;font-weight:500}
+.ai{display:flex;align-items:center;gap:8px;margin:0 0 10px}.ai .tag{background:var(--pri);color:#fff;font-size:11.5px;border-radius:4px;padding:1px 7px;font-weight:500}.ai .r{margin-left:auto;display:flex;gap:8px;align-items:center}
 .bl{list-style:none;margin:6px 0 0;padding:0}.bl li{padding:5px 0;border-top:1px solid var(--line);font-size:14.5px}.bl li:first-child{border:0}.bl b{color:var(--soft);font-weight:500;font-size:12.5px;display:block}
-.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px}.ctl select{max-width:100%}
-.tg{display:inline-flex;gap:0}.tg button{border:1px solid var(--line);background:#fff;color:var(--mut);padding:7px 12px;font:inherit;font-size:13.5px;cursor:pointer}.tg button:first-child{border-radius:8px 0 0 8px}.tg button:last-child{border-radius:0 8px 8px 0;border-left:0}.tg button.on{background:var(--lilac);color:var(--pri);border-color:var(--pri)}
-.out label{margin:12px 0 4px}.out textarea{min-height:120px;line-height:1.55}.out input{width:100%}.acts{display:flex;gap:8px;margin:6px 0 0;flex-wrap:wrap}
-.ck{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0}.ck span{font-size:12px;background:var(--mintbg);color:var(--mintink);border-radius:99px;padding:2px 9px}
-.err{color:var(--pinkink);background:var(--pink);border-radius:8px;padding:8px 12px;font-size:14px;margin:8px 0;display:none}
+.hooks{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 14px}@media(max-width:800px){.hooks{grid-template-columns:1fr}}
+.hook{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--bg)}.hook .f{font-size:14.5px;color:var(--head);margin:6px 0 4px}.hook .s{font-size:13px;color:var(--mut)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 14px}@media(max-width:700px){.two{grid-template-columns:1fr}}
+.lab{font-size:12.5px;color:var(--soft);font-weight:500;margin:0 0 4px}.who{font-size:14px;margin:0 0 6px}.who b{color:var(--head)}.no b{color:var(--pinkink)}
+.exp{background:var(--lilac);border-radius:10px;padding:12px 16px;margin:0 0 14px;display:flex;gap:16px;align-items:baseline;flex-wrap:wrap}.exp .n{font:500 28px Geologica,sans-serif;color:var(--head)}.exp .t{font-size:13.5px;color:var(--mut)}
+td.d{white-space:nowrap;color:var(--soft)}td .c{font-weight:500;color:var(--head)}td .p{font-size:12.5px;color:var(--soft)}
+.as{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:2px 0 6px}.as textarea{min-height:64px;margin:0 0 4px}.as label{margin:8px 0 3px}
+.tg{display:inline-flex}.tg button{border:1px solid var(--line);background:#fff;color:var(--mut);padding:6px 12px;font:inherit;font-size:13.5px;cursor:pointer}.tg button:first-child{border-radius:8px 0 0 8px}.tg button:last-child{border-radius:0 8px 8px 0;border-left:0}.tg button.on{background:var(--lilac);color:var(--pri);border-color:var(--pri)}
+.err{color:var(--pinkink);background:var(--pink);border-radius:8px;padding:8px 12px;font-size:14px;margin:8px 0;display:none}.spin{color:var(--soft);font-size:14px}
 .log{font-size:13.5px;color:var(--mut);margin:0;padding:0;list-style:none}.log li{padding:6px 0;border-top:1px solid var(--line)}
-.spin{color:var(--soft);font-size:14px}
 {% endblock %}
 {% block content %}
 <div class="crumb"><a href="{{ url_for('accounts') }}">← Accounts</a><span>{% if prev %}<a href="{{ url_for('account', key=prev.key) }}">← {{ prev.name }}</a>{% endif %}{% if prev and nxt %} · {% endif %}{% if nxt %}<a href="{{ url_for('account', key=nxt.key) }}">{{ nxt.name }} →</a>{% endif %}</span></div>
@@ -21,29 +24,20 @@
  <div class="meta"><span class="pill">#{{ v.rank }}</span><span class="pill n">{{ v.seg }}</span>{% if v.hq %}<span class="pill n">{{ v.hq }}</span>{% endif %}{% if v.size %}<span class="pill n">{{ v.size }}</span>{% endif %}{% if v.domain %}<a class="pill n" href="https://{{ v.domain }}" target="_blank" rel="noopener">{{ v.domain }}</a>{% endif %}{% if v.flag %}<span class="pill a">{{ FLAG_LABEL[v.flag] }}</span>{% endif %}</div></section>
 
 <div class="ag"><div>
- <div class="card"><div class="ai"><span class="tag">AI</span><h3 style="margin:0">Brief</h3></div>
-  <div id="brief" class="spin">Reading the account…</div></div>
+ <div class="card"><div class="ai"><span class="tag">AI</span><h3 style="margin:0">Brief</h3></div><div id="brief" class="spin">Reading the account…</div></div>
 
- <div class="card"><div class="ai"><span class="tag">AI</span><h3 style="margin:0">Draft</h3></div>
-  <div class="ctl">
-   {% if v.contacts %}<select id="who" aria-label="Person">{% for c in v.contacts %}<option value="{{ loop.index0 }}">{{ c.name }}{{ ', ' ~ c.title if c.title }}</option>{% endfor %}</select>{% endif %}
-   <select id="angle" aria-label="Angle">{% for a in angles %}<option {{ 'selected' if a == pick }}>{{ a }}</option>{% endfor %}</select>
-   <span class="tg"><button type="button" data-r="us" class="{{ 'on' if region=='us' }}">US</button><button type="button" data-r="eu" class="{{ 'on' if region=='eu' }}">Europe</button></span>
-   <button class="btn fill" id="gen" type="button">Write with AI</button></div>
-  <div class="err" id="err"></div>
-  <div class="out"><div class="sm soft" id="src">Template. Press “Write with AI” to write it from this account's own signals.</div>
-   <label for="subj">Subject</label><input id="subj"><label for="mail">Email</label><textarea id="mail"></textarea>
-   <div class="acts"><button class="btn sm" data-copy="mail" type="button">Copy email</button><a class="btn sm" id="mailto" href="#">Open in email app</a></div>
-   <label for="li">LinkedIn note</label><textarea id="li" style="min-height:70px"></textarea><div class="acts"><button class="btn sm" data-copy="li" type="button">Copy</button></div>
-   <label for="fu">Follow-up in 5 days</label><textarea id="fu" style="min-height:80px"></textarea><div class="acts"><button class="btn sm" data-copy="fu" type="button">Copy</button></div>
-   <div class="ck" id="ck"></div>
-   <label for="myname">Your name (fills the sign-off)</label><input id="myname" placeholder="First name" style="max-width:220px"></div></div>
+ <div class="card"><div class="ai"><span class="tag">AI</span><h3 style="margin:0">Play</h3>
+   <div class="r">{% if v.contacts %}<select id="who" aria-label="Person for the copy">{% for c in v.contacts %}<option value="{{ loop.index0 }}">{{ c.name }}</option>{% endfor %}</select>{% endif %}
+    <span class="tg"><button type="button" data-r="us" class="{{ 'on' if region=='us' }}">US</button><button type="button" data-r="eu" class="{{ 'on' if region=='eu' }}">Europe</button></span>
+    <button class="btn sm" id="rebuild" type="button">Rebuild</button></div></div>
+  <div class="err" id="perr"></div>
+  <div id="play" class="spin">Building a plan from this account's own signals…</div></div>
 
  <details class="d"><summary><span class="ai" style="display:inline-flex;margin:0"><span class="tag">AI</span></span> Got a reply? Paste it<small>It reads the reply, drafts your answer and sets the next step</small></summary><div class="b">
   <textarea id="rtext" placeholder="Paste the prospect's reply"></textarea><p style="margin:8px 0"><button class="btn fill" id="rbtn" type="button">Analyse reply</button></p>
   <div class="err" id="rerr"></div>
   <div id="rout" style="display:none"><p><span class="pill" id="rint"></span> <span id="rsum" class="mut"></span></p><label for="rrep">Suggested answer</label><textarea id="rrep"></textarea>
-   <div class="acts"><button class="btn sm" data-copy="rrep" type="button">Copy answer</button><button class="btn sm" id="rapply" type="button">Apply status and follow-up</button></div></div></div></details>
+   <div class="as" style="border:0;padding:0;background:none"><button class="btn sm" data-copy="rrep" type="button">Copy answer</button> <button class="btn sm" id="rapply" type="button">Apply status and follow-up</button></div></div></div></details>
 
  <div class="card"><h3>Why now</h3>{% if v.why %}<ul class="bl">{% for w in v.why %}<li>{% if loop.first or loop.previtem.label != w.label %}<b>{{ w.label }}</b>{% endif %}{{ w.text }} {% if w.url %}<a class="sm" href="{{ w.url }}" target="_blank" rel="noopener">source</a>{% endif %}</li>{% endfor %}</ul>{% else %}<p class="mut" style="margin:0">No recent signal found.</p>{% endif %}</div>
  <div class="card"><h3>People</h3>{% if v.contacts %}<ul class="bl">{% for c in v.contacts %}<li><b>{{ c.title }}</b>{{ c.name }} {% if c.link %}<a class="sm" href="{{ c.link }}" target="_blank" rel="noopener">{{ 'LinkedIn' if 'linkedin.com' in c.link else 'source' }}</a>{% endif %}{% if c.confirm %} <span class="pill a" style="font-size:11.5px">confirm role</span>{% endif %}</li>{% endfor %}</ul>{% else %}<p class="mut" style="margin:0">No contact found yet.</p>{% endif %}</div>
@@ -56,37 +50,60 @@
   <label for="owner">Owner</label><input id="owner" name="owner" value="{{ v.owner }}" style="width:100%" placeholder="Who is working it">
   <label for="flag">Flag</label><select id="flag" name="flag" style="width:100%">{% for k, label in FLAGS %}<option value="{{ k }}" {{ 'selected' if v.flag==k }}>{{ label }}</option>{% endfor %}</select>
   <label for="note">Note</label><textarea id="note" name="note">{{ v.note }}</textarea>
+  <label for="myname">Your name (fills sign-offs)</label><input id="myname" placeholder="First name" style="width:100%">
   <p style="margin:14px 0 0"><button class="btn fill" type="submit">Save</button></p></form>
  <div class="card" id="log"><h3>Activity</h3>{% if log %}<ul class="log">{% for x in log %}<li>{{ x.at }} · {{ x.who }}<br>{{ x.what }}</li>{% endfor %}</ul>{% else %}<p class="mut sm" style="margin:0">Nothing yet.</p>{% endif %}</div>
 </aside></div>
 
-<script id="kits" type="application/json">{{ kits|tojson }}</script>
 <script>
 (function(){
- var T=document.querySelector('meta[name=csrf]').content,KEY={{ v.key|tojson }},KITS=JSON.parse(document.getElementById("kits").textContent),region={{ region|tojson }};
+ var T=document.querySelector('meta[name=csrf]').content,KEY={{ v.key|tojson }},region={{ region|tojson }},PLAY=null;
  function $(i){return document.getElementById(i)}
+ function esc(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+ function post(u,b){return fetch(u,{method:"POST",headers:{"Content-Type":"application/json","X-CSRF":T},body:JSON.stringify(b)}).then(function(r){return r.json()})}
  var nm=$("myname");try{nm.value=localStorage.getItem("reo_name")||""}catch(e){}
  nm.oninput=function(){try{localStorage.setItem("reo_name",nm.value)}catch(e){}};
  function sign(t){var n=nm.value.trim();return n?t.replace(/\[Sender name\]/g,n):t}
- function post(u,b){return fetch(u,{method:"POST",headers:{"Content-Type":"application/json","X-CSRF":T},body:JSON.stringify(b)}).then(function(r){return r.json()})}
- function esc(t){return String(t==null?"":t).replace(/[&<>]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})}
- function mailto(){var c=$("who")?$("who").selectedOptions[0].text:"";$("mailto").href="mailto:?subject="+encodeURIComponent($("subj").value)+"&body="+encodeURIComponent(sign($("mail").value))}
- function fill(d,label){$("subj").value=d.subject||"";$("mail").value=d.email||"";$("li").value=d.linkedin_note||"";$("fu").value=d.followup||"";$("src").textContent=label;mailto()}
- function tpl(){var k=(KITS[$("angle").value]||{})[region];if(!k)return;var p={};k.pieces.forEach(function(x){p[x.label]=x});
-  fill({subject:(p["Email"]||{}).subject,email:(p["Email"]||{}).body,linkedin_note:(p["LinkedIn connection note"]||{}).body,followup:(p["LinkedIn follow-up"]||{}).body},"Template. Press “Write with AI” to write it from this account's own signals.");$("ck").innerHTML=""}
- document.querySelectorAll(".tg button").forEach(function(b){b.onclick=function(){region=b.dataset.r;document.querySelectorAll(".tg button").forEach(function(x){x.classList.toggle("on",x===b)});tpl()}});
- $("angle").onchange=tpl;["subj","mail"].forEach(function(i){$(i).oninput=mailto});tpl();
- $("gen").onclick=function(){var b=$("gen");b.disabled=true;b.textContent="Writing…";$("err").style.display="none";
-  post("{{ url_for('api_draft') }}",{key:KEY,angle:$("angle").value,region:region,contact:$("who")?+$("who").value:null}).then(function(d){
-   if(d.error){$("err").textContent=d.error;$("err").style.display="block";return}
-   fill(d.draft,"Written by AI from this account's record. Check it, then send it yourself.");$("ck").innerHTML=(d.checks||[]).map(function(c){return "<span>✓ "+esc(c)+"</span>"}).join("")
-  }).catch(function(){$("err").textContent="Could not reach the AI service.";$("err").style.display="block"}).then(function(){b.disabled=false;b.textContent="Write with AI"})};
- document.querySelectorAll("[data-copy]").forEach(function(b){b.onclick=function(){var t=sign($(b.dataset.copy).value);(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){var o=b.textContent;b.textContent="Copied";setTimeout(function(){b.textContent=o},1400)},function(){b.textContent="Select and copy"})}});
+ function pct(x){return x==null?"–":(x*100<1?(x*100).toFixed(1):Math.round(x*100))+"%"}
+ var LABELS={subject:"Subject",body:"Email",note:"Note to your contact",connect_note:"LinkedIn connection note",message:"LinkedIn message",opener:"Opening line",question:"Discovery question",voicemail:"Voicemail",headline:"Headline",button:"Button",audience:"Audience to target",idea:"What to contribute",first_line:"First line",invite:"Invitation"};
+ document.querySelectorAll(".tg button").forEach(function(b){b.onclick=function(){region=b.dataset.r;document.querySelectorAll(".tg button").forEach(function(x){x.classList.toggle("on",x===b)})}});
+
+ function render(p,cached){
+  PLAY=p;var ex=p.expected||{},c=ex.combined||[0,0,0],H="";
+  H+='<div class="hooks">'+p.hooks.map(function(h){return '<div class="hook"><span class="pill">'+esc(h.format)+'</span><div class="f">'+esc(h.fact)+'</div><div class="s">'+esc(h.so_what)+'</div></div>'}).join("")+'</div>';
+  H+='<div class="two"><div><div class="lab">Reach</div>'+p.targets.map(function(t){return '<div class="who"><b>'+esc(t.name||t.role)+'</b> <span class="pill n" style="font-size:11.5px">'+esc(t.priority)+'</span><br><span class="mut">'+(t.name?esc(t.role)+'. ':'')+esc(t.why)+'</span></div>'}).join("")+'</div>'+
+     '<div class="no"><div class="lab">Do not approach</div>'+p.avoid.map(function(a){return '<div class="who"><b>'+esc(a.who)+'</b><br><span class="mut">'+esc(a.why)+'</span></div>'}).join("")+'</div></div>';
+  H+='<div class="exp"><span class="n">'+pct(c[1])+'</span><span class="t">chance of at least one meeting from this plan (range '+pct(c[0])+' to '+pct(c[2])+'). Benchmark-based assumption, not a forecast: it rises sharply with a warm introduction.</span></div>';
+  H+='<div class="tw"><table><thead><tr><th>Day</th><th>Channel</th><th>What happens</th><th>Meeting chance</th><th></th></tr></thead><tbody>'+p.steps.map(function(s,i){
+     var e=(ex.channels||{})[s.channel]||{},m=e.meeting;
+     return '<tr><td class="d">'+s.day+'</td><td><span class="c">'+esc(s.channel)+'</span><div class="p">'+esc(s.audience)+'</div></td><td class="sm">'+esc(s.concept)+'<div class="soft sm" style="margin-top:3px">Hook: '+esc((p.hooks[s.hook]||{}).format||"")+'</div></td><td class="sm">'+(m?pct(m[1])+'<div class="p">'+pct(m[0])+' to '+pct(m[2])+' per '+(e.unit||"person").replace("per ","")+'</div>':'<span class="p">Assist: no benchmark</span>')+'</td><td><button class="btn sm" data-i="'+i+'" type="button">Write</button></td></tr><tr id="r'+i+'" style="display:none"><td colspan="5"></td></tr>'}).join("")+'</tbody></table></div>';
+  H+='<p class="sm mut"><b>Watch:</b> '+esc(p.watch)+(cached?' · Saved plan, rebuilt weekly.':'')+'</p>';
+  $("play").className="";$("play").innerHTML=H;
+  $("play").querySelectorAll("button[data-i]").forEach(function(b){b.onclick=function(){asset(+b.dataset.i,b)}});
+ }
+ function asset(i,btn){
+  var s=PLAY.steps[i],row=document.querySelector("#r"+i+" td"),tr=$("r"+i);
+  if(tr.style.display!=="none"&&row.dataset.done){tr.style.display="none";return}
+  tr.style.display="";row.innerHTML='<div class="spin">Writing the '+esc(s.channel.toLowerCase())+' copy…</div>';btn.disabled=true;
+  post("{{ url_for('api_asset') }}",{key:KEY,channel:s.channel,hooks:PLAY.hooks,step:s,region:region,contact:$("who")?+$("who").value:null}).then(function(d){
+   if(d.error){row.innerHTML='<div class="err" style="display:block">'+esc(d.error)+'</div>';return}
+   var a=d.asset,h='<div class="as">';
+   Object.keys(a).forEach(function(k){h+='<label>'+(LABELS[k]||k)+'</label><textarea data-k="'+k+'" rows="'+(a[k].length>140?4:2)+'">'+esc(sign(a[k]))+'</textarea>'});
+   h+='<p style="margin:8px 0 0"><button class="btn sm" data-all type="button">Copy all</button> '+(a.body?'<a class="btn sm" data-mail href="#">Open in email app</a> ':'')+'<span class="sm soft">Check it, then send it yourself.</span></p></div>';
+   row.innerHTML=h;row.dataset.done="1";
+   row.querySelector("[data-all]").onclick=function(){var t=[].map.call(row.querySelectorAll("textarea"),function(x){return x.value}).join("\n\n");navigator.clipboard&&navigator.clipboard.writeText(t)};
+   var ml=row.querySelector("[data-mail]");if(ml){ml.onclick=function(){ml.href="mailto:?subject="+encodeURIComponent((row.querySelector('[data-k=subject]')||{value:""}).value)+"&body="+encodeURIComponent(row.querySelector('[data-k=body]').value)}}
+  }).catch(function(){row.innerHTML='<div class="err" style="display:block">Could not reach the AI service.</div>'}).then(function(){btn.disabled=false});
+ }
+ function build(fresh){$("perr").style.display="none";$("play").className="spin";$("play").textContent="Building a plan from this account's own signals…";
+  post("{{ url_for('api_play') }}",{key:KEY,fresh:!!fresh}).then(function(d){if(d.error){$("play").textContent="";$("perr").textContent=d.error;$("perr").style.display="block";return}render(d.play,d.cached)}).catch(function(){$("play").textContent="";$("perr").textContent="Could not reach the AI service.";$("perr").style.display="block"})}
+ $("rebuild").onclick=function(){build(true)};
  post("{{ url_for('api_brief') }}",{key:KEY}).then(function(d){
   if(d.error){$("brief").textContent=d.error;return}var b=d.brief;
-  $("brief").className="";$("brief").innerHTML='<p style="margin:0 0 8px;font-size:16px;color:var(--head)">'+esc(b.summary)+'</p><ul class="bl">'+b.why_now.map(function(x){return "<li>"+esc(x)+"</li>"}).join("")+'<li><b>Approach</b>'+esc(b.who)+'</li><li><b>Angle</b>'+esc(b.angle)+'</li><li><b>Watch for</b>'+esc(b.risk)+'</li><li><b>First step</b>'+esc(b.first_step)+'</li></ul>';
-  for(var i=0;i<$("angle").options.length;i++)if($("angle").options[i].text===b.angle){$("angle").selectedIndex=i;tpl()}
+  $("brief").className="";$("brief").innerHTML='<p style="margin:0 0 8px;font-size:16px;color:var(--head)">'+esc(b.summary)+'</p><ul class="bl">'+b.why_now.map(function(x){return "<li>"+esc(x)+"</li>"}).join("")+'<li><b>Approach</b>'+esc(b.who)+'</li><li><b>Watch for</b>'+esc(b.risk)+'</li></ul>';
  }).catch(function(){$("brief").textContent="Could not reach the AI service."});
+ build(false);
+ document.querySelectorAll("[data-copy]").forEach(function(b){b.onclick=function(){var t=sign($(b.dataset.copy).value);(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){var o=b.textContent;b.textContent="Copied";setTimeout(function(){b.textContent=o},1400)},function(){b.textContent="Select and copy"})}});
  var RP=null;
  $("rbtn").onclick=function(){var b=$("rbtn");b.disabled=true;b.textContent="Reading…";$("rerr").style.display="none";
   post("{{ url_for('api_reply') }}",{key:KEY,text:$("rtext").value}).then(function(d){

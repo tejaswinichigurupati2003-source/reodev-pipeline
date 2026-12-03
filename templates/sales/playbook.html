@@ -1,26 +1,29 @@
 {% extends "sales/base.html" %}
 {% set active = 'playbook' %}
-{% block title %}Playbook{% endblock %}
-{% block css %}.pl li{margin:6px 0}.cp{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font:inherit;font-size:14px;margin:6px 0}{% endblock %}
+{% block title %}Toolkit{% endblock %}
+{% block css %}
+.ch{background:#fff;border:1px solid var(--line);border-radius:12px;margin:0 0 12px}.ch>summary{cursor:pointer;list-style:none;padding:14px 18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}.ch>summary::-webkit-details-marker{display:none}
+.ch>summary b{font:500 17px Geologica,sans-serif;color:var(--head)}.ch>summary .g{color:var(--mut);font-size:14px;flex:1;min-width:200px}.ch>summary .m{text-align:right;font-size:13px;color:var(--soft);min-width:96px}.ch>summary .m i{display:block;font:500 20px Geologica,sans-serif;color:var(--head);font-style:normal}
+.ch .b{padding:0 18px 16px}.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:0 0 10px}@media(max-width:700px){.cols{grid-template-columns:1fr}}
+.cols .lab{font-size:12.5px;font-weight:500;color:var(--soft);margin:0 0 3px}.yes .lab{color:var(--mintink)}.no .lab{color:var(--pinkink)}.ch ul{margin:4px 0;padding-left:18px}.ch li{margin:3px 0;font-size:14.5px}
+.fmt{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 20px}@media(max-width:700px){.fmt{grid-template-columns:1fr}}.fmt div{font-size:14.5px}.fmt b{color:var(--head)}
+{% endblock %}
 {% block content %}
-{% set P = S.positioning or {} %}
-<section class="hero" style="padding:34px 0 10px"><h1 style="font-size:38px">Playbook</h1><p class="mut" style="margin:4px 0 0">What to say, to whom, and what to offer.</p></section>
-<div class="card pri"><p style="margin:0;font-size:17px;color:var(--head);line-height:1.6">{{ P.statement }}</p></div>
-{% if P.value_proposition %}<div class="g3">{% for p in P.value_proposition.three_points or [] %}<div class="card"><h3 style="font-size:16px">{{ p.point }}</h3></div>{% endfor %}</div>{% endif %}
+<section class="hero" style="padding:34px 0 8px"><h1 style="font-size:38px">Toolkit</h1><p class="mut" style="margin:4px 0 0">Where to reach these accounts, who to target and who not, and how to run each channel.</p></section>
+{% if T.note %}<p class="note">{{ T.note }}</p>{% endif %}
+{% for c in T.channels or [] %}<details class="ch"><summary><b>{{ c.channel }}</b><span class="g">{{ c.goal }}</span>
+  <span class="m">{% if c.meeting %}<i>{{ c.meeting[1] }}%</i>{{ c.meeting[0] }} to {{ c.meeting[2] }}% per {{ c.unit.replace('per ', '') }}{% else %}<i>Assist</i>no benchmark{% endif %}</span></summary>
+ <div class="b"><div class="cols"><div class="yes"><div class="lab">Target</div><p style="margin:0;font-size:14.5px">{{ c.target }}</p></div><div class="no"><div class="lab">Do not target</div><p style="margin:0;font-size:14.5px">{{ c.not_target }}</p></div></div>
+  <div class="cols"><div><div class="lab">How to run it</div><ul>{% for x in c.how %}<li>{{ x }}</li>{% endfor %}</ul></div><div><div class="lab">Take care</div><ul>{% for x in c.care %}<li>{{ x }}</li>{% endfor %}</ul></div></div>
+  <p class="sm soft" style="margin:0">{{ c.basis }} · Cost: {{ c.cost }} · Owner: {{ c.owner }}</p></div></details>{% endfor %}
 
-<h2 style="margin:30px 0 10px;font-size:22px">Six angles</h2>
-{% for a in M.angles or [] %}<details class="d"><summary>{{ a.name }}<small>{{ a.when }}</small></summary><div class="b"><div class="cp">Subject: {{ a.us.email.subject }}
+{% if T.sequence %}<h2 style="margin:30px 0 10px;font-size:22px">One account, 14 days</h2>
+<div class="tw"><table><thead><tr><th>Day</th><th>What happens</th></tr></thead><tbody>{% for s in T.sequence %}<tr><td style="white-space:nowrap">{{ s.day }}</td><td>{{ s.what }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
 
-{{ a.us.email.body }}</div></div></details>{% endfor %}
+<h2 style="margin:30px 0 10px;font-size:22px">Creative formats</h2>
+<p class="mut sm">The play picks one for each hook and ties it to a dated fact about the account.</p>
+<div class="fmt">{% for k, d in F.items() %}<div><b>{{ k }}.</b> {{ d }}</div>{% endfor %}</div>
 
-<h2 style="margin:30px 0 10px;font-size:22px">Offers and limits</h2>
-<div class="tw"><table><thead><tr><th>Offer</th><th>Limit</th></tr></thead><tbody>{% for o in S.offers or [] %}<tr><td><b>{{ o.name }}</b></td><td class="sm">{{ o.guardrail }}</td></tr>{% endfor %}</tbody></table></div>
-<p class="sm soft">Reo.Dev's stated terms only: a 15-day trial, up to six months free depending on the deal, S3 and API imports. The rest are proposals for Reo.Dev to approve.</p>
-
-<h2 style="margin:30px 0 10px;font-size:22px">When they say…</h2>
-{% for o in S.objections or [] %}<details class="d"><summary>{{ o.objection }}</summary><div class="b"><p style="margin:0">{{ o.response }}</p></div></details>{% endfor %}
-
-<h2 style="margin:30px 0 10px;font-size:22px">Where to spend effort first</h2>
-<div class="tw"><table><thead><tr><th>Channel</th><th>First move</th></tr></thead><tbody>{% for c in (CH.channels or []) if c.priority == 1 %}<tr><td><b>{{ c.channel }}</b></td><td class="sm">{{ c.do }}</td></tr>{% endfor %}</tbody></table></div>
-<p class="sm"><a href="{{ url_for('reference') }}">Full strategy documents →</a></p>
+{% if T.dont %}<h2 style="margin:30px 0 10px;font-size:22px">Never</h2><div class="card"><ul class="c" style="margin:0">{% for x in T.dont %}<li>{{ x }}</li>{% endfor %}</ul></div>{% endif %}
+<p class="sm" style="margin-top:20px"><a href="{{ url_for('reference') }}">Offers, objections and the full strategy documents →</a></p>
 {% endblock %}

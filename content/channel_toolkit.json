@@ -1,0 +1,220 @@
+{
+ "note": "Conversion is the chance one person reached by that channel agrees to a meeting, as low, base and high. It comes from published benchmarks (mostly tool vendors, so optimistic) and an assumption that 30% of replies become meetings. Replace with Reo.Dev's own rates as soon as there is data.",
+ "channels": [
+  {
+   "channel": "Warm introduction",
+   "goal": "Get a meeting through someone they trust",
+   "target": "Accounts where a past contact, customer, investor or alum can introduce; the lead persona",
+   "not_target": "Anyone you cannot name a real connection to; never imply a relationship that does not exist",
+   "how": [
+    "List every Priority account against past contacts, customers and investors",
+    "Send the connector a forwardable two-line note",
+    "Keep the ask to a 20-minute look"
+   ],
+   "care": [
+    "Make it easy to say no",
+    "Thank the connector either way"
+   ],
+   "meeting": [
+    25,
+    50,
+    65
+   ],
+   "unit": "per introduction made",
+   "basis": "Assumption: no benchmark found; Reo.Dev ranks warm paths second after active need",
+   "cost": "Time only",
+   "owner": "GTM lead, founders"
+  },
+  {
+   "channel": "Email",
+   "goal": "Open a conversation with a tailored note",
+   "target": "Lead persona first (developer relations, growth, revenue operations); a second team (sales or revenue operations) a week later",
+   "not_target": "Generic inboxes, executives with no link to the problem, anyone we could not verify still works there, accounts flagged as already in Reo.Dev's pipeline",
+   "how": [
+    "Under 80 words, a 2 to 4 word subject, one question",
+    "Open with one true fact about the company",
+    "Offer value on their own data, not a meeting",
+    "Five touches over 14 days, each with a new reason"
+   ],
+   "care": [
+    "Small lists: 50 or fewer replied at 5.8% against 2.1% for 1,000+",
+    "Never quote their page visits",
+    "Stop after the fifth touch"
+   ],
+   "meeting": [
+    0.1,
+    1.0,
+    2.4
+   ],
+   "unit": "per person",
+   "basis": "Reply 3.43% (0.45 to 5.5) x 30% of replies to meetings (Instantly, Belkins, Hunter: vendor data)",
+   "cost": "About $150 per meeting (cold email benchmark)",
+   "owner": "SDR"
+  },
+  {
+   "channel": "LinkedIn message",
+   "goal": "Make the email feel human and reach people without a public email",
+   "target": "The same people as email, after the first email",
+   "not_target": "Anyone who has not accepted a request; people with restricted profiles; do not message a second person at the same company on the same day",
+   "how": [
+    "Connect on day 3 with a short note and no pitch",
+    "After they accept, one question, not a pitch",
+    "Reference something they posted or built, if true"
+   ],
+   "care": [
+    "A note on the request lowered acceptance slightly (25.3% vs 27.6%) but raised replies (8.2% vs 5.3%)",
+    "Keep volume low and human"
+   ],
+   "meeting": [
+    0.8,
+    2.5,
+    4.5
+   ],
+   "unit": "per person",
+   "basis": "Reply 8.2% (5.3 to 10.4) x 30% (Belkins 2026: vendor data)",
+   "cost": "Sales Navigator seat plus time",
+   "owner": "SDR"
+  },
+  {
+   "channel": "Phone call",
+   "goal": "Reach the second persona and the most responsive accounts",
+   "target": "Priority accounts only, after a written touch; sales or revenue-operations leaders",
+   "not_target": "Cold-calling developers or engineers; accounts in Europe without a prior written touch; personal mobile numbers",
+   "how": [
+    "Call after an email and a LinkedIn touch",
+    "Open with the reason for the call in one sentence",
+    "One discovery question, then an offer of a sample"
+   ],
+   "care": [
+    "About 1 meeting per 370 dials in one study, so use only where a written touch has landed"
+   ],
+   "meeting": [
+    0.3,
+    1.1,
+    4.1
+   ],
+   "unit": "per person",
+   "basis": "24.5% reached over attempts x 4.6% conversation-to-meeting; 16.7% top quartile (Belkins, Gong: vendor data)",
+   "cost": "SDR time",
+   "owner": "SDR, AE"
+  },
+  {
+   "channel": "LinkedIn ads",
+   "goal": "Be familiar before the email arrives",
+   "target": "Named job titles at the target company only, by account list upload, during that account's two-week window",
+   "not_target": "Broad audiences; people outside the named titles; a hard buy-now ad to a cold market",
+   "how": [
+    "Upload the Priority 20 list; target 3 to 4 titles",
+    "A value-first message: a sample on your own data",
+    "Run two weeks per account, then stop"
+   ],
+   "care": [
+    "About 95% of buyers are out of market: aim for recognition, not clicks",
+    "Cap spend per account"
+   ],
+   "meeting": null,
+   "unit": "assist",
+   "basis": "About $9 to $16 a click and about $200 a lead on LinkedIn (Metadata 2025). No benchmark for meetings from named-account ads",
+   "cost": "About $3,000 for the first wave (plan assumption)",
+   "owner": "Marketing"
+  },
+  {
+   "channel": "Retargeting",
+   "goal": "Keep engaged accounts warm",
+   "target": "Visitors to the landing page and anyone who opened two emails",
+   "not_target": "Anyone who asked to stop; do not retarget with the same creative for more than two weeks",
+   "how": [
+    "Show the sample or evaluation checklist",
+    "Frequency cap of a few views a week"
+   ],
+   "care": [
+    "Privacy: say what is tracked; in Europe, use consent-based audiences"
+   ],
+   "meeting": null,
+   "unit": "assist",
+   "basis": "No retargeting benchmark found; treat as a test",
+   "cost": "Small",
+   "owner": "Marketing"
+  },
+  {
+   "channel": "Community or GitHub",
+   "goal": "Earn trust where developers and their teams already talk",
+   "target": "Developer-relations and community leads; the people who run the project's public channels",
+   "not_target": "Do not pitch in public threads; do not comment on every issue; do not tag people",
+   "how": [
+    "Answer a real open question or improve an example",
+    "Then reach out privately, referring to it",
+    "One contribution per account"
+   ],
+   "care": [
+    "Be a good citizen: help first",
+    "Only say what you can verify"
+   ],
+   "meeting": null,
+   "unit": "assist",
+   "basis": "No benchmark; earns trust, rarely books a meeting directly",
+   "cost": "Time only",
+   "owner": "GTM engineer"
+  },
+  {
+   "channel": "Content or event",
+   "goal": "Convert engaged accounts and reach the second persona in a group",
+   "target": "Accounts that engaged but did not book; revenue-operations and growth leads",
+   "not_target": "Accounts with no engagement yet; do not invite cold lists to a webinar",
+   "how": [
+    "One 30-minute workshop on testing signal quality on your own data",
+    "A short sample report as the follow-up"
+   ],
+   "care": [
+    "About 57% of registrants attend",
+    "Follow up within a day"
+   ],
+   "meeting": null,
+   "unit": "assist",
+   "basis": "Webinar attendance about 57% of registrants (ON24); meeting rate unknown",
+   "cost": "About $42 per registrant paid",
+   "owner": "Marketing"
+  }
+ ],
+ "sequence": [
+  {
+   "day": "1",
+   "what": "Ask for a warm introduction; start the account's two-week ad window"
+  },
+  {
+   "day": "2",
+   "what": "First email to the lead persona"
+  },
+  {
+   "day": "4",
+   "what": "LinkedIn connection request, no pitch"
+  },
+  {
+   "day": "7",
+   "what": "Second email with a new reason; call the second persona"
+  },
+  {
+   "day": "9",
+   "what": "LinkedIn message with one question"
+  },
+  {
+   "day": "11",
+   "what": "Community or GitHub contribution; then a private note"
+  },
+  {
+   "day": "13",
+   "what": "Invite to a workshop or send the sample"
+  },
+  {
+   "day": "14",
+   "what": "A polite last note with a yes-or-no question; pause the account"
+  }
+ ],
+ "dont": [
+  "Quote a prospect's page visits",
+  "Name a competitor or the acquisition",
+  "Use a number we cannot confirm",
+  "Contact accounts flagged as already in Reo.Dev's pipeline",
+  "Message the same person on three channels on one day"
+ ]
+}

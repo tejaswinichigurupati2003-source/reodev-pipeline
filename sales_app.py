@@ -301,8 +301,7 @@ def account(key):
     with db.connect() as conn:
         init(conn)
         log = [dict(x) for x in conn.rows("SELECT at, who, what FROM sales_log WHERE account_key = ? ORDER BY at DESC", [key])][:12]
-    kits = {a["name"]: {rg: kit(r, v, a["name"], rg) for rg in ("us", "eu")} for a in (M.get("angles") or [])}   # the no-AI fallback: filled templates
-    return render_template("sales/account.html", v=v, angles=[a["name"] for a in (M.get("angles") or [])], pick=pick_angle(r), region=tone(v["region"]), kits=kits, log=log, prev=_neighbour(vs, key, -1), nxt=_neighbour(vs, key, 1))
+    return render_template("sales/account.html", v=v, region=tone(v["region"]), log=log, prev=_neighbour(vs, key, -1), nxt=_neighbour(vs, key, 1))
 
 
 def _neighbour(vs, key, step):
@@ -344,7 +343,7 @@ def save(key):
 
 @app.route("/playbook")
 def playbook():
-    return render_template("sales/playbook.html", S=content("assets_strategy"), M=messaging(), CH=content("channels"))
+    return render_template("sales/playbook.html", S=content("assets_strategy"), M=messaging(), T=content("channel_toolkit"), F=sales_ai.FORMATS)
 
 
 # ---------- AI endpoints ----------
@@ -422,6 +421,40 @@ def api_brief():
         cache_put("brief", v["key"], b)
         return {"brief": b, "cached": False}
     return ai_call("brief", run)
+
+
+@app.post("/api/play")
+def api_play():
+    j = request.get_json(silent=True) or {}
+    v, _r = _acct(j.get("key", ""))
+    hit = cache_get("play", v["key"]) if not j.get("fresh") else None
+    if hit:
+        return jsonify(ok=True, play=hit, cached=True)
+
+    def run():
+        p = sales_ai.play(v, {c["name"] for c in v["contacts"]})
+        cache_put("play", v["key"], p)
+        return {"play": p, "cached": False}
+    return ai_call("play", run)
+
+
+@app.post("/api/asset")
+def api_asset():
+    j = request.get_json(silent=True) or {}
+    v, _r = _acct(j.get("key", ""))
+    channel = j.get("channel")
+    hooks, steps = j.get("hooks") or [], j.get("step") or {}
+    if channel not in sales_ai.ASSET_SPEC or not isinstance(steps, dict):
+        return jsonify(error="Choose a channel from the plan."), 400
+    hook = hooks[steps.get("hook", 0)] if isinstance(steps.get("hook"), int) and 0 <= steps.get("hook", 0) < len(hooks) else (hooks[0] if hooks else None)
+    if not hook:
+        return jsonify(error="Build the plan first."), 400
+    region = j.get("region") if j.get("region") in ("us", "eu") else tone(v["region"])
+    ci = j.get("contact")
+    contact = v["contacts"][ci] if isinstance(ci, int) and 0 <= ci < len(v["contacts"]) else (v["contacts"][0] if v["contacts"] else None)
+    clean = {k: str(hook.get(k, ""))[:400] for k in ("fact", "so_what", "format")}
+    step = {"day": int(steps.get("day") or 1), "channel": channel, "audience": str(steps.get("audience", ""))[:200], "concept": str(steps.get("concept", ""))[:400]}
+    return ai_call("asset", lambda: {"asset": sales_ai.asset(v, contact, channel, step, clean, region)})
 
 
 @app.post("/api/reply")

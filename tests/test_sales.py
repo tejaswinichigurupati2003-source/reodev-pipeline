@@ -42,13 +42,6 @@ def test_pages_load_and_the_log_records_what_happened(client):
     assert "Acme" in client.get("/export.csv").get_data(as_text=True)
 
 
-def test_the_message_is_filled_with_what_is_certain_and_uses_the_regional_tone(client):
-    page = client.get("/a/acme-dev").get_data(as_text=True)
-    assert "Hi Ann," in page and "Acme" in page and "12,345 GitHub stars" in page or "Congratulations" in page    # a Head of Growth hire picks the new-leader angle
-    eu = client.get("/a/acme-dev?region=eu").get_data(as_text=True)
-    assert "Dear Ann," in eu or "Hello Ann," in eu
-
-
 def test_no_message_copy_names_a_competitor_or_the_acquisition():
     M = S.messaging()
     for a in M["angles"]:
@@ -140,3 +133,60 @@ def test_logging_contacted_schedules_a_follow_up_that_shows_on_today(client):
     assert "Follow up" in client.get("/").get_data(as_text=True)                                           # overdue, so it is due today
     client.post("/a/acme-dev/log", data={"csrf": tok, "status": "meeting"})
     assert "Follow up" not in client.get("/").get_data(as_text=True)                                       # a booked meeting clears the follow-up
+
+
+# ---------------------------------------------------------------- the multichannel play
+V = {"name": "Acme", "domain": "acme.dev", "seg": "x", "region": "North America", "size": "", "hq": "", "does": "Acme sells a vector database", "contacts": [{"name": "Ann Growth", "title": "Head of Growth"}],
+     "why": [{"label": "Recent event", "text": "2026-11: Acme raised $40M Series B and hired a Head of Growth", "url": ""}, {"label": "Hiring", "text": "DevRel roles: 3", "url": ""}]}
+PLAY = {"hooks": [{"fact": "Acme raised $40M Series B and hired a Head of Growth in November", "so_what": "New leader reviews tooling", "format": "Timely congratulation"}],
+        "targets": [{"role": "Head of Growth", "name": "Ann Growth", "priority": "second", "why": "owns growth", "channels": ["linkedin", "Email"]}, {"role": "Ghost", "name": "Nobody Real", "priority": "x", "why": "w", "channels": ["call"]}],
+        "avoid": [{"who": "Interns", "why": "no budget"}],
+        "steps": [{"day": 1, "channel": "Email", "audience": "Ann Growth", "concept": "a teaser of public numbers", "hook": 0}, {"day": 4, "channel": "linkedin", "audience": "Ann Growth", "concept": "a question", "hook": 0},
+                  {"day": 9, "channel": "call", "audience": "Ann Growth", "concept": "a short call", "hook": 5}, {"day": 12, "channel": "Time travel", "audience": "x", "concept": "nonsense", "hook": 0}], "watch": "launch week"}
+
+
+def test_channel_names_are_normalised_and_unknown_ones_dropped():
+    assert [sales_ai.canon(x) for x in ("linkedin", "Phone Call", "GitHub issues", "ads", "email", "Time travel")] == ["LinkedIn message", "Phone call", "Community or GitHub", "LinkedIn ads", "Email", ""]
+
+
+def test_a_play_must_be_specific_and_never_invents_a_person():
+    import copy
+    p = copy.deepcopy(PLAY)
+    assert sales_ai.check_play(p, V, {"Ann Growth"}) == []
+    assert [t["name"] for t in p["targets"]] == ["Ann Growth", ""] and p["targets"][0]["priority"] == "lead" and p["targets"][1]["priority"] == "second"
+    assert p["steps"][2]["hook"] == 0 and len(p["steps"]) == 3                                           # a bad hook index falls back, an unknown channel is dropped
+    q = copy.deepcopy(PLAY)
+    q["hooks"][0]["fact"] = "A generic statement about the market"
+    assert sales_ai.check_play(q, V, {"Ann Growth"})                                                      # a hook that is not a fact from the record is refused
+    r = copy.deepcopy(PLAY)
+    r["hooks"][0]["fact"] += " unlike Common Room"
+    assert sales_ai.check_play(r, V, {"Ann Growth"})
+
+
+def test_expected_conversion_comes_from_the_benchmark_table_not_the_model():
+    import copy
+    p = copy.deepcopy(PLAY)
+    sales_ai.check_play(p, V, {"Ann Growth"})
+    e = sales_ai.expected(p)
+    one = e["channels"]["Email"]["meeting"]
+    assert one == [0.001, 0.01, 0.024] and e["channels"]["LinkedIn message"]["meeting"][1] == 0.025 and e["channels"]["LinkedIn ads"]["meeting"] is None
+    lo, base, hi = e["combined"]
+    assert 0 < lo < base < hi < 0.1                                                                       # three people-touches stay a small, honest number
+    assert sales_ai.violates("They raised $40M", "raised $40M") is False and sales_ai.violates("they raised $99M", "raised $40M") is True
+
+
+def test_play_and_asset_endpoints_work_and_assets_are_checked(client, monkeypatch):
+    import copy
+    ok = copy.deepcopy(PLAY)
+    ok["hooks"][0]["fact"] = "Acme hired a Head of Growth in 2026-11"
+    monkeypatch.setattr(sales_ai, "_gen", lambda *a, **k: copy.deepcopy(ok))
+    tok = _csrf(client)
+    r = client.post("/api/play", json={"key": "acme-dev"}, headers={"X-CSRF": tok})
+    assert r.status_code == 200 and r.get_json()["play"]["expected"]["combined"]
+    assert client.post("/api/play", json={"key": "acme-dev"}, headers={"X-CSRF": tok}).get_json()["cached"] is True
+    play = r.get_json()["play"]
+    monkeypatch.setattr(sales_ai, "_gen", lambda *a, **k: {"subject": "A quick question", "body": "Hi Ann,\n\nA question about Acme.\n\n[Sender name]\nReo.Dev"})
+    a = client.post("/api/asset", json={"key": "acme-dev", "channel": "Email", "hooks": play["hooks"], "step": play["steps"][0]}, headers={"X-CSRF": tok})
+    assert a.status_code == 200 and a.get_json()["asset"]["subject"] == "A quick question"
+    monkeypatch.setattr(sales_ai, "_gen", lambda *a, **k: {"subject": "Quick one", "body": "Our price beats Common Room.\n\n[Sender name]\nReo.Dev"})
+    assert client.post("/api/asset", json={"key": "acme-dev", "channel": "Email", "hooks": play["hooks"], "step": play["steps"][0]}, headers={"X-CSRF": tok}).status_code == 502
