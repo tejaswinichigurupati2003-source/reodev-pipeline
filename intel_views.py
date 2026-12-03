@@ -871,6 +871,36 @@ def tenure_page():
                            found=sum(1 for a in accounts if a["tenure"]["classification"] != "Unknown"), total=len(accounts), hypotheses=tenure.BUCKETS)
 
 
+def _outreach_rows(only_junior, q):
+    rank = {r["key"]: r["rank"] for r in _gtm()["all"]}
+    rows = []
+    for a in _accounts():
+        for c in a["contacts"]:
+            if c.get("stage") == "disqualified" or (only_junior and c.get("seniority_band") != "junior"):
+                continue
+            if q and q.lower() not in (c["name"] + " " + (c["title"] or "") + " " + a["name"]).lower():
+                continue
+            rows.append({"rank": rank.get(a["key"]) or 9999, "company": a["name"], "key": a["key"], "name": c["name"], "title": c["title"] or "", "team": c.get("team") or "", "level": c.get("seniority_band") or "",
+                         "linkedin": c.get("linkedin") or "", "email": c.get("email") or "", "email_source": c.get("email_source") or "", "source": c.get("evidence_url") or "", "found_by": c.get("origin") or ""})
+    rows.sort(key=lambda r: (r["rank"], r["level"] != "junior", r["name"]))
+    return rows
+
+
+@bp.route("/outreach-list")
+def outreach_list():
+    """Every contact in one list, junior people first within a company, with LinkedIn link, email when one has a public source, and the page the person was found on."""
+    f = {"junior": request.args.get("junior", "1"), "q": request.args.get("q", "")}
+    rows = _outreach_rows(f["junior"] == "1", f["q"])
+    return render_template("intel_outreach_list.html", rows=rows, f=f, active="outreach_list", with_email=sum(1 for r in rows if r["email"]), with_li=sum(1 for r in rows if r["linkedin"]))
+
+
+@bp.route("/outreach-list.csv")
+def outreach_list_csv():
+    import app as app_module
+    rows = _outreach_rows(request.args.get("junior", "1") == "1", request.args.get("q", ""))
+    return app_module._csv(rows, ["rank", "company", "name", "title", "team", "level", "linkedin", "email", "email_source", "source", "found_by"], "outreach-list.csv")
+
+
 @bp.route("/contacts")
 def contacts_page():
     accounts = [a for a in _accounts() if a["confirmed"]]

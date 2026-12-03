@@ -34,7 +34,7 @@ PASSWORD = os.getenv("DASHBOARD_PASSWORD") or ""
 PUBLIC = os.getenv("DASHBOARD_PUBLIC") == "1"
 STUDENT_TOOLS = os.getenv("STUDENT_TOOLS") == "1"   # the student-outreach workspace (interview guides, survey links, form responses, LinkedIn requests). Off on the shared management site; on in the private research desk.
 STUDENT_ENDPOINTS = ("interview_home", "interview_marketing", "interview_guide", "responses", "responses_csv", "intel.linkedin_sheet", "intel.linkedin_mark",
-                     "intel.outreach", "intel.contact_outreach", "intel.contact_stage", "intel.save_contact", "intel.contacts_page", "intel.contacts_csv", "intel.primary")
+                     "intel.outreach", "intel.contact_outreach", "intel.contact_stage", "intel.save_contact", "intel.contacts_page", "intel.contacts_csv", "intel.outreach_list", "intel.outreach_list_csv", "intel.primary")
 EDIT_PASSWORD = os.getenv("DASHBOARD_EDIT_PASSWORD") or ""   # optional: with DASHBOARD_PUBLIC=1 the link is a read-only shared view and only a signed-in editor can change anything
 app.secret_key = os.getenv("SECRET_KEY") or hashlib.sha256(("dash:" + PASSWORD).encode()).hexdigest()
 app.config.update(SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax", SESSION_COOKIE_SECURE=bool(os.getenv("VERCEL")))

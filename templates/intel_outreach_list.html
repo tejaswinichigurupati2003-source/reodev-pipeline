@@ -1,0 +1,19 @@
+{% extends "shell.html" %}
+{% block title %}Outreach list{% endblock %}
+{% block crumb %}Outreach list{% endblock %}
+{% block content %}
+<div class="head"><div><h1>Outreach list</h1>
+ <div class="sub">People to interview about how they use their tooling and what goes wrong, one row each, with LinkedIn link and email. Junior, hands-on roles first. Roles were found on public pages: confirm each before writing.</div></div></div>
+<div class="panel"><form method="get" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+ <select name="junior" onchange="this.form.submit()"><option value="1" {{ 'selected' if f.junior=='1' }}>Junior and hands-on only</option><option value="0" {{ 'selected' if f.junior!='1' }}>Everyone</option></select>
+ <input type="search" name="q" value="{{ f.q }}" placeholder="Search a name, title or company"><button class="btn" type="submit">Search</button>
+ <a class="btn" href="{{ url_for('intel.outreach_list_csv', junior=f.junior, q=f.q) }}">Download CSV</a>
+ <span class="mut">{{ rows|length }} people · {{ with_li }} with LinkedIn · {{ with_email }} with an email</span></form>
+ <p class="mut">Emails are shown only when a public page gives one. None is guessed. Most rows have none yet.</p></div>
+<div class="panel" style="overflow:auto"><table><tr><th>#</th><th>Company</th><th>Name</th><th>Title</th><th>Team</th><th>LinkedIn</th><th>Email</th><th>Found on</th></tr>
+{% for r in rows %}<tr><td>{{ r.rank if r.rank < 9999 else '–' }}</td><td><a href="{{ url_for('intel.company', key=r.key) }}">{{ r.company }}</a></td><td><b>{{ r.name }}</b>{% if r.level == 'junior' %} <span class="mut">(junior)</span>{% endif %}</td><td>{{ r.title }}</td><td>{{ r.team }}</td>
+ <td>{% if r.linkedin %}<a href="{{ r.linkedin }}" target="_blank" rel="noopener">LinkedIn</a>{% else %}<span class="mut">–</span>{% endif %}</td>
+ <td>{% if r.email %}{{ r.email }}{% else %}<span class="mut">–</span>{% endif %}</td>
+ <td>{% if r.source %}<a href="{{ r.source }}" target="_blank" rel="noopener">page</a>{% endif %}</td></tr>
+{% else %}<tr><td colspan="8" class="mut">No one matches.</td></tr>{% endfor %}</table></div>
+{% endblock %}
