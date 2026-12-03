@@ -9,12 +9,8 @@
 {% endblock %}
 {% macro kind(k) %}<span class="pill {{ 'g' if k == 'verified' else 'a' if k == 'assumption' else 'n' }}" style="font-size:11.5px;padding:1px 8px">{{ k }}</span>{% endmacro %}
 {% block content %}
-<section class="hero" style="padding-bottom:6px"><span class="eyebrow">E · What is it worth</span><h1>Funnel, revenue model and measurement</h1>
- <p class="lead">An editable model of what the campaign could produce under the three scenarios, the funnel and dashboard to measure it, and the weekly rules for moving effort to what works. Change any input and every number updates.</p></section>
-<div class="sub-nav"><a href="#model">Revenue model</a><a href="#funnel">Funnel</a><a href="#dash">Dashboard</a><a href="#exp">Experiments</a><a href="#rules">Review rules</a><a href="#kpi">Targets</a><a href="#bench">Sources</a></div>
-
-<section class="sec" id="model"><p class="k">Revenue model</p><h2>What the campaign could produce</h2>
- <p class="note">{{ D.note }}</p>
+<section class="hero" style="padding:34px 0 6px"><h1 style="font-size:38px">Model</h1><p class="mut" style="margin:4px 0 0">What the campaign could produce. Change any input and everything updates.</p></section>
+<section class="sec" id="model" style="padding-top:10px">
  <div class="g2" style="grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:start">
   <div class="card"><h3>Inputs</h3>
    {% for i in D.inputs or [] %}<div class="inp"><label class="l" style="margin:0" for="i-{{ i.k }}">{{ i.label }} {{ kind(i.kind) }}</label><input id="i-{{ i.k }}" type="number" step="any" data-k="{{ i.k }}" value="{{ i.v }}"><div class="w">{{ i.unit }}. {{ i.why }}</div></div>{% endfor %}
@@ -22,37 +18,9 @@
   <div>
    <div class="kpi" id="kpi" style="margin-bottom:16px"></div>
    <div class="tw"><table class="res"><thead><tr><th>Neutral is the base case</th><th class="n">Optimistic</th><th class="n">Neutral</th><th class="n">Adverse</th></tr></thead><tbody id="res"></tbody></table></div>
-   <p class="sm mut" id="mult"></p>
+   
    <div class="card pri"><h3>What you would need to believe</h3><p id="need" class="mut" style="margin:0"></p></div>
-   <p class="sm soft">Expected values, not predictions: at this scale a single deal moves the result a lot. "Chance of at least one win" treats wins as independent and rare, which is an approximation.</p></div></div></section>
-
-<section class="sec" id="funnel"><p class="k">Funnel framework</p><h2>From first touch to closed-won</h2>
- <div class="tw"><table><thead><tr><th>Stage</th><th>Definition</th><th>Owner</th><th>Data source</th><th>Basis</th></tr></thead><tbody>
- {% for f in P.funnel_framework or [] %}<tr><td><b>{{ f.stage }}</b></td><td class="sm">{{ f.definition }}</td><td class="sm">{{ f.owner }}</td><td class="sm">{{ f.data_source }}</td><td>{{ kind(f.status) }}</td></tr>{% endfor %}</tbody></table></div></section>
-
-<section class="sec" id="dash"><p class="k">Dashboard specification</p><h2>What to track, for whom, how often</h2>
- {% for v in (P.dashboard_spec or {}).views or [] %}<details class="d" {{ 'open' if loop.first }}><summary>{{ v.name }}<small>{{ v.audience }}</small></summary><div class="b"><div class="tw" style="margin:0"><table><thead><tr><th>Metric</th><th>Definition</th><th>Source</th><th>Refresh</th><th>Alert when</th></tr></thead><tbody>
-  {% for m in v.metrics or [] %}<tr><td><b>{{ m.metric }}</b></td><td class="sm">{{ m.definition }}</td><td class="sm">{{ m.source }}</td><td class="sm">{{ m.refresh }}</td><td class="sm">{{ m.alert }}</td></tr>{% endfor %}</tbody></table></div></div></details>{% endfor %}
- {% if (P.dashboard_spec or {}).data_quality_rules %}<div class="card tint"><b>Data rules</b><ul class="c">{% for r in P.dashboard_spec.data_quality_rules %}<li>{{ r }}</li>{% endfor %}</ul></div>{% endif %}</section>
-
-<section class="sec" id="exp"><p class="k">Experiments</p><h2>What we test, and how we decide</h2>
- <div class="tw"><table><thead><tr><th></th><th>Hypothesis</th><th>Variants</th><th>Metric</th><th>Sample and duration</th><th>Stop rule</th><th>Decision</th></tr></thead><tbody>
- {% for e in P.experiments or [] %}<tr><td><b>{{ e.id }}</b></td><td class="sm">{{ e.hypothesis }}</td><td class="sm">{{ (e.variants or [])|join(' / ') }}</td><td class="sm">{{ e.metric }}</td><td class="sm">{{ e.sample }}<div class="soft">{{ e.duration }}</div></td><td class="sm">{{ e.stop_rule }}</td><td class="sm">{{ e.decision }}</td></tr>{% endfor %}</tbody></table></div></section>
-
-<section class="sec" id="rules"><p class="k">Weekly review</p><h2>When to move effort</h2>
- <div class="tw"><table><thead><tr><th>Cadence</th><th>Review</th><th>Reallocate if</th><th>Then</th></tr></thead><tbody>{% for r in P.review_rules or [] %}<tr><td>{{ r.cadence }}</td><td class="sm">{{ r.review }}</td><td class="sm">{{ r.reallocate_if }}</td><td class="sm">{{ r.action }}</td></tr>{% endfor %}</tbody></table></div></section>
-
-<section class="sec" id="kpi"><p class="k">Targets by stage</p><h2>KPIs</h2>
- <div class="tw"><table><thead><tr><th>Stage</th><th>KPI</th><th>Low</th><th>Base</th><th>High</th><th>Basis</th></tr></thead><tbody>{% for k in P.kpis_by_stage or [] %}<tr><td>{{ k.stage }}</td><td class="sm">{{ k.kpi }}</td><td>{{ k.target_low }}</td><td><b>{{ k.target_base }}</b></td><td>{{ k.target_high }}</td><td>{{ kind(k.kind) }}</td></tr>{% endfor %}</tbody></table></div></section>
-
-<section class="sec" id="bench"><p class="k">Where the rates come from</p><h2>Benchmarks used</h2>
- <details class="d"><summary>Funnel benchmarks ({{ (B.funnel or [])|length }})<small>Mostly from tool vendors, so they skew optimistic</small></summary><div class="b"><div class="tw" style="margin:0"><table><thead><tr><th>Stage</th><th>Low</th><th>Base</th><th>High</th><th>Basis</th></tr></thead><tbody>
-  {% for f in B.funnel or [] %}<tr><td class="sm"><b>{{ f.stage }}</b></td><td>{{ f.low }}</td><td>{{ f.base }}</td><td>{{ f.high }}</td><td class="sm">{{ f.basis }} {% if f.url %}<a href="{{ f.url }}" target="_blank" rel="noopener">source</a>{% endif %}</td></tr>{% endfor %}</tbody></table></div></div></details>
- <details class="d"><summary>Costs and prices ({{ ((B.paid_and_content_costs or [])|length) + ((B.tool_costs or [])|length) + ((B.people_costs or [])|length) }})</summary><div class="b"><ul class="c">
-  {% for c in B.paid_and_content_costs or [] %}<li><b>{{ c.item }}</b>: {{ c.low }} / {{ c.base }} / {{ c.high }} {{ c.unit }} <span class="soft sm">{{ c.basis }}</span> {% if c.url %}<a class="sm" href="{{ c.url }}" target="_blank" rel="noopener">source</a>{% endif %}</li>{% endfor %}
-  {% for c in B.tool_costs or [] %}<li><b>{{ c.tool }}</b>: {{ c.public_price or 'no public price' }} {% if c.url %}<a class="sm" href="{{ c.url }}" target="_blank" rel="noopener">source</a>{% endif %}</li>{% endfor %}
-  {% for c in B.people_costs or [] %}<li><b>{{ c.role }}</b>: {{ c.fully_loaded_cost_range }} <span class="soft sm">{{ c.basis }}</span></li>{% endfor %}</ul></div></details>
- {% if B.caveats %}<details class="d"><summary>What could not be verified</summary><div class="b"><ul class="c">{% for c in B.caveats %}<li class="sm mut">{{ c }}</li>{% endfor %}</ul></div></details>{% endif %}</section>
+   <p class="sm soft">Expected values, not predictions. Rates are benchmark-based assumptions until Reo.Dev supplies its own.</p></div></div></section>
 
 <script id="def" type="application/json">{{ (D.inputs or [])|tojson }}</script>
 <script id="sc" type="application/json">{{ (P.scenarios or [])|tojson }}</script>
@@ -84,7 +52,6 @@
   document.getElementById("res").innerHTML=rows.map(function(x,i){return '<tr class="'+(i===4?"hl":"")+'"><td>'+x[0]+'</td>'+ORDER.map(function(id){return '<td class="n">'+x[1](R[id])+'</td>'}).join("")+'</tr>'}).join("");
   var n=R.neutral;
   document.getElementById("kpi").innerHTML=[["Expected wins (neutral)",num(n.win,2)],["Chance of at least one",Math.round(n.p1*100)+"%"],["Pipeline value",money(n.pipe)],["Cost per meeting",n.cpm?money(n.cpm):"–"]].map(function(k){return "<div><b>"+k[1]+"</b><span>"+k[0]+"</span></div>"}).join("");
-  document.getElementById("mult").textContent="Scenario multipliers on reply, meeting, opportunity and win rate and on the sales cycle come from the Scenarios page: "+ORDER.map(function(id){var m=mult(id);return id+" x"+m.reply+"/x"+m.meeting+"/x"+m.opportunity+"/x"+m.win+", "+m.cycle_weeks+"-week cycle"}).join("; ")+".";
   var per=n.win/Math.max(V.n1+V.n2,1);
   document.getElementById("need").textContent=per>0?("At the neutral rates one winning account takes about "+num(1/per,0)+" accounts worked. To close "+V.goal+" deals you would need to reach about "+num(V.goal/per,0)+" accounts, or lift the reply-to-win chain about "+num(Math.max(1,V.goal/Math.max(n.win,0.01)),1)+" times, for example through more warm introductions, because those skip the cold-reply step."):"Set the inputs above to see this.";
  }

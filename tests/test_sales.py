@@ -61,7 +61,7 @@ def test_events_are_split_and_sorted():
     assert S.events("2025-07: A raised. 2026-11: B launched.") == ["2026-11: B launched", "2025-07: A raised"]
 
 
-@pytest.mark.parametrize("path", ["/", "/accounts", "/scenarios", "/positioning", "/campaign", "/plan", "/model", "/playbook"])
+@pytest.mark.parametrize("path", ["/", "/accounts", "/pipeline", "/reference", "/scenarios", "/positioning", "/campaign", "/plan", "/model", "/playbook"])
 def test_every_page_loads_without_template_leaks(client, path):
     r = client.get(path, follow_redirects=True)
     body = r.get_data(as_text=True)
@@ -78,3 +78,65 @@ def test_the_model_defaults_and_scenarios_are_present_and_labelled():
     D, P = S.content("model_defaults"), S.content("plan")
     assert D["inputs"] and all(i["kind"] in ("verified", "assumption", "target") for i in D["inputs"])
     assert {s["id"] for s in P["scenarios"]} == {"optimistic", "neutral", "adverse"}
+
+
+# ---------------------------------------------------------------- the AI layer
+import sales_ai
+
+
+def _csrf(client):
+    client.get("/")
+    with client.session_transaction() as s:
+        return s["csrf"]
+
+
+SIGN = "\n\n[Sender name]\nReo.Dev"
+GOOD = {"subject": "Who installs acme-core", "email": "Hi Ann,\n\nAcme's repository has 12,345 stars. Which companies are behind the installs?" + SIGN, "linkedin_note": "Hi Ann, I follow acme-core.", "followup": "A new release shipped; does your team see who adopts it?"}
+
+
+def test_a_draft_is_checked_in_code_and_retried_once(monkeypatch):
+    calls = []
+    bad = dict(GOOD, email="Hi Ann, unlike Common Room we cost $500." + SIGN)
+    monkeypatch.setattr(sales_ai, "_gen", lambda *a, **k: (calls.append(1) or (bad if len(calls) == 1 else GOOD)))
+    out = sales_ai.draft({"name": "Acme", "domain": "acme.dev", "seg": "x", "region": "Europe", "size": "", "hq": "", "does": "", "why": []}, None, {"name": "A", "us": {}, "eu": {}}, "us")
+    assert len(calls) == 2 and out["draft"]["email"] == GOOD["email"] and out["checks"]
+    monkeypatch.setattr(sales_ai, "_gen", lambda *a, **k: bad)
+    with pytest.raises(ValueError):
+        sales_ai.draft({"name": "Acme", "domain": "", "seg": "x", "region": "Europe", "size": "", "hq": "", "does": "", "why": []}, None, {"name": "A", "us": {}, "eu": {}}, "us")
+
+
+def test_check_draft_rules():
+    assert sales_ai.check_draft(GOOD) == []
+    assert sales_ai.check_draft(dict(GOOD, email=GOOD["email"].replace("Reo.Dev", "Bye"))) and sales_ai.check_draft(dict(GOOD, subject="Top 10 tips"))
+    assert sales_ai.check_draft(dict(GOOD, followup="We saw you visited our pricing page"))
+
+
+def test_ask_only_returns_real_accounts(monkeypatch):
+    monkeypatch.setattr(sales_ai, "_gen", lambda *a, **k: {"answer": "Two.", "keys": ["acme-dev", "ghost-co"]})
+    r = sales_ai.ask("who?", [{"key": "acme-dev", "name": "Acme", "tier": "Priority", "seg": "s", "region": "r", "band": "b", "score": 5, "status": "new", "contact": True, "tags": [], "one": ""}])
+    assert r["keys"] == ["acme-dev"]
+
+
+def test_reply_withholds_a_rule_breaking_answer_and_sets_the_next_step(monkeypatch):
+    monkeypatch.setattr(sales_ai, "_gen", lambda *a, **k: {"intent": "not_now", "summary": "Busy until Q2", "objection": "", "reply": "Fine, our price is low." + SIGN, "next_status": "bogus", "follow_up_days": 400})
+    d = sales_ai.reply({"name": "A", "domain": "", "seg": "", "region": "", "size": "", "hq": "", "does": "", "why": []}, "not now", [])
+    assert d["reply"] == "" and d["next_status"] == "not_now" and d["follow_up_days"] == 90
+
+
+def test_api_needs_the_token_and_respects_the_daily_cap(client, monkeypatch):
+    monkeypatch.setattr(sales_ai, "_gen", lambda *a, **k: {"answer": "One.", "keys": ["acme-dev"]})
+    assert client.post("/api/ask", json={"q": "who?"}).status_code == 400
+    tok = _csrf(client)
+    r = client.post("/api/ask", json={"q": "who is new?"}, headers={"X-CSRF": tok})
+    assert r.status_code == 200 and r.get_json()["accounts"][0]["name"] == "Acme"
+    monkeypatch.setattr(sales_ai, "DAILY_CAP", 1)
+    assert client.post("/api/ask", json={"q": "again?"}, headers={"X-CSRF": tok}).status_code == 429
+
+
+def test_logging_contacted_schedules_a_follow_up_that_shows_on_today(client):
+    page = client.get("/a/acme-dev").get_data(as_text=True)
+    tok = re.search(r'name="csrf" value="(\w+)"', page).group(1)
+    client.post("/a/acme-dev/log", data={"csrf": tok, "status": "contacted", "owner": "Sam", "due": "2020-01-01"})
+    assert "Follow up" in client.get("/").get_data(as_text=True)                                           # overdue, so it is due today
+    client.post("/a/acme-dev/log", data={"csrf": tok, "status": "meeting"})
+    assert "Follow up" not in client.get("/").get_data(as_text=True)                                       # a booked meeting clears the follow-up

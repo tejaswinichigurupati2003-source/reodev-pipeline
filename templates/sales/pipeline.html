@@ -1,0 +1,13 @@
+{% extends "sales/base.html" %}
+{% set active = 'pipeline' %}
+{% block title %}Pipeline{% endblock %}
+{% block css %}
+.board{display:grid;grid-template-columns:repeat(6,minmax(180px,1fr));gap:12px;overflow-x:auto;padding-bottom:8px}
+.col{background:var(--bg);border-radius:12px;padding:12px;min-height:220px}.col h3{font-size:14px;margin:0 0 10px;display:flex;justify-content:space-between;font-family:Inter,sans-serif;font-weight:600}
+.c{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:0 0 8px;font-size:14px}.c a{color:var(--head);font-weight:500}.c .s{color:var(--soft);font-size:12.5px;margin-top:2px}.c.late{border-color:#e9a3ab}
+{% endblock %}
+{% block content %}
+<section class="hero" style="padding:34px 0 14px"><h1 style="font-size:38px">Pipeline</h1><p class="mut" style="margin:4px 0 0">Accounts you have started. Open one to move it.</p></section>
+<div class="board">{% for k, label, items in cols %}<div class="col"><h3>{{ label }} <span class="pill n">{{ items|length }}</span></h3>
+ {% for v in items %}<div class="c {{ 'late' if v.due and v.due < today }}"><a href="{{ url_for('account', key=v.key) }}">{{ v.name }}</a><div class="s">{{ v.owner or 'No owner' }}{% if v.due %} · next {{ v.due }}{% endif %}</div></div>{% endfor %}</div>{% endfor %}</div>
+{% endblock %}

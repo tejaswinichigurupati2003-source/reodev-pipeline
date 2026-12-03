@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="csrf" content="{{ csrf() }}">
 <title>{% block title %}Overview{% endblock %} · Reo.Dev campaign center</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geologica:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -44,8 +44,8 @@ ul.c{margin:6px 0;padding-left:20px}ul.c li{margin:5px 0}.kv{display:grid;grid-t
 </style></head><body>
 <header class="hd"><div class="in">
  <a class="brand" href="{{ url_for('overview') }}"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M13 1.5l10 5.75v11.5L13 24.5 3 18.75V7.25z" fill="#6C45DC"/><path d="M8.5 15.5v-5M13 17.5v-9M17.5 14v-3.5" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>Reo.Dev campaign center</a>
- <nav>{% for ep, label in (('overview','Overview'),('accounts','Accounts'),('scenarios','Scenarios'),('positioning','Positioning'),('campaign','Campaign'),('plan','Plan'),('model','Model')) %}<a class="{{ 'on' if active==ep }}" href="{{ url_for(ep) }}">{{ label }}</a>{% endfor %}</nav>
+ <nav>{% for ep, label in (('overview','Today'),('accounts','Accounts'),('pipeline','Pipeline'),('playbook','Playbook'),('model','Model')) %}<a class="{{ 'on' if active==ep }}" href="{{ url_for(ep) }}">{{ label }}</a>{% endfor %}</nav>
  <span class="sp"></span><span class="proto">Student prototype · Mesa BSL team</span></div></header>
 <main>{% block content %}{% endblock %}
-<div class="foot">Prepared by the Mesa BSL team for Reo.Dev as a student prototype. It is not an official Reo.Dev product. Figures marked assumption or target are not verified data; nothing here is sent to anyone.</div></main>
+<div class="foot">Student prototype by the Mesa BSL team, not an official Reo.Dev product. Nothing is sent from here. <a href="{{ url_for('reference') }}">Full strategy documents</a></div></main>
 </body></html>

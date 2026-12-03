@@ -2,77 +2,98 @@
 {% set active = 'accounts' %}
 {% block title %}{{ v.name }}{% endblock %}
 {% block css %}
-.crumb{display:flex;justify-content:space-between;font-size:14px;margin:22px 0 4px}
-.ag{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:22px;align-items:start}@media(max-width:940px){.ag{grid-template-columns:1fr}}
-.meta{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 16px}
-.why{padding:0;margin:0;list-style:none}.why li{margin:0 0 14px}.why b{display:block;font-size:12.5px;color:var(--soft);font-weight:500}.why a{font-size:13px}
-.ppl{display:grid;gap:10px}.p{border:1px solid var(--line);border-radius:10px;padding:11px 14px}.p b{display:block}.p span{color:var(--mut);font-size:14px}
-.sc4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.sc4 div{background:var(--bg);border-radius:10px;padding:10px 12px}.sc4 b{display:block;font-family:Geologica,sans-serif;font-size:22px;color:var(--head);font-weight:500}.sc4 span{font-size:12.5px;color:var(--soft)}
-.piece{border:1px solid var(--line);border-radius:10px;margin:0 0 12px;overflow:hidden}.piece .h{display:flex;justify-content:space-between;align-items:center;padding:8px 14px;background:var(--bg);font-size:13px;color:var(--soft)}.piece .copy{border:0;border-radius:0;margin:0;background:#fff}
-.log{font-size:14px;color:var(--mut);margin:0;padding:0;list-style:none}.log li{padding:7px 0;border-top:1px solid var(--line)}
-.facts dt{font-size:12.5px;color:var(--soft);margin-top:10px}.facts dd{margin:0;font-size:14.5px}
+.crumb{display:flex;justify-content:space-between;font-size:14px;margin:22px 0 2px}
+.ag{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:start}@media(max-width:940px){.ag{grid-template-columns:1fr}}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}
+.ai{display:flex;align-items:center;gap:8px;margin:0 0 10px}.ai .tag{background:var(--pri);color:#fff;font-size:11.5px;border-radius:4px;padding:1px 7px;font-weight:500}
+.bl{list-style:none;margin:6px 0 0;padding:0}.bl li{padding:5px 0;border-top:1px solid var(--line);font-size:14.5px}.bl li:first-child{border:0}.bl b{color:var(--soft);font-weight:500;font-size:12.5px;display:block}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px}.ctl select{max-width:100%}
+.tg{display:inline-flex;gap:0}.tg button{border:1px solid var(--line);background:#fff;color:var(--mut);padding:7px 12px;font:inherit;font-size:13.5px;cursor:pointer}.tg button:first-child{border-radius:8px 0 0 8px}.tg button:last-child{border-radius:0 8px 8px 0;border-left:0}.tg button.on{background:var(--lilac);color:var(--pri);border-color:var(--pri)}
+.out label{margin:12px 0 4px}.out textarea{min-height:120px;line-height:1.55}.out input{width:100%}.acts{display:flex;gap:8px;margin:6px 0 0;flex-wrap:wrap}
+.ck{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0}.ck span{font-size:12px;background:var(--mintbg);color:var(--mintink);border-radius:99px;padding:2px 9px}
+.err{color:var(--pinkink);background:var(--pink);border-radius:8px;padding:8px 12px;font-size:14px;margin:8px 0;display:none}
+.log{font-size:13.5px;color:var(--mut);margin:0;padding:0;list-style:none}.log li{padding:6px 0;border-top:1px solid var(--line)}
+.spin{color:var(--soft);font-size:14px}
 {% endblock %}
 {% block content %}
-<div class="crumb"><a href="{{ url_for('accounts') }}">← All accounts</a><span>{% if prev %}<a href="{{ url_for('account', key=prev.key) }}">← {{ prev.name }}</a>{% endif %}{% if prev and nxt %} · {% endif %}{% if nxt %}<a href="{{ url_for('account', key=nxt.key) }}">{{ nxt.name }} →</a>{% endif %}</span></div>
-<section class="hero" style="padding-top:10px"><span class="eyebrow">Account · #{{ v.rank }}{{ ' · Priority' if v.tier == 1 else ' · Next' if v.tier == 2 else '' }}</span>
- <h1 style="font-size:38px">{{ v.name }}</h1>
- <div class="meta"><span class="pill n">{{ v.seg }}</span>{% if v.hq %}<span class="pill n">{{ v.hq }}</span>{% endif %}{% if v.size %}<span class="pill n">{{ v.size }}</span>{% endif %}
-  {% if v.domain %}<a class="pill" href="https://{{ v.domain }}" target="_blank" rel="noopener">{{ v.domain }}</a>{% endif %}{% if v.flag %}<span class="pill a">{{ FLAG_LABEL[v.flag] }}</span>{% endif %}</div>
- {% if v.does %}<p class="lead" style="font-size:16.5px">{{ v.does }}</p>{% endif %}</section>
+<div class="crumb"><a href="{{ url_for('accounts') }}">← Accounts</a><span>{% if prev %}<a href="{{ url_for('account', key=prev.key) }}">← {{ prev.name }}</a>{% endif %}{% if prev and nxt %} · {% endif %}{% if nxt %}<a href="{{ url_for('account', key=nxt.key) }}">{{ nxt.name }} →</a>{% endif %}</span></div>
+<section style="padding:8px 0 16px"><h1 style="font-size:36px">{{ v.name }}</h1>
+ <div class="meta"><span class="pill">#{{ v.rank }}</span><span class="pill n">{{ v.seg }}</span>{% if v.hq %}<span class="pill n">{{ v.hq }}</span>{% endif %}{% if v.size %}<span class="pill n">{{ v.size }}</span>{% endif %}{% if v.domain %}<a class="pill n" href="https://{{ v.domain }}" target="_blank" rel="noopener">{{ v.domain }}</a>{% endif %}{% if v.flag %}<span class="pill a">{{ FLAG_LABEL[v.flag] }}</span>{% endif %}</div></section>
 
 <div class="ag"><div>
- <div class="card"><h3>Why this account</h3>
-  <div class="sc4" style="margin:10px 0 14px"><div><b>{{ v.f.icp }}</b><span>ICP fit</span></div><div><b>{{ v.f.value }}</b><span>Value (${{ (v.acv / 1000)|int }}K assumed)</span></div><div><b>{{ v.f.propensity }}</b><span>Switching propensity</span></div><div><b>{{ v.f.feasibility }}</b><span>Feasibility</span></div></div>
-  {% if v.f.assumed %}<p class="sm mut">Scores resting on an assumption: {{ v.f.assumed|join(', ') }}.</p>{% endif %}</div>
- <div class="card"><h3>Why now</h3>
-  {% if v.why %}<ul class="why">{% for w in v.why %}<li>{% if loop.first or loop.previtem.label != w.label %}<b>{{ w.label }}</b>{% endif %}{{ w.text }} {% if w.url %}<a href="{{ w.url }}" target="_blank" rel="noopener">source</a>{% endif %}</li>{% endfor %}</ul>
-  {% else %}<p class="mut">No recent signal found. Use the general message below and check their site first.</p>{% endif %}</div>
- <div class="card"><h3>Who to contact</h3>
-  {% if v.contacts %}<div class="ppl">{% for c in v.contacts %}<div class="p"><b>{{ c.name }}</b><span>{{ c.title }}</span>
-   {% if c.link %}<div><a href="{{ c.link }}" target="_blank" rel="noopener">{{ 'LinkedIn' if 'linkedin.com' in c.link else 'Source' }}</a></div>{% endif %}
-   {% if c.confirm %}<div class="sm mut">Found from a public page. Confirm they still hold this role before writing.</div>{% endif %}</div>{% endfor %}</div>
-  {% else %}<p class="mut">No contact found yet. Look for the head of developer relations, growth or revenue operations.</p>{% endif %}</div>
- {% if kit %}<div class="card"><h3>Message</h3>
-  <div class="tg" style="margin-top:10px"><span class="sm soft" style="align-self:center">Angle</span>
-   <form method="get" style="display:inline"><input type="hidden" name="region" value="{{ kit.region }}"><select name="angle" onchange="this.form.submit()" aria-label="Angle">{% for a in angles %}<option {{ 'selected' if a == kit.angle }}>{{ a }}</option>{% endfor %}</select></form>
-   <button class="{{ 'on' if kit.region=='us' }}" onclick="location.href='{{ url_for('account', key=v.key, angle=kit.angle, region='us') }}'">US tone</button><button class="{{ 'on' if kit.region=='eu' }}" onclick="location.href='{{ url_for('account', key=v.key, angle=kit.angle, region='eu') }}'">Europe tone</button></div>
-  <p class="sm mut">{{ kit.when }}</p>
-  <label for="myname">Your name (fills the sign-off)</label><input id="myname" placeholder="First name" style="margin-bottom:12px">
-  {% for p in kit.pieces %}<div class="piece"><div class="h"><span>{{ p.label }}</span><button class="btn sm" type="button" data-copy>Copy</button></div><pre class="copy">{% if p.subject %}Subject: {{ p.subject }}
+ <div class="card"><div class="ai"><span class="tag">AI</span><h3 style="margin:0">Brief</h3></div>
+  <div id="brief" class="spin">Reading the account…</div></div>
 
-{% endif %}{{ p.body }}</pre></div>{% endfor %}
-  <p class="sm mut">Highlighted [brackets] are for you to fill in from the facts above. {% if kit.needs %}<b>Before sending:</b> {{ kit.needs }}{% endif %} Nothing is sent from here: copy it into your email or LinkedIn.</p></div>{% endif %}
+ <div class="card"><div class="ai"><span class="tag">AI</span><h3 style="margin:0">Draft</h3></div>
+  <div class="ctl">
+   {% if v.contacts %}<select id="who" aria-label="Person">{% for c in v.contacts %}<option value="{{ loop.index0 }}">{{ c.name }}{{ ', ' ~ c.title if c.title }}</option>{% endfor %}</select>{% endif %}
+   <select id="angle" aria-label="Angle">{% for a in angles %}<option {{ 'selected' if a == pick }}>{{ a }}</option>{% endfor %}</select>
+   <span class="tg"><button type="button" data-r="us" class="{{ 'on' if region=='us' }}">US</button><button type="button" data-r="eu" class="{{ 'on' if region=='eu' }}">Europe</button></span>
+   <button class="btn fill" id="gen" type="button">Write with AI</button></div>
+  <div class="err" id="err"></div>
+  <div class="out"><div class="sm soft" id="src">Template. Press “Write with AI” to write it from this account's own signals.</div>
+   <label for="subj">Subject</label><input id="subj"><label for="mail">Email</label><textarea id="mail"></textarea>
+   <div class="acts"><button class="btn sm" data-copy="mail" type="button">Copy email</button><a class="btn sm" id="mailto" href="#">Open in email app</a></div>
+   <label for="li">LinkedIn note</label><textarea id="li" style="min-height:70px"></textarea><div class="acts"><button class="btn sm" data-copy="li" type="button">Copy</button></div>
+   <label for="fu">Follow-up in 5 days</label><textarea id="fu" style="min-height:80px"></textarea><div class="acts"><button class="btn sm" data-copy="fu" type="button">Copy</button></div>
+   <div class="ck" id="ck"></div>
+   <label for="myname">Your name (fills the sign-off)</label><input id="myname" placeholder="First name" style="max-width:220px"></div></div>
+
+ <details class="d"><summary><span class="ai" style="display:inline-flex;margin:0"><span class="tag">AI</span></span> Got a reply? Paste it<small>It reads the reply, drafts your answer and sets the next step</small></summary><div class="b">
+  <textarea id="rtext" placeholder="Paste the prospect's reply"></textarea><p style="margin:8px 0"><button class="btn fill" id="rbtn" type="button">Analyse reply</button></p>
+  <div class="err" id="rerr"></div>
+  <div id="rout" style="display:none"><p><span class="pill" id="rint"></span> <span id="rsum" class="mut"></span></p><label for="rrep">Suggested answer</label><textarea id="rrep"></textarea>
+   <div class="acts"><button class="btn sm" data-copy="rrep" type="button">Copy answer</button><button class="btn sm" id="rapply" type="button">Apply status and follow-up</button></div></div></div></details>
+
+ <div class="card"><h3>Why now</h3>{% if v.why %}<ul class="bl">{% for w in v.why %}<li>{% if loop.first or loop.previtem.label != w.label %}<b>{{ w.label }}</b>{% endif %}{{ w.text }} {% if w.url %}<a class="sm" href="{{ w.url }}" target="_blank" rel="noopener">source</a>{% endif %}</li>{% endfor %}</ul>{% else %}<p class="mut" style="margin:0">No recent signal found.</p>{% endif %}</div>
+ <div class="card"><h3>People</h3>{% if v.contacts %}<ul class="bl">{% for c in v.contacts %}<li><b>{{ c.title }}</b>{{ c.name }} {% if c.link %}<a class="sm" href="{{ c.link }}" target="_blank" rel="noopener">{{ 'LinkedIn' if 'linkedin.com' in c.link else 'source' }}</a>{% endif %}{% if c.confirm %} <span class="pill a" style="font-size:11.5px">confirm role</span>{% endif %}</li>{% endfor %}</ul>{% else %}<p class="mut" style="margin:0">No contact found yet.</p>{% endif %}</div>
 </div>
+
 <aside>
- <form class="card" method="post" action="{{ url_for('save', key=v.key) }}"><h3>Status</h3><input type="hidden" name="csrf" value="{{ csrf() }}">
+ <form class="card" id="logf" method="post" action="{{ url_for('save', key=v.key) }}"><h3>Status</h3><input type="hidden" name="csrf" value="{{ csrf() }}">
   <label for="status">Where it stands</label><select id="status" name="status" style="width:100%">{% for k, label in STATUSES %}<option value="{{ k }}" {{ 'selected' if v.status==k }}>{{ label }}</option>{% endfor %}</select>
+  <label for="due">Next touch</label><input id="due" name="due" type="date" value="{{ v.due }}" style="width:100%">
   <label for="owner">Owner</label><input id="owner" name="owner" value="{{ v.owner }}" style="width:100%" placeholder="Who is working it">
   <label for="flag">Flag</label><select id="flag" name="flag" style="width:100%">{% for k, label in FLAGS %}<option value="{{ k }}" {{ 'selected' if v.flag==k }}>{{ label }}</option>{% endfor %}</select>
-  <label for="note">Note</label><textarea id="note" name="note" placeholder="What happened, what is next">{{ v.note }}</textarea>
+  <label for="note">Note</label><textarea id="note" name="note">{{ v.note }}</textarea>
   <p style="margin:14px 0 0"><button class="btn fill" type="submit">Save</button></p></form>
- {% if facts %}<div class="card"><h3>About the company</h3><dl class="facts" style="margin:0">{% for l, t in facts %}<dt>{{ l }}</dt><dd>{{ t }}</dd>{% endfor %}</dl></div>{% endif %}
- <div class="card" id="log"><h3>Activity</h3>{% if log %}<ul class="log">{% for x in log %}<li>{{ x.at }} · {{ x.who }}<br>{{ x.what }}</li>{% endfor %}</ul>{% else %}<p class="mut sm">Nothing logged yet.</p>{% endif %}</div>
+ <div class="card" id="log"><h3>Activity</h3>{% if log %}<ul class="log">{% for x in log %}<li>{{ x.at }} · {{ x.who }}<br>{{ x.what }}</li>{% endfor %}</ul>{% else %}<p class="mut sm" style="margin:0">Nothing yet.</p>{% endif %}</div>
 </aside></div>
+
+<script id="kits" type="application/json">{{ kits|tojson }}</script>
 <script>
 (function(){
-  var KEY="reo_sales_name",inp=document.getElementById("myname"),saved="";
-  try{saved=localStorage.getItem(KEY)||""}catch(e){}
-  if(inp)inp.value=saved;
-  function raw(el){var t=el.dataset.raw;if(t===undefined){t=el.textContent;el.dataset.raw=t}return t}
-  function paint(){
-    var nm=(inp&&inp.value.trim())||"";
-    document.querySelectorAll(".copy").forEach(function(el){
-      var t=raw(el);if(nm)t=t.replace(/\[Sender name\]/g,nm);
-      el.dataset.out=t;
-      el.innerHTML=t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/\[[^\]]+\]/g,function(m){return "<mark>"+m+"</mark>"});
-    });
-  }
-  if(inp)inp.addEventListener("input",function(){try{localStorage.setItem(KEY,inp.value)}catch(e){}paint()});
-  document.querySelectorAll("[data-copy]").forEach(function(b){b.onclick=function(){
-    var el=b.closest(".piece").querySelector(".copy");
-    (navigator.clipboard?navigator.clipboard.writeText(el.dataset.out):Promise.reject()).then(function(){b.textContent="Copied";setTimeout(function(){b.textContent="Copy"},1500)},function(){b.textContent="Select and copy"});
-  }});
-  paint();
+ var T=document.querySelector('meta[name=csrf]').content,KEY={{ v.key|tojson }},KITS=JSON.parse(document.getElementById("kits").textContent),region={{ region|tojson }};
+ function $(i){return document.getElementById(i)}
+ var nm=$("myname");try{nm.value=localStorage.getItem("reo_name")||""}catch(e){}
+ nm.oninput=function(){try{localStorage.setItem("reo_name",nm.value)}catch(e){}};
+ function sign(t){var n=nm.value.trim();return n?t.replace(/\[Sender name\]/g,n):t}
+ function post(u,b){return fetch(u,{method:"POST",headers:{"Content-Type":"application/json","X-CSRF":T},body:JSON.stringify(b)}).then(function(r){return r.json()})}
+ function esc(t){return String(t==null?"":t).replace(/[&<>]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})}
+ function mailto(){var c=$("who")?$("who").selectedOptions[0].text:"";$("mailto").href="mailto:?subject="+encodeURIComponent($("subj").value)+"&body="+encodeURIComponent(sign($("mail").value))}
+ function fill(d,label){$("subj").value=d.subject||"";$("mail").value=d.email||"";$("li").value=d.linkedin_note||"";$("fu").value=d.followup||"";$("src").textContent=label;mailto()}
+ function tpl(){var k=(KITS[$("angle").value]||{})[region];if(!k)return;var p={};k.pieces.forEach(function(x){p[x.label]=x});
+  fill({subject:(p["Email"]||{}).subject,email:(p["Email"]||{}).body,linkedin_note:(p["LinkedIn connection note"]||{}).body,followup:(p["LinkedIn follow-up"]||{}).body},"Template. Press “Write with AI” to write it from this account's own signals.");$("ck").innerHTML=""}
+ document.querySelectorAll(".tg button").forEach(function(b){b.onclick=function(){region=b.dataset.r;document.querySelectorAll(".tg button").forEach(function(x){x.classList.toggle("on",x===b)});tpl()}});
+ $("angle").onchange=tpl;["subj","mail"].forEach(function(i){$(i).oninput=mailto});tpl();
+ $("gen").onclick=function(){var b=$("gen");b.disabled=true;b.textContent="Writing…";$("err").style.display="none";
+  post("{{ url_for('api_draft') }}",{key:KEY,angle:$("angle").value,region:region,contact:$("who")?+$("who").value:null}).then(function(d){
+   if(d.error){$("err").textContent=d.error;$("err").style.display="block";return}
+   fill(d.draft,"Written by AI from this account's record. Check it, then send it yourself.");$("ck").innerHTML=(d.checks||[]).map(function(c){return "<span>✓ "+esc(c)+"</span>"}).join("")
+  }).catch(function(){$("err").textContent="Could not reach the AI service.";$("err").style.display="block"}).then(function(){b.disabled=false;b.textContent="Write with AI"})};
+ document.querySelectorAll("[data-copy]").forEach(function(b){b.onclick=function(){var t=sign($(b.dataset.copy).value);(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){var o=b.textContent;b.textContent="Copied";setTimeout(function(){b.textContent=o},1400)},function(){b.textContent="Select and copy"})}});
+ post("{{ url_for('api_brief') }}",{key:KEY}).then(function(d){
+  if(d.error){$("brief").textContent=d.error;return}var b=d.brief;
+  $("brief").className="";$("brief").innerHTML='<p style="margin:0 0 8px;font-size:16px;color:var(--head)">'+esc(b.summary)+'</p><ul class="bl">'+b.why_now.map(function(x){return "<li>"+esc(x)+"</li>"}).join("")+'<li><b>Approach</b>'+esc(b.who)+'</li><li><b>Angle</b>'+esc(b.angle)+'</li><li><b>Watch for</b>'+esc(b.risk)+'</li><li><b>First step</b>'+esc(b.first_step)+'</li></ul>';
+  for(var i=0;i<$("angle").options.length;i++)if($("angle").options[i].text===b.angle){$("angle").selectedIndex=i;tpl()}
+ }).catch(function(){$("brief").textContent="Could not reach the AI service."});
+ var RP=null;
+ $("rbtn").onclick=function(){var b=$("rbtn");b.disabled=true;b.textContent="Reading…";$("rerr").style.display="none";
+  post("{{ url_for('api_reply') }}",{key:KEY,text:$("rtext").value}).then(function(d){
+   if(d.error){$("rerr").textContent=d.error;$("rerr").style.display="block";return}
+   RP=d.reply;$("rout").style.display="block";$("rint").textContent=RP.intent.replace("_"," ");$("rsum").textContent=RP.summary;$("rrep").value=RP.reply;
+  }).catch(function(){$("rerr").textContent="Could not reach the AI service.";$("rerr").style.display="block"}).then(function(){b.disabled=false;b.textContent="Analyse reply"})};
+ $("rapply").onclick=function(){if(!RP)return;$("status").value=RP.next_status;var d=new Date();d.setDate(d.getDate()+RP.follow_up_days);$("due").value=RP.follow_up_days?d.toISOString().slice(0,10):"";$("note").value=("Reply: "+RP.summary+($("note").value?" | "+$("note").value:"")).slice(0,400);$("logf").scrollIntoView({behavior:"smooth"})};
 })();
 </script>
 {% endblock %}

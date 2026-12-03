@@ -12,15 +12,16 @@ import json
 import os
 import re
 import secrets
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
-from flask import Flask, Response, abort, redirect, render_template, request, session, url_for
+from flask import Flask, Response, abort, jsonify, redirect, render_template, request, session, url_for
 
 import campaign_model as cm
 import db
 import intel_views
 import market_regions
+import sales_ai
 
 HERE = Path(__file__).resolve().parent
 PASSWORD = os.getenv("SALES_PASSWORD", "")
@@ -33,6 +34,7 @@ STATUS_LABEL = dict(STATUSES)
 FLAGS = [("", "No flag"), ("in_pipeline", "Already in Reo.Dev's pipeline"), ("contacted_before", "Contacted before by Reo.Dev")]
 FLAG_LABEL = dict(FLAGS)
 SIGNALS = [("why_now", "Recent event"), ("hiring_signals", "Hiring"), ("developer_product", "Developer product"), ("github_presence", "GitHub"), ("community_footprint", "Community"), ("gtm_stack", "Tools on its site")]
+FOLLOW_UP = {"contacted": 3, "replied": 1, "not_now": 45}   # days until the next touch when the status changes
 ANGLE_OSS, ANGLE_LEADER, ANGLE_SAMPLE = "Who is behind your open-source installs", "A new leader or a known contact has moved", "A sample on your own traffic"
 
 
@@ -87,6 +89,8 @@ def login():
 def init(conn):
     conn.execute("CREATE TABLE IF NOT EXISTS sales_activity (account_key TEXT PRIMARY KEY, status TEXT, owner TEXT, flag TEXT, note TEXT, updated_at TEXT)")
     conn.execute("CREATE TABLE IF NOT EXISTS sales_log (id TEXT PRIMARY KEY, account_key TEXT, at TEXT, who TEXT, what TEXT)")
+    conn.execute("CREATE TABLE IF NOT EXISTS sales_due (account_key TEXT PRIMARY KEY, due TEXT)")
+    conn.execute("CREATE TABLE IF NOT EXISTS sales_ai_cache (k TEXT PRIMARY KEY, body TEXT, day TEXT)")
 
 
 def fact(r, k):
@@ -152,7 +156,11 @@ def load():
     with db.connect() as conn:
         init(conn)
         acts = {a["account_key"]: dict(a) for a in conn.rows("SELECT * FROM sales_activity")}
-    return [view(r, acts.get(r["key"], {})) for r in rows], {r["key"]: r for r in rows}
+        dues = {a["account_key"]: a["due"] for a in conn.rows("SELECT * FROM sales_due")}
+    vs = [view(r, acts.get(r["key"], {})) for r in rows]
+    for v in vs:
+        v["due"] = dues.get(v["key"]) or ""
+    return vs, {r["key"]: r for r in rows}
 
 
 def tone(region):
@@ -216,38 +224,35 @@ def kit(r, v, angle_name=None, region=None):
 # ---------- pages ----------
 @app.route("/")
 def overview():
-    vs, raw = load()
-    plan = content("plan")
+    """Today: what is due, who to approach next, and a box to ask the list a question."""
+    vs, _ = load()
+    today = date.today().isoformat()
     counts = {k: sum(1 for v in vs if v["status"] == k) for k, _ in STATUSES}
-    opp = cm.opportunity([raw[v["key"]] for v in vs])
-    renew = (date(2027, 1, 1) - date.today()).days
-    nxt = (plan.get("daily_plan") or [{}])[0]
-    return render_template("sales/overview.html", vs=vs, counts=counts, opp=opp, renew=renew, top=vs[:5], nxt=nxt, total=len(vs), with_contact=sum(1 for v in vs if v["contacts"]),
-                           with_trigger=sum(1 for v in vs if v["trigger"]), regions={k: sum(1 for v in vs if v["region"] == k) for k in sorted({v["region"] for v in vs})})
+    due = sorted([v for v in vs if v["due"] and v["due"] <= today and v["status"] in ("contacted", "replied", "not_now")], key=lambda v: v["due"])
+    nxt = [v for v in vs if v["status"] == "new" and not v["flag"]][:5]
+    return render_template("sales/overview.html", counts=counts, due=due, nxt=nxt, total=len(vs), today=today, renew=max((date(2027, 1, 1) - date.today()).days, 0),
+                           examples=["Which Priority accounts in Europe have a hiring signal?", "Open-source companies with a named contact and no outreach yet", "Which accounts raised money recently?"])
 
 
 @app.route("/accounts")
 def accounts():
-    vs, raw = load()
-    rows = [{"key": v["key"], "name": v["name"], "does": v["does"], "one": v["one"], "region": v["region"], "seg": v["seg"], "band": v["band"], "acv": v["acv"], "f": v["f"], "status": v["status"],
-             "flag": v["flag"], "contact": (v["contacts"][0]["name"] + (", " + v["contacts"][0]["title"] if v["contacts"][0]["title"] else "")) if v["contacts"] else "", "tier0": v["tier"]} for v in vs]
-    segs = {}
-    for v in vs:
-        e = segs.setdefault(v["seg"], {"name": v["seg"], "n": 0, "acv": 0, "t1": 0, "score": 0})
-        e["n"] += 1
-        e["acv"] += v["acv"]
-        e["t1"] += v["tier"] == 1
-        e["score"] += cm.score(v["f"])
-    for e in segs.values():
-        e["avg"] = round(e.pop("score") / e["n"])
-    bands = {b[0]: 0 for b in cm.SIZE_BANDS}
-    bands["Size unknown"] = 0
-    for v in vs:
-        bands[v["band"]] += 1
-    approach = {x["segment"]: x for x in (content("assets_copy").get("pillars_by_segment") or [])}
-    opp = cm.opportunity([raw[v["key"]] for v in vs])
-    return render_template("sales/accounts.html", rows=rows, segs=sorted(segs.values(), key=lambda e: -e["n"]), bands=bands, weights=cm.DEFAULT_WEIGHTS, help=cm.FACTOR_HELP, opp=opp, approach=approach,
-                           statuses=STATUSES, regions=sorted({v["region"] for v in vs if v["region"] != "Unknown"}), total=len(vs))
+    vs, _ = load()
+    rows = [{"key": v["key"], "name": v["name"], "one": first_sentence(v["one"], 110), "region": v["region"], "seg": v["seg"], "f": v["f"], "status": v["status"], "flag": v["flag"], "due": v["due"],
+             "contact": (v["contacts"][0]["name"] + (", " + v["contacts"][0]["title"] if v["contacts"][0]["title"] else "")) if v["contacts"] else ""} for v in vs]
+    return render_template("sales/accounts.html", rows=rows, weights=cm.DEFAULT_WEIGHTS, statuses=STATUSES, regions=sorted({v["region"] for v in vs if v["region"] != "Unknown"}),
+                           segs=sorted({v["seg"] for v in vs}), total=len(vs))
+
+
+@app.route("/pipeline")
+def pipeline():
+    vs, _ = load()
+    cols = [(k, l, [v for v in vs if v["status"] == k]) for k, l in STATUSES if k != "new"]
+    return render_template("sales/pipeline.html", cols=cols, today=date.today().isoformat())
+
+
+@app.route("/reference")
+def reference():
+    return render_template("sales/reference.html")
 
 
 @app.route("/scenarios")
@@ -296,9 +301,8 @@ def account(key):
     with db.connect() as conn:
         init(conn)
         log = [dict(x) for x in conn.rows("SELECT at, who, what FROM sales_log WHERE account_key = ? ORDER BY at DESC", [key])][:12]
-    k = kit(r, v, angle, region)
-    facts = [(lbl, fact(r, fk)) for fk, lbl in (("headquarters", "Headquarters"), ("employee_count", "Size"), ("company_stage", "Stage"), ("target_customers", "Sells to"), ("business_model", "Business model")) if fact(r, fk)]
-    return render_template("sales/account.html", v=v, kit=k, angles=[a["name"] for a in (M.get("angles") or [])], facts=facts, log=log, prev=_neighbour(vs, key, -1), nxt=_neighbour(vs, key, 1))
+    kits = {a["name"]: {rg: kit(r, v, a["name"], rg) for rg in ("us", "eu")} for a in (M.get("angles") or [])}   # the no-AI fallback: filled templates
+    return render_template("sales/account.html", v=v, angles=[a["name"] for a in (M.get("angles") or [])], pick=pick_angle(r), region=tone(v["region"]), kits=kits, log=log, prev=_neighbour(vs, key, -1), nxt=_neighbour(vs, key, 1))
 
 
 def _neighbour(vs, key, step):
@@ -324,6 +328,15 @@ def save(key):
         conn.execute("INSERT INTO sales_activity (account_key, status, owner, flag, note, updated_at) VALUES (?,?,?,?,?,?)", [key, status, owner, flag, request.form.get("note", "").strip()[:1000], now])
         changes = [x for x in (f"Status: {STATUS_LABEL[status]}" if status != (before.get("status") or "new") else "", f"Flag: {FLAG_LABEL[flag]}" if flag != (before.get("flag") or "") else "",
                                f"Owner: {owner}" if owner and owner != (before.get("owner") or "") else "", f"Note: {note[:160]}" if note and note != (before.get("note") or "")[:120] else "") if x]
+        due = (request.form.get("due") or "").strip()
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", due):
+            was = (conn.rows("SELECT due FROM sales_due WHERE account_key = ?", [key]) or [{}])[0].get("due") or ""
+            due = (date.today() + timedelta(days=FOLLOW_UP[status])).isoformat() if status in FOLLOW_UP and status != (before.get("status") or "new") else was
+        if status in ("won", "lost", "meeting", "new"):
+            due = ""
+        conn.execute("DELETE FROM sales_due WHERE account_key = ?", [key])
+        if due:
+            conn.execute("INSERT INTO sales_due (account_key, due) VALUES (?,?)", [key, due])
         if changes:
             conn.execute("INSERT INTO sales_log (id, account_key, at, who, what) VALUES (?,?,?,?,?)", [secrets.token_hex(8), key, now, owner or "someone", "; ".join(changes)])
     return redirect(url_for("account", key=key) + "#log")
@@ -331,7 +344,114 @@ def save(key):
 
 @app.route("/playbook")
 def playbook():
-    return redirect(url_for("campaign") + "#angles")
+    return render_template("sales/playbook.html", S=content("assets_strategy"), M=messaging(), CH=content("channels"))
+
+
+# ---------- AI endpoints ----------
+def api_guard(kind):
+    """CSRF header, then the per-visitor and daily caps. None when allowed, else an error response."""
+    if not hmac.compare_digest(request.headers.get("X-CSRF", ""), session.get("csrf", "x")):
+        return jsonify(error="Reload the page and try again."), 400
+    ip = (request.headers.get("X-Forwarded-For") or request.remote_addr or "").split(",")[0]
+    try:
+        with db.connect() as conn:
+            sales_ai.spend(conn, sales_ai.visitor(ip, request.headers.get("User-Agent", "")), kind)
+    except sales_ai.Limit as e:
+        return jsonify(error=str(e)), 429
+    return None
+
+
+def ai_call(kind, fn):
+    err = api_guard(kind)
+    if err:
+        return err
+    import llm
+    try:
+        return jsonify(ok=True, **fn())
+    except (ValueError, RuntimeError, llm.LLMError) as e:
+        return jsonify(error=str(e)[:300] or "The AI service did not answer. Try again."), 502
+
+
+def _acct(key):
+    vs, raw = load()
+    v = next((x for x in vs if x["key"] == key), None)
+    if not v:
+        abort(404)
+    return v, raw[key]
+
+
+def cache_get(kind, key):
+    with db.connect() as conn:
+        init(conn)
+        hit = conn.rows("SELECT body, day FROM sales_ai_cache WHERE k = ?", [f"{kind}:{key}"])
+    if hit and (date.today() - date.fromisoformat(hit[0]["day"])).days < 7:
+        return json.loads(hit[0]["body"])
+    return None
+
+
+def cache_put(kind, key, body):
+    with db.connect() as conn:
+        conn.execute("DELETE FROM sales_ai_cache WHERE k = ?", [f"{kind}:{key}"])
+        conn.execute("INSERT INTO sales_ai_cache (k, body, day) VALUES (?,?,?)", [f"{kind}:{key}", json.dumps(body), date.today().isoformat()])
+
+
+@app.post("/api/draft")
+def api_draft():
+    j = request.get_json(silent=True) or {}
+    v, _r = _acct(j.get("key", ""))
+    angle = next((a for a in messaging().get("angles", []) if a["name"] == j.get("angle")), None)
+    region = j.get("region") if j.get("region") in ("us", "eu") else tone(v["region"])
+    ci = j.get("contact")
+    contact = v["contacts"][ci] if isinstance(ci, int) and 0 <= ci < len(v["contacts"]) else (v["contacts"][0] if v["contacts"] else None)
+    if not angle:
+        return jsonify(error="Choose an angle."), 400
+    return ai_call("draft", lambda: sales_ai.draft(v, contact, angle, region))
+
+
+@app.post("/api/brief")
+def api_brief():
+    j = request.get_json(silent=True) or {}
+    v, _r = _acct(j.get("key", ""))
+    hit = cache_get("brief", v["key"])
+    if hit:
+        return jsonify(ok=True, brief=hit, cached=True)
+    names = [a["name"] for a in messaging().get("angles", [])]
+
+    def run():
+        b = sales_ai.brief(v, names)
+        cache_put("brief", v["key"], b)
+        return {"brief": b, "cached": False}
+    return ai_call("brief", run)
+
+
+@app.post("/api/reply")
+def api_reply():
+    j = request.get_json(silent=True) or {}
+    v, _r = _acct(j.get("key", ""))
+    text = (j.get("text") or "").strip()
+    if len(text) < 3:
+        return jsonify(error="Paste the prospect's reply first."), 400
+    return ai_call("reply", lambda: {"reply": sales_ai.reply(v, text, content("assets_strategy").get("objections") or [])})
+
+
+@app.post("/api/ask")
+def api_ask():
+    q = ((request.get_json(silent=True) or {}).get("q") or "").strip()
+    if len(q) < 3:
+        return jsonify(error="Type a question."), 400
+    vs, _ = load()
+    def tags(v):
+        t = " ".join(w["text"] for w in v["why"]).lower()
+        return [x for x, hit in (("hiring", any(w["label"] == "Hiring" for w in v["why"])), ("funded", bool(re.search(r"raised|series [a-z]|funding", t))),
+                                 ("open-source", "open source" in (v["does"] or "").lower() or any("GitHub" in w["label"] for w in v["why"]))) if hit]
+    rows = [{"key": v["key"], "name": v["name"], "tier": {1: "Priority", 2: "Next"}.get(v["tier"], "Other"), "seg": v["seg"], "region": v["region"], "band": v["band"], "score": cm.score(v["f"]),
+             "status": v["status"], "contact": bool(v["contacts"]), "tags": tags(v), "one": v["one"]} for v in vs]
+    names = {v["key"]: v["name"] for v in vs}
+
+    def run():
+        r = sales_ai.ask(q, rows)
+        return {"answer": r["answer"], "accounts": [{"key": k, "name": names[k]} for k in r["keys"]]}
+    return ai_call("ask", run)
 
 
 @app.route("/export.csv")
