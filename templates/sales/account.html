@@ -19,6 +19,10 @@ td.d{white-space:nowrap;color:var(--soft)}td .c{font-weight:500;color:var(--head
 .log{font-size:13.5px;color:var(--mut);margin:0;padding:0;list-style:none}.log li{padding:6px 0;border-top:1px solid var(--line)}
 body.embed .crumb{display:none}body.embed .ag{display:flex;flex-direction:column;gap:0}body.embed aside{order:-1}body.embed h1{font-size:18px}body.embed .card{padding:14px 16px}
 .hd2{display:flex;gap:12px;align-items:center;margin:0 0 6px}.av{width:40px;height:40px;border-radius:50%;background:var(--lilac);color:var(--pri);display:grid;place-items:center;font-weight:600;flex:none}
+.comp{border-radius:8px;padding:6px 10px 8px;margin:6px 0}.comp .tg2{display:inline-block;font-size:11.5px;font-weight:600;margin-bottom:3px}.comp textarea{border:0;background:transparent;padding:0;min-height:0;resize:vertical;width:100%;font-size:13.5px;line-height:1.5}
+.comp.h{background:#EEF4FE}.comp.h .tg2{color:#1F4FB0}.comp.v{background:#EAF8F4}.comp.v .tg2{color:#0B7C63}.comp.a{background:#FFF6E0}.comp.a .tg2{color:#8A5A00}.comp.s{background:#F4F4F6}.comp.s .tg2{color:#5F5F6B}.comp.p{background:#F5EFFE}.comp.p .tg2{color:#6A3FC2}
+.sc2{display:flex;gap:8px;margin-top:12px;border-top:1px solid var(--line);padding-top:12px}.sc2 input{flex:1}.sans{margin-top:8px;font-size:14px;color:var(--head)}.sans .nx{color:var(--mut);font-size:13px;margin-top:4px}
+.th{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}.rec li{padding:4px 0;border-top:1px solid var(--line);font-size:13.5px;list-style:none}.rec{margin:4px 0 0;padding:0}.rec li:first-child{border:0}.rec .dt2{color:var(--soft);font-size:12px;margin-left:6px}
 {% endblock %}
 {% block content %}
 <div class="crumb"><a href="{{ url_for('accounts') }}">← Accounts</a><span>{% if prev %}<a href="{{ url_for('account', key=prev.key) }}">← {{ prev.name }}</a>{% endif %}{% if prev and nxt %} · {% endif %}{% if nxt %}<a href="{{ url_for('account', key=nxt.key) }}">{{ nxt.name }} →</a>{% endif %}</span></div>
@@ -27,6 +31,10 @@ body.embed .crumb{display:none}body.embed .ag{display:flex;flex-direction:column
 
 <div class="ag"><div>
  <div class="card"><div class="ai"><span class="tag">AI</span><h3 style="margin:0">Brief</h3></div><div id="brief" class="spin">Reading the account…</div></div>
+
+ <div class="card" id="intel"><div class="ai"><span class="tag">Scout</span><h3 style="margin:0">Intelligence</h3><div class="r sm soft" id="intelmeta"></div></div>
+  <div id="intelbody" class="spin">Reading what is stored…</div>
+  <div class="sc2"><input id="sq" placeholder="Ask Scout about {{ v.name }}" aria-label="Ask Scout"><button class="btn sm fill" id="sgo" type="button">Ask</button></div><div class="sans" id="sans"></div></div>
 
  <div class="card"><div class="ai"><span class="tag">AI</span><h3 style="margin:0">Play</h3>
    <div class="r">{% if v.contacts %}<select id="who" aria-label="Person for the copy">{% for c in v.contacts %}<option value="{{ loop.index0 }}">{{ c.name }}</option>{% endfor %}</select>{% endif %}
@@ -59,7 +67,7 @@ body.embed .crumb{display:none}body.embed .ag{display:flex;flex-direction:column
 
 <script>
 (function(){
- var T=document.querySelector('meta[name=csrf]').content,KEY={{ v.key|tojson }},region={{ region|tojson }},PLAY=null;
+ var T=document.querySelector('meta[name=csrf]').content,KEY={{ v.key|tojson }},region={{ region|tojson }},PLAY=null,PRE={};
  function $(i){return document.getElementById(i)}
  function esc(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
  function post(u,b){return fetch(u,{method:"POST",headers:{"Content-Type":"application/json","X-CSRF":T},body:JSON.stringify(b)}).then(function(r){return r.json()})}
@@ -67,44 +75,70 @@ body.embed .crumb{display:none}body.embed .ag{display:flex;flex-direction:column
  nm.oninput=function(){try{localStorage.setItem("reo_name",nm.value)}catch(e){}};
  function sign(t){var n=nm.value.trim();return n?t.replace(/\[Sender name\]/g,n):t}
  function pct(x){return x==null?"–":(x*100<1?(x*100).toFixed(1):Math.round(x*100))+"%"}
- var LABELS={subject:"Subject",body:"Email",note:"Note to your contact",connect_note:"LinkedIn connection note",message:"LinkedIn message",opener:"Opening line",question:"Discovery question",voicemail:"Voicemail",headline:"Headline",button:"Button",audience:"Audience to target",idea:"What to contribute",first_line:"First line",invite:"Invitation"};
+ var LABELS={subject:"Subject",hook:"Hook",value:"Value",ask:"Ask",connect_note:"Connection note",opener:"Opener",reason:"Reason",question:"Question",voicemail:"Voicemail",audience:"Audience",headline:"Headline",body:"Body",button:"Button",context:"Context",contribution:"Contribution",what:"What it is",blurb:"Blurb to forward"};
+ var CLS={hook:"h",context:"h",reason:"h",headline:"h",value:"v",contribution:"v",what:"v",blurb:"v",ask:"a",question:"a",button:"a"};
  document.querySelectorAll(".tg button").forEach(function(b){b.onclick=function(){region=b.dataset.r;document.querySelectorAll(".tg button").forEach(function(x){x.classList.toggle("on",x===b)})}});
 
+ function renderIntel(it){
+  if(!it){$("intelbody").className="";$("intelbody").innerHTML='<p class="mut" style="margin:0">Not read yet. Scout reads each company\'s public pages in a scheduled job. You can still ask it about what is on record.</p>';return}
+  var h='';
+  if(it.positioning)h+='<p style="margin:0 0 8px;font-size:14.5px;color:var(--head)">'+esc(it.positioning)+'</p>';
+  if((it.themes||[]).length)h+='<div class="th">'+it.themes.map(function(x){return '<span class="pill b">'+esc(x)+'</span>'}).join("")+'</div>';
+  if((it.recent||[]).length)h+='<div class="lab">Latest from its own site</div><ul class="rec">'+it.recent.map(function(r){return '<li>'+(r.url?'<a href="'+esc(r.url)+'" target="_blank" rel="noopener">'+esc(r.title)+'</a>':esc(r.title))+'<span class="dt2">'+esc(r.date)+'</span></li>'}).join("")+'</ul>';
+  if((it.people||[]).length)h+='<div class="lab" style="margin-top:10px">Named on its public pages</div><ul class="rec">'+it.people.map(function(p){return '<li><b>'+esc(p.name)+'</b>, '+esc(p.title)+' <span class="soft sm">“'+esc(p.quote)+'”</span></li>'}).join("")+'</ul>';
+  var m=[];if((it.customers||[]).length)m.push("Customers shown: "+it.customers.map(esc).join(", "));if((it.stack||[]).length)m.push("Names: "+it.stack.map(esc).join(", "));
+  if(m.length)h+='<p class="sm mut" style="margin:10px 0 0">'+m.join(" · ")+'</p>';
+  $("intelbody").className="";$("intelbody").innerHTML=h;
+  $("intelmeta").textContent="Read "+it.scraped_at+" from "+(it.sources||[]).length+" public pages";
+ }
+ function compHtml(k,val,ch){var c=CLS[k]||"s";return '<div class="comp '+c+'"><span class="tg2">'+esc(LABELS[k]||k)+'</span><textarea data-k="'+k+'" rows="'+(val.length>150?4:2)+'">'+esc(sign(val))+'</textarea></div>'}
+ function showAsset(i,a){
+  var s=PLAY.steps[i],row=document.querySelector("#r"+i+" td"),tr=$("r"+i);
+  var h='<div class="as">';
+  Object.keys(a).forEach(function(k){if(k!=="body"||PLAY.steps[i].channel==="Email"||(PLAY.steps[i].channel!=="LinkedIn ads"&&PLAY.steps[i].channel!=="Retargeting"))h+=compHtml(k,a[k],s.channel)});
+  h+='<p style="margin:8px 0 0"><button class="btn sm" data-all type="button">Copy all</button> '+(a.body&&s.channel==="Email"?'<a class="btn sm" data-mail href="#">Open in email app</a> ':'')+'<span class="sm soft">Check it, then send it yourself.</span></p></div>';
+  row.innerHTML=h;row.dataset.done="1";tr.style.display="";
+  row.querySelector("[data-all]").onclick=function(){var t=[].map.call(row.querySelectorAll("textarea"),function(x){return x.value}).join("\n\n");navigator.clipboard&&navigator.clipboard.writeText(t)};
+  var ml=row.querySelector("[data-mail]");if(ml){ml.onclick=function(){ml.href="mailto:?subject="+encodeURIComponent((row.querySelector('[data-k=subject]')||{value:""}).value)+"&body="+encodeURIComponent((row.querySelector('[data-k=body]')||{value:""}).value)}}
+ }
  function render(p,cached){
   PLAY=p;var ex=p.expected||{},c=ex.combined||[0,0,0],H="";
-  H+='<div class="hooks">'+p.hooks.map(function(h){return '<div class="hook"><span class="pill">'+esc(h.format)+'</span><div class="f">'+esc(h.fact)+'</div><div class="s">'+esc(h.so_what)+'</div></div>'}).join("")+'</div>';
+  H+='<div class="hooks">'+p.hooks.map(function(h){return '<div class="hook"><span class="pill b">'+esc(h.format)+'</span><div class="f">'+esc(h.fact)+'</div><div class="s">'+esc(h.so_what)+'</div></div>'}).join("")+'</div>';
   H+='<div class="two"><div><div class="lab">Reach</div>'+p.targets.map(function(t){return '<div class="who"><b>'+esc(t.name||t.role)+'</b> <span class="pill n" style="font-size:11.5px">'+esc(t.priority)+'</span><br><span class="mut">'+(t.name?esc(t.role)+'. ':'')+esc(t.why)+'</span></div>'}).join("")+'</div>'+
      '<div class="no"><div class="lab">Do not approach</div>'+p.avoid.map(function(a){return '<div class="who"><b>'+esc(a.who)+'</b><br><span class="mut">'+esc(a.why)+'</span></div>'}).join("")+'</div></div>';
   H+='<div class="exp"><span class="n">'+pct(c[1])+'</span><span class="t">chance of at least one meeting from this plan (range '+pct(c[0])+' to '+pct(c[2])+'). Benchmark-based assumption, not a forecast: it rises sharply with a warm introduction.</span></div>';
   H+='<div class="tw"><table><thead><tr><th>Day</th><th>Channel</th><th>What happens</th><th>Meeting chance</th><th></th></tr></thead><tbody>'+p.steps.map(function(s,i){
      var e=(ex.channels||{})[s.channel]||{},m=e.meeting;
-     return '<tr><td class="d">'+s.day+'</td><td><span class="c">'+esc(s.channel)+'</span><div class="p">'+esc(s.audience)+'</div></td><td class="sm">'+esc(s.concept)+'<div class="soft sm" style="margin-top:3px">Hook: '+esc((p.hooks[s.hook]||{}).format||"")+'</div></td><td class="sm">'+(m?pct(m[1])+'<div class="p">'+pct(m[0])+' to '+pct(m[2])+' per '+(e.unit||"person").replace("per ","")+'</div>':'<span class="p">Assist: no benchmark</span>')+'</td><td><button class="btn sm" data-i="'+i+'" type="button">Write</button></td></tr><tr id="r'+i+'" style="display:none"><td colspan="5"></td></tr>'}).join("")+'</tbody></table></div>';
-  H+='<p class="sm mut"><b>Watch:</b> '+esc(p.watch)+(cached?' · Saved plan, rebuilt weekly.':'')+'</p>';
+     return '<tr><td class="d">'+s.day+'</td><td><span class="c">'+esc(s.channel)+'</span><div class="p">'+esc(s.audience)+'</div></td><td class="sm">'+esc(s.concept)+'<div class="soft sm" style="margin-top:3px">Hook: '+esc((p.hooks[s.hook]||{}).format||"")+'</div></td><td class="sm">'+(m?pct(m[1])+'<div class="p">'+pct(m[0])+' to '+pct(m[2])+' per '+(e.unit||"person").replace("per ","")+'</div>':'<span class="p">Assist: no benchmark</span>')+'</td><td><button class="btn sm" data-i="'+i+'" type="button">'+(PRE[i]?"View copy":"Write")+'</button></td></tr><tr id="r'+i+'" style="display:none"><td colspan="5"></td></tr>'}).join("")+'</tbody></table></div>';
+  H+='<p class="sm mut"><b>Watch:</b> '+esc(p.watch)+(cached?' · Saved toolkit.':'')+' See <a href="{{ url_for('anatomy') }}" target="_top">message anatomy</a> for what each part means.</p>';
   $("play").className="";$("play").innerHTML=H;
   $("play").querySelectorAll("button[data-i]").forEach(function(b){b.onclick=function(){asset(+b.dataset.i,b)}});
  }
  function asset(i,btn){
   var s=PLAY.steps[i],row=document.querySelector("#r"+i+" td"),tr=$("r"+i);
   if(tr.style.display!=="none"&&row.dataset.done){tr.style.display="none";return}
+  if(row.dataset.done){tr.style.display="";return}
+  if(PRE[i]){showAsset(i,PRE[i]);return}
   tr.style.display="";row.innerHTML='<div class="spin">Writing the '+esc(s.channel.toLowerCase())+' copy…</div>';btn.disabled=true;
   post("{{ url_for('api_asset') }}",{key:KEY,channel:s.channel,hooks:PLAY.hooks,step:s,region:region,contact:$("who")?+$("who").value:null}).then(function(d){
    if(d.error){row.innerHTML='<div class="err" style="display:block">'+esc(d.error)+'</div>';return}
-   var a=d.asset,h='<div class="as">';
-   Object.keys(a).forEach(function(k){h+='<label>'+(LABELS[k]||k)+'</label><textarea data-k="'+k+'" rows="'+(a[k].length>140?4:2)+'">'+esc(sign(a[k]))+'</textarea>'});
-   h+='<p style="margin:8px 0 0"><button class="btn sm" data-all type="button">Copy all</button> '+(a.body?'<a class="btn sm" data-mail href="#">Open in email app</a> ':'')+'<span class="sm soft">Check it, then send it yourself.</span></p></div>';
-   row.innerHTML=h;row.dataset.done="1";
-   row.querySelector("[data-all]").onclick=function(){var t=[].map.call(row.querySelectorAll("textarea"),function(x){return x.value}).join("\n\n");navigator.clipboard&&navigator.clipboard.writeText(t)};
-   var ml=row.querySelector("[data-mail]");if(ml){ml.onclick=function(){ml.href="mailto:?subject="+encodeURIComponent((row.querySelector('[data-k=subject]')||{value:""}).value)+"&body="+encodeURIComponent(row.querySelector('[data-k=body]').value)}}
+   showAsset(i,d.asset);
   }).catch(function(){row.innerHTML='<div class="err" style="display:block">Could not reach the AI service.</div>'}).then(function(){btn.disabled=false});
  }
- function build(fresh){$("perr").style.display="none";$("play").className="spin";$("play").textContent="Building a plan from this account's own signals…";
+ function build(fresh){$("perr").style.display="none";$("play").className="spin";$("play").textContent="Building a plan from this account's own signals…";PRE={};
   post("{{ url_for('api_play') }}",{key:KEY,fresh:!!fresh}).then(function(d){if(d.error){$("play").textContent="";$("perr").textContent=d.error;$("perr").style.display="block";return}render(d.play,d.cached)}).catch(function(){$("play").textContent="";$("perr").textContent="Could not reach the AI service.";$("perr").style.display="block"})}
  $("rebuild").onclick=function(){build(true)};
+ fetch("{{ url_for('api_toolkit', key=v.key) }}").then(function(r){return r.json()}).then(function(d){
+  renderIntel(d.intel);
+  if(d.toolkit&&d.toolkit.play){(d.toolkit.assets||[]).forEach(function(a){if(a.asset)PRE[a.step]=a.asset});render(d.toolkit.play,true)}else build(false);
+ }).catch(function(){renderIntel(null);build(false)});
  post("{{ url_for('api_brief') }}",{key:KEY}).then(function(d){
   if(d.error){$("brief").textContent=d.error;return}var b=d.brief;
   $("brief").className="";$("brief").innerHTML='<p style="margin:0 0 8px;font-size:16px;color:var(--head)">'+esc(b.summary)+'</p><ul class="bl">'+b.why_now.map(function(x){return "<li>"+esc(x)+"</li>"}).join("")+'<li><b>Approach</b>'+esc(b.who)+'</li><li><b>Watch for</b>'+esc(b.risk)+'</li></ul>';
  }).catch(function(){$("brief").textContent="Could not reach the AI service."});
- build(false);
+ function ask(){var q=$("sq").value.trim();if(!q)return;$("sans").textContent="Scout is thinking…";$("sgo").disabled=true;
+  post("{{ url_for('api_scout') }}",{key:KEY,q:q}).then(function(d){if(d.error){$("sans").textContent=d.error;return}$("sans").innerHTML=esc(d.scout.answer)+'<div class="nx"><b>Next:</b> '+esc(d.scout.next_step)+'</div>'}).catch(function(){$("sans").textContent="Could not reach the AI service."}).then(function(){$("sgo").disabled=false})}
+ $("sgo").onclick=ask;$("sq").onkeydown=function(e){if(e.key==="Enter")ask()};
  document.querySelectorAll("[data-copy]").forEach(function(b){b.onclick=function(){var t=sign($(b.dataset.copy).value);(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){var o=b.textContent;b.textContent="Copied";setTimeout(function(){b.textContent=o},1400)},function(){b.textContent="Select and copy"})}});
  var RP=null;
  $("rbtn").onclick=function(){var b=$("rbtn");b.disabled=true;b.textContent="Reading…";$("rerr").style.display="none";

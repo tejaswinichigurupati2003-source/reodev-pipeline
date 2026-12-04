@@ -13,6 +13,8 @@ import sales_app as S
 
 @pytest.fixture
 def client(tmp_path, monkeypatch):
+    import sales_toolkit
+    monkeypatch.setattr(sales_toolkit, "_ready", False)
     monkeypatch.setattr(pipeline_io, "DATA_DIR", tmp_path)
     monkeypatch.delenv("DATABASE_URL", raising=False)
     monkeypatch.setattr(S, "PASSWORD", "")
@@ -185,10 +187,11 @@ def test_play_and_asset_endpoints_work_and_assets_are_checked(client, monkeypatc
     assert r.status_code == 200 and r.get_json()["play"]["expected"]["combined"]
     assert client.post("/api/play", json={"key": "acme-dev"}, headers={"X-CSRF": tok}).get_json()["cached"] is True
     play = r.get_json()["play"]
-    monkeypatch.setattr(sales_ai, "_gen", lambda *a, **k: {"subject": "A quick question", "body": "Hi Ann,\n\nA question about Acme.\n\n[Sender name]\nReo.Dev"})
+    monkeypatch.setattr(sales_ai, "_gen", lambda *a, **k: {"subject": "A quick question", "hook": "Acme hired a Head of Growth in 2026-11.", "value": "We can run a sample on your own data.", "ask": "Want it?"})
     a = client.post("/api/asset", json={"key": "acme-dev", "channel": "Email", "hooks": play["hooks"], "step": play["steps"][0]}, headers={"X-CSRF": tok})
-    assert a.status_code == 200 and a.get_json()["asset"]["subject"] == "A quick question"
-    monkeypatch.setattr(sales_ai, "_gen", lambda *a, **k: {"subject": "Quick one", "body": "Our price beats Common Room.\n\n[Sender name]\nReo.Dev"})
+    body = a.get_json()["asset"]["body"]
+    assert a.status_code == 200 and a.get_json()["asset"]["subject"] == "A quick question" and body.startswith("Hi Ann,") and body.endswith("[Sender name]\nReo.Dev")
+    monkeypatch.setattr(sales_ai, "_gen", lambda *a, **k: {"subject": "Quick one", "hook": "Hi", "value": "Our price beats Common Room.", "ask": "Ok?"})
     assert client.post("/api/asset", json={"key": "acme-dev", "channel": "Email", "hooks": play["hooks"], "step": play["steps"][0]}, headers={"X-CSRF": tok}).status_code == 502
 
 
@@ -282,3 +285,53 @@ def test_the_deal_desk_and_new_pages_load(client):
     for p in ("/deals", "/lab", "/leads", "/customers", "/referrals", "/refer", "/sample", "/sample/thanks"):
         r = client.get(p)
         assert r.status_code == 200 and "{{" not in r.get_data(as_text=True)
+
+
+
+# ---------------------------------------------------------------- Scout: company intelligence and stored toolkits
+import company_intel
+import sales_toolkit
+
+HOME = "# Acme\nAcme sells a vector database for AI teams building retrieval apps. " * 12
+ABOUT = "# About\nAnn Growth, Head of Growth. We started Acme in 2022 to make search simple. " * 8
+FEED = """<?xml version="1.0"?><rss><channel><item><title>Acme 2.0 ships hybrid search</title><link>https://acme.dev/blog/2</link><pubDate>Mon, 23 Nov 2026</pubDate></item><item><title>Why we built Acme</title><link>https://acme.dev/blog/1</link></item></channel></rss>"""
+
+
+def test_a_feed_is_parsed_and_only_verified_people_and_posts_are_kept(monkeypatch):
+    items = company_intel.parse_feed(FEED)
+    assert [i["title"] for i in items] == ["Acme 2.0 ships hybrid search", "Why we built Acme"] and items[0]["date"].startswith("Mon, 23 Nov")
+    monkeypatch.setattr(company_intel.own_scraper, "fetch_doc", lambda url: ({"markdown": HOME, "raw_html": ""} if url.rstrip("/").endswith("acme.dev") else {"markdown": ABOUT, "raw_html": ""} if url.endswith("/about") else (_ for _ in ()).throw(RuntimeError("404"))))
+    monkeypatch.setattr(company_intel.own_scraper, "fetch_text", lambda url: FEED if url.endswith("/blog/rss.xml") else (_ for _ in ()).throw(RuntimeError("404")))
+    monkeypatch.setattr(company_intel.sales_ai, "_gen", lambda *a, **k: {"positioning": "A vector database", "themes": ["Search"], "recent": [{"title": "Invented launch", "date": "", "url": ""}],
+                                                                       "people": [{"name": "Ann Growth", "title": "Head of Growth", "quote": "Ann Growth, Head of Growth"}, {"name": "Zed Ghost", "title": "CEO", "quote": "Zed Ghost is CEO"}], "customers": [], "stack": []})
+    r = company_intel.scan("acme.dev", "Acme")
+    assert [p["name"] for p in r["people"]] == ["Ann Growth"]                                               # a name that is not on the about page is dropped
+    assert [x["title"] for x in r["recent"]] == ["Acme 2.0 ships hybrid search", "Why we built Acme"]       # an invented post is dropped, feed posts are kept
+    assert r["scraped_at"] and r["sources"]
+
+
+def test_a_toolkit_is_built_stored_and_served_with_its_intelligence(client, monkeypatch):
+    import copy
+    monkeypatch.setattr(sales_ai, "_gen", lambda *a, **k: copy.deepcopy({"hooks": [{"fact": "Acme hired a Head of Growth in 2026-11", "so_what": "x", "format": "Hiring trigger"}], "targets": [{"role": "Head of Growth", "name": "Ann Growth", "priority": "lead", "why": "w", "channels": ["Email", "LinkedIn message", "Phone call"]}],
+                                                                       "avoid": [], "steps": [{"day": 1, "channel": "Email", "audience": "Ann Growth", "concept": "teaser", "hook": 0}, {"day": 4, "channel": "LinkedIn message", "audience": "Ann Growth", "concept": "q", "hook": 0},
+                                                                                              {"day": 8, "channel": "Phone call", "audience": "Ann Growth", "concept": "call", "hook": 0}], "watch": "launch",
+                                                                       "subject": "A quick question", "hook": "Acme hired a Head of Growth in 2026-11.", "value": "A sample on your data.", "ask": "Want it?", "connect_note": "Hi Ann", "opener": "Hi", "reason": "r", "question": "q?", "voicemail": "v"}))
+    vs, _ = S.load()
+    v = next(x for x in vs if x["key"] == "acme-dev")
+    t = sales_toolkit.build(v, {"positioning": "A vector database", "recent": [{"title": "Acme 2.0", "date": "2026-11", "url": ""}], "scraped_at": "2026-12-01"})
+    assert len(t["assets"]) == 3 and all("asset" in a for a in t["assets"]) and t["assets"][0]["asset"]["body"].startswith("Hi Ann,")
+    with db.connect() as c:
+        sales_toolkit.save_intel(c, "acme-dev", {"positioning": "A vector database", "scraped_at": "2026-12-01", "sources": ["https://acme.dev/"]})
+        sales_toolkit.save_toolkit(c, "acme-dev", t)
+    d = client.get("/api/toolkit/acme-dev").get_json()
+    assert d["intel"]["positioning"] == "A vector database" and d["toolkit"]["play"]["steps"][0]["channel"] == "Email"
+    assert client.get("/api/toolkit/ghost").status_code == 404 and sales_toolkit.stale("2020-01-01") and not sales_toolkit.stale(t["built_at"])
+
+
+def test_scout_answers_from_the_record_and_the_anatomy_page_loads(client, monkeypatch):
+    monkeypatch.setattr(sales_ai, "_gen", lambda *a, **k: {"answer": "Acme just hired a Head of Growth.", "next_step": "Write to Ann."})
+    tok = _csrf(client)
+    r = client.post("/api/scout", json={"key": "acme-dev", "q": "Who should I write to?"}, headers={"X-CSRF": tok})
+    assert r.status_code == 200 and "Head of Growth" in r.get_json()["scout"]["answer"]
+    page = client.get("/anatomy").get_data(as_text=True)
+    assert all(w in page for w in ("Hook", "Value", "Ask", "Email", "LinkedIn ad", "Warm introduction")) and "{{" not in page

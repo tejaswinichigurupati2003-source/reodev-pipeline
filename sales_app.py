@@ -23,6 +23,7 @@ import intel_views
 import market_regions
 import sales_ai
 import sales_growth
+import sales_toolkit
 
 HERE = Path(__file__).resolve().parent
 PASSWORD = os.getenv("SALES_PASSWORD", "")
@@ -399,6 +400,8 @@ def _acct(key):
     v = next((x for x in vs if x["key"] == key), None)
     if not v:
         abort(404)
+    with db.connect() as conn:
+        v["intel"] = sales_toolkit.load(conn, key)[0]   # what Scout read on the company's own pages, when it has
     return v, raw[key]
 
 
@@ -444,6 +447,34 @@ def api_brief():
         cache_put("brief", v["key"], b)
         return {"brief": b, "cached": False}
     return ai_call("brief", run)
+
+
+@app.get("/api/toolkit/<key>")
+def api_toolkit(key):
+    """The stored toolkit and intelligence for an account (built ahead of time by build_sales_toolkits.py), or nulls."""
+    vs, _ = load()
+    if not any(x["key"] == key for x in vs):
+        abort(404)
+    with db.connect() as conn:
+        intel, tk = sales_toolkit.load(conn, key)
+    return jsonify(ok=True, intel=intel, toolkit=tk)
+
+
+@app.post("/api/scout")
+def api_scout():
+    j = request.get_json(silent=True) or {}
+    v, _r = _acct(j.get("key", ""))
+    q = (j.get("q") or "").strip()
+    if len(q) < 3:
+        return jsonify(error="Type a question."), 400
+    with db.connect() as conn:
+        tk = sales_toolkit.load(conn, v["key"])[1]
+    return ai_call("scout", lambda: {"scout": sales_ai.scout(v, q, (tk or {}).get("play"))})
+
+
+@app.route("/anatomy")
+def anatomy():
+    return render_template("sales/anatomy.html")
 
 
 @app.post("/api/play")

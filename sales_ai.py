@@ -107,6 +107,11 @@ def record(v, contact=None):
     L = [f"Company: {v['name']} ({v['domain'] or 'no website'}). Segment: {v['seg']}. Region: {v['region']}. Size: {v['size'] or 'unknown'}. Headquarters: {v['hq'] or 'unknown'}.",
          f"What it does: {v['does'] or 'unknown'}"]
     L += [f"{w['label']}: {w['text']}" for w in v["why"]] or ["No recent signal found."]
+    it = v.get("intel") or {}
+    if it.get("positioning"):
+        L.append("Its own words: " + it["positioning"])
+    L += [f"Latest from its site ({r.get('date') or 'undated'}): {r['title']}" for r in (it.get("recent") or [])[:4]]
+    L += [f"Seen on its public pages: {p['name']}, {p['title']}" for p in (it.get("people") or [])[:4]]
     if contact:
         L.append(f"Person: {contact['name']}, {contact['title'] or 'role unknown'}.")
     return "\n".join(L)
@@ -346,14 +351,31 @@ def play(v, contacts_known):
 
 
 # ---------- asset: the actual copy for one channel ----------
-ASSET_SPEC = {"Warm introduction": ("a forwardable note to a mutual connection asking for an introduction", {"note": 70}),
-              "Email": ("a first email", {"subject": 6, "body": 80}),
-              "LinkedIn message": ("a LinkedIn connection note and, for after they accept, a first message", {"connect_note": 45, "message": 60}),
-              "Phone call": ("a call opener, one discovery question and a voicemail", {"opener": 30, "question": 25, "voicemail": 35}),
-              "LinkedIn ads": ("an ad for named job titles at this company only", {"headline": 11, "body": 25, "button": 4, "audience": 30}),
-              "Retargeting": ("an ad for people who already visited the landing page", {"headline": 11, "body": 25, "button": 4}),
-              "Community or GitHub": ("a genuinely useful contribution idea in their public channel or repository, with no pitch", {"idea": 50, "first_line": 40}),
-              "Content or event": ("an invitation to a short workshop or a useful resource", {"invite": 70})}
+ASSET_SPEC = {"Warm introduction": ("a forwardable request to a mutual connection: the reason it could matter to the contact, and a two-line blurb the connection can paste", {"reason": 25, "blurb": 45}),
+              "Email": ("a first email in four parts: subject, hook, value, ask", {"subject": 6, "hook": 25, "value": 35, "ask": 20}),
+              "LinkedIn message": ("a LinkedIn connection note (no pitch) and, for after they accept, a first message in two parts: hook and ask", {"connect_note": 45, "hook": 30, "ask": 25}),
+              "Phone call": ("a call in four parts: opener, reason for the call, one discovery question, voicemail", {"opener": 30, "reason": 25, "question": 25, "voicemail": 35}),
+              "LinkedIn ads": ("an ad for named job titles at this company only: audience, headline, body, button", {"audience": 30, "headline": 11, "body": 25, "button": 4}),
+              "Retargeting": ("an ad for people who already visited the landing page: headline, body, button", {"headline": 11, "body": 25, "button": 4}),
+              "Community or GitHub": ("a genuinely useful contribution to their public channel or repository in two parts, with no pitch: the context and the contribution", {"context": 30, "contribution": 50}),
+              "Content or event": ("an invitation to a short workshop or a useful resource: hook, what it is, ask", {"hook": 25, "what": 30, "ask": 15})}
+LABELS = {"subject": "Subject", "hook": "Hook", "value": "Value", "ask": "Ask", "connect_note": "Connection note", "opener": "Opener", "reason": "Reason", "question": "Question", "voicemail": "Voicemail", "audience": "Audience",
+          "headline": "Headline", "body": "Body", "button": "Button", "context": "Context", "contribution": "Contribution", "what": "What it is", "blurb": "Blurb to forward"}
+
+
+def compose(channel, d, contact):
+    """The ready-to-send text from the components, with the sign-off added by code."""
+    first = contact["name"].split()[0] if contact and contact.get("name") else "[first name]"
+    sign = "\n\n[Sender name]\nReo.Dev"
+    if channel == "Email":
+        return f"Hi {first},\n\n{d['hook']} {d['value']}\n\n{d['ask']}{sign}"
+    if channel == "LinkedIn message":
+        return f"Hi {first}, {d['hook']} {d['ask']}\n\n[Sender name]"
+    if channel == "Warm introduction":
+        return f"Hi [name],\n\nWould you be open to introducing me to {contact['name'] if contact else '[contact]'}? {d['reason']}\n\nIf it helps, here is a blurb you can paste:\n{d['blurb']}{sign}"
+    if channel == "Content or event":
+        return f"Hi {first},\n\n{d['hook']} {d['what']} {d['ask']}{sign}"
+    return ""
 
 
 def asset(v, contact, channel, step, hook, region):
@@ -361,23 +383,23 @@ def asset(v, contact, channel, step, hook, region):
     tone = "Direct and value-first." if region == "us" else "Softer, formal and privacy-first: say the data comes from public developer sources and is handled with care before any claim."
     schema = {"type": "object", "properties": {k: {"type": "string"} for k in limits}, "required": list(limits)}
     lim = "; ".join(f"{k} under {n} words" for k, n in limits.items())
-    prompt = (f"RECORD\n{record(v, contact)}\n\nHOOK: {hook['fact']} Implication: {hook['so_what']} Creative format: {hook['format']} ({FORMATS.get(hook['format'], '')}).\nPLAN STEP: day {step['day']}, {step['channel']}, audience {step['audience']}. Concept: {step['concept']}\nTONE: {tone}\n\n"
-              f"TASK: write {desc}. Make the hook the first thing they read. {lim}. Address by first name only if a person is given, else '[first name]'. Emails and notes to a person end with the two lines '[Sender name]' then 'Reo.Dev'. {RULES}")
+    rec = record(v, contact)
+    prompt = (f"RECORD\n{rec}\n\nHOOK: {hook['fact']} Implication: {hook['so_what']} Creative format: {hook['format']} ({FORMATS.get(hook['format'], '')}).\nPLAN STEP: day {step['day']}, {step['channel']}, audience {step['audience']}. Concept: {step['concept']}\nTONE: {tone}\n\n"
+              f"TASK: write {desc}. The hook part makes the specific fact the first thing they read. {lim}. Do not write a greeting or a sign-off: they are added for you. {RULES}")
     fb = ""
     for _ in range(2):
         d = _gen(prompt + fb, schema, SYSTEM, 0.5)
         d = {k: str(d.get(k, "")).strip() for k in limits}
         text = " ".join(d.values())
         why = []
-        if violates(text, record(v, contact)) or VISIT.search(text):
+        if violates(text, rec) or VISIT.search(text):
             why.append("it contains a forbidden word, a price, a figure or deal not in the record, or mentions a page visit")
         for k, n in limits.items():
             if words(d[k]) > n * 1.25 + 3:
                 why.append(f"{k} is too long")
-        if channel in ("Email", "Warm introduction", "LinkedIn message") and not any(x.rstrip().endswith("Reo.Dev") for x in d.values() if x):
-            why.append("it must end with '[Sender name]' then 'Reo.Dev'")
         if not why:
-            return d
+            body = compose(channel, d, contact)
+            return {**d, **({"body": body} if body and "body" not in d else {})}
         fb = "\n\nYOUR LAST DRAFT WAS REFUSED BECAUSE: " + "; ".join(why) + ". Fix every point."
     raise ValueError("The copy broke the rules twice: " + "; ".join(why))
 
@@ -461,3 +483,16 @@ def referral_ask(referrer, v):
         if n and not violates(n, record(v)) and n.rstrip().endswith("Reo.Dev"):
             return {"note": n}
     raise ValueError("The note broke the rules twice. Write it yourself.")
+
+
+# ---------- Scout: ask about one company ----------
+SCOUT_SCHEMA = {"type": "object", "properties": {"answer": {"type": "string"}, "next_step": {"type": "string"}}, "required": ["answer", "next_step"]}
+
+
+def scout(v, q, play=None):
+    hooks = "\n".join(f"- {h['fact']} ({h['format']})" for h in (play or {}).get("hooks", []))
+    hk = ("PLAN HOOKS\n" + hooks) if hooks else ""
+    p = (f"RECORD\n{record(v)}\n{hk}\n\nQUESTION FROM A SALESPERSON: {q[:300]}\n\nTASK: answer in under 70 words using only the record and hooks above; if they do not say, say what is not known. "
+         "next_step: one concrete thing to do next, under 20 words. Plain language. Do not name any competitor.")
+    d = _gen(p, SCOUT_SCHEMA, SYSTEM, 0.2)
+    return {"answer": str(d.get("answer", ""))[:600], "next_step": str(d.get("next_step", ""))[:200]}
