@@ -1,0 +1,22 @@
+{% extends "sales/public.html" %}
+{% block topr %}<a class="s" href="{{ url_for('landing', region='us' if region == 'eu' else 'eu', ref=code) }}">{{ 'US version' if region == 'eu' else 'Europe version' }}</a>{% endblock %}
+{% block content %}
+<div class="g"><div>
+ <span class="eyebrow">For teams that sell to developers</span>
+ <h1>{{ v.headline if v else 'See who is behind your developer traffic' }}</h1>
+ <p class="lead">{{ v.body if v else 'Get a sample on your own data.' }}</p>
+ <ul class="p"><li>Company, role and location behind GitHub, package and documentation activity</li><li>Runs next to the tools you already use; nothing is switched off</li><li>A sample on your own repository or package, ready in one working day</li></ul>
+ {% if region == 'eu' %}<p class="fine" style="margin-top:20px">Built from public developer sources. We tell you exactly what is used and on what basis before any sample is made. Your details are used only to prepare the sample.</p>{% endif %}</div>
+ <form class="card" method="post" action="{{ url_for('landing', region=region) }}"><h2>{{ v.cta if v else 'Get my sample' }}</h2><p class="fine" style="margin:4px 0 0">Takes one minute. No call needed.</p>
+  <input type="hidden" name="csrf" value="{{ csrf() }}"><input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+  {% if err %}<div class="err" style="margin-top:12px">{{ err }}</div>{% endif %}
+  <label for="email">Work email</label><input id="email" name="email" type="email" required value="{{ form.get('email','') }}" autocomplete="email">
+  <label for="name">Your name</label><input id="name" name="name" value="{{ form.get('name','') }}" autocomplete="name">
+  <label for="role">Your role</label><select id="role" name="role"><option value="">Choose</option>{% for r in roles %}<option {{ 'selected' if form.get('role') == r }}>{{ r }}</option>{% endfor %}</select>
+  <label for="repo">Repository or package for the sample (optional)</label><input id="repo" name="repo" placeholder="github.com/org/project or a package name" value="{{ form.get('repo','') }}">
+  {% if region == 'eu' %}<div class="chk"><input id="consent" type="checkbox" name="consent" value="1"><label for="consent" style="margin:0;color:var(--mut);font-size:13.5px">I agree that my details are used to prepare the sample and to contact me about it.</label></div>{% endif %}
+  <button class="btn" type="submit">{{ v.cta if v else 'Get my sample' }}</button>
+  <p class="fine">We store your answers in this prototype's test database to follow up, and nothing else.</p></form></div>
+<h2>What happens next</h2>
+<div class="steps"><div><b>1</b><p style="margin:6px 0 0">You send a repository or package, or just your email.</p></div><div><b>2</b><p style="margin:6px 0 0">We read its public activity and map it to companies and roles.</p></div><div><b>3</b><p style="margin:6px 0 0">You get a short sample to judge against what you use today.</p></div></div>
+{% endblock %}

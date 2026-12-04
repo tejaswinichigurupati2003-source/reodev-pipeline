@@ -1,0 +1,57 @@
+{% extends "sales/base.html" %}
+{% set active = 'deals' %}
+{% block title %}Deals{% endblock %}
+{% block css %}
+.row{display:grid;grid-template-columns:1fr 110px;gap:4px 12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}.row:last-of-type{border:0}.row label{margin:0;color:var(--ink);font-size:14.5px}.row input{text-align:right}.row small{grid-column:1/3;color:var(--soft);font-size:12.5px}
+.big{font:500 34px Geologica,sans-serif;color:var(--head);letter-spacing:-1px}.k{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 14px}@media(max-width:700px){.k{grid-template-columns:1fr}}.k div{background:var(--bg);border-radius:10px;padding:12px 14px}.k span{font-size:12.5px;color:var(--soft)}
+.verdict{border-radius:10px;padding:12px 16px;font-size:15px;margin:0 0 14px}.verdict.g{background:var(--mintbg);color:var(--mintink)}.verdict.a{background:var(--amb);color:var(--ambink)}.verdict.r{background:var(--pink);color:var(--pinkink)}
+{% endblock %}
+{% block content %}
+<section class="hero" style="padding:34px 0 6px"><h1 style="font-size:38px">Deal desk</h1><p class="mut" style="margin:4px 0 0">Price a deal and see what a concession costs, and how much more likely a win must become to pay for it.</p></section>
+<div class="g2" style="grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:start;margin-top:14px">
+ <div class="card"><h3>Deal</h3>
+  <div class="row"><label for="plan">Plan</label><select id="plan"><option value="15000">Startup ($1,250 a month)</option><option value="30000" selected>Typical (about $30K a year)</option><option value="0">Custom</option></select><small>Reo.Dev's two stated price points. Larger contracts are customised.</small></div>
+  <div class="row"><label for="price">List price per year ($)</label><input id="price" type="number" value="30000" step="500"></div>
+  <div class="row"><label for="term">Contract term (months)</label><input id="term" type="number" value="12" min="1" max="36"></div>
+  <div class="row"><label for="free">Free months</label><input id="free" type="number" value="0" min="0" max="12"><small>Reo.Dev: up to six months free depending on the opportunity.</small></div>
+  <div class="row"><label for="disc">Discount on paid months (%)</label><input id="disc" type="number" value="0" min="0" max="60"><small>Quarter-end discounts have been used before.</small></div>
+  <h3 style="margin-top:16px">Assumptions</h3>
+  <div class="row"><label for="pw">Win rate without a concession (%)</label><input id="pw" type="number" value="21"><small>Opportunity-to-win from secondary sources; Reo.Dev has no closed-won record for this motion yet.</small></div>
+  <div class="row"><label for="lift">Win-rate lift from the concession (points)</label><input id="lift" type="number" value="5"><small>Our assumption. The most important number to replace with data.</small></div>
+  <div class="row"><label for="gm">Gross margin (%)</label><input id="gm" type="number" value="80"><small>Assumption.</small></div>
+  <div class="row"><label for="churn">Annual logo churn (%)</label><input id="churn" type="number" value="15"><small>Assumption.</small></div>
+  <div class="row"><label for="exp">Annual expansion (%)</label><input id="exp" type="number" value="0"></div>
+  <div class="row"><label for="yrs">Horizon (years)</label><input id="yrs" type="number" value="3" min="1" max="7"></div></div>
+ <div><div class="verdict" id="verdict"></div><div class="k" id="kpi"></div>
+  <div class="card"><h3>Concession ladder</h3><div class="tw" style="margin:8px 0 0"><table><thead><tr><th>Free months</th><th>Cost of list</th><th>Year-one cash</th><th>Lift needed, year one</th><th>Lift needed, lifetime</th></tr></thead><tbody id="ladder"></tbody></table></div>
+   <p class="sm mut" style="margin:8px 0 0">"Lift needed" is the extra win probability, in points, at which the concession exactly pays for itself in expected value. If you believe the lift is smaller, do not give it.</p></div>
+  <p class="sm soft">Not for prospect-facing use: never quote durations, discounts or prices in outreach until Reo.Dev approves wording. Price is now higher than the incumbent's, so it is not a selling point.</p></div></div>
+<script>
+(function(){
+ function $(i){return document.getElementById(i)}function n(i){return parseFloat($(i).value)||0}
+ function money(x){return "$"+Math.round(x).toLocaleString("en-US")}
+ function calc(free,disc){
+  var price=n("price"),term=Math.max(1,n("term")),d=disc/100,pw=n("pw")/100,lift=n("lift")/100,gm=n("gm")/100,c=n("churn")/100,e=n("exp")/100,H=Math.max(1,Math.round(n("yrs")));
+  var list=price*term/12,cost=price/12*free+price*Math.max(0,term-free)/12*d,net=Math.max(0,list-cost);
+  function ltv(first){var t=0;for(var y=1;y<=H;y++){var rev=y===1?first:price*Math.pow(1-c,y-1)*Math.pow(1+e,y-1);t+=rev*gm}return t}
+  var Ll=ltv(list),Ln=ltv(net),ev0=pw*list,ev1=(pw+lift)*net;
+  return {list:list,cost:cost,net:net,share:list?cost/list:0,ev0:ev0,ev1:ev1,be1:net>0?pw*(list/net-1):Infinity,beL:Ln>0?pw*(Ll/Ln-1):Infinity,Ll:Ll,Ln:Ln,lift:lift,pw:pw}
+ }
+ function pts(x){return isFinite(x)?(x*100).toFixed(1)+" pts":"never"}
+ function draw(){
+  var f=n("free"),d=n("disc"),r=calc(f,d),sh=r.share;
+  var v=$("verdict");
+  if(sh===0){v.className="verdict g";v.textContent="No concession: full list price. Nothing to justify."}
+  else if(sh<=0.15){v.className="verdict g";v.textContent="Within the proposed 15% quarter-end limit ("+Math.round(sh*100)+"% of list)."}
+  else if(sh<=0.25){v.className="verdict g";v.textContent="Within the proposed 25% transition-period limit ("+Math.round(sh*100)+"% of list). Reo.Dev still approves."}
+  else if(sh<=0.5){v.className="verdict a";v.textContent="Above the proposed caps ("+Math.round(sh*100)+"% of list) but within Reo.Dev's stated ceiling of six months free. Needs approval and a clear reason."}
+  else{v.className="verdict r";v.textContent="Above Reo.Dev's stated ceiling ("+Math.round(sh*100)+"% of list). Do not offer."}
+  if(sh>0){v.textContent+=r.lift>=r.be1?" At your assumed lift it pays for itself in year one.":" At your assumed lift it does not pay for itself in year one"+(r.lift>=r.beL?", but it does over the lifetime.":" or over the lifetime.")}
+  $("kpi").innerHTML=[["Year-one cash",money(r.net)],["Concession cost",money(r.cost)],["Expected value per opportunity",money(r.ev1)+" vs "+money(r.ev0)],["Lift needed, year one",pts(r.be1)],["Lift needed, lifetime",pts(r.beL)],["Lifetime gross profit if won",money(r.Ln)]].map(function(k){return '<div><span>'+k[0]+'</span><br><b class="'+(k[1].length<14?"big":"")+'" style="font-size:'+(k[1].length<14?"26px":"15px")+'">'+k[1]+'</b></div>'}).join("");
+  $("ladder").innerHTML=[0,1,2,3,4,6].map(function(m){var x=calc(m,d);return '<tr'+(m===f?' style="background:var(--lilac)"':'')+'><td>'+m+'</td><td>'+Math.round(x.share*100)+'%</td><td>'+money(x.net)+'</td><td>'+(m?pts(x.be1):"–")+'</td><td>'+(m?pts(x.beL):"–")+'</td></tr>'}).join("");
+ }
+ $("plan").onchange=function(){if(+this.value)$("price").value=this.value;draw()};
+ document.querySelectorAll("input").forEach(function(i){i.oninput=draw});draw();
+})();
+</script>
+{% endblock %}

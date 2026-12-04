@@ -1,0 +1,63 @@
+{% extends "sales/base.html" %}
+{% set active = 'customers' %}
+{% block title %}Customers{% endblock %}
+{% block css %}
+.k{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 18px}.k div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 16px;min-width:104px}.k b{display:block;font:500 26px Geologica,sans-serif;color:var(--head)}.k span{font-size:13px;color:var(--soft)}
+.cu{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:0 0 12px}.cu h3{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.bar{height:6px;background:var(--lilac);border-radius:4px;margin:8px 0 10px}.bar i{display:block;height:6px;border-radius:4px;background:var(--pri)}
+.ms{display:grid;grid-template-columns:repeat(2,1fr);gap:2px 20px}@media(max-width:700px){.ms{grid-template-columns:1fr}}.ms form{margin:0}.ms button{all:unset;cursor:pointer;display:flex;gap:8px;align-items:baseline;font-size:14px;padding:3px 0;width:100%}.ms .bx{width:15px;height:15px;border:1.5px solid var(--soft);border-radius:4px;flex:none;position:relative;top:2px}.ms .on .bx{background:var(--pri);border-color:var(--pri)}.ms .on .t{color:var(--soft);text-decoration:line-through}.ms .late .t{color:var(--pinkink)}.ms .d{margin-left:auto;font-size:12px;color:var(--soft)}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:end}.sim .row{display:grid;grid-template-columns:1fr 90px;gap:4px 10px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line)}.sim .row label{margin:0;color:var(--ink);font-size:14px}.sim .row input{text-align:right}
+svg text{font:11px Inter,sans-serif;fill:var(--soft)}
+{% endblock %}
+{% block content %}
+<section class="hero" style="padding:34px 0 6px"><h1 style="font-size:38px">Customers</h1><p class="mut" style="margin:4px 0 0">After the win: onboarding, health and renewal. Adding a customer marks the account Won in the pipeline.</p></section>
+<div class="k"><div><b>{{ kpi.customers }}</b><span>customers</span></div><div><b>{{ kpi.on_track }}</b><span>on track</span></div><div><b>{{ kpi.watch }}</b><span>watch</span></div><div><b>{{ kpi.risk }}</b><span>at risk</span></div><div><b>{{ kpi.renew90 }}</b><span>renewing in 90 days</span></div><div><b>{{ kpi.asks }}</b><span>referral asks due</span></div><div><b>${{ '{:,}'.format(kpi.mrr) }}</b><span>monthly revenue</span></div></div>
+
+<div class="card"><h3>Add a customer</h3>
+ <form method="post" action="{{ url_for('customers_add') }}" class="ctl"><input type="hidden" name="csrf" value="{{ csrf() }}">
+  <div><label for="key">Account</label><select id="key" name="key" required>{% for v in options %}<option value="{{ v.key }}">{{ v.name }}</option>{% endfor %}</select></div>
+  <div><label for="st">Start date</label><input id="st" name="started" type="date" value="{{ today }}"></div><div><label for="acv">Yearly value ($)</label><input id="acv" name="acv" type="number" value="30000" step="500" style="width:120px"></div>
+  <button class="btn fill" type="submit">Start onboarding</button></form></div>
+
+{% for r in rows %}<div class="cu" id="{{ r.account_key }}"><h3><a href="{{ url_for('account', key=r.account_key) }}" style="color:var(--head)">{{ r.name }}</a><span class="pill {{ 'g' if r.health == 'On track' else 'a' if r.health == 'Watch' else 'r' }}">{{ r.health }}</span>
+  <span class="mut sm" style="font-family:Inter">${{ '{:,}'.format(r.acv or 0) }} a year · started {{ r.started }} · renews {{ r.renewal }}{% if r.ask_due %} · <b style="color:var(--pri)">time to ask for a referral</b>{% endif %}</span></h3>
+ <div class="bar"><i style="width:{{ r.pct }}%"></i></div>
+ <div class="ms">{% for s in r.steps %}<form method="post" action="{{ url_for('customers_toggle', key=r.account_key, k=s.k) }}"><input type="hidden" name="csrf" value="{{ csrf() }}"><button type="submit" class="{{ 'on' if s.done }} {{ 'late' if s.late }}"><span class="bx"></span><span class="t">{{ s.label }}</span><span class="d">{{ 'done' if s.done else (s.days_late ~ ' days late') if s.late else 'due ' ~ s.due }}</span></button></form>{% endfor %}</div>
+ <form method="post" action="{{ url_for('customers_remove', key=r.account_key) }}" style="margin-top:8px"><input type="hidden" name="csrf" value="{{ csrf() }}"><button class="btn sm" type="submit" onclick="return confirm('Remove this customer record?')">Remove</button></form></div>
+{% else %}<div class="card"><p class="mut" style="margin:0">No customers yet. Add one above to see onboarding, health and renewal tracking.</p></div>{% endfor %}
+
+<div class="card sim" style="margin-top:22px"><h3>Retention and referral simulator</h3><p class="sm mut" style="margin-top:0">How customers and revenue grow over 24 months with and without a referral programme. Every input is an assumption you can change.</p>
+ <div class="g2" style="grid-template-columns:minmax(0,4fr) minmax(0,6fr);align-items:start">
+  <div>
+   <div class="row"><label for="c0">Customers today</label><input id="c0" type="number" value="{{ kpi.customers }}"></div>
+   <div class="row"><label for="nw">New customers a month (paid outreach)</label><input id="nw" type="number" value="1" step="0.5"></div>
+   <div class="row"><label for="ch">Monthly logo churn (%)</label><input id="ch" type="number" value="1.3" step="0.1"></div>
+   <div class="row"><label for="ex">Annual expansion (%)</label><input id="ex" type="number" value="5"></div>
+   <div class="row"><label for="av">Yearly value ($)</label><input id="av" type="number" value="30000" step="1000"></div>
+   <div class="row"><label for="gm">Gross margin (%)</label><input id="gm" type="number" value="80"></div>
+   <div class="row"><label for="cac">Cost to win one customer ($)</label><input id="cac" type="number" value="20000" step="1000"></div>
+   <div class="row"><label for="rs">Customers who refer in a year (%)</label><input id="rs" type="number" value="20"></div>
+   <div class="row"><label for="rl">Leads per referring customer</label><input id="rl" type="number" value="2" step="0.5"></div>
+   <div class="row"><label for="rc">Referred lead to customer (%)</label><input id="rc" type="number" value="20"></div>
+   <div class="row"><label for="rw">Reward and cost per referred customer ($)</label><input id="rw" type="number" value="1500" step="500"></div></div>
+  <div><div id="sout" class="k" style="margin:0 0 8px"></div><svg id="chart" viewBox="0 0 560 240" style="width:100%;height:auto"></svg><p class="sm mut" id="legend" style="margin:4px 0 0"></p></div></div></div>
+<script>
+(function(){
+ function $(i){return document.getElementById(i)}function n(i){return parseFloat($(i).value)||0}
+ function run(ref){var C=n("c0"),ch=n("ch")/100,out=[C];for(var t=1;t<=24;t++){var refNew=ref?C*(n("rs")/100/12)*n("rl")*(n("rc")/100):0;C=C*(1-ch)+n("nw")+refNew;out.push(C)}return out}
+ function draw(){
+  var a=run(false),b=run(true),ex=n("ex")/100,av=n("av"),gm=n("gm")/100,cac=n("cac"),rw=n("rw");
+  var arr=function(c,t){return c*av*Math.pow(1+ex,t/12)},ltv=av*gm/Math.max(0.01,n("ch")/100*12);
+  var newPaid=n("nw")*24,refNew=(b[24]-a[24])+ (a[0]-b[0]),refCust=Math.max(0,b[24]-a[24]);
+  var blended=(newPaid*cac+refCust*rw)/Math.max(1,newPaid+refCust);
+  $("sout").innerHTML=[["Customers at month 24",Math.round(a[24])+" → "+Math.round(b[24])],["Yearly revenue at month 24","$"+Math.round(arr(a[24],24)/1000)+"K → $"+Math.round(arr(b[24],24)/1000)+"K"],["Lifetime value of one customer","$"+Math.round(ltv/1000)+"K"],["Value to cost, paid only → blended",(ltv/cac).toFixed(1)+"x → "+(ltv/Math.max(1,blended)).toFixed(1)+"x"]].map(function(k){return '<div><b style="font-size:19px">'+k[1]+'</b><span>'+k[0]+'</span></div>'}).join("");
+  var W=560,H=240,L=38,B=26,mx=Math.max(1,Math.max.apply(null,b),Math.max.apply(null,a))*1.1;
+  function pts(s){return s.map(function(v,i){return (L+(W-L-10)*i/24).toFixed(1)+","+(H-B-(H-B-10)*v/mx).toFixed(1)}).join(" ")}
+  var g="";for(var i=0;i<=4;i++){var y=H-B-(H-B-10)*i/4;g+='<line x1="'+L+'" x2="'+(W-10)+'" y1="'+y+'" y2="'+y+'" stroke="#E0E0E8"/><text x="4" y="'+(y+4)+'">'+Math.round(mx*i/4)+'</text>'}
+  [0,6,12,18,24].forEach(function(m){g+='<text x="'+(L+(W-L-10)*m/24-8)+'" y="'+(H-8)+'">M'+m+'</text>'});
+  $("chart").innerHTML=g+'<polyline fill="none" stroke="#9E9FB5" stroke-width="2.5" points="'+pts(a)+'"/><polyline fill="none" stroke="#6C45DC" stroke-width="3" points="'+pts(b)+'"/>';
+  $("legend").innerHTML='<span style="color:#9E9FB5">●</span> Paid outreach only &nbsp; <span style="color:#6C45DC">●</span> With a referral programme';
+ }
+ document.querySelectorAll(".sim input").forEach(function(i){i.oninput=draw});draw();
+})();
+</script>
+{% endblock %}

@@ -22,6 +22,7 @@ import db
 import intel_views
 import market_regions
 import sales_ai
+import sales_growth
 
 HERE = Path(__file__).resolve().parent
 PASSWORD = os.getenv("SALES_PASSWORD", "")
@@ -56,7 +57,7 @@ def content(name):
 # ---------- gate and CSRF ----------
 @app.before_request
 def gate():
-    if request.endpoint in ("static", "login") or not PASSWORD or session.get("ok"):
+    if request.endpoint in ("static", "login", "landing", "thanks", "refer", "referral_link") or not PASSWORD or session.get("ok"):
         return None
     return redirect(url_for("login", next=request.path))
 
@@ -230,7 +231,15 @@ def overview():
     counts = {k: sum(1 for v in vs if v["status"] == k) for k, _ in STATUSES}
     due = sorted([v for v in vs if v["due"] and v["due"] <= today and v["status"] in ("contacted", "replied", "not_now")], key=lambda v: v["due"])
     nxt = [v for v in vs if v["status"] == "new" and not v["flag"]][:5]
-    return render_template("sales/overview.html", counts=counts, due=due, nxt=nxt, total=len(vs), today=today, renew=max((date(2027, 1, 1) - date.today()).days, 0),
+    with db.connect() as conn:
+        sales_growth.init(conn)
+        inbound = conn.rows("SELECT count(*) AS n FROM sales_leads WHERE status = 'new'")[0]["n"]
+        custs = [dict(r) for r in conn.rows("SELECT * FROM sales_customer")]
+    behind = 0
+    for c in custs:
+        st, done = date.fromisoformat(c["started"]), set(filter(None, (c["done"] or "").split(",")))
+        behind += any(k not in done and st + timedelta(days=d) < date.today() for k, _l, d in sales_growth.MILESTONES)
+    return render_template("sales/overview.html", inbound=inbound, customers=len(custs), behind=behind, counts=counts, due=due, nxt=nxt, total=len(vs), today=today, renew=max((date(2027, 1, 1) - date.today()).days, 0),
                            examples=["Which Priority accounts in Europe have a hiring signal?", "Open-source companies with a named contact and no outreach yet", "Which accounts raised money recently?"])
 
 
@@ -485,6 +494,18 @@ def api_ask():
         r = sales_ai.ask(q, rows)
         return {"answer": r["answer"], "accounts": [{"key": k, "name": names[k]} for k in r["keys"]]}
     return ai_call("ask", run)
+
+
+def mark_won(conn, key):
+    """A customer record moves the account to Won in the pipeline, keeping its owner, flag and note."""
+    init(conn)
+    before = (conn.rows("SELECT * FROM sales_activity WHERE account_key = ?", [key]) or [{}])[0]
+    conn.execute("DELETE FROM sales_activity WHERE account_key = ?", [key])
+    conn.execute("INSERT INTO sales_activity (account_key, status, owner, flag, note, updated_at) VALUES (?,?,?,?,?,?)", [key, "won", before.get("owner") or "", before.get("flag") or "", before.get("note") or "", datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M")])
+    conn.execute("DELETE FROM sales_due WHERE account_key = ?", [key])
+
+
+sales_growth.register(app, {"load": load, "check_csrf": check_csrf, "ai_call": ai_call, "tone": tone, "mark_won": mark_won})
 
 
 @app.route("/export.csv")

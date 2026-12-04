@@ -1,0 +1,33 @@
+{% extends "sales/base.html" %}
+{% set active = 'referrals' %}
+{% block title %}Referrals{% endblock %}
+{% block css %}
+.k{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 18px}.k div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 16px;min-width:110px}.k b{display:block;font:500 26px Geologica,sans-serif;color:var(--head)}.k span{font-size:13px;color:var(--soft)}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:end}.err{color:var(--pinkink);background:var(--pink);border-radius:8px;padding:8px 12px;font-size:14px;display:none;margin:8px 0}code{background:var(--bg);padding:2px 6px;border-radius:5px;font-size:13px}
+{% endblock %}
+{% block content %}
+<section class="hero" style="padding:34px 0 6px"><h1 style="font-size:38px">Referrals</h1><p class="mut" style="margin:4px 0 0">Customers, investors, partners and friends introduce companies. Each gets a link; every lead is attributed.</p></section>
+<div class="k"><div><b>{{ k.referrers }}</b><span>referrers</span></div><div><b>{{ k.leads }}</b><span>referred leads</span></div><div><b>{{ k.meetings }}</b><span>meetings</span></div><div><b>{{ k.won }}</b><span>won</span></div></div>
+
+<div class="g2" style="align-items:start">
+ <div class="card"><h3>Create a referral link</h3>
+  <form method="post" action="{{ url_for('referrals_new') }}"><input type="hidden" name="csrf" value="{{ csrf() }}">
+   <label for="n">Name</label><input id="n" name="name" required style="width:100%"><label for="o">Organisation</label><input id="o" name="org" style="width:100%">
+   <label for="kd">Who they are</label><select id="kd" name="kind" style="width:100%">{% for kk, l in kinds %}<option value="{{ kk }}">{{ l }}</option>{% endfor %}</select><p style="margin:14px 0 0"><button class="btn fill" type="submit">Create link</button></p></form>
+  <p class="sm mut" style="margin:12px 0 0">The link opens the landing page with their code. Or send people to the <a href="{{ url_for('refer') }}" target="_blank">referral form</a>. The reward is for Reo.Dev to set, for example a joint case study or credits.</p></div>
+ <div class="card"><h3>Ask for an introduction</h3><p class="sm mut" style="margin-top:0">Pick a referrer and a target account. AI drafts a forwardable note.</p>
+  <div class="ctl"><select id="rf" aria-label="Referrer">{% for r in refs %}<option value="{{ r.code }}">{{ r.name }}</option>{% endfor %}</select><select id="ac" aria-label="Account">{% for a in accounts %}<option value="{{ a.key }}">{{ a.name }}</option>{% endfor %}</select><button class="btn fill" id="ask" type="button" {{ 'disabled' if not refs }}>Draft note</button></div>
+  <div class="err" id="err"></div><textarea id="out" style="margin-top:10px;min-height:150px;display:none"></textarea></div></div>
+
+<h2 style="margin:26px 0 10px;font-size:22px">Referrers</h2>
+{% if refs %}<div class="tw"><table><thead><tr><th>Referrer</th><th>Link</th><th>Leads</th><th>Meetings</th><th>Won</th></tr></thead><tbody>
+{% for r in refs %}<tr><td><b>{{ r.name }}</b><div class="mut sm">{{ r.kind }}{{ ' · ' ~ r.org if r.org }}</div></td><td class="sm"><code>{{ base }}/r/{{ r.code }}</code></td><td>{{ r.leads }}</td><td>{{ r.meetings }}</td><td>{{ r.won }}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}<div class="card"><p class="mut" style="margin:0">No referrers yet. Create the first link above.</p></div>{% endif %}
+<script>
+(function(){var T=document.querySelector('meta[name=csrf]').content,b=document.getElementById("ask");if(!b)return;
+ b.onclick=function(){b.disabled=true;b.textContent="Writing…";document.getElementById("err").style.display="none";
+  fetch("{{ url_for('api_referral_ask') }}",{method:"POST",headers:{"Content-Type":"application/json","X-CSRF":T},body:JSON.stringify({code:document.getElementById("rf").value,key:document.getElementById("ac").value})}).then(function(r){return r.json()}).then(function(d){
+   if(d.error){var e=document.getElementById("err");e.textContent=d.error;e.style.display="block";return}
+   var o=document.getElementById("out");o.value=d.ask.note;o.style.display="block"}).catch(function(){var e=document.getElementById("err");e.textContent="Could not reach the AI service.";e.style.display="block"}).then(function(){b.disabled=false;b.textContent="Draft note"})}})();
+</script>
+{% endblock %}

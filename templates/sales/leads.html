@@ -1,0 +1,24 @@
+{% extends "sales/base.html" %}
+{% set active = 'lab' %}
+{% block title %}Leads{% endblock %}
+{% block css %}.sc{font:500 18px Geologica,sans-serif;color:var(--head)}.rep{margin-top:6px}.rep textarea{min-height:110px}.err{color:var(--pinkink);background:var(--pink);border-radius:8px;padding:6px 10px;font-size:13px;display:none;margin-top:6px}{% endblock %}
+{% block content %}
+<section class="hero" style="padding:34px 0 8px"><h1 style="font-size:38px">Inbound leads</h1><p class="mut" style="margin:4px 0 0">From the <a href="{{ url_for('landing') }}" target="_blank">landing page</a> and the <a href="{{ url_for('refer') }}" target="_blank">referral form</a>. Scored and matched to the target list.</p></section>
+{% if not rows %}<div class="card"><p class="mut" style="margin:0">No leads yet. Open the landing page and submit the form to see one appear here.</p></div>{% else %}
+<div class="tw"><table><thead><tr><th>When</th><th>Who</th><th>Source</th><th>Score</th><th>Status</th></tr></thead><tbody>
+{% for r in rows %}<tr><td class="sm" style="white-space:nowrap">{{ r.at }}</td>
+ <td><b>{{ r.name or r.email }}</b>{% if r.account_name %} <span class="pill g">On target list: <a href="{{ url_for('account', key=r.account_key) }}">{{ r.account_name }}</a></span>{% endif %}<div class="mut sm">{{ r.role }}{{ ' · ' ~ r.company if r.company }}{{ ' · ' ~ r.region|upper }}</div><div class="mut sm">{{ r.email }}{{ ' · ' ~ r.repo if r.repo }}</div>{% if r.note %}<div class="sm">{{ r.note }}</div>{% endif %}
+  <button class="btn sm" data-reply="{{ r.id }}" type="button" style="margin-top:6px">Draft reply with AI</button><div class="err" id="e{{ r.id }}"></div><div class="rep" id="r{{ r.id }}"></div></td>
+ <td class="sm">{{ r.source }}{% if r.referrer %}<div class="mut">via {{ r.referrer }}</div>{% endif %}{% if r.variant %}<div class="mut">variant {{ r.variant }}</div>{% endif %}</td><td class="sc">{{ r.score }}</td>
+ <td><form method="post" action="{{ url_for('lead_status', lid=r.id) }}"><input type="hidden" name="csrf" value="{{ csrf() }}"><select name="status" onchange="this.form.submit()">{% for k, l in statuses %}<option value="{{ k }}" {{ 'selected' if r.status==k }}>{{ l }}</option>{% endfor %}</select></form></td></tr>{% endfor %}</tbody></table></div>{% endif %}
+<script>
+(function(){var T=document.querySelector('meta[name=csrf]').content;
+ function esc(t){return String(t||"").replace(/[&<>]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})}
+ document.querySelectorAll("[data-reply]").forEach(function(b){b.onclick=function(){var id=b.dataset.reply;b.disabled=true;b.textContent="Writing…";
+  fetch("{{ url_for('api_lead_reply') }}",{method:"POST",headers:{"Content-Type":"application/json","X-CSRF":T},body:JSON.stringify({id:id})}).then(function(r){return r.json()}).then(function(d){
+   if(d.error){var e=document.getElementById("e"+id);e.textContent=d.error;e.style.display="block";return}
+   document.getElementById("r"+id).innerHTML='<label>Subject</label><input value="'+esc(d.reply.subject).replace(/"/g,"&quot;")+'"><label>Reply</label><textarea>'+esc(d.reply.body)+'</textarea><p class="sm mut">Check it, then send it yourself.</p>';
+  }).catch(function(){var e=document.getElementById("e"+id);e.textContent="Could not reach the AI service.";e.style.display="block"}).then(function(){b.disabled=false;b.textContent="Draft reply with AI"})}});
+})();
+</script>
+{% endblock %}

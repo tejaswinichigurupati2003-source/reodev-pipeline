@@ -1,0 +1,13 @@
+{% extends "sales/public.html" %}
+{% block title %}Introduce a company{% endblock %}
+{% block content %}
+<div class="g"><div><span class="eyebrow">Referral programme</span><h1 style="font-size:40px">Know a team that sells to developers?</h1>
+ <p class="lead">Tell us who. We reach out carefully, mention you only if you want us to, and tell you what happened. The reward for a successful introduction is for Reo.Dev to set.</p>
+ <ul class="p"><li>Customers, investors, partners and friends can all refer</li><li>You decide whether your name is mentioned</li><li>We never contact anyone you ask us to leave alone</li></ul></div>
+ <form class="card" method="post"><h2>Introduce a company</h2>{% if msg %}<div class="ok" style="margin-top:12px">{{ msg }}</div>{% endif %}{% if err %}<div class="err" style="margin-top:12px">{{ err }}</div>{% endif %}
+  <input type="hidden" name="csrf" value="{{ csrf() }}"><input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><input type="hidden" name="code" value="{{ code }}">
+  <label for="you">Your name</label><input id="you" name="you" required><label for="org">Your company</label><input id="org" name="org">
+  <label for="company">Company you suggest</label><input id="company" name="company" required><label for="contact">Who to talk to (optional)</label><input id="contact" name="contact"><label for="email">Their email, if you have it and they are fine with it (optional)</label><input id="email" name="email" type="email">
+  <label for="note">Why it could matter (optional)</label><textarea id="note" name="note"></textarea><button class="btn" type="submit">Send introduction</button>
+  <p class="fine">Saved in this prototype's test database.</p></form></div>
+{% endblock %}

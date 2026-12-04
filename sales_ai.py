@@ -380,3 +380,84 @@ def asset(v, contact, channel, step, hook, region):
             return d
         fb = "\n\nYOUR LAST DRAFT WAS REFUSED BECAUSE: " + "; ".join(why) + ". Fix every point."
     raise ValueError("The copy broke the rules twice: " + "; ".join(why))
+
+
+# ---------- creative lab: variants with a pre-test score ----------
+VARIANT_SCHEMA = {"type": "object", "properties": {"variants": {"type": "array", "items": {"type": "object", "properties": {"headline": {"type": "string"}, "body": {"type": "string"}, "cta": {"type": "string"}, "idea": {"type": "string"}}, "required": ["headline", "body", "cta", "idea"]}}}, "required": ["variants"]}
+CONCRETE = ("github", "package", "install", "open-source", "open source", "docs", "documentation", "developer", "engineer", "account", "compan", "repository", "repo", "role", "location", "sample", "sign-up", "signup", "traffic")
+AUDIENCE = ("devrel", "developer relations", "growth", "revenue", "sales", "marketing", "community", "open-source", "open source", "developer", "go-to-market")
+GENERIC_CTA = ("learn more", "submit", "click here", "get started", "read more", "contact us")
+SURFACES = {"hero": "the headline, sub-headline and button of a landing page for a free sample on the visitor's own data", "ad": "a LinkedIn ad (headline under 70 characters, body under 150 characters, button) aimed at named job titles",
+            "subject": "an email subject line (2 to 4 words, no digits) with a one-line preview as the body"}
+
+
+TRACK = re.compile(r"last (week|month)|opened your|visited|viewed|tracking|saw that you|noticed (that )?you|reading your|looking at your|\[", re.I)   # implies we watch the reader, or leaves a placeholder in public copy
+
+
+def rubric(v):
+    """A 0-100 pre-test score from features that tend to matter: short headline, concreteness, audience, specific button, ease of reading, one clear promise, safe claims. It ranks ideas before a real test; it does not predict conversion."""
+    h, b, c = v.get("headline", ""), v.get("body", ""), v.get("cta", "")
+    text = f"{h} {b}".lower()
+    hw, bw = words(h), words(b)
+    letters = re.findall(r"[A-Za-z]+", text)
+    avg = sum(len(w) for w in letters) / max(1, len(letters))
+    sentences = len([x for x in re.split(r"[.!?]+", b) if x.strip()])
+    parts = {"Short headline": 20 if 3 <= hw <= 8 else 10 if hw <= 11 else 0,
+             "Concrete": min(24, 8 * len({k for k in CONCRETE if k in text})),
+             "Names the audience": 12 if any(k in h.lower() for k in AUDIENCE) else 8 if any(k in b.lower() for k in AUDIENCE) else 0,
+             "Specific button": 12 if 2 <= words(c) <= 5 and c.strip().lower() not in GENERIC_CTA else 4,
+             "Easy to read": 12 if avg <= 5.0 and bw <= 28 else 6 if avg <= 5.4 and bw <= 40 else 0,
+             "One clear promise": 10 if sentences <= 2 and b.count("?") <= 1 else 4,
+             "Safe claims": 10 if not violates(f"{h} {b} {c}", "") and not VISIT.search(text) and not TRACK.search(f"{h} {b} {c}") else 0}
+    return {"score": sum(parts.values()), "parts": parts}
+
+
+def variants(surface, segment, n=4):
+    desc = SURFACES[surface]
+    fm = "\n".join(f"- {k}: {x}" for k, x in FORMATS.items())
+    prompt = (f"Write {n + 3} different creative variants for {desc}. Audience segment: {segment}. Each uses a different creative approach from this list and says so in idea (under 12 words):\n{fm}\n"
+              "Reo.Dev shows which companies and developers are behind package installs, GitHub activity and documentation use. The offer is a sample on the visitor's own data. Be specific and concrete, no hype, no claims about results, "
+              f"no numbers or percentages, no competitor or vendor named. {RULES}")
+    d = _gen(prompt, VARIANT_SCHEMA, SYSTEM, 0.9)
+    out = []
+    for v in (d.get("variants") or [])[:n + 3]:
+        v = {k: str(v.get(k, "")).strip() for k in ("headline", "body", "cta", "idea")}
+        if v["headline"] and not violates(" ".join(v.values()), "") and not VISIT.search(" ".join(v.values())) and not TRACK.search(" ".join(v.values())):
+            v["rubric"] = rubric(v)
+            out.append(v)
+    if not out:
+        raise ValueError("The variants broke the rules. Try again.")
+    return sorted(out, key=lambda x: -x["rubric"]["score"])[:n]
+
+
+# ---------- inbound lead reply and referral ask ----------
+LEAD_SCHEMA = {"type": "object", "properties": {"subject": {"type": "string"}, "body": {"type": "string"}}, "required": ["subject", "body"]}
+
+
+def lead_reply(lead, rec=""):
+    onfile = ("RECORD ON FILE\n" + rec) if rec else ""
+    p = (f"An inbound request for a sample on their own data just arrived.\nPerson: {lead.get('name') or '[first name]'}, {lead.get('role') or 'role unknown'}, at {lead.get('company') or 'their company'} ({lead.get('region') or ''}).\n"
+         f"Project or package they gave: {lead.get('repo') or 'none given'}. Their note: {lead.get('note') or 'none'}.\n{onfile}\n"
+         "TASK: a short, warm reply (under 90 words) that thanks them, says what happens next (a short call or an async sample within one working day), uses one true fact from the above if available, and asks one question that makes the sample better "
+         f"(for example which package or repository to look at). Subject 2 to 5 words, no digits. {RULES}")
+    for _ in range(2):
+        d = _gen(p, LEAD_SCHEMA, SYSTEM, 0.4)
+        d = {k: str(d.get(k, "")).strip() for k in ("subject", "body")}
+        if not violates(f"{d['subject']} {d['body']}", rec) and d["body"].rstrip().endswith("Reo.Dev") and words(d["body"]) <= 120:
+            return d
+    raise ValueError("The reply broke the rules twice. Write it yourself.")
+
+
+ASK_NOTE_SCHEMA = {"type": "object", "properties": {"note": {"type": "string"}}, "required": ["note"]}
+
+
+def referral_ask(referrer, v):
+    p = (f"RECORD\n{record(v)}\n\nReferrer: {referrer.get('name')}, {referrer.get('kind')} at {referrer.get('org') or 'their organisation'}.\n"
+         "TASK: a forwardable note, under 70 words, from Reo.Dev to this referrer asking whether they would introduce the team at the company above. Make it easy to say no, give the one-line reason it could matter to the company "
+         f"(a true fact from the record), and include a two-line blurb they can paste to the contact. End with '[Sender name]' then 'Reo.Dev'. {RULES}")
+    for _ in range(2):
+        d = _gen(p, ASK_NOTE_SCHEMA, SYSTEM, 0.4)
+        n = str(d.get("note", "")).strip()
+        if n and not violates(n, record(v)) and n.rstrip().endswith("Reo.Dev"):
+            return {"note": n}
+    raise ValueError("The note broke the rules twice. Write it yourself.")

@@ -190,3 +190,95 @@ def test_play_and_asset_endpoints_work_and_assets_are_checked(client, monkeypatc
     assert a.status_code == 200 and a.get_json()["asset"]["subject"] == "A quick question"
     monkeypatch.setattr(sales_ai, "_gen", lambda *a, **k: {"subject": "Quick one", "body": "Our price beats Common Room.\n\n[Sender name]\nReo.Dev"})
     assert client.post("/api/asset", json={"key": "acme-dev", "channel": "Email", "hooks": play["hooks"], "step": play["steps"][0]}, headers={"X-CSRF": tok}).status_code == 502
+
+
+# ---------------------------------------------------------------- growth: landing, tests, referrals, customers, deals
+import sales_growth as G
+
+
+def _form_token(client, path="/sample"):
+    page = client.get(path).get_data(as_text=True)
+    return re.search(r'name="csrf" value="(\w+)"', page).group(1)
+
+
+def test_landing_counts_one_view_per_visitor_and_a_submission_becomes_a_scored_matched_lead(client):
+    tok = _form_token(client)
+    client.get("/sample")                                                                                   # a reload by the same visitor is not a second view
+    with db.connect() as c:
+        assert c.rows("SELECT count(*) AS n FROM sales_events WHERE kind = 'view'")[0]["n"] == 1
+    r = client.post("/sample", data={"csrf": tok, "email": "ann@acme.dev", "name": "Ann Growth", "role": "Growth or demand generation", "repo": "github.com/acme/core"})
+    assert r.status_code == 302 and "thanks" in r.headers["Location"]
+    with db.connect() as c:
+        lead = c.rows("SELECT * FROM sales_leads")[0]
+        assert lead["account_key"] == "acme-dev" and lead["score"] >= 85 and lead["variant"] in ("A", "B")
+        assert c.rows("SELECT count(*) AS n FROM sales_events WHERE kind = 'lead'")[0]["n"] == 1
+    assert "Ann Growth" in client.get("/leads").get_data(as_text=True)
+    bad = client.post("/sample", data={"csrf": tok, "email": "not-an-email"})
+    assert bad.status_code == 200 and "work email" in bad.get_data(as_text=True)
+    bot = client.post("/sample", data={"csrf": tok, "email": "bot@x.io", "website": "spam"})
+    with db.connect() as c:
+        assert c.rows("SELECT count(*) AS n FROM sales_leads")[0]["n"] == 1                               # the honeypot saved nothing
+
+
+def test_europe_needs_consent_and_the_page_is_public_even_with_a_password(client, monkeypatch):
+    tok = _form_token(client, "/sample?region=eu")
+    r = client.post("/sample?region=eu", data={"csrf": tok, "email": "x@acme.dev", "region": "eu"})
+    assert "tick the box" in r.get_data(as_text=True)
+    monkeypatch.setattr(S, "PASSWORD", "secret")
+    assert client.get("/sample").status_code == 200 and client.get("/refer").status_code == 200 and client.get("/accounts").status_code == 302
+
+
+def test_the_ab_test_math_only_calls_a_winner_with_enough_data(client):
+    assert G.ztest(0, 0, 1, 1) is None and G.ztest(50, 1000, 50, 1000) == pytest.approx(1.0)
+    assert G.ztest(40, 1000, 80, 1000) < 0.01
+    tok = _csrf(client)
+    client.post("/lab/simulate", data={"csrf": tok})
+    with db.connect() as c:
+        live, sim = G.variant_stats(c), G.variant_stats(c, True)
+    assert all(v["views"] == 0 for v in live) and all(v["views"] == 150 for v in sim)                     # demo traffic never mixes with real traffic
+    assert sim[0]["call"] == "Control" and sim[1]["call"] in ("Winner", "Loser", "No clear difference")
+    client.post("/lab/clear-sim", data={"csrf": tok})
+    with db.connect() as c:
+        assert G.variant_stats(c, True)[0]["views"] == 0
+
+
+def test_creative_variants_are_scored_and_unsafe_ones_dropped(monkeypatch):
+    good = {"headline": "See which companies use your open-source project", "body": "A sample from public GitHub and package activity for developer relations and growth teams.", "cta": "Get my sample", "idea": "Teaser insight"}
+    bad = {"headline": "Better than Common Room", "body": "Cheaper too, only $99", "cta": "Click here", "idea": "x"}
+    monkeypatch.setattr(sales_ai, "_gen", lambda *a, **k: {"variants": [bad, good]})
+    out = sales_ai.variants("hero", "AI")
+    assert len(out) == 1 and out[0]["rubric"]["score"] >= 70 and out[0]["rubric"]["parts"]["Safe claims"] == 10
+    assert sales_ai.rubric(bad)["parts"]["Safe claims"] == 0 and sales_ai.rubric(bad)["score"] < out[0]["rubric"]["score"]
+
+
+def test_referral_links_attribute_leads_to_the_referrer(client):
+    tok = _csrf(client)
+    client.post("/referrals/new", data={"csrf": tok, "name": "Sam Investor", "org": "Fund", "kind": "investor"})
+    with db.connect() as c:
+        code = c.rows("SELECT code FROM sales_referrers")[0]["code"]
+    assert client.get(f"/r/{code}").status_code == 302
+    t2 = _form_token(client)
+    client.post("/sample", data={"csrf": t2, "email": "lee@other.io", "name": "Lee"})
+    r = client.post("/refer", data={"csrf": _form_token(client, "/refer"), "you": "Sam", "company": "Other Co", "code": code})
+    assert "Thank you" in r.get_data(as_text=True)
+    page = client.get("/referrals").get_data(as_text=True)
+    assert "Sam Investor" in page and re.search(r"<td>2</td>", page)                                      # both leads carry his code
+
+
+def test_customers_move_the_account_to_won_and_health_follows_the_checklist(client):
+    tok = _csrf(client)
+    old = (G.date.today() - G.timedelta(days=20)).isoformat()
+    client.post("/customers/add", data={"csrf": tok, "key": "acme-dev", "started": old, "acv": "30000"})
+    assert 'class="pill g">On track' not in client.get("/customers").get_data(as_text=True)                  # data and signals milestones are overdue
+    page = client.get("/customers").get_data(as_text=True)
+    assert "At risk" in page or "Watch" in page
+    assert '"status": "won"' in client.get("/accounts").get_data(as_text=True)
+    for k in ("data", "signals", "team"):
+        client.post(f"/customers/acme-dev/toggle/{k}", data={"csrf": tok})
+    assert "On track" in client.get("/customers").get_data(as_text=True)
+
+
+def test_the_deal_desk_and_new_pages_load(client):
+    for p in ("/deals", "/lab", "/leads", "/customers", "/referrals", "/refer", "/sample", "/sample/thanks"):
+        r = client.get(p)
+        assert r.status_code == 200 and "{{" not in r.get_data(as_text=True)

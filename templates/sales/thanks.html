@@ -1,0 +1,8 @@
+{% extends "sales/public.html" %}
+{% block title %}Thank you{% endblock %}
+{% block content %}
+<div style="max-width:620px;padding:50px 0"><span class="eyebrow">Request received</span><h1 style="font-size:38px">Thank you{{ ', ' ~ name if name }}.</h1>
+ <p class="lead">Your sample request is saved. In a real campaign a person at Reo.Dev would reply within one working day with a short plan for your sample.</p>
+ <div class="ok">In this prototype your request now appears on the internal Leads page, scored and matched to the target-account list.</div>
+ <p><a href="{{ url_for('landing') }}">Back to the page</a></p></div>
+{% endblock %}
