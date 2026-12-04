@@ -25,12 +25,16 @@ BANNED = re.compile(r"common ?room|zoom|competitor|incumbent|discount|free perio
 FACTS = re.compile(r"acquisition|acquired|acquires|\$\s?\d[\d,.]*", re.I)   # allowed only when the prospect's own record says it (their funding, their deals)
 
 
+HARD = re.compile(r"common ?room|zoom|competitor|incumbent|guarantee|dissatisf|unhappy|churn", re.I)
+SOFT = re.compile(r"discount|free period|trial|pric(e|ing)|(63|24|40)\s?%", re.I)   # allowed only when the company's own record uses the word (a pricing or billing product talks about pricing)
+
+
 def violates(text, rec=""):
-    """True when outbound text names a competitor, a price or an unconfirmed figure, or mentions money or an acquisition that is not in the account's own record."""
-    if BANNED.search(text or ""):
+    """True when outbound text names a competitor, makes a promise, or states a price, discount or figure, or money or an acquisition, that is not in the account's own record."""
+    if HARD.search(text or ""):
         return True
     low = (rec or "").lower().replace(" ", "")
-    return any(m.group(0).lower().replace(" ", "") not in low for m in FACTS.finditer(text or ""))
+    return any(m.group(0).lower().replace(" ", "") not in low for m in list(FACTS.finditer(text or "")) + list(SOFT.finditer(text or "")))
 VISIT = re.compile(r"you (visited|viewed|checked|were on)|your visit|page ?views?|saw you|noticed you", re.I)
 SIGNOFF = "[Sender name]\nReo.Dev"
 SYSTEM = ("You write for the sales team at Reo.Dev, a platform that shows which companies and which developers are evaluating a developer-facing product, read from GitHub, package installs, documentation and open-source usage. "
@@ -269,7 +273,7 @@ def canon(c):
     return ""
 
 
-def check_play(d, v, known_names):
+def check_play(d, v, known_names, strict=True):
     """Reasons a play is refused; fixes what it can (drops unknown channels)."""
     why = []
     text = json.dumps(d)
@@ -278,12 +282,16 @@ def check_play(d, v, known_names):
     for x in d.get("steps", []):
         x["channel"] = canon(x.get("channel"))
     d["steps"] = [x for x in d.get("steps", []) if x.get("channel") in CHANNELS][:7]
-    if len({x["channel"] for x in d["steps"]}) < 3:
+    if len({x["channel"] for x in d["steps"]}) < (3 if strict else 2):
         why.append("it needs steps on at least 3 different channels from the allowed list")
     rec = _tokens(record(v)) - _tokens("the and with that this for from their have are has was were will which about into over under more most than they them what when where while")
-    hooks = d.get("hooks", [])[:3]
+    hooks = [h for h in d.get("hooks", []) if isinstance(h, dict)][:3]
+    for h in hooks:
+        h.setdefault("so_what", "")
+        h.setdefault("fact", "")
+        h.setdefault("format", "Teaser insight")
     d["hooks"] = hooks
-    if not hooks or any(len(_tokens(h.get("fact")) & rec) < 2 for h in hooks):
+    if not hooks or any(len(_tokens(h.get("fact")) & rec) < (2 if strict else 1) for h in hooks):
         why.append("every hook must state a specific fact that appears in the record, not a generality")
     for h in hooks:
         if h.get("format") not in FORMATS:
@@ -340,9 +348,9 @@ def play(v, contacts_known):
               "Mark the first target priority lead.\n"
               f"watch: the main risk or a trigger to revisit later, under 25 words. {RULES}")
     fb = ""
-    for _ in range(2):
+    for attempt in range(4):   # the last attempt relaxes the hook and channel-count checks for companies with a thin record
         d = _gen(prompt + fb, PLAY_SCHEMA, SYSTEM, 0.5)
-        why = check_play(d, v, contacts_known)
+        why = check_play(d, v, contacts_known, strict=attempt < 3)
         if not why:
             d["expected"] = expected(d)
             return d

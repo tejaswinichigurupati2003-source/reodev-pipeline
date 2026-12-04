@@ -1,64 +1,50 @@
 {% extends "sales/base.html" %}
 {% set active = 'accounts' %}
-{% block title %}Accounts{% endblock %}
+{% block title %}Target identification{% endblock %}
 {% block css %}
-.mainin{padding:0;overflow:hidden}.split{display:grid;grid-template-columns:minmax(0,1fr) 0;min-height:calc(100vh - 30px)}.split.open{grid-template-columns:minmax(0,1fr) 500px}
-.lt{padding:22px 26px 40px;min-width:0}.dr{border-left:1px solid var(--line);width:0;overflow:hidden;background:#fff}.split.open .dr{width:500px}.dr .dh{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line);font-weight:600;color:var(--head);position:sticky;top:0;background:#fff;z-index:2}.dr .dh button{all:unset;cursor:pointer;color:var(--soft);font-size:20px;line-height:1;padding:0 4px}
-.dr iframe{width:500px;height:calc(100vh - 80px);border:0;display:block}
-.kp{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0 18px}@media(max-width:1100px){.kp{grid-template-columns:1fr}}
-.kc{background:var(--bg);border-radius:12px;padding:10px}.kc .t{display:flex;align-items:center;gap:8px;padding:4px 6px 10px;font-weight:600;color:var(--head);font-size:14px}.kc .in{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px}
-.pr{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mut)}.pr b{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:0 7px;color:var(--head);font-weight:500;margin-left:4px}
-.seg{display:grid;grid-template-columns:repeat(44,1fr);gap:3px;margin:12px 0 8px}.seg i{height:22px;border-radius:2px;background:#ECECEF}.seg i.f{background:var(--mint)}.pc{font-size:13px;color:var(--head);margin:0 0 12px}
-.ra{border-top:1px solid var(--line);padding-top:10px;font-size:13px;color:var(--mut)}.ra .ch{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.ra a{background:var(--bg);border-radius:6px;padding:4px 10px;color:var(--head);font-size:13px}.ra a:hover{background:var(--bg2);text-decoration:none}
-.cv{font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--soft)}.big{font-size:24px;font-weight:600;color:var(--head);display:flex;align-items:center;gap:8px;margin:2px 0 8px}
-.m{display:flex;justify-content:space-between;align-items:center;padding:7px 0;font-size:13.5px;color:var(--head)}.m .bl{display:flex;gap:3px;margin-left:auto;margin-right:12px}.m .bl i{width:14px;height:10px;border-radius:2px;background:#E4E4E8}.m .bl i.f{background:var(--pri)}.m span.v{color:var(--mut);font-size:13px;min-width:54px;text-align:right}
-.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:0 0 16px;flex-wrap:wrap}.tabs button,.tabs a{all:unset;cursor:pointer;padding:9px 12px;font-size:13.5px;color:var(--mut);border-bottom:2px solid transparent;margin-bottom:-1px}.tabs button.on{color:var(--pri);border-bottom-color:var(--pri);font-weight:500}.tabs a:hover,.tabs button:hover{color:var(--head)}
-.lc{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:0 0 18px}.lc .h{display:flex;justify-content:space-between;font-weight:600;color:var(--head);margin-bottom:10px}.lc .h span{font-weight:400;color:var(--soft);font-size:12.5px}
-.lb{display:flex;gap:6px}.lb i{display:block;height:5px;border-radius:3px}.ll{display:flex;gap:6px;margin-top:8px}.ll div{font-size:12.5px;color:var(--mut)}.ll b{color:var(--soft);font-weight:400;margin-left:3px}
-.fb{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 12px;align-items:center}.fb select,.fb input{border-radius:8px;background:var(--bg);border-color:transparent;padding:6px 10px;font-size:13px}.fb input{min-width:180px}
-.rw{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;padding:12px 10px;border-bottom:1px solid var(--line);cursor:pointer;border-radius:8px}.rw:last-child{border:0}.rw:hover{background:var(--bg)}.rw.sel{background:var(--lilac)}
-.rw .n{font-weight:600;color:var(--head);font-size:14px}.rw .s{font-size:12.5px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rw .r{text-align:right;font-size:12.5px;color:var(--mut);display:flex;gap:8px;justify-content:flex-end;align-items:center}.rw .r2{text-align:right;display:flex;gap:6px;justify-content:flex-end;align-items:center}
-.dt{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;background:#B8B8C2}.dt.contacted,.dt.replied{background:var(--pri)}.dt.meeting,.dt.won{background:var(--mint)}.dt.lost{background:#D8452B}.dt.not_now{background:#E0A100}
+.kp{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0 16px}@media(max-width:1100px){.kp{grid-template-columns:1fr}}
+.kc{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px}.kc .t{font-weight:700;color:var(--head);font-size:14px;margin-bottom:10px}
+.pr{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mut)}.pr b{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:0 9px;color:var(--head);font-weight:600;margin-left:4px}
+.seg{display:grid;grid-template-columns:repeat(44,1fr);gap:3px;margin:12px 0 8px}.seg i{height:20px;border-radius:2px;background:#ECE9DE}.seg i.f{background:var(--pri)}.pc{font-size:13px;color:var(--head);margin:0 0 10px}
+.ra{border-top:1px solid var(--line);padding-top:10px;font-size:13px;color:var(--mut)}.ra .ch{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.ra a{background:var(--bg);border-radius:999px;padding:4px 12px;color:var(--head);font-size:13px}.ra a:hover{background:var(--bg2);text-decoration:none}
+.cv{font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--soft)}.big{font-size:26px;font-weight:700;color:var(--head);display:flex;align-items:center;gap:8px;margin:2px 0 8px}
+.m{display:flex;justify-content:space-between;align-items:center;padding:7px 0;font-size:13.5px;color:var(--head)}.m .bl{display:flex;gap:3px;margin-left:auto;margin-right:12px}.m .bl i{width:14px;height:10px;border-radius:2px;background:#E6E2D4}.m .bl i.f{background:var(--pri)}.m span.v{color:var(--mut);font-size:13px;min-width:54px;text-align:right}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:0 0 14px;flex-wrap:wrap}.tabs button,.tabs a{all:unset;cursor:pointer;padding:9px 12px;font-size:13.5px;color:var(--mut);border-bottom:2px solid transparent;margin-bottom:-1px}.tabs button.on{color:var(--pri);border-bottom-color:var(--orange);font-weight:600}.tabs a:hover,.tabs button:hover{color:var(--head)}
+.fb{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 12px;align-items:center}.fb select,.fb input{border-radius:999px;background:#fff;padding:6px 12px;font-size:13px}.fb input{min-width:180px}
+.list{background:#fff;border:1px solid var(--line);border-radius:16px;padding:4px 8px}
+.rw{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;padding:12px 10px;border-bottom:1px solid var(--line);cursor:pointer;border-radius:10px}.rw:last-child{border:0}.rw:hover{background:#FBFAF5}.rw.sel{background:var(--lilac)}
+.rw .n{font-weight:700;color:var(--head);font-size:14px}.rw .s{font-size:12.5px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rw .r{text-align:right;font-size:12.5px;color:var(--mut);display:flex;gap:8px;justify-content:flex-end;align-items:center}.rw .r2{text-align:right;display:flex;gap:6px;justify-content:flex-end;align-items:center}
+.icp{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:8px}@media(max-width:900px){.icp{grid-template-columns:1fr 1fr}}.icp div{background:var(--bg);border-radius:12px;padding:10px 12px;font-size:13px}.icp b{display:block;color:var(--head);font-size:13px;margin-bottom:2px}
 .sl{display:grid;grid-template-columns:150px 1fr 36px;gap:10px;align-items:center;margin:8px 0;font-size:13.5px}.sl input{padding:0;accent-color:var(--pri);width:100%}
-@media(max-width:1000px){.split.open{grid-template-columns:1fr}.split.open .dr{position:fixed;inset:0;width:auto;z-index:50}.dr iframe{width:100%;height:calc(100vh - 54px)}}
 {% endblock %}
 {% block content %}
-<div class="split" id="split"><div class="lt">
-<h1>Accounts</h1>
+<section class="hero"><span class="eyebrow">02 · Target identification</span><h1>Target accounts</h1><p class="mut" style="margin:4px 0 0">ICP, account profile and account score for the {{ total }} accounts on the list.</p></section>
+<div class="card"><h3>Ideal customer profile</h3><div class="icp">
+ <div><b>Sells to developers</b>Developer tools, AI and data infrastructure, security, open source.</div><div><b>Visible developer footprint</b>Public repository, package downloads, docs, a community channel.</div>
+ <div><b>Size 50 to 1,000</b>Large enough to have a revenue team, small enough for a fast cycle.</div><div><b>A reason now</b>A launch, funding, a hire, or a renewal window.</div></div></div>
 <div class="kp">
- <div class="kc"><div class="t">Wave 1 progress</div><div class="in">
+ <div class="kc"><div class="t">Wave 1 progress</div>
   <div class="pr"><span>Start <b>0</b></span><span>Target <b>{{ target }} accounts</b></span></div>
   <div class="seg">{% for i in range(44) %}<i class="{{ 'f' if i < (reached / target * 44)|int else '' }}"></i>{% endfor %}</div>
   <div class="pc">{{ reached }} reached ({{ (100 * reached / target)|round|int }}%) · {{ counts.meeting + counts.won }} meetings or wins</div>
-  <div class="ra">Recommended actions<div class="ch">
-   {% if due %}<a href="#" data-tab="due">Follow up {{ due }} due</a>{% endif %}{% if inbound %}<a href="{{ url_for('leads') }}">Review {{ inbound }} inbound</a>{% endif %}{% if no_contact_top %}<a href="#" data-tab="nocontact">Find contacts for {{ no_contact_top }} priority accounts</a>{% endif %}<a href="{{ url_for('playbook') }}">Open the toolkit</a></div></div></div></div>
- <div class="kc"><div class="t">Data coverage</div><div class="in">
-  <div class="cv">Total accounts</div><div class="big">{{ total }} <span class="pill g">{{ with_contact }} with a contact</span></div>
-  {% for l, p in cov %}<div class="m"><span>{{ l }}</span><span class="bl">{% for i in range(5) %}<i class="{{ 'f' if i < (p / 20)|round(0, 'ceil')|int else '' }}"></i>{% endfor %}</span><span class="v">{{ p }}/100</span></div>{% endfor %}</div></div>
+  <div class="ra">Recommended actions<div class="ch">{% if due %}<a href="#" data-tab="due">Follow up {{ due }} due</a>{% endif %}{% if inbound %}<a href="{{ url_for('leads') }}">Review {{ inbound }} inbound</a>{% endif %}{% if no_contact_top %}<a href="#" data-tab="nocontact">Find contacts for {{ no_contact_top }} priority accounts</a>{% endif %}<a href="{{ url_for('toolkits') }}">Open the company toolkits</a></div></div></div>
+ <div class="kc"><div class="t">Account profile coverage</div><div class="cv">Total accounts</div><div class="big">{{ total }} <span class="pill g">{{ with_contact }} with a contact</span></div>
+  {% for l, p in cov %}<div class="m"><span>{{ l }}</span><span class="bl">{% for i in range(5) %}<i class="{{ 'f' if i < (p / 20)|round(0, 'ceil')|int else '' }}"></i>{% endfor %}</span><span class="v">{{ p }}/100</span></div>{% endfor %}</div>
 </div>
 
-<div class="tabs" id="tabs"><button class="on" data-t="p20">Priority 20</button><button data-t="n50">Next 50</button><button data-t="all">All {{ total }}</button><button data-t="due">Due today{{ ' (' ~ due ~ ')' if due }}</button><a href="{{ url_for('pipeline') }}">Pipeline</a><a href="{{ url_for('leads') }}">Inbound{{ ' (' ~ inbound ~ ')' if inbound }}</a></div>
-
-<div class="lc"><div class="h">Outreach lifecycle <span>7 Dec 2026 to 28 Feb 2027</span></div>
- {% set st = [('new','Not started','#C7D8F8'),('contacted','Contacted','#8FB1F0'),('replied','Replied','#5B8CE6'),('meeting','Meeting','#2F6BDD'),('won','Won','#1F4FB0')] %}
- <div class="lb">{% for k, l, c in st %}<i style="background:{{ c }};flex:{{ [counts[k], total * 0.04]|max }}"></i>{% endfor %}</div>
- <div class="ll">{% for k, l, c in st %}<div style="flex:{{ [counts[k], total * 0.04]|max }}">{{ l }}<b>{{ counts[k] }}</b></div>{% endfor %}</div></div>
-
-<h3 style="font-size:15px">Account list</h3>
+<div class="tabs" id="tabs"><button class="on" data-t="p20">Priority 20</button><button data-t="n50">Next 50</button><button data-t="all">All {{ total }}</button><button data-t="due">Due today{{ ' (' ~ due ~ ')' if due }}</button></div>
 <div class="fb"><input type="search" id="q" placeholder="Search" aria-label="Search">
  <select id="fr" aria-label="Region"><option value="">Region: all</option>{% for r in regions %}<option>{{ r }}</option>{% endfor %}</select>
  <select id="fs" aria-label="Segment"><option value="">Segment: all</option>{% for e in segs %}<option>{{ e }}</option>{% endfor %}</select>
- <select id="fst" aria-label="Status"><option value="">Status: any</option>{% for k, l in statuses %}<option value="{{ k }}" {{ 'selected' if request.args.get('status') == k }}>{{ l }}</option>{% endfor %}</select><span class="soft sm" id="count"></span></div>
-<div id="rows"></div>
+ <select id="fst" aria-label="Stage"><option value="">Stage: any</option>{% for k, l in stages %}<option value="{{ k }}">{{ l }}</option>{% endfor %}</select><span class="soft sm" id="count"></span></div>
+<div class="list" id="rows"></div>
 <details class="d" style="margin-top:14px"><summary>Scoring weights<small>Move a slider and the ranking changes</small></summary><div class="b">
  {% for k, label in (('icp','ICP fit'),('value','Value'),('propensity','Switching propensity'),('feasibility','Feasibility')) %}<div class="sl"><label style="margin:0;color:var(--ink)" for="w-{{ k }}">{{ label }}</label><input type="range" id="w-{{ k }}" min="0" max="60" value="{{ weights[k] }}" data-w="{{ k }}"><b id="wv-{{ k }}">{{ weights[k] }}</b></div>{% endfor %}</div></details>
-</div>
-<aside class="dr" id="dr"><div class="dh"><span id="drt">Account detail</span><button id="drx" aria-label="Close">×</button></div><iframe id="fr2" title="Account detail"></iframe></aside></div>
 
 <script id="data" type="application/json">{{ rows|tojson }}</script>
 <script>
 (function(){
- var D=JSON.parse(document.getElementById("data").textContent),W={},tab="p20",ST={{ dict(statuses)|tojson }},sel="";
+ var D=JSON.parse(document.getElementById("data").textContent),W={},tab="p20",SL={{ dict(stages)|tojson }};
  document.querySelectorAll("[data-w]").forEach(function(s){W[s.dataset.w]=+s.value;s.oninput=function(){W[s.dataset.w]=+s.value;document.getElementById("wv-"+s.dataset.w).textContent=s.value;draw()}});
  function sc(f){var t=0,w=0;for(var k in W){t+=f[k]*W[k];w+=W[k]}return w?Math.round(t/w):0}
  function esc(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
@@ -66,23 +52,17 @@
  document.querySelectorAll("#tabs button").forEach(function(b){b.onclick=function(){setTab(b.dataset.t)}});
  document.querySelectorAll("[data-tab]").forEach(function(a){a.onclick=function(e){e.preventDefault();setTab(a.dataset.tab)}});
  ["q","fr","fs","fst"].forEach(function(i){document.getElementById(i).oninput=draw});
- if(document.getElementById("fst").value)tab="all";
- function open(k,name){sel=k;document.getElementById("split").classList.add("open");document.getElementById("fr2").src="/a/"+k+"?embed=1";document.getElementById("drt").textContent=name;draw()}
- function close(){sel="";document.getElementById("split").classList.remove("open");document.getElementById("fr2").src="about:blank";draw()}
- document.getElementById("drx").onclick=close;document.addEventListener("keydown",function(e){if(e.key==="Escape")close()});
- function ago(t){if(!t)return "";var d=Math.max(0,Math.round((Date.now()-new Date(t.replace(" ","T")+"Z"))/60000));return d<60?d+"m ago":d<1440?Math.round(d/60)+"h ago":Math.round(d/1440)+"d ago"}
  function draw(){
   D.forEach(function(r){r.s=sc(r.f)});
   var ord=D.slice().sort(function(a,b){return b.s-a.s||a.name.localeCompare(b.name)});ord.forEach(function(r,i){r.rank=i+1});
   var q=document.getElementById("q").value.toLowerCase(),fr=document.getElementById("fr").value,fs=document.getElementById("fs").value,fst=document.getElementById("fst").value;
   var out=ord.filter(function(r){var inT=tab==="all"||(tab==="p20"&&r.rank<=20)||(tab==="n50"&&r.rank>20&&r.rank<=70)||(tab==="due"&&r.late)||(tab==="nocontact"&&r.rank<=20&&!r.contact);
-   return inT&&(!q||r.name.toLowerCase().indexOf(q)>-1)&&(!fr||r.region===fr)&&(!fs||r.seg===fs)&&(!fst||r.status===fst)});
+   return inT&&(!q||r.name.toLowerCase().indexOf(q)>-1)&&(!fr||r.region===fr)&&(!fs||r.seg===fs)&&(!fst||r.stage===fst)});
   document.getElementById("count").textContent=out.length+" accounts";
   document.getElementById("rows").innerHTML=out.map(function(r){
    var lvl=r.rank<=20?["High","g"]:r.rank<=70?["Medium","a"]:["Low","n"];
-   return '<div class="rw '+(r.key===sel?"sel":"")+'" data-k="'+r.key+'" data-n="'+esc(r.name)+'"><div><div class="n">'+esc(r.name)+(r.flag?' <span class="pill a">flagged</span>':'')+'</div><div class="s">'+esc(r.seg)+' · '+esc(r.region)+'</div><div class="s">'+(r.one?esc(r.one):'No recent signal found')+'</div></div>'+
-    '<div><div class="r"><span><i class="dt '+r.status+'"></i>'+ST[r.status]+'</span>'+(r.upd?'<span class="soft">· '+ago(r.upd)+'</span>':'')+'</div><div class="r2" style="margin-top:8px">'+(r.late?'<span class="pill r">Follow-up due</span>':'')+'<span class="pill '+lvl[1]+'">'+lvl[0]+'</span><span class="pill n">'+(r.contact?esc(r.contact.split(",")[0]):'No contact')+'</span></div></div></div>'}).join("")||'<p class="mut">No accounts match.</p>';
-  document.querySelectorAll(".rw").forEach(function(el){el.onclick=function(){open(el.dataset.k,el.dataset.n)}});
+   return '<div class="rw" data-open="'+r.key+'" data-name="'+esc(r.name)+'"><div><div class="n">'+r.rank+'. '+esc(r.name)+(r.flag?' <span class="pill a">flagged</span>':'')+'</div><div class="s">'+esc(r.seg)+' · '+esc(r.region)+'</div><div class="s">'+(r.one?esc(r.one):'No recent signal found')+'</div></div>'+
+    '<div><div class="r"><span class="pill b">'+esc(SL[r.stage]||r.stage)+'</span></div><div class="r2" style="margin-top:8px">'+(r.late?'<span class="pill r">Follow-up due</span>':'')+'<span class="pill '+lvl[1]+'">'+lvl[0]+' fit</span><span class="pill n">'+(r.contact?esc(r.contact.split(",")[0]):'No contact')+'</span></div></div></div>'}).join("")||'<p class="mut" style="padding:12px">No accounts match.</p>';
  }
  setTab(tab);
 })();

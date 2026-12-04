@@ -1,0 +1,17 @@
+{% extends "sales/base.html" %}
+{% set active = 'market' %}
+{% block title %}Market research{% endblock %}
+{% block content %}
+<section class="hero"><span class="eyebrow">01 · Market research</span><h1>Market research</h1><p class="mut" style="margin:4px 0 0">Competitor analysis, segmentation and positioning behind the {{ total }}-account list.</p></section>
+<div class="card" style="margin-top:14px"><h3>Competitor analysis</h3>
+{% if comps %}<div class="tw"><table><thead><tr><th>Competitor</th><th>Category</th><th>Public price</th><th>Where Reo.Dev wins</th><th>Where it loses</th></tr></thead><tbody>
+{% for c in comps %}<tr><td><b>{{ c.name }}</b></td><td>{{ c.category }}</td><td>{{ (c.pricing_public or '')|truncate(70) }}</td>
+<td>{% set w = c.where_reo_wins %}{{ (w if w is string else (w or [''])[0])|truncate(120) }}</td><td>{% set l = c.where_reo_loses %}{{ (l if l is string else (l or [''])[0])|truncate(120) }}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}<p class="mut">No competitor file was found. Add market_research.json to the project.</p>{% endif %}</div>
+<div class="card" style="margin-top:14px"><h3>Segmentation</h3><div class="tw"><table><thead><tr><th>Segment</th><th>Accounts</th><th>Priority accounts</th><th>Indicative ACV</th></tr></thead><tbody>
+{% for s in segs %}<tr><td><b>{{ s.name }}</b></td><td class="num">{{ s.n }}</td><td class="num">{{ s.t1 }}</td><td class="num">${{ '{:,}'.format(s.acv) }}</td></tr>{% endfor %}</tbody></table></div></div>
+<div class="card" style="margin-top:14px"><h3>Positioning</h3>
+{% if pos %}<p style="margin:6px 0">{{ pos.statement }}</p><div class="tw"><table><thead><tr><th>Segment</th><th>Angle</th></tr></thead><tbody>{% for x in pos.by_segment or [] %}<tr><td><b>{{ x.segment }}</b></td><td>{{ x.statement }}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}<p class="mut">No positioning statement stored.</p>{% endif %}
+<p style="margin-top:10px"><a href="{{ url_for('reference') }}">Read the strategy documents</a></p></div>
+{% endblock %}

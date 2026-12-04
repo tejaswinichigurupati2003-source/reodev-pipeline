@@ -1,0 +1,20 @@
+{% extends "sales/base.html" %}
+{% set active = 'closing' %}
+{% block title %}Closing{% endblock %}
+{% block css %}.dealrow select,.dealrow input{font-size:13px;padding:5px 8px}.dealrow.ok{background:#E6F3F1}.dealrow.bad{background:#FDECEA}{% endblock %}
+{% block content %}
+<section class="hero"><span class="eyebrow">09 · Closing</span><h1>Closing and forecast</h1><p class="mut" style="margin:4px 0 0">Opportunity value, close date and probability. The weighted forecast is value times probability; stage probabilities are assumptions you can override per deal.</p></section>
+<div class="g4" style="margin:14px 0">
+ <div class="kpi"><b>${{ '{:,}'.format(k.open) }}</b><span>Open opportunity</span></div><div class="kpi"><b>${{ '{:,}'.format(k.weighted) }}</b><span>Weighted forecast</span></div>
+ <div class="kpi"><b>${{ '{:,}'.format(k.won) }}</b><span>Won ({{ k.n_won }})</span></div><div class="kpi"><b>{{ (k.win_rate ~ '%') if k.win_rate is not none else 'No closed deals yet' }}</b><span>Win rate</span></div></div>
+<div class="card tw" style="padding:6px 10px">{% if rows %}<table><thead><tr><th>Account</th><th>Stage</th><th>Value ($/yr)</th><th>Probability %</th><th>Close date</th><th>Outcome</th><th>Weighted</th></tr></thead><tbody>
+{% for v in rows %}{% set c = v.deal.get('close') or {} %}<tr class="dealrow" data-key="{{ v.key }}" data-sec="close"><td><a href="#" data-open="{{ v.key }}" data-name="{{ v.name }}"><b>{{ v.name }}</b></a></td>
+ <td><select data-stage data-key="{{ v.key }}" aria-label="Stage">{% for sk, sl in stages %}<option value="{{ sk }}"{{ ' selected' if v.stage == sk }}>{{ sl }}</option>{% endfor %}</select></td>
+ <td><input type="number" min="0" name="acv" value="{{ c.get('acv') if c.get('acv') is not none else v.acv }}" style="width:100px" aria-label="Value"></td>
+ <td><input type="number" min="0" max="100" name="prob" value="{{ c.get('prob') if c.get('prob') is not none else (prob[v.stage] * 100)|round|int }}" style="width:70px" aria-label="Probability"></td>
+ <td><input type="date" name="close_date" value="{{ c.get('close_date', '') }}" aria-label="Close date"></td>
+ <td><select name="outcome" aria-label="Outcome">{% for o in ('open', 'won', 'lost') %}<option{{ ' selected' if c.get('outcome', 'open') == o }}>{{ o }}</option>{% endfor %}</select><input type="hidden" name="reason" value="{{ c.get('reason', '') }}"></td>
+ <td class="num">${{ '{:,}'.format(v.opp_weighted) }}</td></tr>{% endfor %}</tbody></table>
+{% else %}<p class="mut" style="padding:12px">Qualified, evaluating and negotiating accounts appear here.</p>{% endif %}</div>
+{% include "sales/_deal_js.html" %}
+{% endblock %}

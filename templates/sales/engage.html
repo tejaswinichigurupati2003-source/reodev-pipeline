@@ -1,6 +1,6 @@
 {% extends "sales/base.html" %}
-{% set active = 'overview' %}
-{% block title %}Today{% endblock %}
+{% set active = 'engage' %}
+{% block title %}Sales engagement{% endblock %}
 {% block css %}
 .stats{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 22px}.stats a{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 16px;color:var(--ink);min-width:110px}.stats a:hover{text-decoration:none;border-color:var(--pri)}.stats b{display:block;font:500 26px Inter,sans-serif;color:var(--head)}.stats span{font-size:13px;color:var(--soft)}
 .ask{display:flex;gap:8px}.ask input{flex:1;font-size:16px;padding:12px 14px}.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}.chips button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 12px;font:inherit;font-size:13px;color:var(--mut);cursor:pointer}.chips button:hover{border-color:var(--pri);color:var(--pri)}
@@ -8,7 +8,7 @@
 .row{display:flex;justify-content:space-between;gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}.row:first-child{border:0}.row .w{color:var(--mut);font-size:14px;max-width:60ch}
 {% endblock %}
 {% block content %}
-<section class="hero"><h1>Today</h1><p class="mut" style="margin:4px 0 0">{{ today }} · {{ renew }} days until the January renewal window</p></section>
+<section class="hero"><h1>Sales engagement</h1><p class="mut" style="margin:4px 0 0">{{ today }} · {{ renew }} days until the January renewal window</p></section>
 <div class="stats">{% for k, label in STATUSES %}{% if k != 'lost' and k != 'not_now' %}<a href="{{ url_for('accounts', status=k) }}"><b>{{ counts[k] }}</b><span>{{ label }}</span></a>{% endif %}{% endfor %}</div>
 
 <div class="stats" style="margin-top:-6px"><a href="{{ url_for('leads') }}"><b>{{ inbound }}</b><span>New inbound leads</span></a><a href="{{ url_for('customers') }}"><b>{{ customers }}</b><span>Customers</span></a><a href="{{ url_for('customers') }}"><b>{{ behind }}</b><span>Behind on onboarding</span></a></div>

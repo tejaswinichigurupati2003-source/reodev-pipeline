@@ -132,7 +132,7 @@ def test_logging_contacted_schedules_a_follow_up_that_shows_on_today(client):
     page = client.get("/a/acme-dev").get_data(as_text=True)
     tok = re.search(r'name="csrf" value="(\w+)"', page).group(1)
     client.post("/a/acme-dev/log", data={"csrf": tok, "status": "contacted", "owner": "Sam", "due": "2020-01-01"})
-    assert "Follow up" in client.get("/").get_data(as_text=True)                                           # overdue, so it is due today
+    assert "Follow up" in client.get("/engage").get_data(as_text=True)                                           # overdue, so it is due today
     client.post("/a/acme-dev/log", data={"csrf": tok, "status": "meeting"})
     assert "Follow up" not in client.get("/").get_data(as_text=True)                                       # a booked meeting clears the follow-up
 
@@ -343,3 +343,21 @@ def test_the_deployed_app_imports_nothing_the_deploy_leaves_out():
     code = "import sys; import sales_app; bad = [m for m in sys.modules if m.split('.')[0] in ('scrapers', 'steps', 'company_intel', 'discover', 'pipeline')]; print(bad); sys.exit(1 if bad else 0)"
     r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
     assert r.returncode == 0, r.stdout + r.stderr
+
+
+def test_every_journey_page_renders_and_the_deal_record_drives_the_forecast(client):
+    for path in ("/", "/market", "/accounts", "/mapping", "/campaigns", "/engage", "/toolkits", "/qualification", "/evaluation", "/negotiation", "/closing"):
+        r = client.get(path)
+        assert r.status_code == 200 and "{{" not in r.get_data(as_text=True), path
+    tok = _csrf(client)
+    h = {"X-CSRF": tok}
+    assert client.post("/api/deal/acme-dev", json={"section": "qual", "data": {"budget": "yes", "authority": "yes", "need": "yes", "timeline": "no"}}).status_code == 400   # no CSRF header
+    assert client.post("/api/deal/acme-dev", json={"section": "qual", "data": {"budget": "yes", "authority": "yes", "need": "yes", "timeline": "bogus"}}, headers=h).status_code == 200
+    assert client.post("/api/deal/acme-dev", json={"section": "nope", "data": {}}, headers=h).status_code == 400
+    assert client.post("/api/deal/acme-dev", json={"section": "close", "data": {"acv": 10000, "prob": 50}}, headers=h).status_code == 200
+    assert client.post("/api/deal/acme-dev", json={"stage": "negotiating"}, headers=h).status_code == 200
+    d = client.get("/api/deal/acme-dev").get_json()
+    assert d["stage"] == "negotiating" and d["deal"]["qual"]["timeline"] == "unknown" and d["deal"]["close"]["acv"] == 10000
+    page = client.get("/closing").get_data(as_text=True)
+    assert "5,000" in page                                                                    # 10,000 x 50%
+    assert client.get("/qualification").status_code == 200

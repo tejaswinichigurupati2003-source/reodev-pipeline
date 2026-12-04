@@ -1,0 +1,13 @@
+{% extends "sales/base.html" %}
+{% set active = 'mapping' %}
+{% block title %}Stakeholder intelligence{% endblock %}
+{% block css %}.dealrow input{width:100%;min-width:110px;font-size:13px;padding:5px 8px}.dealrow.ok{background:#E6F3F1}.dealrow.bad{background:#FDECEA}.ps{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}@media(max-width:900px){.ps{grid-template-columns:1fr}}.ps div{background:var(--bg);border-radius:12px;padding:12px 14px;font-size:13px}.ps b{display:block;color:var(--head);margin-bottom:4px}{% endblock %}
+{% block content %}
+<section class="hero"><span class="eyebrow">03 · Stakeholder intelligence</span><h1>Account mapping</h1><p class="mut" style="margin:4px 0 0">Name who plays each role in the buying committee. {{ covered }} of {{ total }} accounts have three or more roles mapped; {{ enriched }} have a sourced contact. Changes save as you type.</p></section>
+<div class="card tw" style="margin-top:14px;padding:6px 10px"><table><thead><tr><th>Account</th><th>Sourced contact</th>{% for k, l in roles %}<th>{{ l }}</th>{% endfor %}</tr></thead><tbody>
+{% for v in rows %}<tr class="dealrow" data-key="{{ v.key }}" data-sec="committee"><td><a href="#" data-open="{{ v.key }}" data-name="{{ v.name }}"><b>{{ v.name }}</b></a><div class="soft sm">{{ v.roles|length }}/5 roles</div></td>
+ <td class="sm">{% if v.contacts %}{{ v.contacts[0].name }}{% if v.contacts[0].title %}<div class="soft">{{ v.contacts[0].title }}</div>{% endif %}{% else %}<span class="soft">None found</span>{% endif %}</td>
+ {% for k, l in roles %}{% set m = (v.deal.get('committee') or [])|selectattr('role', 'equalto', k)|list %}<td><input data-role="{{ k }}" value="{{ m[0].name if m else '' }}" aria-label="{{ l }} at {{ v.name }}" placeholder="Name"></td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
+<div class="card" style="margin-top:14px"><h3>Buyer personas</h3><div class="ps">{% for p in personas %}<div><b>{{ p.name }}</b>Cares about: {{ p.cares_about }}<br>Trigger: {{ p.trigger }}<br>Objection: {{ p.objection }}</div>{% endfor %}</div></div>
+{% include "sales/_deal_js.html" %}
+{% endblock %}

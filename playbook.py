@@ -57,6 +57,8 @@ def build(r, net):
     co = name
     ctx = ((lambda h: h[0].lower() + h[1:])(docd[0]["use_case"].split(":")[0].strip()) if docd else "how it finds technical buyers")
     has_public = bool(docd)
+    _fw = ("They saw your public write-up on " + ctx + " and had a few ideas to compare with how you do it.") if has_public else "They have been following the company and had a few ideas to compare with how you do it."
+    _dm = ("I read how " + co + "'s revenue team works from buying signals (" + ctx + ")") if has_public else ("I have been following " + co)
     fm = _first(first["name"]) if first else "[First name]"
     ft = first["title"] if first else "[title]"
     sender = "[Founder name]"
@@ -66,8 +68,8 @@ def build(r, net):
                             f"I'm working on how developer-tool companies see technical buyers, and I noticed {co} is working on it publicly. Would you be comfortable introducing me to {fm}, or tell me if it is not a good fit? "
                             "Happy to send a short blurb you can forward. No pressure either way. [Founder name]"),
         "forwardable": (f"Hi {fm}, [Intermediary name] thought you might find this useful: [Founder name] at Reo.Dev has been looking at how developer-tool teams find technical buyers who never fill in a form. "
-                        f"{("They saw your public write-up on " + ctx + " and had a few ideas to compare with how you do it.") if has_public else "They have been following the company and had a few ideas to compare with how you do it."} Open to a 20-minute conversation? Their note is below."),
-        "direct_message": (f"Hi {fm}, I'm {sender}, a founder at Reo.Dev. {("I read how " + co + "'s revenue team works from buying signals (" + ctx + ")") if has_public else ("I have been following " + co)}, and I'm curious how much of the technical evaluation by engineers and SREs you can see "
+                        f"{_fw} Open to a 20-minute conversation? Their note is below."),
+        "direct_message": (f"Hi {fm}, I'm {sender}, a founder at Reo.Dev. {_dm}, and I'm curious how much of the technical evaluation by engineers and SREs you can see "
                            f"before someone fills in a form. We build signals for that from developer sources. I'd value 20 minutes to compare notes, and I'm happy to bring a small sample for a few of your target accounts so it is about real data. "
                            f"No pitch, and no problem if the timing is wrong."),
         "email": (f"Subject: Seeing technical buyers at {co}\n\nHi {fm},\n\n{(co + ' has described building a signal-based pipeline process (' + ctx + ').') if has_public else (co + ' sells to engineering teams.')} A question rather than a pitch: how much of the technical evaluation "

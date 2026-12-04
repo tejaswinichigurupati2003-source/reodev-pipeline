@@ -1,0 +1,18 @@
+{% extends "sales/base.html" %}
+{% set active = 'overview' %}
+{% block title %}Journey overview{% endblock %}
+{% block css %}
+.fun{display:grid;gap:8px;margin-top:10px}.fun a{display:grid;grid-template-columns:200px 1fr 50px;gap:12px;align-items:center;color:var(--head);font-size:14px}.fun a:hover{text-decoration:none}.fun .bar{height:26px;background:#ECE9DE;border-radius:999px;overflow:hidden}.fun .bar i{display:block;height:100%;background:var(--pri);border-radius:999px;min-width:4px}.fun b{text-align:right}
+.js{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}@media(max-width:1000px){.js{grid-template-columns:1fr}}.js a{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;color:var(--head)}.js a:hover{text-decoration:none;border-color:var(--pri)}.js .n{color:var(--orange);font-weight:700;font-size:13px}.js b{display:block;font-size:15px;margin:2px 0}.js span{color:var(--mut);font-size:13px}
+{% endblock %}
+{% block content %}
+<section class="hero"><span class="eyebrow">Sales journey</span><h1>From market research to a closed deal</h1><p class="mut" style="margin:4px 0 0">Nine stages. Every one of the {{ total }} accounts sits in one of them, and the stage updates as you work.</p></section>
+<div class="g4" style="margin:14px 0">
+ <div class="kpi"><b>{{ k.accounts }}</b><span>Target accounts</span></div><div class="kpi"><b>{{ k.mapped }}</b><span>With 3+ roles mapped</span></div>
+ <div class="kpi"><b>${{ '{:,}'.format(k.weighted) }}</b><span>Weighted pipeline (assumed stage odds)</span></div><div class="kpi"><b>{{ (k.win_rate ~ '%') if k.win_rate is not none else 'No closed deals yet' }}</b><span>Win rate</span></div></div>
+{% if nxt %}<div class="card"><h3>Do next</h3>{% for t, u in nxt %}<p style="margin:6px 0"><a href="{{ u }}">{{ t }}</a></p>{% endfor %}</div>{% endif %}
+<div class="card" style="margin-top:14px"><h3>Funnel</h3><div class="fun">{% for key, label, n in funnel %}<a href="{{ url_for({'target':'accounts','stakeholder':'mapping','engage':'engage','qualify':'qualification','evaluate':'evaluation','negotiate':'negotiation','close':'closing'}[key]) }}"><span>{{ label }}</span><span class="bar"><i style="width:{{ (100 * n / [total, 1]|max)|round|int }}%"></i></span><b>{{ n }}</b></a>{% endfor %}</div></div>
+<h3 style="margin:22px 0 10px">The nine stages</h3>
+<div class="js">{% for key, num, name, sub, ep in journey %}<a href="{{ url_for(ep) }}"><span class="n">{{ num }}</span><b>{{ name }}</b><span>{{ sub }}</span></a>{% endfor %}</div>
+<p class="soft sm" style="margin-top:14px">Stages after closing (customer success, retention, improvement) are out of scope. Stage odds are assumptions, editable per account on the closing page.</p>
+{% endblock %}

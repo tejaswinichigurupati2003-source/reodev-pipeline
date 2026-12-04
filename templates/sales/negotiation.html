@@ -1,0 +1,16 @@
+{% extends "sales/base.html" %}
+{% set active = 'negotiation' %}
+{% block title %}Negotiation{% endblock %}
+{% block css %}.dealrow select,.dealrow input[type=text],.dealrow input[type=number]{font-size:13px;padding:5px 8px}.dealrow.ok{background:#E6F3F1}.dealrow.bad{background:#FDECEA}.dealrow label{display:block;font-size:12.5px;margin:2px 0;color:var(--mut)}{% endblock %}
+{% block content %}
+<section class="hero"><span class="eyebrow">08 · Negotiation</span><h1>Negotiation</h1><p class="mut" style="margin:4px 0 0">Proposal status, objections raised, and your ask against your walk-away floor. The overlap between the two is where a deal can close. <a href="{{ url_for('deals') }}">Open the deal desk calculator</a>.</p></section>
+<div class="card tw" style="margin-top:14px;padding:6px 10px">{% if rows %}<table><thead><tr><th>Account</th><th>Proposal</th><th>Ask ($)</th><th>Floor ($)</th><th>Objections raised</th><th>Notes</th></tr></thead><tbody>
+{% for v in rows %}{% set n = v.deal.get('nego') or {} %}{% set raised = (n.get('objections') or [])|map(attribute='type')|list %}<tr class="dealrow" data-key="{{ v.key }}" data-sec="nego"><td><a href="#" data-open="{{ v.key }}" data-name="{{ v.name }}"><b>{{ v.name }}</b></a></td>
+ <td><select name="proposal" aria-label="Proposal">{% for k, l in proposals %}<option value="{{ k }}"{{ ' selected' if n.get('proposal', 'none') == k }}>{{ l }}</option>{% endfor %}</select></td>
+ <td><input type="number" min="0" name="ask" value="{{ n.get('ask') if n.get('ask') is not none else '' }}" style="width:100px" aria-label="Ask"></td>
+ <td><input type="number" min="0" name="floor" value="{{ n.get('floor') if n.get('floor') is not none else '' }}" style="width:100px" aria-label="Floor"></td>
+ <td>{% for o in objections %}<label><input type="checkbox" name="objection" value="{{ o }}"{{ ' checked' if o in raised }}> {{ o }}</label>{% endfor %}</td>
+ <td><input type="text" name="note" value="{{ n.get('note', '') }}" maxlength="300" style="min-width:180px" aria-label="Notes"></td></tr>{% endfor %}</tbody></table>
+{% else %}<p class="mut" style="padding:12px">Accounts appear here once they are evaluating.</p>{% endif %}</div>
+{% include "sales/_deal_js.html" %}
+{% endblock %}

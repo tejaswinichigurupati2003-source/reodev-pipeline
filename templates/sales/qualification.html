@@ -1,0 +1,13 @@
+{% extends "sales/base.html" %}
+{% set active = 'qualification' %}
+{% block title %}Qualification{% endblock %}
+{% block css %}.dealrow select,.dealrow input{font-size:13px;padding:5px 8px}.dealrow.ok{background:#E6F3F1}.dealrow.bad{background:#FDECEA}{% endblock %}
+{% block content %}
+<section class="hero"><span class="eyebrow">06 · Qualification</span><h1>Qualification</h1><p class="mut" style="margin:4px 0 0">Discovery answers per account, scored on BANT. A marketing-qualified lead replied or booked a meeting ({{ mql }}); a sales-qualified lead answers yes to three or more of four ({{ sql }}).</p></section>
+<div class="card tw" style="margin-top:14px;padding:6px 10px">{% if rows %}<table><thead><tr><th>Account</th>{% for k, l, q in bant %}<th title="{{ q }}">{{ l }}</th>{% endfor %}<th>Discovery notes</th></tr></thead><tbody>
+{% for v in rows %}{% set q = v.deal.get('qual') or {} %}<tr class="dealrow" data-key="{{ v.key }}" data-sec="qual"><td><a href="#" data-open="{{ v.key }}" data-name="{{ v.name }}"><b>{{ v.name }}</b></a><div class="soft sm">{{ v.bant_yes }}/4 yes</div></td>
+ {% for k, l, qq in bant %}<td><select name="{{ k }}" aria-label="{{ l }} for {{ v.name }}">{% for o in ('unknown', 'yes', 'no') %}<option{{ ' selected' if q.get(k, 'unknown') == o }}>{{ o }}</option>{% endfor %}</select></td>{% endfor %}
+ <td><input name="note" value="{{ q.get('note', '') }}" maxlength="300" style="min-width:220px" aria-label="Notes for {{ v.name }}"></td></tr>{% endfor %}</tbody></table>
+{% else %}<p class="mut" style="padding:12px">Accounts appear here once they are in sequence or replied. Log a touch on an account to start.</p>{% endif %}</div>
+{% include "sales/_deal_js.html" %}
+{% endblock %}

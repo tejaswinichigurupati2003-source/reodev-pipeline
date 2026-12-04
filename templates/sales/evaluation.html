@@ -1,0 +1,16 @@
+{% extends "sales/base.html" %}
+{% set active = 'evaluation' %}
+{% block title %}Solution evaluation{% endblock %}
+{% block css %}.dealrow select,.dealrow input[type=text],.dealrow input[type=number]{font-size:13px;padding:5px 8px}.dealrow.ok{background:#E6F3F1}.dealrow.bad{background:#FDECEA}.dealrow label{display:block;font-size:12.5px;margin:2px 0;color:var(--mut)}{% endblock %}
+{% block content %}
+<section class="hero"><span class="eyebrow">07 · Solution evaluation</span><h1>Solution evaluation</h1><p class="mut" style="margin:4px 0 0">Demo, pilot, use case, ROI and the buyer-enablement material sent to the evaluating team.</p></section>
+<div class="card tw" style="margin-top:14px;padding:6px 10px">{% if rows %}<table><thead><tr><th>Account</th><th>Demo</th><th>Pilot</th><th>Use case</th><th>ROI estimate ($/yr)</th><th>Enablement sent</th></tr></thead><tbody>
+{% for v in rows %}{% set e = v.deal.get('eval') or {} %}<tr class="dealrow" data-key="{{ v.key }}" data-sec="eval"><td><a href="#" data-open="{{ v.key }}" data-name="{{ v.name }}"><b>{{ v.name }}</b></a></td>
+ <td><select name="demo" aria-label="Demo">{% for o in ('none', 'scheduled', 'done') %}<option{{ ' selected' if e.get('demo', 'none') == o }}>{{ o }}</option>{% endfor %}</select></td>
+ <td><select name="pilot" aria-label="Pilot">{% for o in ('none', 'running', 'done') %}<option{{ ' selected' if e.get('pilot', 'none') == o }}>{{ o }}</option>{% endfor %}</select></td>
+ <td><input type="text" name="use_case" value="{{ e.get('use_case', '') }}" maxlength="300" style="min-width:200px" aria-label="Use case"></td>
+ <td><input type="number" min="0" name="roi" value="{{ e.get('roi') if e.get('roi') is not none else '' }}" style="width:110px" aria-label="ROI"></td>
+ <td>{% for k, l in evid %}<label><input type="checkbox" name="enablement" value="{{ k }}"{{ ' checked' if k in (e.get('enablement') or []) }}> {{ l }}</label>{% endfor %}</td></tr>{% endfor %}</tbody></table>
+{% else %}<p class="mut" style="padding:12px">Accounts appear here once qualified.</p>{% endif %}</div>
+{% include "sales/_deal_js.html" %}
+{% endblock %}

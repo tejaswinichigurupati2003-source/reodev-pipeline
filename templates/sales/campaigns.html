@@ -1,0 +1,13 @@
+{% extends "sales/base.html" %}
+{% set active = 'campaigns' %}
+{% block title %}Demand generation{% endblock %}
+{% block css %}.hub{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:14px}@media(max-width:900px){.hub{grid-template-columns:1fr}}.hub .card p{color:var(--mut);margin:4px 0 10px}.hub b.big{font-size:26px;color:var(--head)}{% endblock %}
+{% block content %}
+<section class="hero"><span class="eyebrow">04 · Demand generation</span><h1>Demand generation</h1><p class="mut" style="margin:4px 0 0">Four ways to create demand, each with its live numbers.</p></section>
+<div class="hub">
+ <div class="card"><h3>Account-based (ABM)</h3><b class="big">{{ n.toolkits }}</b> toolkits<p>One researched multichannel plan per target account, built from its public pages.</p><a class="btn sm" href="{{ url_for('toolkits') }}">Open toolkits</a></div>
+ <div class="card"><h3>Outbound</h3><b class="big">{{ n.sequence }}</b> accounts in sequence<p>Of {{ total }} targets. Cadence and follow-ups are on the engagement page.</p><a class="btn sm" href="{{ url_for('engage') }}">Open engagement</a></div>
+ <div class="card"><h3>Inbound</h3><b class="big">{{ n.leads }}</b> leads ({{ n.new_leads }} new) · {{ n.views }} landing views<p>A live landing page with an A/B test and lead capture.</p><a class="btn sm" href="{{ url_for('leads') }}">Open leads</a> <a class="btn sm" href="{{ url_for('lab') }}">Test lab</a></div>
+ <div class="card"><h3>Content and referrals</h3><b class="big">{{ n.variants }}</b> creative variants · {{ n.refs }} referrers<p>Tested creatives and a referral loop with attribution.</p><a class="btn sm" href="{{ url_for('referrals') }}">Open referrals</a></div>
+</div>
+{% endblock %}

@@ -41,7 +41,7 @@ VENDOR_DERIVED = ("usedby.ai",)   # trackers that restate Common Room's own page
 def vendor_hosted(url):
     """Published by Common Room itself (its blog, case studies, quotes page), or a tracker that only restates those pages. Self-reported, so never independent evidence."""
     h = host(url)
-    return h == "commonroom.io" or h.endswith(".commonroom.io") or h in VENDOR_DERIVED
+    return h == "commonroom.io" or h.endswith(".commonroom.io") or h in VENDOR_DERIVED or "common-room" in h.split(".")[0] and h.endswith(".netlify.app")   # its site previews
 
 
 def parse_ym(text):

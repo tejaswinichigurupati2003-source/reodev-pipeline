@@ -23,6 +23,7 @@ import intel_views
 import market_regions
 import sales_ai
 import sales_growth
+import sales_journey
 import sales_toolkit
 
 HERE = Path(__file__).resolve().parent
@@ -164,9 +165,10 @@ def load():
         init(conn)
         acts = {a["account_key"]: dict(a) for a in conn.rows("SELECT * FROM sales_activity")}
         dues = {a["account_key"]: a["due"] for a in conn.rows("SELECT * FROM sales_due")}
-    vs = [view(r, acts.get(r["key"], {})) for r in rows]
-    for v in vs:
-        v["due"] = dues.get(v["key"]) or ""
+        vs = [view(r, acts.get(r["key"], {})) for r in rows]
+        for v in vs:
+            v["due"] = dues.get(v["key"]) or ""
+        sales_journey.attach(vs, conn)
     return vs, {r["key"]: r for r in rows}
 
 
@@ -229,9 +231,9 @@ def kit(r, v, angle_name=None, region=None):
 
 
 # ---------- pages ----------
-@app.route("/")
-def overview():
-    """Today: what is due, who to approach next, and a box to ask the list a question."""
+@app.route("/engage")
+def engage():
+    """Sales engagement: what is due, who to approach next, and a box to ask the list a question."""
     vs, _ = load()
     today = date.today().isoformat()
     counts = {k: sum(1 for v in vs if v["status"] == k) for k, _ in STATUSES}
@@ -245,7 +247,7 @@ def overview():
     for c in custs:
         st, done = date.fromisoformat(c["started"]), set(filter(None, (c["done"] or "").split(",")))
         behind += any(k not in done and st + timedelta(days=d) < date.today() for k, _l, d in sales_growth.MILESTONES)
-    return render_template("sales/overview.html", inbound=inbound, customers=len(custs), behind=behind, counts=counts, due=due, nxt=nxt, total=len(vs), today=today, renew=max((date(2027, 1, 1) - date.today()).days, 0),
+    return render_template("sales/engage.html", inbound=inbound, customers=len(custs), behind=behind, counts=counts, due=due, nxt=nxt, total=len(vs), today=today, renew=max((date(2027, 1, 1) - date.today()).days, 0),
                            examples=["Which Priority accounts in Europe have a hiring signal?", "Open-source companies with a named contact and no outreach yet", "Which accounts raised money recently?"])
 
 
@@ -254,7 +256,7 @@ def accounts():
     vs, _ = load()
     today = date.today().isoformat()
     rows = [{"key": v["key"], "name": v["name"], "one": first_sentence(v["one"], 110), "region": v["region"], "seg": v["seg"], "f": v["f"], "status": v["status"], "flag": v["flag"], "due": v["due"], "tier": v["tier"],
-             "upd": v["updated"], "late": bool(v["due"] and v["due"] <= today and v["status"] in ("contacted", "replied", "not_now")),
+             "upd": v["updated"], "stage": v["stage"], "roles": len(v["roles"]), "late": bool(v["due"] and v["due"] <= today and v["status"] in ("contacted", "replied", "not_now")),
              "contact": (v["contacts"][0]["name"] + (", " + v["contacts"][0]["title"] if v["contacts"][0]["title"] else "")) if v["contacts"] else ""} for v in vs]
     n = len(vs)
     counts = {k: sum(1 for v in vs if v["status"] == k) for k, _l in STATUSES}
@@ -263,7 +265,7 @@ def accounts():
         inbound = conn.rows("SELECT count(*) AS n FROM sales_leads WHERE status = 'new'")[0]["n"]
     cov = [("Contacts found", sum(1 for v in vs if v["contacts"])), ("Recent signal found", sum(1 for v in vs if v["why"])), ("Contact has a source link", sum(1 for v in vs if any(c["link"] for c in v["contacts"])))]
     return render_template("sales/accounts.html", rows=rows, weights=cm.DEFAULT_WEIGHTS, statuses=STATUSES, counts=counts, total=n, inbound=inbound, due=sum(1 for r in rows if r["late"]),
-                           reached=n - counts["new"], target=70, cov=[(l, round(100 * c / max(n, 1))) for l, c in cov], with_contact=cov[0][1], no_contact_top=sum(1 for v in vs if v["tier"] == 1 and not v["contacts"]),
+                           reached=n - counts["new"], target=70, stages=sales_journey.STAGES, cov=[(l, round(100 * c / max(n, 1))) for l, c in cov], with_contact=cov[0][1], no_contact_top=sum(1 for v in vs if v["tier"] == 1 and not v["contacts"]),
                            regions=sorted({v["region"] for v in vs if v["region"] != "Unknown"}), segs=sorted({v["seg"] for v in vs}))
 
 
@@ -277,6 +279,49 @@ def pipeline():
 @app.route("/reference")
 def reference():
     return render_template("sales/reference.html")
+
+
+@app.route("/market")
+def market():
+    """Stage 1: competitor analysis, segmentation and positioning, in short."""
+    vs, _ = load()
+    try:
+        R = json.loads((HERE / "market_research.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        R = {}
+    segs = {}
+    for v in vs:
+        e = segs.setdefault(v["seg"], {"name": v["seg"], "n": 0, "acv": 0, "t1": 0})
+        e["n"] += 1
+        e["acv"] += v["acv"]
+        e["t1"] += v["tier"] == 1
+    S = content("assets_strategy")
+    return render_template("sales/market.html", comps=(R.get("competition") or {}).get("competitors") or [], segs=sorted(segs.values(), key=lambda e: -e["n"]), pos=(S.get("positioning") or {}), total=len(vs), R=R)
+
+
+@app.route("/campaigns")
+def campaigns():
+    """Stage 4: ABM, inbound, outbound, content and referrals, each with its live numbers."""
+    with db.connect() as conn:
+        sales_growth.init(conn)
+        sales_toolkit.init(conn)
+        q = lambda sql: conn.rows(sql)[0]["n"]
+        n = {"toolkits": q("SELECT count(*) AS n FROM sales_toolkit"), "leads": q("SELECT count(*) AS n FROM sales_leads"), "new_leads": q("SELECT count(*) AS n FROM sales_leads WHERE status = 'new'"),
+             "views": q("SELECT count(*) AS n FROM sales_events WHERE kind = 'view' AND sim = 0"), "variants": q("SELECT count(*) AS n FROM sales_variants"), "refs": q("SELECT count(*) AS n FROM sales_referrers")}
+    vs, _ = load()
+    n["sequence"] = sum(1 for v in vs if v["status"] != "new")
+    return render_template("sales/campaigns.html", n=n, total=len(vs))
+
+
+@app.route("/toolkits")
+def toolkits():
+    """The stored sales toolkit of every company: when it was built, how many steps and channels, the chance of a meeting, and when Scout last read the company's site."""
+    vs, _ = load()
+    with db.connect() as conn:
+        sales_toolkit.init(conn)
+        meta = {r["account_key"]: dict(r) for r in conn.rows("SELECT * FROM sales_toolkit_sum")}
+    rows = [{**v, "tk": meta.get(v["key"])} for v in vs]
+    return render_template("sales/toolkits.html", rows=rows, built=sum(1 for r in rows if r["tk"]), total=len(vs))
 
 
 @app.route("/scenarios")
@@ -325,7 +370,7 @@ def account(key):
     with db.connect() as conn:
         init(conn)
         log = [dict(x) for x in conn.rows("SELECT at, who, what FROM sales_log WHERE account_key = ? ORDER BY at DESC", [key])][:12]
-    return render_template("sales/account.html", v=v, region=tone(v["region"]), log=log, prev=_neighbour(vs, key, -1), nxt=_neighbour(vs, key, 1))
+    return render_template("sales/account.html", STAGE_LIST=sales_journey.STAGES, v=v, region=tone(v["region"]), log=log, prev=_neighbour(vs, key, -1), nxt=_neighbour(vs, key, 1))
 
 
 def _neighbour(vs, key, step):
@@ -551,6 +596,7 @@ def mark_won(conn, key):
 
 
 sales_growth.register(app, {"load": load, "check_csrf": check_csrf, "ai_call": ai_call, "tone": tone, "mark_won": mark_won})
+sales_journey.register(app, {"load": load, "check_csrf": check_csrf, "ai_call": ai_call, "content": content})
 
 
 @app.route("/export.csv")

@@ -1,0 +1,28 @@
+<script>
+/* Autosave for the deal record. A container with data-key and data-sec saves its named fields to /api/deal/<key> when any of them changes. */
+(function(){
+ var T=document.querySelector('meta[name=csrf]').content;
+ function post(key,body,el){
+  fetch("/api/deal/"+key,{method:"POST",headers:{"Content-Type":"application/json","X-CSRF":T},body:JSON.stringify(body)}).then(function(r){return r.json()}).then(function(d){
+   if(el){el.classList.toggle("bad",!!d.error);el.title=d.error||"Saved"}
+   if(el&&!d.error){el.classList.add("ok");setTimeout(function(){el.classList.remove("ok")},900)}
+  }).catch(function(){if(el)el.title="Could not save"});
+ }
+ function collect(c){
+  var sec=c.dataset.sec,o={},list=[];
+  c.querySelectorAll("[name]").forEach(function(f){
+   if(f.type==="checkbox"){(o[f.name]=o[f.name]||[]);if(f.checked)o[f.name].push(f.value)}else o[f.name]=f.value;
+  });
+  if(sec==="committee"){c.querySelectorAll("[data-role]").forEach(function(f){if(f.value.trim())list.push({role:f.dataset.role,name:f.value})});return list}
+  if(sec==="eval")o.enablement=o.enablement||[];
+  if(sec==="nego"){o.objections=(o.objection||[]).map(function(t){return {type:t}});delete o.objection}
+  return o;
+ }
+ document.querySelectorAll("[data-sec]").forEach(function(c){
+  c.addEventListener("change",function(){post(c.dataset.key,{section:c.dataset.sec,data:collect(c)},c)});
+ });
+ document.querySelectorAll("[data-stage]").forEach(function(s){
+  s.addEventListener("change",function(){post(s.dataset.key,{stage:s.value},s)});
+ });
+})();
+</script>

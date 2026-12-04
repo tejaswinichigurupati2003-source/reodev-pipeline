@@ -1,0 +1,22 @@
+{% extends "sales/base.html" %}
+{% set active = 'toolkits' %}
+{% block title %}Company toolkits{% endblock %}
+{% block css %}
+.fb{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 12px;align-items:center}.fb select,.fb input{border-radius:999px;background:#fff;padding:6px 12px;font-size:13px}
+.tw table td{vertical-align:middle}.tw tr[data-open]{cursor:pointer}.tw tr[data-open]:hover td{background:#FBFAF5}
+{% endblock %}
+{% block content %}
+<section class="hero"><span class="eyebrow">05 · Sales engagement</span><h1>Company toolkits</h1><p class="mut" style="margin:4px 0 0">{{ built }} of {{ total }} accounts have a stored toolkit: a researched multichannel sequence with the message components labelled. Click a company to open it.</p></section>
+<div class="fb"><input type="search" id="q" placeholder="Search a company" aria-label="Search">
+ <select id="f" aria-label="Filter"><option value="">All</option><option value="b">Has toolkit</option><option value="n">Missing toolkit</option></select><span class="soft sm" id="c"></span></div>
+<div class="card tw" style="padding:6px 10px"><table id="t"><thead><tr><th>Company</th><th>Segment</th><th>Steps</th><th>Channels</th><th>Chance of a meeting</th><th>Built</th><th>Site read</th></tr></thead><tbody>
+{% for v in rows %}<tr data-open="{{ v.key }}" data-name="{{ v.name }}" data-b="{{ 'b' if v.tk else 'n' }}"><td><b>{{ v.name }}</b></td><td>{{ v.seg }}</td>
+ {% if v.tk %}<td class="num">{{ v.tk.steps }}</td><td>{{ v.tk.channels }}</td><td class="num">{{ ((v.tk.chance or 0) * 100)|round(0)|int }}%</td><td>{{ (v.tk.built_at or '')[:10] }}</td><td>{{ v.tk.intel_at or 'No' }}</td>
+ {% else %}<td colspan="5"><span class="pill n">Not built</span></td>{% endif %}</tr>{% endfor %}</tbody></table></div>
+<p class="soft sm" style="margin-top:10px">Chance of a meeting is a model from channel benchmarks, not a promise.</p>
+<script>
+(function(){var q=document.getElementById("q"),f=document.getElementById("f");
+ function d(){var n=0;document.querySelectorAll("#t tbody tr").forEach(function(r){var ok=(!q.value||r.dataset.name.toLowerCase().indexOf(q.value.toLowerCase())>-1)&&(!f.value||r.dataset.b===f.value);r.style.display=ok?"":"none";n+=ok});document.getElementById("c").textContent=n+" companies"}
+ q.oninput=d;f.onchange=d;d()})();
+</script>
+{% endblock %}
