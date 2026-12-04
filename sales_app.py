@@ -257,15 +257,15 @@ def accounts():
     today = date.today().isoformat()
     rows = [{"key": v["key"], "name": v["name"], "one": first_sentence(v["one"], 110), "region": v["region"], "seg": v["seg"], "f": v["f"], "status": v["status"], "flag": v["flag"], "due": v["due"], "tier": v["tier"],
              "upd": v["updated"], "stage": v["stage"], "roles": len(v["roles"]), "late": bool(v["due"] and v["due"] <= today and v["status"] in ("contacted", "replied", "not_now")),
-             "contact": (v["contacts"][0]["name"] + (", " + v["contacts"][0]["title"] if v["contacts"][0]["title"] else "")) if v["contacts"] else ""} for v in vs]
+             "contact": (v["cr"]["champions"][0]["name"] + ", " + v["cr"]["champions"][0]["title"]) if v["cr"] and v["cr"]["champions"] else (v["contacts"][0]["name"] + (", " + v["contacts"][0]["title"] if v["contacts"][0]["title"] else "")) if v["contacts"] else ""} for v in vs]
     n = len(vs)
     counts = {k: sum(1 for v in vs if v["status"] == k) for k, _l in STATUSES}
     with db.connect() as conn:
         sales_growth.init(conn)
         inbound = conn.rows("SELECT count(*) AS n FROM sales_leads WHERE status = 'new'")[0]["n"]
-    cov = [("Contacts found", sum(1 for v in vs if v["contacts"])), ("Recent signal found", sum(1 for v in vs if v["why"])), ("Contact has a source link", sum(1 for v in vs if any(c["link"] for c in v["contacts"])))]
+    cov = [("Common Room use known", sum(1 for v in vs if v["cr"] and v["cr"]["uses"] != "unknown")), ("Users identified", sum(1 for v in vs if v["cr"] and v["cr"]["users"])), ("Champion identified", sum(1 for v in vs if v["cr"] and v["cr"]["champions"])), ("Recent signal found", sum(1 for v in vs if v["why"]))]
     return render_template("sales/accounts.html", rows=rows, weights=cm.DEFAULT_WEIGHTS, statuses=STATUSES, counts=counts, total=n, inbound=inbound, due=sum(1 for r in rows if r["late"]),
-                           reached=n - counts["new"], target=70, stages=sales_journey.STAGES, cov=[(l, round(100 * c / max(n, 1))) for l, c in cov], with_contact=cov[0][1], no_contact_top=sum(1 for v in vs if v["tier"] == 1 and not v["contacts"]),
+                           reached=n - counts["new"], target=70, stages=sales_journey.STAGES, cov=[(l, round(100 * c / max(n, 1))) for l, c in cov], with_contact=sum(1 for v in vs if v["contacts"] or (v["cr"] and (v["cr"]["users"] or v["cr"]["champions"]))), no_contact_top=sum(1 for v in vs if v["tier"] == 1 and not (v["cr"] and v["cr"]["champions"])),
                            regions=sorted({v["region"] for v in vs if v["region"] != "Unknown"}), segs=sorted({v["seg"] for v in vs}))
 
 
@@ -311,6 +311,12 @@ def campaigns():
     vs, _ = load()
     n["sequence"] = sum(1 for v in vs if v["status"] != "new")
     return render_template("sales/campaigns.html", n=n, total=len(vs))
+
+
+def toolkit_keys():
+    with db.connect() as conn:
+        sales_toolkit.init(conn)
+        return {r["account_key"] for r in conn.rows("SELECT account_key FROM sales_toolkit_sum")}
 
 
 @app.route("/toolkits")
@@ -596,7 +602,7 @@ def mark_won(conn, key):
 
 
 sales_growth.register(app, {"load": load, "check_csrf": check_csrf, "ai_call": ai_call, "tone": tone, "mark_won": mark_won})
-sales_journey.register(app, {"load": load, "check_csrf": check_csrf, "ai_call": ai_call, "content": content})
+sales_journey.register(app, {"toolkit_keys": toolkit_keys, "load": load, "check_csrf": check_csrf, "ai_call": ai_call, "content": content})
 
 
 @app.route("/export.csv")

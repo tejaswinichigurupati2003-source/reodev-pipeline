@@ -35,6 +35,18 @@ TRI = ("unknown", "yes", "no")
 
 def init(conn):
     conn.execute("CREATE TABLE IF NOT EXISTS sales_deal (account_key TEXT PRIMARY KEY, stage TEXT, data TEXT, updated TEXT)")
+    conn.execute("CREATE TABLE IF NOT EXISTS sales_cr (account_key TEXT PRIMARY KEY, body TEXT, built_at TEXT)")
+
+
+def load_cr(conn):
+    """Common Room research per account (written by build_cr_intel.py)."""
+    out = {}
+    for r in conn.rows("SELECT account_key, body FROM sales_cr"):
+        try:
+            out[r["account_key"]] = json.loads(r["body"])
+        except ValueError:
+            pass
+    return out
 
 
 def now():
@@ -100,7 +112,9 @@ def clean(section, d):
 def attach(vs, conn):
     """Stage and deal data on every account view."""
     deals = load_deals(conn)
+    crs = load_cr(conn)
     for v in vs:
+        v["cr"] = crs.get(v["key"])
         d = deals.get(v["key"], {"stage": "", "data": {}})
         data = d["data"]
         v["deal"] = data
@@ -129,21 +143,31 @@ def register(app, D):
              "pipeline": sum(v["opp_acv"] for v in vs if v["stage"] in ("qualified", "evaluating", "negotiating")), "weighted": sum(v["opp_weighted"] for v in open_vs), "won": sum(v["opp_acv"] for v in vs if v["stage"] == "won")}
         won, lost = counts["won"], counts["lost"]
         k["win_rate"] = round(100 * won / (won + lost)) if won + lost else None
-        funnel = [("target", "Target identified", len(vs)), ("stakeholder", "Stakeholders mapped", sum(1 for v in vs if len(v["roles"]) >= 3)), ("engage", "In sequence or beyond", k["engaged"]),
-                  ("qualify", "Qualified or beyond", sum(counts[x] for x in ("qualified", "evaluating", "negotiating", "won"))), ("evaluate", "Evaluating or beyond", sum(counts[x] for x in ("evaluating", "negotiating", "won"))),
-                  ("negotiate", "Negotiating or beyond", sum(counts[x] for x in ("negotiating", "won"))), ("close", "Won", won)]
+        cr = [v["cr"] for v in vs if v["cr"]]
+        k.update(cr_known=sum(1 for c in cr if c["uses"] != "unknown"), cr_conf=sum(1 for c in cr if c["uses"] == "confirmed"), users=sum(1 for c in cr if c["users"]), champs=sum(1 for c in cr if c["champions"]))
+        tk = D["toolkit_keys"]()
+        funnel = [("accounts", "Common Room customers on the list", len(vs)), ("usage", "How they use Common Room is known", k["cr_known"]), ("users", "Day-to-day users identified", k["users"]),
+                  ("champions", "A champion to approach identified", k["champs"]), ("toolkit", "Sales toolkit ready", sum(1 for v in vs if v["key"] in tk)),
+                  ("ready", "Fully equipped: usage, champion and toolkit", sum(1 for v in vs if v["cr"] and v["cr"]["uses"] != "unknown" and v["cr"]["champions"] and v["key"] in tk)),
+                  ("handed", "Handed to Reo.Dev reps (outreach started)", sum(1 for v in vs if v["status"] != "new"))]
         nxt = []
-        if k["mapped"] < 20:
-            nxt.append(("Map the buying committee for your top accounts", url_for("mapping")))
+        if k["champs"] < len(vs):
+            nxt.append((f"{len(vs) - k['champs']} accounts still have no champion identified", url_for("champions")))
         if counts["engaged"] == 0:
             nxt.append(("Start the first sequences from the company toolkits", url_for("toolkits")))
         if counts["qualified"]:
             nxt.append((f"Run discovery on {counts['qualified']} qualified account(s)", url_for("qualification")))
-        return render_template("sales/journey.html", k=k, funnel=funnel, counts=counts, nxt=nxt, journey=JOURNEY, total=len(vs))
+        return render_template("sales/journey.html", k=k, funnel=funnel, counts=counts, nxt=nxt, journey=JOURNEY, total=len(vs), built=sum(1 for v in vs if v["key"] in tk))
 
     def stage_page(tpl, accounts_fn, **extra):
         vs, _ = D["load"]()
         return render_template(tpl, rows=accounts_fn(vs), **extra)
+
+    @app.route("/champions")
+    def champions():
+        vs, _ = D["load"]()
+        return render_template("sales/champions.html", rows=sorted(vs, key=lambda v: (v["cr"] is None, v["cr"] and v["cr"]["uses"] != "confirmed", v["rank"])), total=len(vs), done=sum(1 for v in vs if v["cr"]),
+                               conf=sum(1 for v in vs if v["cr"] and v["cr"]["uses"] == "confirmed"), champs=sum(1 for v in vs if v["cr"] and v["cr"]["champions"]))
 
     @app.route("/mapping")
     def mapping():

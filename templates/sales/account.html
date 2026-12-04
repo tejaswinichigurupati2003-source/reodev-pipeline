@@ -50,6 +50,12 @@ body.embed .crumb{display:none}body.embed .ag{display:flex;flex-direction:column
    <div class="as" style="border:0;padding:0;background:none"><button class="btn sm" data-copy="rrep" type="button">Copy answer</button> <button class="btn sm" id="rapply" type="button">Apply status and follow-up</button></div></div></div></details>
 
  <div class="card"><h3>Why now</h3>{% if v.why %}<ul class="bl">{% for w in v.why %}<li>{% if loop.first or loop.previtem.label != w.label %}<b>{{ w.label }}</b>{% endif %}{{ w.text }} {% if w.url %}<a class="sm" href="{{ w.url }}" target="_blank" rel="noopener">source</a>{% endif %}</li>{% endfor %}</ul>{% else %}<p class="mut" style="margin:0">No recent signal found.</p>{% endif %}</div>
+ <div class="card"><h3>Common Room at {{ v.name }}</h3>{% if v.cr %}{% set c = v.cr %}<p style="margin:0 0 6px"><span class="pill {{ 'g' if c.uses == 'confirmed' else ('a' if c.uses == 'likely' else 'n') }}">{{ {'confirmed': 'Uses Common Room', 'likely': 'Likely uses Common Room', 'unknown': 'Use not found'}[c.uses] }}</span></p>
+  {% if c.use_case %}<p style="margin:6px 0">{{ c.use_case }} {{ c.how }}</p>{% endif %}{% if c.angle %}<p class="mut" style="margin:6px 0"><b>Opening angle.</b> {{ c.angle }}</p>{% endif %}
+  {% for p in c.champions %}<p style="margin:6px 0"><b>Champion:</b> {{ p.name }}, {{ p.title }} <a class="sm" href="{{ p.url }}" target="_blank" rel="noopener">source</a><br><span class="mut sm">{{ p.why }}</span></p>{% endfor %}
+  {% for p in c.users %}<p style="margin:6px 0"><b>User:</b> {{ p.name }}, {{ p.title }} <a class="sm" href="{{ p.url }}" target="_blank" rel="noopener">source</a></p>{% endfor %}
+  {% for e in c.evidence %}<a class="sm" href="{{ e.url }}" target="_blank" rel="noopener">Evidence {{ loop.index }}</a> {% endfor %}
+ {% else %}<p class="mut" style="margin:0">Not researched yet.</p>{% endif %}</div>
  <div class="card"><h3>People</h3>{% if v.contacts %}<ul class="bl">{% for c in v.contacts %}<li><b>{{ c.title }}</b>{{ c.name }} {% if c.link %}<a class="sm" href="{{ c.link }}" target="_blank" rel="noopener">{{ 'LinkedIn' if 'linkedin.com' in c.link else 'source' }}</a>{% endif %}{% if c.confirm %} <span class="pill a" style="font-size:11.5px">confirm role</span>{% endif %}</li>{% endfor %}</ul>{% else %}<p class="mut" style="margin:0">No contact found yet.</p>{% endif %}</div>
 </div>
 

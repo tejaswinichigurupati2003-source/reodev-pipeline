@@ -27,8 +27,8 @@
   <div class="pr"><span>Start <b>0</b></span><span>Target <b>{{ target }} accounts</b></span></div>
   <div class="seg">{% for i in range(44) %}<i class="{{ 'f' if i < (reached / target * 44)|int else '' }}"></i>{% endfor %}</div>
   <div class="pc">{{ reached }} reached ({{ (100 * reached / target)|round|int }}%) · {{ counts.meeting + counts.won }} meetings or wins</div>
-  <div class="ra">Recommended actions<div class="ch">{% if due %}<a href="#" data-tab="due">Follow up {{ due }} due</a>{% endif %}{% if inbound %}<a href="{{ url_for('leads') }}">Review {{ inbound }} inbound</a>{% endif %}{% if no_contact_top %}<a href="#" data-tab="nocontact">Find contacts for {{ no_contact_top }} priority accounts</a>{% endif %}<a href="{{ url_for('toolkits') }}">Open the company toolkits</a></div></div></div>
- <div class="kc"><div class="t">Account profile coverage</div><div class="cv">Total accounts</div><div class="big">{{ total }} <span class="pill g">{{ with_contact }} with a contact</span></div>
+  <div class="ra">Recommended actions<div class="ch">{% if due %}<a href="#" data-tab="due">Follow up {{ due }} due</a>{% endif %}{% if inbound %}<a href="{{ url_for('leads') }}">Review {{ inbound }} inbound</a>{% endif %}{% if no_contact_top %}<a href="#" data-tab="nocontact">Find a champion for {{ no_contact_top }} priority accounts</a>{% endif %}<a href="{{ url_for('toolkits') }}">Open the company toolkits</a></div></div></div>
+ <div class="kc"><div class="t">Account profile coverage</div><div class="cv">Total accounts</div><div class="big">{{ total }} <span class="pill g">{{ with_contact }} with a contact or champion</span></div>
   {% for l, p in cov %}<div class="m"><span>{{ l }}</span><span class="bl">{% for i in range(5) %}<i class="{{ 'f' if i < (p / 20)|round(0, 'ceil')|int else '' }}"></i>{% endfor %}</span><span class="v">{{ p }}/100</span></div>{% endfor %}</div>
 </div>
 
@@ -62,7 +62,7 @@
   document.getElementById("rows").innerHTML=out.map(function(r){
    var lvl=r.rank<=20?["High","g"]:r.rank<=70?["Medium","a"]:["Low","n"];
    return '<div class="rw" data-open="'+r.key+'" data-name="'+esc(r.name)+'"><div><div class="n">'+r.rank+'. '+esc(r.name)+(r.flag?' <span class="pill a">flagged</span>':'')+'</div><div class="s">'+esc(r.seg)+' · '+esc(r.region)+'</div><div class="s">'+(r.one?esc(r.one):'No recent signal found')+'</div></div>'+
-    '<div><div class="r"><span class="pill b">'+esc(SL[r.stage]||r.stage)+'</span></div><div class="r2" style="margin-top:8px">'+(r.late?'<span class="pill r">Follow-up due</span>':'')+'<span class="pill '+lvl[1]+'">'+lvl[0]+' fit</span><span class="pill n">'+(r.contact?esc(r.contact.split(",")[0]):'No contact')+'</span></div></div></div>'}).join("")||'<p class="mut" style="padding:12px">No accounts match.</p>';
+    '<div><div class="r"><span class="pill b">'+esc(SL[r.stage]||r.stage)+'</span></div><div class="r2" style="margin-top:8px">'+(r.late?'<span class="pill r">Follow-up due</span>':'')+'<span class="pill '+lvl[1]+'">'+lvl[0]+' fit</span><span class="pill n">'+(r.contact?esc(r.contact.split(",")[0]):'No champion')+'</span></div></div></div>'}).join("")||'<p class="mut" style="padding:12px">No accounts match.</p>';
  }
  setTab(tab);
 })();

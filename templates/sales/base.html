@@ -57,7 +57,8 @@ body.embed{background:#fff}body.embed .app{display:block}body.embed .main{paddin
  <div class="gl">Sales journey</div>
  <a class="n {{ 'on' if active=='market' }}" href="{{ url_for('market') }}"><span class="no">01</span>Market research</a>
  <a class="n {{ 'on' if active=='accounts' }}" href="{{ url_for('accounts') }}"><span class="no">02</span>Target identification</a>
- <a class="n {{ 'on' if active=='mapping' }}" href="{{ url_for('mapping') }}"><span class="no">03</span>Stakeholder intelligence</a>
+ <a class="n {{ 'on' if active=='champions' }}" href="{{ url_for('champions') }}"><span class="no">03</span>Stakeholder intelligence</a>
+ <a class="s {{ 'on' if active=='champions' }}" href="{{ url_for('champions') }}">Common Room usage &amp; champions</a><a class="s {{ 'on' if active=='mapping' }}" href="{{ url_for('mapping') }}">Buying committee</a>
  <a class="n {{ 'on' if active=='campaigns' }}" href="{{ url_for('campaigns') }}"><span class="no">04</span>Demand generation</a>
  <a class="s {{ 'on' if active=='lab' }}" href="{{ url_for('lab') }}">Test lab</a><a class="s {{ 'on' if active=='leads' }}" href="{{ url_for('leads') }}">Inbound leads</a><a class="s {{ 'on' if active=='referrals' }}" href="{{ url_for('referrals') }}">Referrals</a>
  <a class="n {{ 'on' if active=='engage' }}" href="{{ url_for('engage') }}"><span class="no">05</span>Sales engagement</a>

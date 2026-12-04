@@ -346,7 +346,7 @@ def test_the_deployed_app_imports_nothing_the_deploy_leaves_out():
 
 
 def test_every_journey_page_renders_and_the_deal_record_drives_the_forecast(client):
-    for path in ("/", "/market", "/accounts", "/mapping", "/campaigns", "/engage", "/toolkits", "/qualification", "/evaluation", "/negotiation", "/closing"):
+    for path in ("/", "/market", "/accounts", "/mapping", "/champions", "/campaigns", "/engage", "/toolkits", "/qualification", "/evaluation", "/negotiation", "/closing"):
         r = client.get(path)
         assert r.status_code == 200 and "{{" not in r.get_data(as_text=True), path
     tok = _csrf(client)
