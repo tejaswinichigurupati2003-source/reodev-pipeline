@@ -8,8 +8,8 @@
 {% block content %}
 <section class="hero"><span class="eyebrow">Sales journey</span><h1>From market research to a closed deal</h1><p class="mut" style="margin:4px 0 0">Nine stages. Every one of the {{ total }} accounts sits in one of them, and the stage updates as you work.</p></section>
 <div class="g4" style="margin:14px 0">
- <div class="kpi"><b>{{ k.accounts }}</b><span>Target accounts</span></div><div class="kpi"><b>{{ k.mapped }}</b><span>With 3+ roles mapped</span></div>
- <div class="kpi"><b>${{ '{:,}'.format(k.weighted) }}</b><span>Weighted pipeline (assumed stage odds)</span></div><div class="kpi"><b>{{ (k.win_rate ~ '%') if k.win_rate is not none else 'No closed deals yet' }}</b><span>Win rate</span></div></div>
+ <div class="kpi"><div class="num" style="font-size:24px;font-weight:700;color:var(--head)">{{ k.accounts }}</div><div class="l">Target accounts</div></div><div class="kpi"><div class="num" style="font-size:24px;font-weight:700;color:var(--head)">{{ k.mapped }}</div><div class="l">With 3+ roles mapped</div></div>
+ <div class="kpi"><div class="num" style="font-size:24px;font-weight:700;color:var(--head)">${{ '{:,}'.format(k.weighted) }}</div><div class="l">Weighted pipeline (assumed stage odds)</div></div><div class="kpi"><div class="num" style="font-size:24px;font-weight:700;color:var(--head)">{{ (k.win_rate ~ '%') if k.win_rate is not none else 'No closed deals yet' }}</div><div class="l">Win rate</div></div></div>
 {% if nxt %}<div class="card"><h3>Do next</h3>{% for t, u in nxt %}<p style="margin:6px 0"><a href="{{ u }}">{{ t }}</a></p>{% endfor %}</div>{% endif %}
 <div class="card" style="margin-top:14px"><h3>Funnel</h3><div class="fun">{% for key, label, n in funnel %}<a href="{{ url_for({'target':'accounts','stakeholder':'mapping','engage':'engage','qualify':'qualification','evaluate':'evaluation','negotiate':'negotiation','close':'closing'}[key]) }}"><span>{{ label }}</span><span class="bar"><i style="width:{{ (100 * n / [total, 1]|max)|round|int }}%"></i></span><b>{{ n }}</b></a>{% endfor %}</div></div>
 <h3 style="margin:22px 0 10px">The nine stages</h3>

@@ -5,8 +5,8 @@
 {% block content %}
 <section class="hero"><span class="eyebrow">09 · Closing</span><h1>Closing and forecast</h1><p class="mut" style="margin:4px 0 0">Opportunity value, close date and probability. The weighted forecast is value times probability; stage probabilities are assumptions you can override per deal.</p></section>
 <div class="g4" style="margin:14px 0">
- <div class="kpi"><b>${{ '{:,}'.format(k.open) }}</b><span>Open opportunity</span></div><div class="kpi"><b>${{ '{:,}'.format(k.weighted) }}</b><span>Weighted forecast</span></div>
- <div class="kpi"><b>${{ '{:,}'.format(k.won) }}</b><span>Won ({{ k.n_won }})</span></div><div class="kpi"><b>{{ (k.win_rate ~ '%') if k.win_rate is not none else 'No closed deals yet' }}</b><span>Win rate</span></div></div>
+ <div class="kpi"><div class="num" style="font-size:24px;font-weight:700;color:var(--head)">${{ '{:,}'.format(k.open) }}</div><div class="l">Open opportunity</div></div><div class="kpi"><div class="num" style="font-size:24px;font-weight:700;color:var(--head)">${{ '{:,}'.format(k.weighted) }}</div><div class="l">Weighted forecast</div></div>
+ <div class="kpi"><div class="num" style="font-size:24px;font-weight:700;color:var(--head)">${{ '{:,}'.format(k.won) }}</div><div class="l">Won ({{ k.n_won }})</div></div><div class="kpi"><div class="num" style="font-size:24px;font-weight:700;color:var(--head)">{{ (k.win_rate ~ '%') if k.win_rate is not none else 'No closed deals yet' }}</div><div class="l">Win rate</div></div></div>
 <div class="card tw" style="padding:6px 10px">{% if rows %}<table><thead><tr><th>Account</th><th>Stage</th><th>Value ($/yr)</th><th>Probability %</th><th>Close date</th><th>Outcome</th><th>Weighted</th></tr></thead><tbody>
 {% for v in rows %}{% set c = v.deal.get('close') or {} %}<tr class="dealrow" data-key="{{ v.key }}" data-sec="close"><td><a href="#" data-open="{{ v.key }}" data-name="{{ v.name }}"><b>{{ v.name }}</b></a></td>
  <td><select data-stage data-key="{{ v.key }}" aria-label="Stage">{% for sk, sl in stages %}<option value="{{ sk }}"{{ ' selected' if v.stage == sk }}>{{ sl }}</option>{% endfor %}</select></td>
