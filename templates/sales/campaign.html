@@ -1,11 +1,11 @@
 {% extends "sales/base.html" %}
 {% set active = 'campaign' %}
 {% block title %}Campaign{% endblock %}
-{% block css %}.copy{margin:6px 0 10px}.lab{font-size:12.5px;color:var(--soft);margin:10px 0 2px}.sc{font-family:Geologica,sans-serif;font-weight:500;color:var(--head)}{% endblock %}
+{% block css %}.copy{margin:6px 0 10px}.lab{font-size:12.5px;color:var(--soft);margin:10px 0 2px}.sc{font-family:Inter,sans-serif;font-weight:500;color:var(--head)}{% endblock %}
 {% macro piece(label, text) %}{% if text %}<div class="lab">{{ label }}</div><pre class="copy">{{ text }}</pre>{% endif %}{% endmacro %}
 {% block content %}
 {% set W = CH.weights or {} %}
-<section class="hero" style="padding-bottom:6px"><span class="eyebrow">D · How to reach and convert</span><h1>Campaign</h1>
+<section class="hero"><span class="eyebrow">D · How to reach and convert</span><h1>Campaign</h1>
  <p class="lead">Which channels to prioritise, then the actual messages for each: emails, call scripts, LinkedIn notes, ads, creative briefs, landing page and nurture. All of it is draft copy for a person to edit and send; none names a competitor. Anything in [brackets] is a fact the rep fills in.</p></section>
 <div class="sub-nav"><a href="#channels">Channels</a><a href="#angles">Angles</a><a href="#email">Email sequences</a><a href="#calls">Calls</a><a href="#linkedin">LinkedIn</a><a href="#ads">Ads</a><a href="#briefs">Creative briefs</a><a href="#landing">Landing page</a><a href="#nurture">Nurture</a><a href="#enable">Sales enablement</a></div>
 

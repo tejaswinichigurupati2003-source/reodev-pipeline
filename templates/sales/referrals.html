@@ -2,11 +2,11 @@
 {% set active = 'referrals' %}
 {% block title %}Referrals{% endblock %}
 {% block css %}
-.k{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 18px}.k div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 16px;min-width:110px}.k b{display:block;font:500 26px Geologica,sans-serif;color:var(--head)}.k span{font-size:13px;color:var(--soft)}
+.k{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 18px}.k div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 16px;min-width:110px}.k b{display:block;font:500 26px Inter,sans-serif;color:var(--head)}.k span{font-size:13px;color:var(--soft)}
 .ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:end}.err{color:var(--pinkink);background:var(--pink);border-radius:8px;padding:8px 12px;font-size:14px;display:none;margin:8px 0}code{background:var(--bg);padding:2px 6px;border-radius:5px;font-size:13px}
 {% endblock %}
 {% block content %}
-<section class="hero" style="padding:34px 0 6px"><h1 style="font-size:38px">Referrals</h1><p class="mut" style="margin:4px 0 0">Customers, investors, partners and friends introduce companies. Each gets a link; every lead is attributed.</p></section>
+<section class="hero"><h1>Referrals</h1><p class="mut" style="margin:4px 0 0">Customers, investors, partners and friends introduce companies. Each gets a link; every lead is attributed.</p></section>
 <div class="k"><div><b>{{ k.referrers }}</b><span>referrers</span></div><div><b>{{ k.leads }}</b><span>referred leads</span></div><div><b>{{ k.meetings }}</b><span>meetings</span></div><div><b>{{ k.won }}</b><span>won</span></div></div>
 
 <div class="g2" style="align-items:start">

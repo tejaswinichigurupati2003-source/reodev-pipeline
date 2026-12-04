@@ -2,14 +2,14 @@
 {% set active = 'customers' %}
 {% block title %}Customers{% endblock %}
 {% block css %}
-.k{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 18px}.k div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 16px;min-width:104px}.k b{display:block;font:500 26px Geologica,sans-serif;color:var(--head)}.k span{font-size:13px;color:var(--soft)}
+.k{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 18px}.k div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 16px;min-width:104px}.k b{display:block;font:500 26px Inter,sans-serif;color:var(--head)}.k span{font-size:13px;color:var(--soft)}
 .cu{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:0 0 12px}.cu h3{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.bar{height:6px;background:var(--lilac);border-radius:4px;margin:8px 0 10px}.bar i{display:block;height:6px;border-radius:4px;background:var(--pri)}
 .ms{display:grid;grid-template-columns:repeat(2,1fr);gap:2px 20px}@media(max-width:700px){.ms{grid-template-columns:1fr}}.ms form{margin:0}.ms button{all:unset;cursor:pointer;display:flex;gap:8px;align-items:baseline;font-size:14px;padding:3px 0;width:100%}.ms .bx{width:15px;height:15px;border:1.5px solid var(--soft);border-radius:4px;flex:none;position:relative;top:2px}.ms .on .bx{background:var(--pri);border-color:var(--pri)}.ms .on .t{color:var(--soft);text-decoration:line-through}.ms .late .t{color:var(--pinkink)}.ms .d{margin-left:auto;font-size:12px;color:var(--soft)}
 .ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:end}.sim .row{display:grid;grid-template-columns:1fr 90px;gap:4px 10px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line)}.sim .row label{margin:0;color:var(--ink);font-size:14px}.sim .row input{text-align:right}
 svg text{font:11px Inter,sans-serif;fill:var(--soft)}
 {% endblock %}
 {% block content %}
-<section class="hero" style="padding:34px 0 6px"><h1 style="font-size:38px">Customers</h1><p class="mut" style="margin:4px 0 0">After the win: onboarding, health and renewal. Adding a customer marks the account Won in the pipeline.</p></section>
+<section class="hero"><h1>Customers</h1><p class="mut" style="margin:4px 0 0">After the win: onboarding, health and renewal. Adding a customer marks the account Won in the pipeline.</p></section>
 <div class="k"><div><b>{{ kpi.customers }}</b><span>customers</span></div><div><b>{{ kpi.on_track }}</b><span>on track</span></div><div><b>{{ kpi.watch }}</b><span>watch</span></div><div><b>{{ kpi.risk }}</b><span>at risk</span></div><div><b>{{ kpi.renew90 }}</b><span>renewing in 90 days</span></div><div><b>{{ kpi.asks }}</b><span>referral asks due</span></div><div><b>${{ '{:,}'.format(kpi.mrr) }}</b><span>monthly revenue</span></div></div>
 
 <div class="card"><h3>Add a customer</h3>
@@ -54,8 +54,8 @@ svg text{font:11px Inter,sans-serif;fill:var(--soft)}
   function pts(s){return s.map(function(v,i){return (L+(W-L-10)*i/24).toFixed(1)+","+(H-B-(H-B-10)*v/mx).toFixed(1)}).join(" ")}
   var g="";for(var i=0;i<=4;i++){var y=H-B-(H-B-10)*i/4;g+='<line x1="'+L+'" x2="'+(W-10)+'" y1="'+y+'" y2="'+y+'" stroke="#E0E0E8"/><text x="4" y="'+(y+4)+'">'+Math.round(mx*i/4)+'</text>'}
   [0,6,12,18,24].forEach(function(m){g+='<text x="'+(L+(W-L-10)*m/24-8)+'" y="'+(H-8)+'">M'+m+'</text>'});
-  $("chart").innerHTML=g+'<polyline fill="none" stroke="#9E9FB5" stroke-width="2.5" points="'+pts(a)+'"/><polyline fill="none" stroke="#6C45DC" stroke-width="3" points="'+pts(b)+'"/>';
-  $("legend").innerHTML='<span style="color:#9E9FB5">●</span> Paid outreach only &nbsp; <span style="color:#6C45DC">●</span> With a referral programme';
+  $("chart").innerHTML=g+'<polyline fill="none" stroke="#9E9FB5" stroke-width="2.5" points="'+pts(a)+'"/><polyline fill="none" stroke="#2F6BDD" stroke-width="3" points="'+pts(b)+'"/>';
+  $("legend").innerHTML='<span style="color:#9E9FB5">●</span> Paid outreach only &nbsp; <span style="color:#2F6BDD">●</span> With a referral programme';
  }
  document.querySelectorAll(".sim input").forEach(function(i){i.oninput=draw});draw();
 })();

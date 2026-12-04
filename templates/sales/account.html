@@ -11,16 +11,18 @@
 .hook{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--bg)}.hook .f{font-size:14.5px;color:var(--head);margin:6px 0 4px}.hook .s{font-size:13px;color:var(--mut)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 14px}@media(max-width:700px){.two{grid-template-columns:1fr}}
 .lab{font-size:12.5px;color:var(--soft);font-weight:500;margin:0 0 4px}.who{font-size:14px;margin:0 0 6px}.who b{color:var(--head)}.no b{color:var(--pinkink)}
-.exp{background:var(--lilac);border-radius:10px;padding:12px 16px;margin:0 0 14px;display:flex;gap:16px;align-items:baseline;flex-wrap:wrap}.exp .n{font:500 28px Geologica,sans-serif;color:var(--head)}.exp .t{font-size:13.5px;color:var(--mut)}
+.exp{background:var(--lilac);border-radius:10px;padding:12px 16px;margin:0 0 14px;display:flex;gap:16px;align-items:baseline;flex-wrap:wrap}.exp .n{font:500 28px Inter,sans-serif;color:var(--head)}.exp .t{font-size:13.5px;color:var(--mut)}
 td.d{white-space:nowrap;color:var(--soft)}td .c{font-weight:500;color:var(--head)}td .p{font-size:12.5px;color:var(--soft)}
 .as{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:2px 0 6px}.as textarea{min-height:64px;margin:0 0 4px}.as label{margin:8px 0 3px}
 .tg{display:inline-flex}.tg button{border:1px solid var(--line);background:#fff;color:var(--mut);padding:6px 12px;font:inherit;font-size:13.5px;cursor:pointer}.tg button:first-child{border-radius:8px 0 0 8px}.tg button:last-child{border-radius:0 8px 8px 0;border-left:0}.tg button.on{background:var(--lilac);color:var(--pri);border-color:var(--pri)}
 .err{color:var(--pinkink);background:var(--pink);border-radius:8px;padding:8px 12px;font-size:14px;margin:8px 0;display:none}.spin{color:var(--soft);font-size:14px}
 .log{font-size:13.5px;color:var(--mut);margin:0;padding:0;list-style:none}.log li{padding:6px 0;border-top:1px solid var(--line)}
+body.embed .crumb{display:none}body.embed .ag{display:flex;flex-direction:column;gap:0}body.embed aside{order:-1}body.embed h1{font-size:18px}body.embed .card{padding:14px 16px}
+.hd2{display:flex;gap:12px;align-items:center;margin:0 0 6px}.av{width:40px;height:40px;border-radius:50%;background:var(--lilac);color:var(--pri);display:grid;place-items:center;font-weight:600;flex:none}
 {% endblock %}
 {% block content %}
 <div class="crumb"><a href="{{ url_for('accounts') }}">← Accounts</a><span>{% if prev %}<a href="{{ url_for('account', key=prev.key) }}">← {{ prev.name }}</a>{% endif %}{% if prev and nxt %} · {% endif %}{% if nxt %}<a href="{{ url_for('account', key=nxt.key) }}">{{ nxt.name }} →</a>{% endif %}</span></div>
-<section style="padding:8px 0 16px"><h1 style="font-size:36px">{{ v.name }}</h1>
+<section style="padding:8px 0 16px"><h1>{{ v.name }}</h1>
  <div class="meta"><span class="pill">#{{ v.rank }}</span><span class="pill n">{{ v.seg }}</span>{% if v.hq %}<span class="pill n">{{ v.hq }}</span>{% endif %}{% if v.size %}<span class="pill n">{{ v.size }}</span>{% endif %}{% if v.domain %}<a class="pill n" href="https://{{ v.domain }}" target="_blank" rel="noopener">{{ v.domain }}</a>{% endif %}{% if v.flag %}<span class="pill a">{{ FLAG_LABEL[v.flag] }}</span>{% endif %}</div></section>
 
 <div class="ag"><div>

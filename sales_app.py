@@ -72,6 +72,11 @@ def check_csrf():
         abort(400)
 
 
+@app.context_processor
+def _ctx():
+    return {"embed": request.args.get("embed") == "1"}   # the account page is shown inside the drawer with no sidebar
+
+
 app.jinja_env.globals.update(csrf=token, STATUSES=STATUSES, FLAGS=FLAGS, STATUS_LABEL=STATUS_LABEL, FLAG_LABEL=FLAG_LABEL)
 
 
@@ -246,10 +251,19 @@ def overview():
 @app.route("/accounts")
 def accounts():
     vs, _ = load()
-    rows = [{"key": v["key"], "name": v["name"], "one": first_sentence(v["one"], 110), "region": v["region"], "seg": v["seg"], "f": v["f"], "status": v["status"], "flag": v["flag"], "due": v["due"],
+    today = date.today().isoformat()
+    rows = [{"key": v["key"], "name": v["name"], "one": first_sentence(v["one"], 110), "region": v["region"], "seg": v["seg"], "f": v["f"], "status": v["status"], "flag": v["flag"], "due": v["due"], "tier": v["tier"],
+             "upd": v["updated"], "late": bool(v["due"] and v["due"] <= today and v["status"] in ("contacted", "replied", "not_now")),
              "contact": (v["contacts"][0]["name"] + (", " + v["contacts"][0]["title"] if v["contacts"][0]["title"] else "")) if v["contacts"] else ""} for v in vs]
-    return render_template("sales/accounts.html", rows=rows, weights=cm.DEFAULT_WEIGHTS, statuses=STATUSES, regions=sorted({v["region"] for v in vs if v["region"] != "Unknown"}),
-                           segs=sorted({v["seg"] for v in vs}), total=len(vs))
+    n = len(vs)
+    counts = {k: sum(1 for v in vs if v["status"] == k) for k, _l in STATUSES}
+    with db.connect() as conn:
+        sales_growth.init(conn)
+        inbound = conn.rows("SELECT count(*) AS n FROM sales_leads WHERE status = 'new'")[0]["n"]
+    cov = [("Contacts found", sum(1 for v in vs if v["contacts"])), ("Recent signal found", sum(1 for v in vs if v["why"])), ("Contact has a source link", sum(1 for v in vs if any(c["link"] for c in v["contacts"])))]
+    return render_template("sales/accounts.html", rows=rows, weights=cm.DEFAULT_WEIGHTS, statuses=STATUSES, counts=counts, total=n, inbound=inbound, due=sum(1 for r in rows if r["late"]),
+                           reached=n - counts["new"], target=70, cov=[(l, round(100 * c / max(n, 1))) for l, c in cov], with_contact=cov[0][1], no_contact_top=sum(1 for v in vs if v["tier"] == 1 and not v["contacts"]),
+                           regions=sorted({v["region"] for v in vs if v["region"] != "Unknown"}), segs=sorted({v["seg"] for v in vs}))
 
 
 @app.route("/pipeline")

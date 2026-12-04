@@ -1,9 +1,9 @@
 {% extends "sales/base.html" %}
 {% set active = 'lab' %}
 {% block title %}Leads{% endblock %}
-{% block css %}.sc{font:500 18px Geologica,sans-serif;color:var(--head)}.rep{margin-top:6px}.rep textarea{min-height:110px}.err{color:var(--pinkink);background:var(--pink);border-radius:8px;padding:6px 10px;font-size:13px;display:none;margin-top:6px}{% endblock %}
+{% block css %}.sc{font:500 18px Inter,sans-serif;color:var(--head)}.rep{margin-top:6px}.rep textarea{min-height:110px}.err{color:var(--pinkink);background:var(--pink);border-radius:8px;padding:6px 10px;font-size:13px;display:none;margin-top:6px}{% endblock %}
 {% block content %}
-<section class="hero" style="padding:34px 0 8px"><h1 style="font-size:38px">Inbound leads</h1><p class="mut" style="margin:4px 0 0">From the <a href="{{ url_for('landing') }}" target="_blank">landing page</a> and the <a href="{{ url_for('refer') }}" target="_blank">referral form</a>. Scored and matched to the target list.</p></section>
+<section class="hero"><h1>Inbound leads</h1><p class="mut" style="margin:4px 0 0">From the <a href="{{ url_for('landing') }}" target="_blank">landing page</a> and the <a href="{{ url_for('refer') }}" target="_blank">referral form</a>. Scored and matched to the target list.</p></section>
 {% if not rows %}<div class="card"><p class="mut" style="margin:0">No leads yet. Open the landing page and submit the form to see one appear here.</p></div>{% else %}
 <div class="tw"><table><thead><tr><th>When</th><th>Who</th><th>Source</th><th>Score</th><th>Status</th></tr></thead><tbody>
 {% for r in rows %}<tr><td class="sm" style="white-space:nowrap">{{ r.at }}</td>

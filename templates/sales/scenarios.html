@@ -4,7 +4,7 @@
 {% macro src(u) %}{% if u %}<a class="sm" href="{{ u }}" target="_blank" rel="noopener">source</a>{% endif %}{% endmacro %}
 {% macro status(s) %}<span class="pill {{ 'g' if s == 'supported' else 'a' if s == 'partly_supported' else 'r' if s == 'not_supported' else 'n' }}">{{ {'supported':'Supported','partly_supported':'Partly supported','not_supported':'Not supported','unknown':'Not known'}.get(s, s) }}</span>{% endmacro %}
 {% block content %}
-<section class="hero" style="padding-bottom:6px"><span class="eyebrow">B · What is likely to change</span><h1>Scenarios and what to verify</h1>
+<section class="hero"><span class="eyebrow">B · What is likely to change</span><h1>Scenarios and what to verify</h1>
  <p class="lead">The acquisition is a fact. What it changes for customers is not yet known. This page separates what sources confirm from what is still a hypothesis, sets out three scenarios the plan holds across, and says how to test each hypothesis before spending on it.</p></section>
 <div class="sub-nav"><a href="#known">What is known</a><a href="#hyp">Five hypotheses</a><a href="#scen">Three scenarios</a><a href="#trig">Triggers and barriers</a><a href="#val">How to validate</a></div>
 
