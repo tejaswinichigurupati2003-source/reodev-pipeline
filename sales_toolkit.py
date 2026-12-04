@@ -4,8 +4,7 @@ Tables: sales_intel (account_key, body, scraped_at) and sales_toolkit (account_k
 import json
 from datetime import date, datetime, timezone
 
-import company_intel
-import sales_ai
+import sales_ai   # company_intel (the scraper) is not imported here: the deployed site excludes scrapers/
 
 
 _ready = False

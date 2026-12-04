@@ -335,3 +335,11 @@ def test_scout_answers_from_the_record_and_the_anatomy_page_loads(client, monkey
     assert r.status_code == 200 and "Head of Growth" in r.get_json()["scout"]["answer"]
     page = client.get("/anatomy").get_data(as_text=True)
     assert all(w in page for w in ("Hook", "Value", "Ask", "Email", "LinkedIn ad", "Warm introduction")) and "{{" not in page
+
+
+def test_the_deployed_app_imports_nothing_the_deploy_leaves_out():
+    """The Vercel deploy excludes scrapers/, steps/, data/ and tests/: the sales site must start without them."""
+    import subprocess, sys
+    code = "import sys; import sales_app; bad = [m for m in sys.modules if m.split('.')[0] in ('scrapers', 'steps', 'company_intel', 'discover', 'pipeline')]; print(bad); sys.exit(1 if bad else 0)"
+    r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
+    assert r.returncode == 0, r.stdout + r.stderr
