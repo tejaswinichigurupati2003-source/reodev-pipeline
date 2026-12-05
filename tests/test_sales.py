@@ -361,3 +361,12 @@ def test_every_journey_page_renders_and_the_deal_record_drives_the_forecast(clie
     page = client.get("/closing").get_data(as_text=True)
     assert "5,000" in page                                                                    # 10,000 x 50%
     assert client.get("/qualification").status_code == 200
+
+
+def test_tracxn_facts_move_the_score():
+    import sales_journey as J
+    base = {"f": {"icp": 50, "value": 50, "propensity": 50, "feasibility": 50, "assumed": ["value"]}, "acv": 30000, "band": "x"}
+    up = dict(base, tx={"employees": "1,200", "recent": True, "exited": False}); J.adjust_for_tracxn(up)
+    assert up["f"]["propensity"] == 65 and up["acv"] == 60000 and "value" not in up["f"]["assumed"]
+    down = dict(base, tx={"employees": "", "recent": False, "exited": True}); J.adjust_for_tracxn(down)
+    assert down["f"]["propensity"] == 20 and down["acv"] == 30000

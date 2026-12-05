@@ -9,6 +9,7 @@ from datetime import date, datetime, timezone
 
 from flask import abort, jsonify, render_template, request, url_for
 
+import campaign_model as cm
 import db
 
 JOURNEY = [("market", "01", "Market research", "Competitor analysis · Segmentation · Positioning", "market"),
@@ -124,6 +125,28 @@ def clean(section, d):
     raise ValueError("Unknown section")
 
 
+def adjust_for_tracxn(v):
+    """Tracxn facts move the score: a round in the last 12 months raises need and timing (+15), an acquired company lowers it (-30, the decision may sit elsewhere),
+    and its headcount fills in the size when our own research had none (so value is no longer an assumption)."""
+    tx = v["tx"]
+    if not tx:
+        return
+    f = dict(v["f"])
+    try:
+        n = int(tx["employees"].replace(",", ""))
+    except (ValueError, AttributeError):
+        n = None
+    if n and "value" in f["assumed"]:
+        v["acv"], v["band"] = cm.acv(n), cm.band(n)
+        f["value"] = round(100 * v["acv"] / 60000)
+        f["assumed"] = [k for k in f["assumed"] if k != "value"]
+    if tx["recent"]:
+        f["propensity"] = min(100, f["propensity"] + 15)
+    if tx["exited"]:
+        f["propensity"] = max(0, f["propensity"] - 30)
+    v["f"] = f
+
+
 def attach(vs, conn):
     """Stage and deal data on every account view."""
     deals = load_deals(conn)
@@ -131,6 +154,7 @@ def attach(vs, conn):
     for v in vs:
         v["cr"] = crs.get(v["key"])
         v["tx"] = txs.get(v["key"])
+        adjust_for_tracxn(v)
         d = deals.get(v["key"], {"stage": "", "data": {}})
         data = d["data"]
         v["deal"] = data

@@ -111,6 +111,10 @@ def record(v, contact=None):
     L = [f"Company: {v['name']} ({v['domain'] or 'no website'}). Segment: {v['seg']}. Region: {v['region']}. Size: {v['size'] or 'unknown'}. Headquarters: {v['hq'] or 'unknown'}.",
          f"What it does: {v['does'] or 'unknown'}"]
     L += [f"{w['label']}: {w['text']}" for w in v["why"]] or ["No recent signal found."]
+    tx = v.get("tx")
+    if tx:
+        L.append("Funding and size (Tracxn): " + ", ".join(x for x in (tx["stage"], ("raised " + tx["raised"]) if tx.get("raised") else "", (tx["employees"] + " employees") if tx.get("employees") else "",
+                                                                       ("last round " + tx["last_round"]) if tx.get("last_round") else "", ("lead investor " + tx["investors"]) if tx.get("investors") else "") if x) + ".")
     it = v.get("intel") or {}
     if it.get("positioning"):
         L.append("Its own words: " + it["positioning"])
