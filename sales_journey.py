@@ -36,6 +36,21 @@ TRI = ("unknown", "yes", "no")
 def init(conn):
     conn.execute("CREATE TABLE IF NOT EXISTS sales_deal (account_key TEXT PRIMARY KEY, stage TEXT, data TEXT, updated TEXT)")
     conn.execute("CREATE TABLE IF NOT EXISTS sales_cr (account_key TEXT PRIMARY KEY, body TEXT, built_at TEXT)")
+    conn.execute("CREATE TABLE IF NOT EXISTS sales_tracxn (account_key TEXT PRIMARY KEY, body TEXT)")
+
+
+def load_tracxn(conn):
+    """Funding and size from Tracxn (written by import_tracxn.py), with a flag for a round in the last 12 months."""
+    out, cutoff = {}, date.today().replace(year=date.today().year - 1).isoformat()
+    for r in conn.rows("SELECT account_key, body FROM sales_tracxn"):
+        try:
+            d = json.loads(r["body"])
+        except ValueError:
+            continue
+        d["recent"] = bool(d.get("last_round_iso")) and d["last_round_iso"] >= cutoff
+        d["exited"] = d.get("stage") in ("Acquired", "Acqui-Hired")
+        out[r["account_key"]] = d
+    return out
 
 
 def load_cr(conn):
@@ -112,9 +127,10 @@ def clean(section, d):
 def attach(vs, conn):
     """Stage and deal data on every account view."""
     deals = load_deals(conn)
-    crs = load_cr(conn)
+    crs, txs = load_cr(conn), load_tracxn(conn)
     for v in vs:
         v["cr"] = crs.get(v["key"])
+        v["tx"] = txs.get(v["key"])
         d = deals.get(v["key"], {"stage": "", "data": {}})
         data = d["data"]
         v["deal"] = data

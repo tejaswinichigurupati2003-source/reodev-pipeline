@@ -256,7 +256,7 @@ def accounts():
     vs, _ = load()
     today = date.today().isoformat()
     rows = [{"key": v["key"], "name": v["name"], "one": first_sentence(v["one"], 110), "region": v["region"], "seg": v["seg"], "f": v["f"], "status": v["status"], "flag": v["flag"], "due": v["due"], "tier": v["tier"],
-             "upd": v["updated"], "stage": v["stage"], "roles": len(v["roles"]), "late": bool(v["due"] and v["due"] <= today and v["status"] in ("contacted", "replied", "not_now")),
+             "upd": v["updated"], "stage": v["stage"], "roles": len(v["roles"]), "tx": v["tx"], "late": bool(v["due"] and v["due"] <= today and v["status"] in ("contacted", "replied", "not_now")),
              "contact": (v["cr"]["champions"][0]["name"] + ", " + v["cr"]["champions"][0]["title"]) if v["cr"] and v["cr"]["champions"] else (v["contacts"][0]["name"] + (", " + v["contacts"][0]["title"] if v["contacts"][0]["title"] else "")) if v["contacts"] else ""} for v in vs]
     n = len(vs)
     counts = {k: sum(1 for v in vs if v["status"] == k) for k, _l in STATUSES}

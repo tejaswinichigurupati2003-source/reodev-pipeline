@@ -36,7 +36,7 @@
 <div class="fb"><input type="search" id="q" placeholder="Search" aria-label="Search">
  <select id="fr" aria-label="Region"><option value="">Region: all</option>{% for r in regions %}<option>{{ r }}</option>{% endfor %}</select>
  <select id="fs" aria-label="Segment"><option value="">Segment: all</option>{% for e in segs %}<option>{{ e }}</option>{% endfor %}</select>
- <select id="fst" aria-label="Stage"><option value="">Stage: any</option>{% for k, l in stages %}<option value="{{ k }}">{{ l }}</option>{% endfor %}</select><span class="soft sm" id="count"></span></div>
+ <select id="fst" aria-label="Stage"><option value="">Stage: any</option>{% for k, l in stages %}<option value="{{ k }}">{{ l }}</option>{% endfor %}</select><select id="ff" aria-label="Funding"><option value="">Funding: any</option><option value="recent">Raised in the last 12 months</option><option value="exited">Acquired or acqui-hired</option></select><span class="soft sm" id="count"></span></div>
 <div class="list" id="rows"></div>
 <details class="d" style="margin-top:14px"><summary>Scoring weights<small>Move a slider and the ranking changes</small></summary><div class="b">
  {% for k, label in (('icp','ICP fit'),('value','Value'),('propensity','Switching propensity'),('feasibility','Feasibility')) %}<div class="sl"><label style="margin:0;color:var(--ink)" for="w-{{ k }}">{{ label }}</label><input type="range" id="w-{{ k }}" min="0" max="60" value="{{ weights[k] }}" data-w="{{ k }}"><b id="wv-{{ k }}">{{ weights[k] }}</b></div>{% endfor %}</div></details>
@@ -51,18 +51,18 @@
  function setTab(t){tab=t;document.querySelectorAll("#tabs button").forEach(function(x){x.classList.toggle("on",x.dataset.t===t)});draw()}
  document.querySelectorAll("#tabs button").forEach(function(b){b.onclick=function(){setTab(b.dataset.t)}});
  document.querySelectorAll("[data-tab]").forEach(function(a){a.onclick=function(e){e.preventDefault();setTab(a.dataset.tab)}});
- ["q","fr","fs","fst"].forEach(function(i){document.getElementById(i).oninput=draw});
+ ["q","fr","fs","fst","ff"].forEach(function(i){document.getElementById(i).oninput=draw});
  function draw(){
   D.forEach(function(r){r.s=sc(r.f)});
   var ord=D.slice().sort(function(a,b){return b.s-a.s||a.name.localeCompare(b.name)});ord.forEach(function(r,i){r.rank=i+1});
-  var q=document.getElementById("q").value.toLowerCase(),fr=document.getElementById("fr").value,fs=document.getElementById("fs").value,fst=document.getElementById("fst").value;
+  var q=document.getElementById("q").value.toLowerCase(),fr=document.getElementById("fr").value,fs=document.getElementById("fs").value,fst=document.getElementById("fst").value,ff=document.getElementById("ff").value;
   var out=ord.filter(function(r){var inT=tab==="all"||(tab==="p20"&&r.rank<=20)||(tab==="n50"&&r.rank>20&&r.rank<=70)||(tab==="due"&&r.late)||(tab==="nocontact"&&r.rank<=20&&!r.contact);
-   return inT&&(!q||r.name.toLowerCase().indexOf(q)>-1)&&(!fr||r.region===fr)&&(!fs||r.seg===fs)&&(!fst||r.stage===fst)});
+   return inT&&(!q||r.name.toLowerCase().indexOf(q)>-1)&&(!fr||r.region===fr)&&(!fs||r.seg===fs)&&(!fst||r.stage===fst)&&(!ff||(r.tx&&r.tx[ff]))});
   document.getElementById("count").textContent=out.length+" accounts";
   document.getElementById("rows").innerHTML=out.map(function(r){
    var lvl=r.rank<=20?["High","g"]:r.rank<=70?["Medium","a"]:["Low","n"];
    return '<div class="rw" data-open="'+r.key+'" data-name="'+esc(r.name)+'"><div><div class="n">'+r.rank+'. '+esc(r.name)+(r.flag?' <span class="pill a">flagged</span>':'')+'</div><div class="s">'+esc(r.seg)+' · '+esc(r.region)+'</div><div class="s">'+(r.one?esc(r.one):'No recent signal found')+'</div></div>'+
-    '<div><div class="r"><span class="pill b">'+esc(SL[r.stage]||r.stage)+'</span></div><div class="r2" style="margin-top:8px">'+(r.late?'<span class="pill r">Follow-up due</span>':'')+'<span class="pill '+lvl[1]+'">'+lvl[0]+' fit</span><span class="pill n">'+(r.contact?esc(r.contact.split(",")[0]):'No champion')+'</span></div></div></div>'}).join("")||'<p class="mut" style="padding:12px">No accounts match.</p>';
+    '<div><div class="r"><span class="pill b">'+esc(SL[r.stage]||r.stage)+'</span></div><div class="r2" style="margin-top:8px">'+(r.late?'<span class="pill r">Follow-up due</span>':'')+(r.tx&&r.tx.exited?'<span class="pill r">'+esc(r.tx.stage)+'</span>':'')+(r.tx&&r.tx.recent?'<span class="pill g">Raised '+esc(r.tx.last_round)+'</span>':'')+'<span class="pill '+lvl[1]+'">'+lvl[0]+' fit</span><span class="pill n">'+(r.contact?esc(r.contact.split(",")[0]):'No champion')+'</span></div></div></div>'}).join("")||'<p class="mut" style="padding:12px">No accounts match.</p>';
  }
  setTab(tab);
 })();
