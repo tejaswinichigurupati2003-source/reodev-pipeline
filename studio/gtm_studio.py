@@ -40,6 +40,11 @@ def data():
     return _data["d"]
 
 
+def _live():
+    p = HERE / "out" / "signals_live.json"
+    return json.load(open(p, encoding="utf-8")) if p.exists() else {}
+
+
 def db():
     if "db" not in g:
         g.db = sqlite3.connect(DB)
@@ -149,7 +154,8 @@ def account(domain):
     fb = {r["angle_id"]: r["verdict"] for r in d.execute("SELECT * FROM feedback WHERE domain=?", (domain,))}
     ev = d.execute("SELECT * FROM event WHERE domain=? ORDER BY id DESC", (domain,)).fetchall()
     tasks = d.execute("SELECT * FROM task WHERE domain=? ORDER BY id", (domain,)).fetchall()
-    return render_template("account.html", a=a, drafts=drafts, fb=fb, ev=ev, tasks=tasks, stage=stage_of(a), channels=account_channels(a))
+    live = (_live().get("accounts") or {}).get(domain, [])
+    return render_template("account.html", live=live, a=a, drafts=drafts, fb=fb, ev=ev, tasks=tasks, stage=stage_of(a), channels=account_channels(a))
 
 
 @app.route("/accounts/<domain>/angle", methods=["POST"])

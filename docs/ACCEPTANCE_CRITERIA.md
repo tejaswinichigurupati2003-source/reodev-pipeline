@@ -8,7 +8,7 @@
 | Scores reproducible, unknown not zero | Met, tested |
 | Angles grounded in account evidence | Met for the 163 accounts with an angle; 50 have none |
 | Top 20 detailed playbooks | Partial: structured playbook with 30-day plan from evidence; no warm paths, no stakeholder roles, no per-account community research |
-| Alternative channels verified | Partial: only community links found on company sites; wider platforms not researched |
+| Alternative channels verified | Partial: community links from company sites; free Hacker News/Dev.to search on Tier 1 found no Common Room or buying-intent discussion; Reddit blocked (403) |
 | Fresh angles beyond templates | Partial: eight evidence-triggered angle types and six cross-account initiatives; wording is template-derived |
 | Human approval before send; drafts vs sent vs outcomes distinct | Met, tested |
 | Auth, CSRF, no secrets | Met, tested |

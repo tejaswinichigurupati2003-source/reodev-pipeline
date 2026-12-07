@@ -43,6 +43,9 @@
 {% for c in a.contacts %}<p class="small"><b>{{ c.name }}</b>, {{ c.title }} <span class="tag">{{ c.persona }}</span> {% if c.linkedin %}<a href="{{ c.linkedin }}" rel="noopener noreferrer" target="_blank">LinkedIn</a>{% endif %}</p>{% endfor %}
 {% for u in a.known_users %}<p class="small">{{ u.name }}, {{ u.title }} (named in <a href="{{ u.source_url }}" rel="noopener noreferrer" target="_blank">a Common Room story</a>; current role unverified)</p>{% endfor %}
 <p class="small mute">Buyer, champion and blocker roles are not assigned: that needs research. No warm pathway is claimed; none has been verified.</p></details>
+<details><summary>Recent public conversation ({{ live|length }} items, context only)</summary>
+{% for h in live[:8] %}<p class="small">{{ h.date }} · {{ h.source }}: <a href="{{ h.url }}" rel="noopener noreferrer" target="_blank">{{ h.title }}</a></p>{% else %}<p class="small mute">Nothing relevant found on Hacker News or Dev.to in the last 12 months.</p>{% endfor %}
+<p class="small mute">Only Tier 1 accounts were searched. These are mentions, not buying intent. None mentions Common Room.</p></details>
 <details><summary>Channels ({{ channels|length }} evidenced)</summary>
 {% for c in channels %}<p class="small"><b>{{ c.platform }}</b> <a href="{{ c.url }}" rel="noopener noreferrer" target="_blank">{{ c.url }}</a> <span class="mute">{{ c.evidence }}. Read the community's rules before posting; they have not been reviewed here.</span></p>{% else %}<p class="small mute">No public community found for this account.</p>{% endfor %}</details>
 
