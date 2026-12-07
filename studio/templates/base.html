@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{% block title %}{% endblock %} · Reo GTM Studio</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%235b3df5%27/%3E%3Ctext x=%2716%27 y=%2722%27 font-size=%2718%27 font-family=%27sans-serif%27 font-weight=%27700%27 text-anchor=%27middle%27 fill=%27white%27%3ER%3C/text%3E%3C/svg%3E"><link rel="stylesheet" href="{{ url_for('static', filename='studio.css') }}"></head>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%235b3df5%27/%3E%3Ctext x=%2716%27 y=%2722%27 font-size=%2718%27 font-family=%27sans-serif%27 font-weight=%27700%27 text-anchor=%27middle%27 fill=%27white%27%3ER%3C/text%3E%3C/svg%3E"><link rel="stylesheet" href="{{ url_for('static', filename='studio.css', v=css_v) }}"></head>
 <body>
 {% set icons = {
  'overview': '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
@@ -22,6 +22,48 @@
 {{ item('findings', 'What we found') }}{{ item('methodology', 'Methodology') }}
 <a class="nav" href="{{ url_for('logout') }}"><svg viewBox="0 0 24 24" aria-hidden="true">{{ icons['logout']|safe }}</svg><span>Sign out</span></a>
 </aside>
-<main>{% block body %}{% endblock %}</main>
+<main>
+<div class="topbar"><div class="sbox"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M21 21l-5-5"/></svg>
+<input id="gs" type="search" autocomplete="off" placeholder="Search accounts{% if ai_on %}, or ask Scout anything{% endif %}" aria-label="Search accounts"><div id="gres" class="gres" hidden></div></div>
+{% if ai_on %}<button class="btn scoutbtn" type="button" data-scout>✦ Scout</button>{% endif %}</div>
+{% block body %}{% endblock %}</main>
 </div>
+{% if ai_on %}
+<button class="fab" type="button" data-scout aria-label="Open Scout, your GTM assistant"><span>✦</span></button>
+<section class="chat" id="chat" hidden aria-label="Scout assistant" data-domain="{{ request.view_args.domain if request.view_args and request.view_args.domain else '' }}">
+<header><div><b>Scout</b><small>Knows every account, score and fresh signal. Advises only; you decide.</small></div><button type="button" id="chatx" aria-label="Close">×</button></header>
+<div class="msgs" id="msgs" aria-live="polite"></div>
+<div class="sugg" id="sugg"></div>
+<form id="chatf"><input id="chatq" maxlength="400" autocomplete="off" placeholder="Ask what to do next..." aria-label="Ask Scout"><button class="btn" type="submit">Send</button></form>
+</section>{% endif %}
+<script>
+(function(){
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e;}
+var tok="{{ csrf }}",gs=document.getElementById('gs'),gres=document.getElementById('gres'),timer;
+gs.addEventListener('input',function(){clearTimeout(timer);var q=gs.value.trim();if(q.length<2){gres.hidden=true;return;}
+  timer=setTimeout(function(){fetch('/search?q='+encodeURIComponent(q)).then(function(r){return r.json();}).then(function(rows){
+    gres.replaceChildren();
+    rows.forEach(function(r){var a=el('a','',r.name);a.href='/accounts/'+r.domain;a.append(el('small','','Tier '+r.tier+' · '+r.score));gres.append(a);});
+    if(document.getElementById('chat')){var b=el('button','ask','✦ Ask Scout: "'+q+'"');b.type='button';b.onclick=function(){gres.hidden=true;openChat(q);};gres.append(b);}
+    gres.hidden=!gres.children.length;});},180);});
+gs.addEventListener('keydown',function(e){if(e.key==='Enter'){var f=gres.querySelector('a');if(f&&gres.children.length>1&&gs.value.trim().length<25&&!gs.value.includes(' ')){location=f.href;}else if(document.getElementById('chat')){openChat(gs.value.trim());}}
+  if(e.key==='Escape')gres.hidden=true;});
+document.addEventListener('click',function(e){if(!e.target.closest('.sbox'))gres.hidden=true;});
+var chat=document.getElementById('chat');if(!chat)return;
+var msgs=document.getElementById('msgs'),sugg=document.getElementById('sugg'),form=document.getElementById('chatf'),inp=document.getElementById('chatq'),hist=[],busy=false,dom=chat.dataset.domain;
+var S=dom?['What should I do first with this account?','Why is this account worth my time now?','Which angle and persona should I lead with?','What is still unproven here?']:
+ ['Which 3 accounts should I work first today?','What changed in the last two weeks?','Where are our biggest evidence gaps?','How should I split my week across tiers?'];
+S.forEach(function(t){var b=el('button','',t);b.type='button';b.onclick=function(){ask(t);};sugg.append(b);});
+function add(role,text,accts){var m=el('div','m '+role);m.append(el('div','t',text));
+  (accts||[]).forEach(function(a){var l=el('a','chip',a.name+' ›');l.href='/accounts/'+a.domain;m.append(l);});msgs.append(m);msgs.scrollTop=msgs.scrollHeight;return m;}
+function ask(q){if(busy||q.length<3)return;busy=true;sugg.hidden=true;add('u',q);var w=add('a','Thinking and checking the facts...');var fd=new FormData();fd.set('csrf',tok);fd.set('q',q);fd.set('domain',dom);fd.set('hist',JSON.stringify(hist));
+  fetch('/assistant',{method:'POST',body:fd}).then(function(r){return r.json();}).then(function(j){w.remove();
+    if(!j.ok){add('a err',j.error||'Something went wrong.');}else{add('a',j.text,j.accounts);hist.push({r:'u',t:q},{r:'a',t:j.text});hist=hist.slice(-4);}})
+   .catch(function(){w.remove();add('a err','Network problem. Nothing was changed.');}).finally(function(){busy=false;});}
+function openChat(q){chat.hidden=false;if(!msgs.children.length)add('a',dom?'I have this account open. Ask me what to do next, why now, or how to approach it.':'Hi, I am Scout. I can tell you which accounts to work, why, and what to say. I only advise; you approve everything.');if(q)ask(q);else inp.focus();}
+document.querySelectorAll('[data-scout]').forEach(function(b){b.addEventListener('click',function(){chat.hidden?openChat():(chat.hidden=true);});});
+document.getElementById('chatx').onclick=function(){chat.hidden=true;};
+form.addEventListener('submit',function(e){e.preventDefault();var q=inp.value.trim();inp.value='';ask(q);});
+})();
+</script>
 </body></html>

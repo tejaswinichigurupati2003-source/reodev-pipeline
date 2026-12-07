@@ -14,17 +14,19 @@
 <div><h3>Next action</h3><p>{{ a.next_action }}</p></div>
 </div>
 
-<h2 id="angles">Messaging angles</h2>
+<div class="row" style="margin-top:34px"><h2 id="angles" class="grow" style="margin:0">Messaging angles</h2><span class="small mute" id="rmsg">{% if last %}Signals checked {{ last }}{% else %}Signals not checked yet{% endif %}</span>
+<button class="btn ghost sm" type="button" id="rbtn">Check for new signals</button>{% if fc %}<label class="small row" style="gap:4px"><input type="checkbox" id="rdeep"> include web news ({{ fc }} left today)</label>{% endif %}</div>
+{% if fresh %}<div class="list" style="margin:12px 0"><div class="small mute" style="padding-top:10px">New since research</div>{% for x in fresh[:5] %}<div class="item"><span class="tag good">{{ x.ago }}</span><span class="tag">{{ x.kind }}</span><div class="main small">{{ x.fact }}{% if x.url %} <a href="{{ x.url }}" rel="noopener noreferrer" target="_blank">source</a>{% endif %}{% if x.angle %}<div class="mute">Strengthens "{{ x.angle }}"</div>{% endif %}</div></div>{% endfor %}</div>{% endif %}
 {% for x in a.angles %}{% set dr = drafts.get(x.id) %}
-<div class="angle"><div class="row"><h3 class="grow">{{ x.title }}</h3>{% if x.curated %}<span class="tag hand">Hand-written</span>{% endif %}<span class="tag">{{ x.route }}</span><span class="tag">confidence {{ x.confidence }}</span>{% if dr %}<span class="tag {{ 'good' if dr.state!='draft' }}">{{ dr.state }}</span>{% endif %}</div>
+<div class="angle"><div class="row"><h3 class="grow">{{ x.title }}</h3>{% if x.curated %}{% endif %}<span class="tag">{{ x.route }}</span><span class="tag">confidence {{ x.confidence }}</span>{% if dr %}<span class="tag {{ 'good' if dr.state!='draft' }}">{{ dr.state }}</span>{% endif %}</div>
 <dl><dt>Persona</dt><dd>{{ x.persona }}</dd><dt>Evidence</dt><dd>{% for e in x.evidence if e %}{{ e }}<br>{% endfor %}</dd><dt>Why relevant</dt><dd>{{ x.why }}</dd>
 <dt>Reo capability</dt><dd>{{ x.capability }}</dd><dt>Channel</dt><dd>{{ x.channel }}</dd></dl>
 <form method="post" action="{{ url_for('angle_action', domain=a.domain) }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="angle" value="{{ x.id }}">
-<label class="small mute" for="t{{ loop.index }}">Draft ({{ 'hand-written from the evidence above' if x.curated else 'rule-written from the evidence above' }}; edit before use). {{ x.tone }}</label>
+<label class="small mute" for="t{{ loop.index }}">Draft (written from the evidence above; edit before use). {{ x.tone }}</label>
 <textarea id="t{{ loop.index }}" name="text">{{ dr.text if dr else x.message }}</textarea>
 <div class="row" style="margin-top:8px"><button class="btn sm" name="act" value="approve">Approve draft</button><button class="btn ghost sm" name="act" value="save">Save edit</button>
 <button class="btn ghost sm" type="button" onclick="navigator.clipboard.writeText(this.closest('form').querySelector('textarea').value)">Copy</button></div>
-{% if ai_on %}<div class="aibar"><span class="tag hand">AI assist</span><button class="btn ghost sm" type="button" data-ai="rewrite" data-mode="tighter">Tighten</button><button class="btn ghost sm" type="button" data-ai="rewrite" data-mode="plainer">Plainer</button><button class="btn ghost sm" type="button" data-ai="rewrite" data-mode="follow_up">Write follow-up</button><button class="btn ghost sm" type="button" data-ai="test">Pressure-test</button></div>
+{% if ai_on %}<div class="aibar"><span class="tag hand">AI assist</span><button class="btn ghost sm" type="button" data-ai="rewrite" data-mode="tighter">Tighten</button><button class="btn ghost sm" type="button" data-ai="rewrite" data-mode="plainer">Plainer</button><button class="btn ghost sm" type="button" data-ai="rewrite" data-mode="follow_up">Write follow-up</button><button class="btn ghost sm" type="button" data-ai="test">Pressure-test</button>{% if fresh %}<button class="btn ghost sm" type="button" data-ai="timely" data-signal="{{ fresh[0].id }}">Timely rewrite</button>{% endif %}</div>
 <div class="aiout" hidden aria-live="polite"></div>{% endif %}</form>
 <details><summary>Objection, risk and validation</summary><dl><dt>Objection</dt><dd>{{ x.objection }}</dd><dt>Risk</dt><dd>{{ x.risk }}</dd><dt>Call to action</dt><dd>{{ x.cta }}</dd><dt>Validate by asking</dt><dd>{{ x.validation }}</dd><dt>Hypothesis</dt><dd>{{ x.hypothesis }}</dd></dl></details>
 <form method="post" action="{{ url_for('angle_action', domain=a.domain) }}" class="row small"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="angle" value="{{ x.id }}"><input type="hidden" name="act" value="feedback">
@@ -73,7 +75,7 @@ function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cl
 function render(out,kind,res,form){
   out.hidden=false;out.replaceChildren();
   if(!res.ok){out.append(el('div','note',res.error||'Something went wrong.'));return;}
-  if(kind==='rewrite'){
+  if(kind==='rewrite'||kind==='timely'){
     out.append(el('div','small mute','AI suggestion. It passed the fact check (numbers, names, claims). Nothing is saved until you approve.'));
     out.append(el('div','msg',res.text));
     var b=el('button','btn sm','Use this draft');b.type='button';b.onclick=function(){form.querySelector('textarea[name=text]').value=res.text;out.hidden=true;};out.append(b);
@@ -94,11 +96,13 @@ function render(out,kind,res,form){
 }
 document.querySelectorAll('[data-ai]').forEach(function(btn){btn.addEventListener('click',function(){
   var form=btn.closest('form'),out=form.querySelector('.aiout'),kind=btn.dataset.ai,fd=new FormData(form);
-  if(btn.dataset.mode)fd.set('mode',btn.dataset.mode);
+  if(btn.dataset.mode)fd.set('mode',btn.dataset.mode);if(btn.dataset.signal)fd.set('signal',btn.dataset.signal);
   out.hidden=false;out.replaceChildren(el('div','small mute','Checking with AI and the fact rules...'));btn.disabled=true;
   fetch(base+kind,{method:'POST',body:fd}).then(function(r){return r.json();}).then(function(j){render(out,kind,j,form);})
    .catch(function(){render(out,kind,{ok:false,error:'Network problem. Nothing was changed.'},form);}).finally(function(){btn.disabled=false;});
 });});
+var rb=document.getElementById('rbtn');if(rb)rb.addEventListener('click',function(){var m=document.getElementById('rmsg'),fd=new FormData();fd.set('csrf','{{ csrf }}');var dp=document.getElementById('rdeep');if(dp&&dp.checked)fd.set('deep','1');
+  rb.disabled=true;m.textContent='Checking public sources...';fetch('{{ url_for("account_refresh", domain=a.domain) }}',{method:'POST',body:fd}).then(function(r){return r.json();}).then(function(j){m.textContent=j.new+' new. Reloading...';location.reload();}).catch(function(){m.textContent='The check did not finish.';rb.disabled=false;});});
 })();
 </script>
 {% endblock %}

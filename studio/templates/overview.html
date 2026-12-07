@@ -18,7 +18,7 @@
 
 <h2>Start with these accounts</h2>
 <div class="bento">{% for a in top %}<a class="tile s4" href="{{ url_for('account', domain=a.domain) }}" style="color:inherit;text-decoration:none"><div class="row"><div class="av av{{ loop.index0 % 4 }}">{{ a.name[:2]|upper }}</div><div class="grow"><b>{{ a.name }}</b><div class="small mute">{{ a.domain }}</div></div><div class="score">{{ a.score|round|int }}</div></div>
-<div class="bar2" style="margin:12px 0"><i style="width:{{ a.score|round|int }}%"></i></div><div class="small">{{ a.angles[0].title if a.angles else a.next_action }}</div>{% if a.angles and a.angles[0].curated %}<div style="margin-top:8px"><span class="tag hand">Hand-written</span></div>{% endif %}</a>{% endfor %}</div>
+<div class="bar2" style="margin:12px 0"><i style="width:{{ a.score|round|int }}%"></i></div><div class="small">{{ a.angles[0].title if a.angles else a.next_action }}</div></a>{% endfor %}</div>
 <p><a href="{{ url_for('accounts', tier=1) }}">All Tier 1 accounts</a></p>
 
 <div class="bento" style="margin-top:34px">
@@ -26,9 +26,10 @@
 <div class="list">{% for x in opps %}<div class="item"><div class="main"><a href="{{ url_for('account', domain=x.domain) }}#angles"><b>{{ x.title }}</b></a> <span class="mute">· {{ x.account }}</span>
 <div class="small mute">{{ x.evidence[0] }}</div></div><span class="tag">{{ x.route }}</span></div>{% endfor %}</div>
 <p><a href="{{ url_for('messaging') }}">Open Messaging Studio</a></p></div>
-<div class="s5"><h2 style="margin-top:0">Recent signals</h2>
-<div class="list">{% for s in sig %}<div class="item"><div class="main"><b>{{ s.account }}</b> <span class="tag">{{ s.type }}</span><div class="small">{{ s.fact }}</div></div></div>{% endfor %}</div>
-<p><a href="{{ url_for('signals') }}">All signals</a></p></div>
+<div class="s5"><h2 style="margin-top:0">{{ 'Live feed' if feed else 'Recent signals' }}</h2>
+<div class="list">{% if feed %}{% for x in feed %}<div class="item"><div class="main"><b>{{ x.account }}</b> <span class="tag good">Live · {{ x.ago }}</span><div class="small">{{ x.fact }}</div></div></div>{% endfor %}
+{% else %}{% for s in sig %}<div class="item"><div class="main"><b>{{ s.account }}</b> <span class="tag">{{ s.type }}</span><div class="small">{{ s.fact }}</div></div></div>{% endfor %}{% endif %}</div>
+<p><a href="{{ url_for('signals') }}">{{ 'Open the live feed' if feed else 'Check for live signals' }}</a></p></div>
 </div>
 
 <h2>Broader initiatives</h2>

@@ -5,14 +5,14 @@
 Nothing here sends anything. A draft becomes 'approved' by a person and 'sent' only when a person records that they sent it elsewhere.
 Own state lives in studio/state.db (STUDIO_STATE_DB), separate from the original app's database.
 """
-import hmac, json, os, re, secrets, sqlite3, time
+import hashlib, hmac, json, os, re, secrets, sqlite3, time
 from collections import Counter
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from flask import Flask, Response, abort, g, jsonify, redirect, render_template, request, session, url_for
 
-import ai
+import ai, live
 
 HERE = Path(__file__).resolve().parent
 for _f in (HERE.parent / ".env.local", HERE / ".env.local"):  # simple KEY=VALUE loader; real environment variables win
@@ -24,6 +24,7 @@ for _f in (HERE.parent / ".env.local", HERE / ".env.local"):  # simple KEY=VALUE
                     os.environ.setdefault(_k.strip(), _v.strip().strip('"\''))
 PASSWORD = os.getenv("STUDIO_PASSWORD", "")
 DB = os.getenv("STUDIO_STATE_DB", str(HERE / "state.db"))
+DATABASE_URL = os.getenv("STUDIO_DATABASE_URL", "")  # set on Vercel (Postgres); empty means local SQLite file
 STAGES = ["Discovered", "Researched", "Prioritized", "Playbook ready", "Approved", "Engaged", "Responded", "Meeting booked", "Opportunity", "Won", "Lost", "Nurture"]
 EVENTS = {"sent": "I sent this (outside the app)", "response": "They responded", "meeting": "Meeting booked", "opportunity": "Opportunity created", "note": "Note"}
 STAGE_FROM_EVENT = {"sent": "Engaged", "response": "Responded", "meeting": "Meeting booked", "opportunity": "Opportunity"}
@@ -58,16 +59,50 @@ def _live():
     return json.load(open(p, encoding="utf-8")) if p.exists() else {}
 
 
+DDL = ["CREATE TABLE IF NOT EXISTS studio_stage(domain TEXT PRIMARY KEY, stage TEXT, at TEXT)",
+       "CREATE TABLE IF NOT EXISTS studio_draft(angle_id TEXT PRIMARY KEY, domain TEXT, text TEXT, state TEXT, at TEXT)",
+       "CREATE TABLE IF NOT EXISTS studio_event(id {pk}, domain TEXT, angle_id TEXT, channel TEXT, kind TEXT, note TEXT, value REAL, at TEXT)",
+       "CREATE TABLE IF NOT EXISTS studio_feedback(angle_id TEXT PRIMARY KEY, domain TEXT, verdict TEXT, at TEXT)",
+       "CREATE TABLE IF NOT EXISTS studio_ai_log(id {pk}, at TEXT, kind TEXT, domain TEXT)",
+       "CREATE TABLE IF NOT EXISTS studio_signal(id {pk}, domain TEXT, kind TEXT, skey TEXT, fact TEXT, url TEXT, source TEXT, event_at TEXT, detected_at TEXT, baseline INTEGER DEFAULT 0, UNIQUE(domain, skey))",
+       "CREATE TABLE IF NOT EXISTS studio_metric(id {pk}, domain TEXT, metric TEXT, value REAL, at TEXT)",
+       "CREATE TABLE IF NOT EXISTS studio_refresh(domain TEXT PRIMARY KEY, at TEXT, new_count INTEGER)",
+       "CREATE TABLE IF NOT EXISTS studio_task(id {pk}, domain TEXT, text TEXT, done INTEGER DEFAULT 0, at TEXT)"]
+_ready = set()
+
+
+class PG:
+    """Just enough of the sqlite3 connection API for this app, over Postgres (used on Vercel, where files do not persist)."""
+    def __init__(self, conn):
+        self.c = conn
+
+    def execute(self, sql, params=()):
+        cur = self.c.cursor()
+        cur.execute(sql.replace("?", "%s"), params)
+        return cur
+
+    def commit(self):
+        self.c.commit()
+
+    def close(self):
+        self.c.close()
+
+
 def db():
     if "db" not in g:
-        g.db = sqlite3.connect(DB)
-        g.db.row_factory = sqlite3.Row
-        g.db.executescript("""CREATE TABLE IF NOT EXISTS stage(domain TEXT PRIMARY KEY, stage TEXT, at TEXT);
-        CREATE TABLE IF NOT EXISTS draft(angle_id TEXT PRIMARY KEY, domain TEXT, text TEXT, state TEXT, at TEXT);
-        CREATE TABLE IF NOT EXISTS event(id INTEGER PRIMARY KEY, domain TEXT, angle_id TEXT, channel TEXT, kind TEXT, note TEXT, value REAL, at TEXT);
-        CREATE TABLE IF NOT EXISTS feedback(angle_id TEXT PRIMARY KEY, domain TEXT, verdict TEXT, at TEXT);
-        CREATE TABLE IF NOT EXISTS ai_log(id INTEGER PRIMARY KEY, at TEXT, kind TEXT, domain TEXT);
-        CREATE TABLE IF NOT EXISTS task(id INTEGER PRIMARY KEY, domain TEXT, text TEXT, done INTEGER DEFAULT 0, at TEXT)""")
+        if DATABASE_URL:
+            import psycopg
+            from psycopg.rows import dict_row
+            g.db = PG(psycopg.connect(DATABASE_URL, row_factory=dict_row, connect_timeout=10, prepare_threshold=None))  # no server-side prepared statements: safe behind a connection pooler
+            pk = "SERIAL PRIMARY KEY"
+        else:
+            g.db = sqlite3.connect(DB)
+            g.db.row_factory = sqlite3.Row
+            pk = "INTEGER PRIMARY KEY"
+        if (DATABASE_URL or DB) not in _ready:  # create tables once per process, not per request
+            for q in DDL:
+                g.db.execute(q.format(pk=pk))
+            g.db.commit(); _ready.add(DATABASE_URL or DB)
     return g.db
 
 
@@ -86,7 +121,7 @@ def now():
 def guard():
     if not PASSWORD:
         return "Studio disabled: set STUDIO_PASSWORD.", 503
-    if request.endpoint in ("login", "static"):
+    if request.endpoint in ("login", "static", "cron_refresh"):
         return
     if not session.get("ok"):
         return redirect(url_for("login"))
@@ -99,14 +134,17 @@ def guard():
 def headers(r):
     r.headers["X-Content-Type-Options"] = "nosniff"
     r.headers["X-Frame-Options"] = "DENY"
-    r.headers["Cache-Control"] = "no-store"
+    r.headers["Cache-Control"] = "public, max-age=86400" if request.path.startswith("/static/") else "no-store"  # CSS is versioned by ?v=, pages are never cached
     return r
+
+
+CSS_V = hashlib.md5((HERE / "static" / "studio.css").read_bytes()).hexdigest()[:10]  # content hash: file times are not reliable on Vercel
 
 
 @app.context_processor
 def ctx():
     session.setdefault("csrf", secrets.token_hex(16))
-    return dict(csrf=session["csrf"], ai_on=ai.enabled(), nav=[("overview", "Overview"), ("accounts", "Accounts"), ("signals", "Signals"), ("messaging", "Messaging"),
+    return dict(csrf=session["csrf"], ai_on=ai.enabled(), css_v=CSS_V, nav=[("overview", "Overview"), ("accounts", "Accounts"), ("signals", "Signals"), ("messaging", "Messaging"),
                                             ("channels", "Channels"), ("playbooks", "Playbooks")], DIMS=DIMS, CR=CR, STAGES=STAGES, EVENTS=EVENTS)
 
 
@@ -132,32 +170,38 @@ def logout():
     return redirect(url_for("login"))
 
 
-def stage_of(a):
-    row = db().execute("SELECT stage FROM stage WHERE domain=?", (a["domain"],)).fetchone()
-    if row:
-        return row["stage"]
+def stages():
+    """All saved stages in one query (was one query per account: 213 round trips on the overview)."""
+    return {r["domain"]: r["stage"] for r in db().execute("SELECT domain, stage FROM studio_stage")}
+
+
+def stage_of(a, saved=None):
+    saved = stages() if saved is None else saved
+    if a["domain"] in saved:
+        return saved[a["domain"]]
     if a["evidence_gap"] and not a["angles"]:
         return "Discovered"
     return "Playbook ready" if a["angles"] and a["tier"] < 3 else ("Prioritized" if a["tier"] < 3 else "Researched")
 
 
 def set_stage(domain, stage):
-    db().execute("INSERT INTO stage VALUES(?,?,?) ON CONFLICT(domain) DO UPDATE SET stage=excluded.stage, at=excluded.at", (domain, stage, now()))
+    db().execute("INSERT INTO studio_stage VALUES(?,?,?) ON CONFLICT(domain) DO UPDATE SET stage=excluded.stage, at=excluded.at", (domain, stage, now()))
 
 
 @app.route("/")
 @app.route("/overview")
 def overview():
     d = data(); A = d["accounts"]
-    st = Counter(stage_of(a) for a in A)
-    ev = db().execute("SELECT kind, COUNT(*) n FROM event GROUP BY kind").fetchall()
+    sv = stages()
+    st = Counter(stage_of(a, sv) for a in A)
+    ev = db().execute("SELECT kind, COUNT(*) n FROM studio_event GROUP BY kind").fetchall()
     top = [a for a in A if a["tier"] == 1][:6]
     opps = sorted((x for x in d["angles"] if x["tier"] == 1 and x["confidence"] == "medium"), key=lambda x: -len(x["evidence"]))[:4]
     sig = recent_signals(d)[:5]
     hist = [0] * 10
     for a in A:
         hist[min(int(a["score"] // 10), 9)] += 1
-    return render_template("overview.html", d=d, hist=hist, hmax=max(hist), top=top, opps=opps, sig=sig, tiers=Counter(a["tier"] for a in A), st=st, events={r["kind"]: r["n"] for r in ev},
+    return render_template("overview.html", feed=enrich(live.recent(db(), 14, limit=5)), d=d, hist=hist, hmax=max(hist), top=top, opps=opps, sig=sig, tiers=Counter(a["tier"] for a in A), st=st, events={r["kind"]: r["n"] for r in ev},
                            gaps=sum(a["evidence_gap"] for a in A), with_angle=sum(bool(a["angles"]) for a in A), cr=Counter(a["cr_status"] for a in A))
 
 
@@ -165,19 +209,19 @@ def overview():
 def accounts():
     d = data(); q = request.args.get("q", "").lower(); tier = request.args.get("tier", ""); gap = request.args.get("gap", "")
     rows = [a for a in d["accounts"] if (not q or q in a["name"].lower() or q in a["domain"]) and (not tier or str(a["tier"]) == tier) and (not gap or a["evidence_gap"])]
-    return render_template("accounts.html", rows=rows, q=q, tier=tier, gap=gap, stage_of=stage_of)
+    return render_template("accounts.html", rows=rows, q=q, tier=tier, gap=gap, stage_of=lambda a, sv=stages(): stage_of(a, sv))
 
 
 @app.route("/accounts/<domain>")
 def account(domain):
     a = data()["by"].get(domain) or abort(404)
     d = db()
-    drafts = {r["angle_id"]: r for r in d.execute("SELECT * FROM draft WHERE domain=?", (domain,))}
-    fb = {r["angle_id"]: r["verdict"] for r in d.execute("SELECT * FROM feedback WHERE domain=?", (domain,))}
-    ev = d.execute("SELECT * FROM event WHERE domain=? ORDER BY id DESC", (domain,)).fetchall()
-    tasks = d.execute("SELECT * FROM task WHERE domain=? ORDER BY id", (domain,)).fetchall()
-    live = (_live().get("accounts") or {}).get(domain, [])
-    return render_template("account.html", live=live, a=a, drafts=drafts, fb=fb, ev=ev, tasks=tasks, stage=stage_of(a), channels=account_channels(a))
+    drafts = {r["angle_id"]: r for r in d.execute("SELECT * FROM studio_draft WHERE domain=?", (domain,))}
+    fb = {r["angle_id"]: r["verdict"] for r in d.execute("SELECT * FROM studio_feedback WHERE domain=?", (domain,))}
+    ev = d.execute("SELECT * FROM studio_event WHERE domain=? ORDER BY id DESC", (domain,)).fetchall()
+    tasks = d.execute("SELECT * FROM studio_task WHERE domain=? ORDER BY id", (domain,)).fetchall()
+    _live_old = (_live().get("accounts") or {}).get(domain, [])
+    return render_template("account.html", fresh=enrich(live.recent(db(), 30, domain)), last=(lambda r: ago(r["at"]) if r else None)(db().execute("SELECT at FROM studio_refresh WHERE domain=?", (domain,)).fetchone()), fc=fc_left(), live=_live_old, a=a, drafts=drafts, fb=fb, ev=ev, tasks=tasks, stage=stage_of(a), channels=account_channels(a))
 
 
 @app.route("/accounts/<domain>/angle", methods=["POST"])
@@ -188,12 +232,12 @@ def angle_action(domain):
     act, d = request.form["act"], db()
     text = request.form.get("text") or ang["message"]
     if act in ("save", "approve"):
-        d.execute("INSERT INTO draft VALUES(?,?,?,?,?) ON CONFLICT(angle_id) DO UPDATE SET text=excluded.text, state=excluded.state, at=excluded.at",
+        d.execute("INSERT INTO studio_draft VALUES(?,?,?,?,?) ON CONFLICT(angle_id) DO UPDATE SET text=excluded.text, state=excluded.state, at=excluded.at",
                   (aid, domain, text, "approved" if act == "approve" else "draft", now()))
         if act == "approve":
             set_stage(domain, "Approved")
     elif act == "feedback" and request.form.get("verdict") in VERDICTS:
-        d.execute("INSERT INTO feedback VALUES(?,?,?,?) ON CONFLICT(angle_id) DO UPDATE SET verdict=excluded.verdict, at=excluded.at", (aid, domain, request.form["verdict"], now()))
+        d.execute("INSERT INTO studio_feedback VALUES(?,?,?,?) ON CONFLICT(angle_id) DO UPDATE SET verdict=excluded.verdict, at=excluded.at", (aid, domain, request.form["verdict"], now()))
     d.commit()
     return redirect(url_for("account", domain=domain) + "#angles")
 
@@ -206,15 +250,15 @@ def add_event(domain):
         abort(400)
     aid = request.form.get("angle") or None
     if kind == "sent":  # only an approved draft can be recorded as sent
-        r = db().execute("SELECT state FROM draft WHERE angle_id=?", (aid,)).fetchone()
+        r = db().execute("SELECT state FROM studio_draft WHERE angle_id=?", (aid,)).fetchone()
         if not r or r["state"] not in ("approved", "sent"):
             return "Approve the draft before recording it as sent.", 400
-        db().execute("UPDATE draft SET state='sent' WHERE angle_id=?", (aid,))
+        db().execute("UPDATE studio_draft SET state='sent' WHERE angle_id=?", (aid,))
     try:
         val = float(request.form.get("value") or 0) or None
     except ValueError:
         val = None
-    db().execute("INSERT INTO event(domain,angle_id,channel,kind,note,value,at) VALUES(?,?,?,?,?,?,?)",
+    db().execute("INSERT INTO studio_event(domain,angle_id,channel,kind,note,value,at) VALUES(?,?,?,?,?,?,?)",
                  (domain, aid, request.form.get("channel", "")[:60], kind, request.form.get("note", "")[:500], val, now()))
     if kind in STAGE_FROM_EVENT:
         set_stage(domain, STAGE_FROM_EVENT[kind])
@@ -234,9 +278,9 @@ def stage_action(domain):
 def task_action(domain):
     data()["by"].get(domain) or abort(404)
     if request.form.get("done"):
-        db().execute("UPDATE task SET done=1-done WHERE id=? AND domain=?", (request.form["done"], domain))
+        db().execute("UPDATE studio_task SET done=1-done WHERE id=? AND domain=?", (request.form["done"], domain))
     elif request.form.get("text", "").strip():
-        db().execute("INSERT INTO task(domain,text,at) VALUES(?,?,?)", (domain, request.form["text"][:300], now()))
+        db().execute("INSERT INTO studio_task(domain,text,at) VALUES(?,?,?)", (domain, request.form["text"][:300], now()))
     db().commit()
     return redirect(url_for("account", domain=domain) + "#tasks")
 
@@ -266,12 +310,69 @@ def recent_signals(d):
     return sorted(out, key=lambda s: (-s["weight"], s["account"]))
 
 
+def ago(ts):
+    secs = (datetime.now(timezone.utc) - datetime.fromisoformat(ts)).total_seconds()
+    return "just now" if secs < 90 else f"{int(secs // 60)} min ago" if secs < 3600 else f"{int(secs // 3600)} h ago" if secs < 172800 else f"{int(secs // 86400)} days ago"
+
+
+def enrich(rows):
+    d, out = data(), []
+    for r in rows:
+        a = d["by"].get(r["domain"])
+        if not a:
+            continue
+        ang = next((x for x in a["angles"] if x["key"] == live.KIND_ANGLE.get(r["kind"])), None)
+        out.append(dict(r, account=a["name"], tier=a["tier"], ago=ago(r["detected_at"]), angle=ang["title"] if ang else None,
+                        angle_id=(ang or (a["angles"] or [{}])[0]).get("id")))
+    return out
+
+
+def last_refresh():
+    r = db().execute("SELECT MAX(at) AS at FROM studio_refresh").fetchone()
+    return ago(r["at"]) if r and r["at"] else None
+
+
+def fc_left():
+    cap = int(os.getenv("FIRECRAWL_DAILY_CAP", "25"))
+    used = db().execute("SELECT COUNT(*) AS n FROM studio_ai_log WHERE kind='firecrawl' AND at>=?", (now()[:10],)).fetchone()["n"]
+    return max(0, cap - used) if os.getenv("FIRECRAWL_API_KEY") else 0
+
+
+@app.route("/signals/refresh", methods=["POST"])
+def signals_refresh():
+    t1 = [a for a in data()["accounts"] if a["tier"] == 1 and not a["reo_detected"]]
+    res = live.refresh_many(db(), live.oldest(db(), t1, 8))
+    return jsonify(ok=True, refreshed=len(res), new=sum(res.values()))
+
+
+@app.route("/accounts/<domain>/refresh", methods=["POST"])
+def account_refresh(domain):
+    a = data()["by"].get(domain) or abort(404)
+    deep = bool(request.form.get("deep")) and fc_left() > 0
+    if deep:
+        db().execute("INSERT INTO studio_ai_log(at,kind,domain) VALUES(?,?,?)", (now(), "firecrawl", domain)); db().commit()
+    res = live.refresh_many(db(), [a], deep=deep)
+    return jsonify(ok=True, new=res[domain], deep=deep)
+
+
+@app.route("/cron/refresh")
+def cron_refresh():
+    secret = os.getenv("CRON_SECRET", "")
+    if not secret or not hmac.compare_digest(request.headers.get("Authorization", ""), f"Bearer {secret}"):
+        abort(404)
+    t1 = [a for a in data()["accounts"] if a["tier"] == 1 and not a["reo_detected"]]
+    res = live.refresh_many(db(), live.oldest(db(), t1, 20))
+    return jsonify(ok=True, refreshed=len(res), new=sum(res.values()))
+
+
 @app.route("/signals")
 def signals():
     d = data(); s = recent_signals(d)
+    lv = enrich(live.recent(db(), 30))
+    lk = Counter(x["kind"] for x in lv)
     typ, conf, q = request.args.get("type", ""), request.args.get("conf", ""), request.args.get("q", "").lower()
     s = [x for x in s if (not typ or x["type"] == typ) and (not conf or x["conf"] == conf) and (not q or q in x["account"].lower())]
-    return render_template("signals.html", s=s, built=d["built"], tc=Counter(x["type"] for x in recent_signals(d)).most_common(), types=sorted({x["type"] for x in recent_signals(d)}), typ=typ, conf=conf, q=q)
+    return render_template("signals.html", lv=lv, lk=lk.most_common(), last=last_refresh(), s=s, built=d["built"], tc=Counter(x["type"] for x in recent_signals(d)).most_common(), types=sorted({x["type"] for x in recent_signals(d)}), typ=typ, conf=conf, q=q)
 
 
 @app.route("/messaging")
@@ -281,7 +382,7 @@ def messaging():
     ang.sort(key=lambda x: (x["tier"], -len(x["evidence"])))
     themes = Counter(x["key"] for x in d["angles"])
     titles = {x["key"]: x["title"] for x in d["angles"]}
-    fb = db().execute("SELECT verdict, COUNT(*) n FROM feedback GROUP BY verdict").fetchall()
+    fb = db().execute("SELECT verdict, COUNT(*) n FROM studio_feedback GROUP BY verdict").fetchall()
     return render_template("messaging.html", ang=ang[:60], total=len(ang), f=f, themes=themes, titles=titles, fb={r["verdict"]: r["n"] for r in fb}, d=d)
 
 
@@ -343,30 +444,109 @@ def playbook_export(domain):
 @app.route("/playbooks/<domain>")
 def playbook(domain):
     a = data()["by"].get(domain) or abort(404)
-    return render_template("playbook.html", a=a, md=playbook_md(a), tasks=db().execute("SELECT * FROM task WHERE domain=?", (domain,)).fetchall())
+    plan = [("Week 1", "Verify Common Room status and current roles; confirm the first contact; check for a warm connection (none is claimed here)."),
+            ("Week 2", "Publish one useful community contribution (read the rules first) and send the approved note."),
+            ("Week 3", "Follow up with the offer (a sample or teardown); log every response."),
+            ("Week 4", "Review outcomes by angle; promote, revise or park.")] if a["tier"] == 1 else []
+    return render_template("playbook.html", a=a, plan=plan, stage=stage_of(a), channels=account_channels(a), fresh=enrich(live.recent(db(), 30, domain)),
+                           tasks=db().execute("SELECT * FROM studio_task WHERE domain=?", (domain,)).fetchall())
+
+
+def ai_gate():
+    """Shared AI limits: 6 calls a minute and a daily cap. Returns an error response, or None when a call may go ahead."""
+    d = db()
+    minute = (datetime.now(timezone.utc) - timedelta(seconds=60)).isoformat(timespec="seconds")
+    recent = d.execute("SELECT COUNT(*) AS n FROM studio_ai_log WHERE at>?", (minute,)).fetchone()["n"]
+    today = d.execute("SELECT COUNT(*) AS n FROM studio_ai_log WHERE at>=?", (now()[:10],)).fetchone()["n"]
+    if recent >= 6 or today >= int(os.getenv("AI_DAILY_CAP", "60")):
+        return jsonify(ok=False, error="AI limit reached (6 a minute, daily cap). Try again shortly."), 429
+
+
+def acct_facts(a, full=True):
+    L = [f"{a['name']} ({a['domain']}): Tier {a['tier']}, score {round(a['score'])}/100, stage {stage_of(a)}. {(a.get('summary') or '')[:220]}", f"Next action: {a['next_action']}"]
+    if not full:
+        b = a["angles"][0] if a["angles"] else None
+        return " ".join(L) + (f" Best angle: '{b['title']}' for {b['persona']}." if b else "")
+    ang = a["angles"][:3]
+    if ang:
+        L.append("Why now: " + ang[0]["why_now"])
+    L += [f"Score part {DIMS.get(k, k)}: {v['score']}/{v['max']} ({v['why'][:140]})" for k, v in (a.get("dims") or {}).items()]
+    L += [f"Angle '{x['title']}' for {x['persona']} ({x['confidence']} confidence): " + "; ".join(e for e in x["evidence"][:2] if e)[:260] for x in ang]
+    L += ["Fresh signal: " + f"{r['fact']} ({r['source']}, {r['detected_at'][:10]})" for r in live.recent(db(), 30, a["domain"], 5)]
+    L += ["Open task: " + t["text"] for t in db().execute("SELECT * FROM studio_task WHERE domain=? AND done=0", (a["domain"],)).fetchall()][:5]
+    return "\n".join(L)
+
+
+def mentioned(text):
+    t = text.lower()
+    return [a for a in data()["accounts"] if re.search(r"\b" + re.escape(a["name"].lower()) + r"\b", t) or a["domain"] in t]
+
+
+@app.route("/search")
+def search():
+    q = request.args.get("q", "").strip().lower()[:60]
+    hits = [a for a in data()["accounts"] if q and (q in a["name"].lower() or q in a["domain"])] if len(q) >= 2 else []
+    hits.sort(key=lambda a: (not a["name"].lower().startswith(q), -a["score"]))
+    return jsonify([dict(name=a["name"], domain=a["domain"], tier=a["tier"], score=round(a["score"])) for a in hits[:6]])
+
+
+@app.route("/assistant", methods=["POST"])
+def assistant():
+    q = request.form.get("q", "").strip()[:400]
+    if len(q) < 3:
+        return jsonify(ok=False, error="Ask a question, for example: which accounts should I work first?"), 400
+    if not ai.enabled():
+        return jsonify(ok=False, error="Scout is switched off: no AI key is configured."), 503
+    if (lim := ai_gate()):
+        return lim
+    d, A = data(), data()["accounts"]
+    cur = d["by"].get(request.form.get("domain", ""))
+    picked = ([cur] if cur else []) + [a for a in mentioned(q) if a is not cur][:2]
+    top = sorted((a for a in A if a["tier"] == 1 and not a["reo_detected"]), key=lambda a: -a["score"])[:8]
+    facts = [f"Studio: {len(A)} accounts; Tier 1 {sum(a['tier'] == 1 for a in A)}, Tier 2 {sum(a['tier'] == 2 for a in A)}, Tier 3 {sum(a['tier'] == 3 for a in A)}. Scores are from public evidence, Common Room status is only 'script detected' or unknown.",
+             "Top Tier 1 accounts:"] + ["- " + acct_facts(a, False) for a in top]
+    facts += ["Latest live signals:"] + [f"- {x['account']}: {x['fact']} ({x['source']}, {x['detected_at'][:10]})" for x in enrich(live.recent(db(), 14, limit=6))]
+    facts += ["", "Focus account details:" if picked else ""] + [acct_facts(a) + "\n" for a in picked]
+    try:
+        hist = [(("User" if h.get("r") == "u" else "Scout"), str(h.get("t", ""))) for h in json.loads(request.form.get("hist") or "[]")[-4:]]
+    except Exception:
+        hist = []
+    db().execute("INSERT INTO studio_ai_log(at,kind,domain) VALUES(?,?,?)", (now(), "assist", (cur or {}).get("domain", ""))); db().commit()
+    try:
+        res = ai.assist(q, "\n".join(facts), hist)
+    except ai.AIError as e:
+        res = dict(ok=False, error=str(e))
+    if res.get("ok"):
+        res["accounts"] = [dict(name=a["name"], domain=a["domain"]) for a in mentioned(res["text"])[:4]]
+    return jsonify(res)
 
 
 @app.route("/accounts/<domain>/ai/<kind>", methods=["POST"])
 def ai_action(domain, kind):
     a = data()["by"].get(domain) or abort(404)
-    if kind not in ("rewrite", "test", "triage"):
+    if kind not in ("rewrite", "test", "triage", "timely"):
         abort(404)
     if not ai.enabled():
         return jsonify(ok=False, error="AI assist is switched off: no key is configured."), 503
     d = db()
-    minute = (datetime.now(timezone.utc) - timedelta(seconds=60)).isoformat(timespec="seconds")
-    recent = d.execute("SELECT COUNT(*) FROM ai_log WHERE at>?", (minute,)).fetchone()[0]
-    today = d.execute("SELECT COUNT(*) FROM ai_log WHERE at>=?", (now()[:10],)).fetchone()[0]
-    if recent >= 6 or today >= int(os.getenv("AI_DAILY_CAP", "60")):
-        return jsonify(ok=False, error="AI limit reached (6 a minute, daily cap). Try again shortly."), 429
+    if (lim := ai_gate()):
+        return lim
     ang = next((x for x in a["angles"] if x["id"] == request.form.get("angle")), None)
     mode, reply = request.form.get("mode", ""), request.form.get("reply", "").strip()
-    if (kind != "triage" and not ang) or (kind == "rewrite" and mode not in ai.MODES) or (kind == "triage" and len(reply) < 5):
+    sg = None
+    if kind == "timely":  # the event comes from our own stored signal, never from the browser
+        row = d.execute("SELECT * FROM studio_signal WHERE id=? AND domain=? AND baseline=0", (request.form.get("signal", "0"), domain)).fetchone() if request.form.get("signal", "").isdigit() else None
+        sg = row and f"{row['fact']} (source: {row['source']}, seen {row['detected_at'][:10]})"
+        ang = ang or next(iter(a["angles"]), None)
+    if (kind not in ("triage",) and not ang) or (kind == "rewrite" and mode not in ai.MODES) or (kind == "triage" and len(reply) < 5) or (kind == "timely" and not sg):
         return jsonify(ok=False, error="Missing or invalid input."), 400
-    d.execute("INSERT INTO ai_log(at,kind,domain) VALUES(?,?,?)", (now(), kind, domain)); d.commit()  # counted before the call; no content is stored
+    d.execute("INSERT INTO studio_ai_log(at,kind,domain) VALUES(?,?,?)", (now(), kind, domain)); d.commit()  # counted before the call; no content is stored
     draft = (request.form.get("text") or (ang or {}).get("message", ""))[:1500]
     try:
-        res = ai.triage(reply) if kind == "triage" else (ai.rewrite(ang, a, mode, draft) if kind == "rewrite" else ai.pressure_test(ang, a, draft))
+        res = (ai.triage(reply) if kind == "triage" else ai.rewrite(ang, a, "timely", ang["message"], sg) if kind == "timely"
+               else ai.rewrite(ang, a, mode, draft) if kind == "rewrite" else ai.pressure_test(ang, a, draft))
+        if kind == "timely" and res.get("ok"):
+            res["angle"] = ang["id"]
     except ai.AIError as e:
         res = dict(ok=False, error=str(e))
     return jsonify(res)
