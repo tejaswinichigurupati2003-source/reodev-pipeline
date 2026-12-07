@@ -8,7 +8,7 @@ Live: https://reo-gtm-studio.vercel.app (a separate Vercel project; `reodev-lead
 - Function region is `iad1` (US East) to sit next to the database.
 
 ## Environment variables (set on the Vercel project, never in git)
-`STUDIO_PASSWORD`, `SECRET_KEY` (random, generated for this project only), `STUDIO_DATABASE_URL`, `STUDIO_HTTPS=1`, optional `OPENROUTER_API_KEY` and `OPENROUTER_MODEL`.
+`STUDIO_PASSWORD`, `SECRET_KEY` (random, generated for this project only), `STUDIO_DATABASE_URL` (stored locally as `HOSTED_DATABASE_URL`, so local runs never touch the hosted data), `CRON_SECRET`, optional `FIRECRAWL_API_KEY`, `STUDIO_HTTPS=1`, optional `OPENROUTER_API_KEY` and `OPENROUTER_MODEL`.
 Change one with: `cd .deploy && vercel env add NAME production --force`, then redeploy.
 
 ## Refreshing data

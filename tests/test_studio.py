@@ -11,6 +11,9 @@ OUT = ROOT / "studio" / "out" / "studio.json"
 @pytest.fixture()
 def client(tmp_path, monkeypatch):
     monkeypatch.setenv("STUDIO_STATE_DB", str(tmp_path / "s.db"))
+    monkeypatch.setenv("STUDIO_DATABASE_URL", "")  # tests must never touch the hosted database, even if .env.local has one
+    monkeypatch.setenv("OPENROUTER_API_KEY", "")
+    monkeypatch.setenv("FIRECRAWL_API_KEY", "")
     import importlib, gtm_studio as studio
     importlib.reload(studio)
     studio.PASSWORD = "pw"
@@ -186,3 +189,58 @@ def test_login_lockout(client):
     codes = [c.post("/login", data={"password": "wrong"}).status_code for _ in range(6)]
     assert codes[:5] == [200] * 5 and codes[5] == 429
     assert c.post("/login", data={"password": "pw"}).status_code == 429  # even the right password waits out the lockout
+
+
+# ---- live signals (network always mocked) ----
+def _sig(kind, skey, fact, base=0):
+    return dict(domain="livekit.io", kind=kind, skey=skey, fact=fact, url="https://x.test", source="test", event_at="", baseline=base)
+
+
+def test_live_store_baselines_dedupes_and_surfaces_new(client):
+    c, studio = client
+    login(c)
+    a = next(x for x in data()["accounts"] if x["domain"] == "livekit.io")
+    with studio.app.app_context():
+        db = studio.db(); live = studio.live
+        n1 = live.store(db, a, [_sig("Hiring (DevRel)", "job:old role", "Open DevRel role: Old"), _sig("Community mention", "hn:1", "Post one (9 points)")], {})
+        assert n1 == 1  # the existing job is a baseline, the Hacker News post is new
+        assert live.store(db, a, [_sig("Hiring (DevRel)", "job:old role", "Open DevRel role: Old"), _sig("Community mention", "hn:1", "Post one (9 points)")], {}) == 0
+        assert live.store(db, a, [_sig("Hiring (DevRel)", "job:new role", "Open DevRel role: New")], {}) == 1  # appears after the baseline run
+        assert {r["skey"] for r in live.recent(db)} == {"hn:1", "job:new role"}
+        # a 10% jump in downloads against the last reading becomes an Adoption signal; a 1% wobble does not
+        assert live.store(db, a, [], {"pypi:livekit": (1_100_000.0, 1_000_000.0)}) == 1
+        assert live.store(db, a, [], {"pypi:livekit": (1_110_000.0, 0.0)}) == 0
+
+
+def test_cron_needs_secret(client, monkeypatch):
+    c, studio = client
+    monkeypatch.setattr(studio.live, "collect", lambda a, deep=False: ([], {}))
+    monkeypatch.setenv("CRON_SECRET", "s3cret")
+    assert c.get("/cron/refresh").status_code == 404
+    assert c.get("/cron/refresh", headers={"Authorization": "Bearer wrong"}).status_code == 404
+    r = c.get("/cron/refresh", headers={"Authorization": "Bearer s3cret"})
+    assert r.status_code == 200 and r.get_json()["refreshed"] > 0
+    monkeypatch.delenv("CRON_SECRET")
+    assert c.get("/cron/refresh", headers={"Authorization": "Bearer "}).status_code == 404
+
+
+def test_timely_note_uses_stored_signal_only(aic, monkeypatch):
+    c, studio = aic
+    a, x = _angle()
+    with studio.app.app_context():
+        studio.live.store(studio.db(), a, [dict(domain=a["domain"], kind="Hiring (DevRel)", skey="job:z", fact="Open DevRel or community role: Staff Developer Advocate",
+                                                url="https://x.test", source="Ashby job board", event_at="", baseline=0)], {})
+        sid = studio.live.recent(studio.db())[0]["id"] if studio.live.recent(studio.db()) else None
+    # first store is the account's first refresh, so the job was a baseline: add a second one that counts
+    with studio.app.app_context():
+        studio.live.store(studio.db(), a, [dict(domain=a["domain"], kind="Hiring (DevRel)", skey="job:y", fact="Open DevRel or community role: Senior Developer Advocate",
+                                                url="https://x.test", source="Ashby job board", event_at="", baseline=0)], {})
+        sid = studio.live.recent(studio.db())[0]["id"]
+    nm = a["name"].split()[0]
+    good = (f"{nm} is hiring a Senior Developer Advocate for community work, which usually means someone will soon be asked to show what that community is worth. "
+            "Its open source package passes 1.8M installs a week, and the open source server is free to self-host. I can send you a free list of ten Cloud-ready companies behind that usage, built from public signals, and you keep it either way.")
+    monkeypatch.setattr(studio.ai, "chat", lambda *a_, **k: good)
+    j = _post(c, a, "timely", angle=x["id"], signal=str(sid)).get_json()
+    assert j["ok"] and j["angle"] == x["id"]
+    assert _post(c, a, "timely", angle=x["id"], signal="999999").status_code == 400  # unknown signal: refused, nothing sent to the AI
+    assert _post(c, a, "timely", angle=x["id"], signal="1; DROP").status_code == 400

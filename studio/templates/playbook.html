@@ -1,8 +1,43 @@
 {% extends "base.html" %}{% block title %}{{ a.name }} playbook{% endblock %}{% block body %}
+{% set best = a.angles[0] if a.angles else none %}
 <p class="small"><a href="{{ url_for('playbooks') }}">Playbooks</a></p>
-<div class="row"><div class="av av{{ a.score|int % 4 }}" style="width:52px;height:52px;font-size:17px">{{ a.name[:2]|upper }}</div><h1 class="grow">{{ a.name }}</h1><a class="btn ghost sm" href="{{ url_for('playbook_export', domain=a.domain) }}">Export Markdown</a><a class="btn sm" href="{{ url_for('account', domain=a.domain) }}">Open account</a></div>
-<div class="bento" style="margin-top:14px"><div class="tile v s4"><div class="k">Score</div><div class="big">{{ a.score|round|int }}</div><div class="small">Tier {{ a.tier }}</div></div>
-<div class="tile s s8"><div class="k">Next action</div><p style="margin:10px 0 0;font-size:18px;font-weight:600">{{ a.next_action }}</p></div></div>
-<pre style="white-space:pre-wrap;font:inherit;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:22px 26px;overflow-wrap:anywhere">{{ md }}</pre>
-<p class="small mute">Tasks and approvals are managed on the account page.</p>
+<div class="row"><div class="av av{{ a.score|int % 4 }}" style="width:52px;height:52px;font-size:17px">{{ a.name[:2]|upper }}</div><div class="grow"><h1 style="margin:0">{{ a.name }}</h1><div class="small mute">{{ a.domain }} · {{ a.region }}{% if a.headcount %} · {{ '{:,}'.format(a.headcount) }} staff{% endif %}{% if a.stage %} · {{ a.stage }}{% endif %}</div></div>
+<span class="tag">Tier {{ a.tier }}</span><span class="tag">{{ stage }}</span><a class="btn ghost sm" href="{{ url_for('playbook_export', domain=a.domain) }}">Export Markdown</a><a class="btn sm" href="{{ url_for('account', domain=a.domain) }}">Open account</a></div>
+<div class="bento" style="margin-top:16px">
+<div class="tile v s3"><div class="k">Opportunity score</div><div class="big">{{ a.score|round|int }}</div><div class="small">Evidence confidence {{ a.confidence }}% · research {{ a.completeness }}%</div></div>
+<div class="tile c s5"><div class="k">Why now</div><p style="margin:10px 0 0;font-size:16px;font-weight:600">{{ best.why_now if best else 'No time-sensitive signal found yet.' }}</p>{% if fresh %}<div class="small" style="margin-top:8px">{{ fresh|length }} fresh signal{{ 's' if fresh|length>1 }} in the last 30 days</div>{% endif %}</div>
+<div class="tile s s4"><div class="k">Next action</div><p style="margin:10px 0 0;font-size:16px;font-weight:600">{{ a.next_action }}</p></div></div>
+
+<h2>Why this account</h2>
+<div class="list">{% for k, v in a.dims.items() %}<div class="item"><div style="width:230px">{{ DIMS[k] }}</div><div class="bar2" style="width:140px"><i style="width:{{ (v.score/v.max*100)|round }}%"></i></div><div class="score" style="min-width:60px;font-size:16px">{{ v.score|round(1) }}/{{ v.max }}</div><div class="main small mute">{{ v.why }}{% if not v.evidenced %} (no evidence yet: neutral prior){% endif %}</div></div>{% endfor %}</div>
+<p class="small mute">Common Room: {{ CR[a.cr_status] }}. A script or logo does not prove a current contract.</p>
+
+{% if fresh %}<h2>Fresh signals</h2><div class="list">{% for x in fresh[:5] %}<div class="item"><span class="tag good">{{ x.ago }}</span><span class="tag">{{ x.kind }}</span><div class="main small">{{ x.fact }}{% if x.url %} <a href="{{ x.url }}" rel="noopener noreferrer" target="_blank">source</a>{% endif %}</div></div>{% endfor %}</div>{% endif %}
+
+<h2>What to say</h2>
+{% for x in a.angles[:2] %}<div class="angle"><div class="row"><h3 class="grow">{{ x.title }}</h3><span class="tag">{{ x.route }}</span><span class="tag {{ 'good' if x.confidence=='medium' else 'warn' }}">confidence {{ x.confidence }}</span></div>
+<div class="small mute">To {{ x.persona }} · via {{ x.channel }}</div>
+<div class="small" style="margin-top:6px"><b>Evidence:</b> {{ x.evidence|select|join(' · ') }}</div>
+<div class="msg small">{{ x.message }}</div>
+<dl><dt>Ask</dt><dd>{{ x.cta }}</dd><dt>Likely objection</dt><dd>{{ x.objection }}</dd><dt>Risk</dt><dd>{{ x.risk }}</dd><dt>Validate by asking</dt><dd>{{ x.validation }}</dd></dl></div>
+{% else %}<div class="note">No angle is supported by the evidence yet. Research first: {{ a.missing[:4]|join(', ') or 'find a hiring, community or Common Room signal' }}.</div>{% endfor %}
+
+<h2>Who to reach</h2>
+<div class="bento">{% for c in a.contacts %}<div class="tile s4"><b>{{ c.name }}</b><div class="small mute">{{ c.title }}</div><div style="margin-top:6px"><span class="tag">{{ c.persona }}</span> {% if c.linkedin %}<a class="small" href="{{ c.linkedin }}" rel="noopener noreferrer" target="_blank">LinkedIn</a>{% endif %}</div></div>
+{% else %}<div class="tile s12"><span class="mute">No contacts found yet. Research a {{ best.persona if best else 'DevRel or growth' }} contact first.</span></div>{% endfor %}</div>
+{% if a.known_users %}<p class="small mute">Named in a public Common Room story (current role unverified): {% for u in a.known_users %}{{ u.name }}, {{ u.title }}{{ '; ' if not loop.last }}{% endfor %}.</p>{% endif %}
+<p class="small mute">Buyer, champion and blocker roles are not assigned yet, and no warm pathway is claimed.</p>
+
+<h2>Where to engage</h2>
+<div class="list">{% for c in channels %}<div class="item"><span class="tag">{{ c.platform }}</span><div class="main small"><a href="{{ c.url }}" rel="noopener noreferrer" target="_blank">{{ c.url }}</a><div class="mute">Read the community's rules before posting; not reviewed here.</div></div></div>{% else %}<div class="item small mute">No public community found for this account.</div>{% endfor %}</div>
+
+{% if plan %}<h2>30-day plan</h2>
+<div class="bento">{% for w, t in plan %}<div class="tile s3"><div class="k">{{ w }}</div><p class="small" style="margin:8px 0 12px">{{ t }}</p>
+<form method="post" action="{{ url_for('task_action', domain=a.domain) }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="text" value="{{ w }}: {{ t }}"><button class="btn ghost sm">Add to tasks</button></form></div>{% endfor %}</div>
+<p class="small mute">Success: a reply from the target persona and a meeting booked. Pipeline value is recorded only when an opportunity is actually created.</p>
+{% else %}<h2>Monitoring</h2><div class="note">Re-check job boards and funding quarterly; promote to Tier 1 or 2 when a new signal appears in the live feed.</div>{% endif %}
+
+{% if a.missing %}<h2>Open questions</h2><div class="list">{% for m in a.missing[:6] %}<div class="item small">{{ m }}</div>{% endfor %}</div>{% endif %}
+{% if tasks %}<h2>Tasks</h2><div class="list">{% for t in tasks %}<div class="item small"><span style="{{ 'text-decoration:line-through' if t.done }}">{{ t.text }}</span></div>{% endfor %}</div>{% endif %}
+<p class="small mute" style="margin-top:20px">Tasks and approvals are managed on the account page.</p>
 {% endblock %}
