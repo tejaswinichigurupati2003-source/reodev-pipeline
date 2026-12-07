@@ -9,7 +9,7 @@
       "hypothesis": "A small share of companies behind the open-source usage already run it in production and would convert to Cloud with the right nudge.",
       "capability": "Person- and company-level identity behind open-source usage, which Reo says is its strongest segment. Confirm with Reo which public sources it can use here.",
       "channel": "LinkedIn note to the DevRel hiring manager, then email to growth", "route": "direct",
-      "message": "LiveKit's `livekit` package passes 1.8M installs a week and the server is open source. If I ran Cloud growth, the question I'd want answered is which of the companies behind that usage already run it in production, and which look ready for Cloud. We can map company-level activity from public signals. I'd like to send you the ten most Cloud-ready companies we find, free, and you keep the list either way.",
+      "message": "LiveKit's livekit package passes 1.8M installs a week and the server is open source. If I ran Cloud growth, the question I'd want answered is which of the companies behind that usage already run it in production, and which look ready for Cloud. We can map company-level activity from public signals. I'd like to send you the ten most Cloud-ready companies we find, free, and you keep the list either way.",
       "cta": "Free list of ten Cloud-ready companies", "objection": "We already see our Cloud signups and talk to self-hosters in the forum.",
       "risk": "Do not claim we can see private usage; only public signals. Check what Reo can actually map before promising ten names.",
       "validation": "How do you decide today which self-hosting teams to reach out to?", "confidence": "medium", "tone": "US: direct and value-first."
@@ -129,7 +129,7 @@
       "hypothesis": "Companies whose engineers already use the open-source framework convert better than a purchased list.",
       "capability": "Company-level identity behind open-source usage (Reo's stated strongest segment).",
       "channel": "Email to BD lead", "route": "direct",
-      "message": "Lightning is hiring a Business Development Strategist and a Lead. New BD hires usually inherit a cold list. The framework behind `lightning` sees over a million installs a week, so there is a warmer list inside it: companies whose engineers already use your open-source code. I can show what that list looks like for 25 accounts from public signals, free.",
+      "message": "Lightning is hiring a Business Development Strategist and a Lead. New BD hires usually inherit a cold list. The framework behind lightning sees over a million installs a week, so there is a warmer list inside it: companies whose engineers already use your open-source code. I can show what that list looks like for 25 accounts from public signals, free.",
       "cta": "Free 25-account sample", "objection": "We already have a target-account list from our sales tools.",
       "risk": "Overlaps with the open-source angle used elsewhere; keep this version about BD list quality.", "validation": "Where do BD target accounts come from today?", "confidence": "medium", "tone": "US: direct and value-first."
     }

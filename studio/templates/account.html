@@ -23,7 +23,9 @@
 <label class="small mute" for="t{{ loop.index }}">Draft ({{ 'hand-written from the evidence above' if x.curated else 'rule-written from the evidence above' }}; edit before use). {{ x.tone }}</label>
 <textarea id="t{{ loop.index }}" name="text">{{ dr.text if dr else x.message }}</textarea>
 <div class="row" style="margin-top:8px"><button class="btn sm" name="act" value="approve">Approve draft</button><button class="btn ghost sm" name="act" value="save">Save edit</button>
-<button class="btn ghost sm" type="button" onclick="navigator.clipboard.writeText(this.closest('form').querySelector('textarea').value)">Copy</button></div></form>
+<button class="btn ghost sm" type="button" onclick="navigator.clipboard.writeText(this.closest('form').querySelector('textarea').value)">Copy</button></div>
+{% if ai_on %}<div class="aibar"><span class="tag hand">AI assist</span><button class="btn ghost sm" type="button" data-ai="rewrite" data-mode="tighter">Tighten</button><button class="btn ghost sm" type="button" data-ai="rewrite" data-mode="plainer">Plainer</button><button class="btn ghost sm" type="button" data-ai="rewrite" data-mode="follow_up">Write follow-up</button><button class="btn ghost sm" type="button" data-ai="test">Pressure-test</button></div>
+<div class="aiout" hidden aria-live="polite"></div>{% endif %}</form>
 <details><summary>Objection, risk and validation</summary><dl><dt>Objection</dt><dd>{{ x.objection }}</dd><dt>Risk</dt><dd>{{ x.risk }}</dd><dt>Call to action</dt><dd>{{ x.cta }}</dd><dt>Validate by asking</dt><dd>{{ x.validation }}</dd><dt>Hypothesis</dt><dd>{{ x.hypothesis }}</dd></dl></details>
 <form method="post" action="{{ url_for('angle_action', domain=a.domain) }}" class="row small"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="angle" value="{{ x.id }}"><input type="hidden" name="act" value="feedback">
 <span class="mute">Was this useful?</span>{% for v in ('useful','irrelevant','inaccurate','successful') %}<button class="btn sm {{ '' if fb.get(x.id)==v else 'ghost' }}" name="verdict" value="{{ v }}">{{ v|capitalize }}</button>{% endfor %}</form>
@@ -55,6 +57,8 @@
 <select name="kind" aria-label="Event">{% for k, l in EVENTS.items() %}<option value="{{ k }}">{{ l }}</option>{% endfor %}</select>
 <select name="angle" aria-label="Angle"><option value="">No angle</option>{% for x in a.angles %}<option value="{{ x.id }}">{{ x.title }}</option>{% endfor %}</select>
 <input name="channel" placeholder="Channel (e.g. LinkedIn)" aria-label="Channel"><input name="value" placeholder="Pipeline value (optional)" inputmode="decimal" aria-label="Pipeline value"><input name="note" placeholder="Note" aria-label="Note"><button class="btn sm">Log</button></form>
+{% if ai_on %}<details><summary>Triage a reply with AI</summary><p class="small mute">Paste the reply. Emails, phone numbers and links are removed before it is sent to the AI provider (OpenRouter). Nothing is stored or logged until you press Log.</p>
+<form id="triage" method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><textarea name="reply" maxlength="1500" placeholder="Paste the reply text" aria-label="Reply text" style="min-height:90px"></textarea><div class="row" style="margin-top:8px"><button class="btn sm" type="button" data-ai="triage">Classify reply</button></div><div class="aiout" hidden aria-live="polite"></div></form></details>{% endif %}
 <div class="list">{% for e in ev %}<div class="item small"><span class="tag">{{ e.kind }}</span><div class="main">{{ e.channel }} {{ e.note }}{% if e.value %} · value {{ e.value }}{% endif %}</div><span class="mute">{{ e.at[:10] }}</span></div>{% else %}<p class="mute small">Nothing recorded yet.</p>{% endfor %}</div>
 <form method="post" action="{{ url_for('stage_action', domain=a.domain) }}" class="filters"><input type="hidden" name="csrf" value="{{ csrf }}"><select name="stage" aria-label="Stage">{% for s in STAGES %}<option {{ 'selected' if s==stage }}>{{ s }}</option>{% endfor %}</select><button class="btn ghost sm">Set stage</button></form>
 
@@ -62,4 +66,39 @@
 {% for t in tasks %}<form method="post" action="{{ url_for('task_action', domain=a.domain) }}" class="row small"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="done" value="{{ t.id }}"><button class="btn sm ghost">{{ 'Reopen' if t.done else 'Done' }}</button><span style="{{ 'text-decoration:line-through' if t.done }}">{{ t.text }}</span></form>{% endfor %}
 <form method="post" action="{{ url_for('task_action', domain=a.domain) }}" class="filters"><input type="hidden" name="csrf" value="{{ csrf }}"><input name="text" placeholder="Add a task" aria-label="Task" style="min-width:260px"><button class="btn sm">Add</button></form>
 <p><a href="{{ url_for('playbook', domain=a.domain) }}">Open playbook</a></p>
+<script>
+(function(){
+var base="{{ url_for('account', domain=a.domain) }}/ai/";
+function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e;}
+function render(out,kind,res,form){
+  out.hidden=false;out.replaceChildren();
+  if(!res.ok){out.append(el('div','note',res.error||'Something went wrong.'));return;}
+  if(kind==='rewrite'){
+    out.append(el('div','small mute','AI suggestion. It passed the fact check (numbers, names, claims). Nothing is saved until you approve.'));
+    out.append(el('div','msg',res.text));
+    var b=el('button','btn sm','Use this draft');b.type='button';b.onclick=function(){form.querySelector('textarea[name=text]').value=res.text;out.hidden=true;};out.append(b);
+  }else if(kind==='test'){
+    var v={ready_for_review:['good','Ready for human review'],edit_first:['warn','Edit first'],hold:['bad','Hold']}[res.verdict];
+    out.append(el('span','tag '+v[0],v[1]));
+    res.claims.forEach(function(c){var d=el('div','small');d.append(el('span','tag '+(c.support==='evidenced'?'good':c.support==='inference'?'warn':'bad'),c.support));d.append(' '+c.claim+' - '+c.note);out.append(d);});
+    if(res.objections.length){out.append(el('div','small mute','Likely objections'));res.objections.forEach(function(o){out.append(el('div','small','"'+o.objection+'" - '+o.reply));});}
+    if(res.fix)out.append(el('div','small','Best single edit: '+res.fix));
+  }else{
+    out.append(el('span','tag',res.intent.replace('_',' ')));out.append(' '+'confidence '+res.confidence);
+    if(res.objection)out.append(el('div','small','Objection: '+res.objection));
+    out.append(el('div','small','Suggested next step: '+res.next_step));
+    var lg=el('button','btn ghost sm','Prefill the log (I will review it)');lg.type='button';lg.onclick=function(){
+      var f=document.querySelector('form[action$="/event"]');f.querySelector('[name=kind]').value=res.intent==='unsubscribe'||res.intent==='out_of_office'?'note':'response';
+      f.querySelector('[name=note]').value='AI triage: '+res.intent+(res.objection?' ('+res.objection+')':'');f.scrollIntoView({behavior:'smooth'});};out.append(lg);
+  }
+}
+document.querySelectorAll('[data-ai]').forEach(function(btn){btn.addEventListener('click',function(){
+  var form=btn.closest('form'),out=form.querySelector('.aiout'),kind=btn.dataset.ai,fd=new FormData(form);
+  if(btn.dataset.mode)fd.set('mode',btn.dataset.mode);
+  out.hidden=false;out.replaceChildren(el('div','small mute','Checking with AI and the fact rules...'));btn.disabled=true;
+  fetch(base+kind,{method:'POST',body:fd}).then(function(r){return r.json();}).then(function(j){render(out,kind,j,form);})
+   .catch(function(){render(out,kind,{ok:false,error:'Network problem. Nothing was changed.'},form);}).finally(function(){btn.disabled=false;});
+});});
+})();
+</script>
 {% endblock %}
