@@ -462,7 +462,8 @@ def ai_gate():
 def acct_facts(a, full=True):
     L = [f"{a['name']} ({a['domain']}): Tier {a['tier']}, score {round(a['score'])}/100, stage {stage_of(a)}. {(a.get('summary') or '')[:220]}", f"Next action: {a['next_action']}"]
     if not full:
-        return " ".join(L)
+        b = a["angles"][0] if a["angles"] else None
+        return " ".join(L) + (f" Best angle: '{b['title']}' for {b['persona']}." if b else "")
     ang = a["angles"][:3]
     if ang:
         L.append("Why now: " + ang[0]["why_now"])
