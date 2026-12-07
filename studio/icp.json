@@ -1,0 +1,33 @@
+{
+  "version": "icp-1.0",
+  "date": "2026-12-07",
+  "basis": {
+    "stakeholder_stated": [
+      "Primary ICP: companies running Common Room, found via its JS script (script can outlive a contract). [Reo call 2026-12-02]",
+      "Edge: person-level identity on visitors; strongest with commercial open-source companies. [Reo call]",
+      "Struggles with large enterprises already on Common Room with embedded data/workflows. [Reo call]",
+      "Replacement angles that worked: data quality, pricing, champion mobility, parallel team entry. [Reo call]",
+      "Pricing is no longer a differentiator. [Reo call]",
+      "Order of priority: active need, warm connection, referral, intent signal. [Reo call]"
+    ],
+    "research_hypotheses": [
+      "Developer-facing companies with package downloads or open-source adoption have an identity gap Reo can close.",
+      "Hiring DevRel or GTM roles signals a new program that must prove pipeline impact.",
+      "Mid-market (roughly 50 to 2,000 staff) is the sweet spot; enterprise is harder to displace. The enterprise caution is stakeholder-stated; the mid-market sweet spot is our inference."
+    ]
+  },
+  "primary": "Developer-facing or open-source companies, 50-2,000 staff, with PLG sign-up, community and public packages, and Common Room script or case-study evidence.",
+  "secondary": "Developer-tool and data/AI platforms with a community but no Common Room evidence (greenfield).",
+  "negative": [
+    "Already runs Reo.Dev (Reo script detected)",
+    "Not a software company",
+    "Very large enterprise (over 5,000 staff) with Common Room embedded in workflows",
+    "Acquired and folded into a listed parent (counted once)"
+  ],
+  "weights": {"icp": 25, "intent": 20, "displacement": 20, "pain": 15, "commercial": 10, "access": 10},
+  "unknown_prior": 0.4,
+  "tiers": {"t1": 20, "t2_min_score": 55},
+  "enterprise_headcount": 5000,
+  "sweet_spot_headcount": [50, 2000],
+  "recent_round_months": 12
+}

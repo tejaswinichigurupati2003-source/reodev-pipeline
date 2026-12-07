@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block title %}Playbooks{% endblock %}{% block body %}
+<h1>Playbooks</h1>
+<p class="lead">Why this company, why now, who, what to say, where, what next. Tier 1 gets a full 30-day plan; Tier 2 and 3 get a concise brief and a monitoring rule. Export any playbook as Markdown.</p>
+{% for title, rows, note in (('Tier 1: strategic, 1:1', t1, 'Individual account plan.'), ('Tier 2: growth, 1:few', t2, 'Grouped by shared evidence; tailored angles.'), ('Tier 3: long tail, 1:many', t3, 'Nurture and monitor; promote when a signal appears.')) %}
+<details {{ 'open' if loop.first }}><summary>{{ title }} ({{ rows|length }})</summary><p class="small mute">{{ note }}</p>
+<div class="list">{% for a in rows %}<div class="item"><div class="score">{{ a.score|round|int }}</div><div class="main"><a href="{{ url_for('playbook', domain=a.domain) }}"><b>{{ a.name }}</b></a><div class="small mute">{{ a.next_action }}</div></div><a class="small" href="{{ url_for('playbook_export', domain=a.domain) }}">Export .md</a></div>{% endfor %}</div></details>{% endfor %}
+{% endblock %}

@@ -1,0 +1,17 @@
+# Source registry
+
+| Source | Access | Status | Coverage (of 213) | Limits |
+|---|---|---|---|---|
+| Company site (product, devrel quotes) | HTTP, robots-respecting | Done | extraction on all 213 | headcount often missing |
+| Job boards (Greenhouse, Ashby, etc.) | Public boards | Done | see Methodology page | boards not found for many |
+| Community links on site | Site parse | Done | 81 accounts have some | links only; no activity or rules read |
+| Package registries (npm, PyPI) | Public stats | Done | about 129 accounts | name matching can miss |
+| Common Room / Reo script detection | Page source | Done | all scanned | script is not a contract |
+| Common Room public customer pages | HTTP | Done | 6 of the list | historical |
+| Tracxn | User-supplied export | Done | 213 | third-party estimate |
+| Hunter contacts | API (existing key) | Partial | 17 | credit-limited |
+| Reddit, HN, Dev.to, SO, GitHub Discussions | Official APIs | Not run | 0 | needs approval to run |
+| X, Substack, Medium | API / RSS | Not run | 0 | X API is paid |
+| Discord, Slack communities | Authorised bot only | Not run | 0 | access required; never scraped |
+| G2, Capterra, TrustRadius | Public pages | Not run | 0 | terms and rate limits to review |
+| Podcasts, conferences | Public pages | Not run | 0 | |

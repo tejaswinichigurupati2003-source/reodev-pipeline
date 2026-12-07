@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% block title %}Methodology{% endblock %}{% block body %}
+<h1>Methodology and coverage</h1>
+<p class="lead">How scores are computed, what has been researched, and what has not. Rubric {{ d.rubric }}, built {{ d.built }}.</p>
+<h2 style="margin-top:0">Scoring (100 points, deterministic)</h2>
+<div class="list">{% for k, w in icp.weights.items() %}<div class="item"><div class="score">{{ w }}</div><div class="main"><b>{{ DIMS[k] }}</b></div></div>{% endfor %}</div>
+<p class="small mute">Unknown information gets a neutral prior of {{ (icp.unknown_prior*100)|int }}% of the dimension, never zero, and lowers the confidence figure. Weights are a hypothesis, not validated against outcomes.</p>
+<h2>Stakeholder-stated versus our hypotheses</h2>
+<p class="small"><b>Stated by Reo.Dev (2 Dec call):</b></p><ul class="small">{% for x in icp.basis.stakeholder_stated %}<li>{{ x }}</li>{% endfor %}</ul>
+<p class="small"><b>Our hypotheses to test:</b></p><ul class="small">{% for x in icp.basis.research_hypotheses %}<li>{{ x }}</li>{% endfor %}</ul>
+<h2>Coverage of {{ cov.accounts }} accounts</h2>
+<div class="list">{% for l, n in (('Product summary and developer signals (website extraction)', cov.accounts), ('Job board scanned and roles found', cov.jobs), ('Community links found', cov.community), ('Public packages found', cov.packages), ('Funding and size (Tracxn)', cov.funding), ('Contacts found', cov.contacts), ('At least one evidenced angle', cov.angles)) %}<div class="item"><div class="score">{{ n }}</div><div class="main">{{ l }}</div></div>{% endfor %}</div>
+<h2>Reconciliation</h2>
+<p class="small">{{ d.reconciliation.received }} domains received; {{ d.counts.organisations }} organisations after folding same-company duplicates: {% for k, v in d.reconciliation.aliases.items() %}{{ k }} into {{ v }}{{ '; ' if not loop.last }}{% endfor %}. Suspected acquisitions kept as separate rows and flagged: {{ d.reconciliation.flagged_acquisitions.keys()|join(', ') }}. The brief says 213; the original list had 219 domains.</p>
+<h2>Not done or not verified</h2>
+<ul class="small"><li>Social and community sources beyond links found on company sites (Reddit threads, X, Hacker News, Substack, Discord) were not searched; no intent signal from them exists.</li>
+<li>No account has public evidence of dissatisfaction with Common Room; none is assumed from the acquisition.</li>
+<li>Reo.Dev's four active-pipeline accounts have not been received, so they are not flagged.</li>
+<li>Warm introduction pathways are not claimed; they need Reo.Dev's network data.</li>
+<li>Messages are rule-written and unreviewed by an LLM critic; a human must edit them. No paid API calls were made.</li>
+<li>Community rules, activity and membership are unreviewed. Funding and headcount are third-party data.</li></ul>
+{% endblock %}
