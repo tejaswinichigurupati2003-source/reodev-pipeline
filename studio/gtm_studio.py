@@ -35,6 +35,9 @@ CR = {"script_detected": "Common Room script detected", "public_customer_page": 
 app = Flask(__name__)
 app.secret_key = os.getenv("SECRET_KEY") or secrets.token_hex(16)
 app.config.update(SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax", SESSION_COOKIE_SECURE=os.getenv("STUDIO_HTTPS") == "1")
+if os.getenv("STUDIO_HTTPS") == "1":  # behind a trusted reverse proxy (Render): use the real client IP and scheme
+    from werkzeug.middleware.proxy_fix import ProxyFix
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1)
 _fails = {}  # shortcut: in-memory login lockout, per process; use a shared store if run on several workers
 _data = {}
 

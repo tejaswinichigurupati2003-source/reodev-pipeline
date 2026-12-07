@@ -1,0 +1,28 @@
+# Render blueprint for Reo GTM Studio only (the original app is untouched). See docs/DEPLOY.md.
+services:
+  - type: web
+    name: reo-gtm-studio
+    runtime: python
+    plan: starter            # paid (about $7/month): needed for a disk, so approvals and logs survive restarts and the page never sleeps
+    buildCommand: pip install -r studio/requirements.txt
+    startCommand: gunicorn --chdir studio -w 1 -b 0.0.0.0:$PORT gtm_studio:app   # one worker: SQLite state and the login lockout are per process
+    healthCheckPath: /login
+    disk:
+      name: studio-state
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: STUDIO_PASSWORD
+        sync: false          # you type it in the Render dashboard; never committed
+      - key: SECRET_KEY
+        generateValue: true
+      - key: STUDIO_STATE_DB
+        value: /var/data/state.db
+      - key: STUDIO_HTTPS
+        value: "1"
+      - key: OPENROUTER_API_KEY
+        sync: false          # optional; without it the AI controls are hidden
+      - key: OPENROUTER_MODEL
+        value: google/gemini-3.8-flash
+      - key: PYTHON_VERSION
+        value: 3.11.9
