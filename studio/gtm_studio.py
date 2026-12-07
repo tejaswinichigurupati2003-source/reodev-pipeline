@@ -90,7 +90,7 @@ def db():
         if DATABASE_URL:
             import psycopg
             from psycopg.rows import dict_row
-            g.db = PG(psycopg.connect(DATABASE_URL, row_factory=dict_row, connect_timeout=10))
+            g.db = PG(psycopg.connect(DATABASE_URL, row_factory=dict_row, connect_timeout=10, prepare_threshold=None))  # no server-side prepared statements: safe behind a connection pooler
             pk = "SERIAL PRIMARY KEY"
         else:
             g.db = sqlite3.connect(DB)
