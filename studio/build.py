@@ -63,6 +63,21 @@ def tracxn(D):
     return out
 
 
+DEVREL = re.compile(r"developer (advocate|relations|experience|evangelist)|devrel|community|evangelist|ecosystem", re.I)
+NOT_DEVREL = re.compile(r"technical writer|technical staff|recruit|engineering manager", re.I)
+
+
+def clean_roles(roles, devrel):
+    """Dedupe titles; for DevRel keep only titles that really are DevRel/community (a technical writer is not)."""
+    seen, out = set(), []
+    for r in roles or []:
+        k = r.strip().lower()
+        if k in seen or (devrel and (not DEVREL.search(r) or NOT_DEVREL.search(r))):
+            continue
+        seen.add(k); out.append(r.strip())
+    return out
+
+
 def lerp(frac, hi):
     return round(max(0.0, min(1.0, frac)) * hi, 1)
 
@@ -185,6 +200,7 @@ def angles(a):
                         capability=cap, channel=channel, route=route, message=msg, cta=cta, objection=objection, risk=risk,
                         validation=validate, confidence=conf, tone=tone))
 
+    pk = {k: v for k, v in pk.items() if (v or {}).get("weekly", 0) >= 10000}  # tiny packages are not a usage signal
     if pk:
         top = max(pk.items(), key=lambda kv: (kv[1] or {}).get("weekly", 0))
         wk = top[1].get("weekly", 0)
@@ -200,14 +216,15 @@ def angles(a):
             "Offer a free sample of companies behind public activity", "We already track this in our CRM.", "Sounds like fishing; keep the sample genuinely free.",
             "How do you decide today which installing companies deserve a sales touch?", "medium")
     if len(comm) >= 2:
-        places = ", ".join(sorted(comm))
+        names = [k.lower() if k.lower() == "forum" else k for k in sorted(comm)]
+        places = (", ".join(names[:-1]) + " and " + names[-1])
         add("community_revenue", "Community signal lives in separate rooms", "Community lead / DevRel",
             [f"Public community surfaces: {places}"] + list(comm.values())[:3],
             "Developer conversation is split across surfaces, so no one sees one person's full footprint.",
             "Evergreen; sharper if the community team is hiring.", f"{name}'s community activity is not connected to pipeline across {places}.",
             "Unified person-level view of community, product and web activity feeding the CRM.",
             "Contribute in community first, then offer a roundtable", "indirect",
-            f"Question for {name}'s community team: across {places}, how do you tell which active members work at accounts that could buy? Happy to share a short written teardown of how other developer-tool teams connect that.",
+            f"Question for {name}'s community team: across your {places} communities, how do you tell which active members work at accounts that could buy? Happy to share a short written teardown of how other developer-tool teams connect that.",
             "Share a teardown, not a call", "Community is for belonging, not sales.",
             "Reads as promotion in community spaces; contribute first and follow each community's rules.",
             "Who reads community signal today and what do they do with it?", "medium")
@@ -221,7 +238,7 @@ def angles(a):
             f"I saw {name} is hiring a '{role}'. The first question a DevRel hire gets is how to show pipeline impact. We have a short measurement starter for that; happy to send it whether or not you ever look at us.",
             "Send a measurement starter (offer)", "Too early to buy tooling.", "Job posts can be stale; confirm the role is open.",
             "How will the new role's impact be measured?", "medium")
-    if j.get("gtm") and (s.get("signup") or e.get("plg_signup")):
+    if len(j.get("gtm") or []) >= 2 and (s.get("signup") or e.get("plg_signup")):
         add("plg_handoff", "Self-serve signups meeting a growing sales team", "VP Sales / RevOps",
             [f"Open GTM roles: {', '.join(x.strip() for x in j['gtm'][:3])}", "Self-serve sign-up present"],
             "A sales team hired into a PLG funnel needs to know which signups are real buying teams.",
@@ -238,11 +255,11 @@ def angles(a):
             f"{name} may keep Common Room for community and want better person-level identity for sales.",
             "Person-level visitor identity (Reo reports about 2x more anonymous visitors identified; Reo's claim, not independently verified).",
             "Direct email / LinkedIn to RevOps", "direct",
-            f"A different ask: we would like to run a sample on {name}'s own site traffic next to what you see today, and show only the difference. If it adds nothing you have lost twenty minutes.",
+            f"A different ask: we would like to run a sample on {name}'s own site traffic next to whatever you use today, and show only the difference. If it adds nothing you have lost twenty minutes.",
             "Side-by-side sample on their data", "Common Room is embedded in our workflows.",
             "Script presence does not prove a current contract; never imply we know their renewal or tool use.",
             "Which team owns Common Room, and who wants better identity data?", "medium")
-    elif a["cr_status"] == "public_customer_page":
+    elif a["cr_status"] == "public_customer_page" and a["known_users"]:
         who = [f"{u.get('name')}, {u.get('title')}" for u in a["known_users"][:2]]
         add("champion_route", "Reach the Common Room champion named in a public story", "Named user from public story",
             ["Named on a Common Room public customer page (historical)"] + who,
@@ -259,7 +276,7 @@ def angles(a):
             "Fresh capital usually follows with a go-to-market build-out.", "Round is within 12 months.",
             f"{name} is allocating new GTM budget and will choose tooling for developer-led pipeline.",
             "Fast time to value (Reo reports live in days; Reo's claim).", "Founder note, via warm intro if one exists", "direct",
-            f"Congratulations to {name} on the {t.get('stage')} round. When teams scale developer-led growth after a raise, the first blind spot is which people inside the developer base are buyers. I can share a one-page view of how peers instrument it.",
+            f"Since {name}'s {t.get('stage')} round ({t.get('last_round')}), the pipeline plan for the developer base is probably being rewritten. The first blind spot is usually which people inside that base are buyers. I can share a one-page view of how peers instrument it, no call needed.",
             "One-page peer view", "Budget not allocated yet.", "Funding data is third-party; do not quote amounts as certain.",
             "What pipeline target does the round fund?", "low")
     return out
@@ -288,6 +305,11 @@ def initiatives(rows):
             for t, rt, th, ac, ev, rq, sc in specs if ac]
 
 
+def build_domains():
+    ALIAS = {**reo_list.ALIASES, **EXTRA_ALIASES}
+    return sorted({ALIAS.get(d, d) for d in reo_list.RECEIVED_DOMAINS})
+
+
 def build(data=None):
     D = data_dir(data)
     if not (D / "accounts.csv").exists():
@@ -298,11 +320,15 @@ def build(data=None):
     acc = {r["domain"]: r for r in csv.DictReader(open(D / "accounts.csv", encoding="utf-8"))}
     scan, script = jload(D / "signals_scan.json", {}), jload(D / "script_scan.json", {})
     trx = tracxn(D)
+    pkgcheck = jload(HERE / "out" / "package_check.json", {})
     sdate = max((jload(D / "search_enriched.json", {}) or {"": "unknown"}).values())
     rows = []
     for d in domains:
         e = jload(D / d / "step2_extracted.json", {}) or {}
-        sc, scr, t = scan.get(d) or {}, script.get(d) or {}, trx.get(d, {})
+        sc, scr, t = dict(scan.get(d) or {}), script.get(d) or {}, trx.get(d, {})
+        sc["packages"] = {k: v for k, v in (sc.get("packages") or {}).items() if pkgcheck.get(f"{d}::{k}", {}).get("verified")}  # name matches alone are not trusted
+        if sc.get("jobs"):
+            sc["jobs"] = dict(sc["jobs"], devrel=clean_roles(sc["jobs"].get("devrel"), True), gtm=clean_roles(sc["jobs"].get("gtm"), False))
         emp = num(t.get("employees"))
         hc = num(str(e.get("headcount") or "")) or emp
         hc = int(hc) if hc else None
