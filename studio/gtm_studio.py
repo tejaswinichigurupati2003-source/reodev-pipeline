@@ -13,6 +13,13 @@ from pathlib import Path
 from flask import Flask, Response, abort, g, redirect, render_template, request, session, url_for
 
 HERE = Path(__file__).resolve().parent
+for _f in (HERE.parent / ".env.local", HERE / ".env.local"):  # simple KEY=VALUE loader; real environment variables win
+    if _f.exists():
+        for _l in _f.read_text(encoding="utf-8").splitlines():
+            if "=" in _l and not _l.lstrip().startswith("#"):
+                _k, _v = _l.split("=", 1)
+                if _v.strip():
+                    os.environ.setdefault(_k.strip(), _v.strip().strip('"\''))
 PASSWORD = os.getenv("STUDIO_PASSWORD", "")
 DB = os.getenv("STUDIO_STATE_DB", str(HERE / "state.db"))
 STAGES = ["Discovered", "Researched", "Prioritized", "Playbook ready", "Approved", "Engaged", "Responded", "Meeting booked", "Opportunity", "Won", "Lost", "Nurture"]
