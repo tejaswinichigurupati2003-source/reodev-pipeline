@@ -1,9 +1,11 @@
 {% extends "base.html" %}{% block title %}Messaging{% endblock %}{% block body %}
 <h1>Messaging Studio</h1>
-<p class="lead">An angle is a thesis about why a company should care now. Each one below exists only because specific evidence was found for that account. Drafts are rule-written from that evidence and must be edited by a person before use.</p>
-<h2 style="margin-top:0">Recurring narratives across accounts</h2>
-<div class="list">{% for k, n in themes.most_common() %}<div class="item"><div class="main"><a href="{{ url_for('messaging', key=k) }}"><b>{{ titles[k] }}</b></a></div><span class="tag">{{ n }} accounts</span></div>{% endfor %}</div>
-<div class="note">Angles of the same type share a structure; what differs is the account's own evidence. Reo should test the narrative first, then the wording. Test results appear in Feedback below only once people record them.</div>
+<p class="lead">An angle is a thesis about why a company should care now. Each one exists only because specific evidence was found for that account. Drafts must be edited by a person before use.</p>
+<h2 style="margin-top:0">Recurring narratives</h2>
+{% set mx = themes.most_common()[0][1] %}
+<div class="bento">{% for k, n in themes.most_common() if n>1 %}<a class="tile s4 {{ 'v' if f.key==k }}" href="{{ url_for('messaging', key=k) }}" style="color:inherit;text-decoration:none"><div class="row"><b class="grow">{{ titles[k] }}</b><span class="score" style="{{ 'color:#fff' if f.key==k }}">{{ n }}</span></div><div class="bar2" style="margin-top:10px"><i style="width:{{ (n/mx*100)|round }}%;{{ 'background:#fff' if f.key==k else ('background:var(--coral)' if loop.index0%3==1 else ('background:var(--teal)' if loop.index0%3==2 else '')) }}"></i></div><div class="small" style="margin-top:6px;opacity:.75">accounts</div></a>{% endfor %}</div>
+<p class="small mute">One-off, hand-written angles for single accounts: {% for k, n in themes.most_common() if n==1 %}<a href="{{ url_for('messaging', key=k) }}">{{ titles[k] }}</a>{{ ' · ' if not loop.last }}{% endfor %}</p>
+<div class="note">Angles of the same type share a structure; what differs is the account's own evidence. Test the narrative first, then the wording. Test results appear below only once people record them.</div>
 <h2>Compare angles</h2>
 <form class="filters" method="get">
 <select name="key" aria-label="Angle type"><option value="">All angle types</option>{% for k, t in titles.items() %}<option value="{{ k }}" {{ 'selected' if f.key==k }}>{{ t }}</option>{% endfor %}</select>
@@ -11,7 +13,8 @@
 <select name="tier" aria-label="Tier"><option value="">All tiers</option>{% for t in (1,2,3) %}<option value="{{ t }}" {{ 'selected' if f.tier==t|string }}>Tier {{ t }}</option>{% endfor %}</select>
 <select name="conf" aria-label="Confidence"><option value="">Any confidence</option>{% for c in ('medium','low') %}<option {{ 'selected' if f.conf==c }}>{{ c }}</option>{% endfor %}</select><button class="btn ghost" type="submit">Filter</button></form>
 <p class="small mute">{{ total }} angles{% if total>60 %}, showing 60{% endif %}. Feedback so far: {% for v in ('useful','irrelevant','inaccurate','successful') %}{{ v }} {{ fb.get(v,0) }}{{ ', ' if not loop.last }}{% endfor %}.</p>
-{% for x in ang %}<div class="angle"><div class="row"><h3 class="grow"><a href="{{ url_for('account', domain=x.domain) }}#angles">{{ x.account }}</a> · {{ x.title }}</h3><span class="tag">{{ x.route }}</span><span class="tag">{{ x.confidence }}</span></div>
-<div class="small mute">{{ x.persona }} · {{ x.channel }}</div><div class="small" style="margin-top:6px">Evidence: {{ x.evidence[0] }}</div><div class="msg">{{ x.message }}</div></div>
-{% else %}<p class="mute">No angles match.</p>{% endfor %}
+<div class="bento">{% for x in ang %}<div class="angle s6" style="margin:0"><div class="row" style="flex-wrap:nowrap"><div class="av av{{ loop.index0 % 4 }}">{{ x.account[:2]|upper }}</div><div class="grow"><a href="{{ url_for('account', domain=x.domain) }}#angles"><b>{{ x.account }}</b></a><div class="small mute">{{ x.title }}</div></div></div>
+<div style="margin-top:10px">{% if x.curated %}<span class="tag hand">Hand-written</span> {% endif %}<span class="tag">{{ x.route }}</span> <span class="tag {{ 'good' if x.confidence=='medium' else 'warn' }}">{{ x.confidence }}</span> <span class="tag">Tier {{ x.tier }}</span></div>
+<div class="small mute" style="margin-top:8px">{{ x.persona }} · {{ x.channel }}</div><div class="small" style="margin-top:6px"><b>Evidence:</b> {{ x.evidence[0] }}</div><div class="msg small">{{ x.message }}</div></div>
+{% else %}<p class="mute">No angles match.</p>{% endfor %}</div>
 {% endblock %}

@@ -252,7 +252,7 @@ def signals():
     d = data(); s = recent_signals(d)
     typ, conf, q = request.args.get("type", ""), request.args.get("conf", ""), request.args.get("q", "").lower()
     s = [x for x in s if (not typ or x["type"] == typ) and (not conf or x["conf"] == conf) and (not q or q in x["account"].lower())]
-    return render_template("signals.html", s=s, types=sorted({x["type"] for x in recent_signals(d)}), typ=typ, conf=conf, q=q)
+    return render_template("signals.html", s=s, built=d["built"], tc=Counter(x["type"] for x in recent_signals(d)).most_common(), types=sorted({x["type"] for x in recent_signals(d)}), typ=typ, conf=conf, q=q)
 
 
 @app.route("/messaging")

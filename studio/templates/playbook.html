@@ -1,7 +1,8 @@
 {% extends "base.html" %}{% block title %}{{ a.name }} playbook{% endblock %}{% block body %}
 <p class="small"><a href="{{ url_for('playbooks') }}">Playbooks</a></p>
-<div class="row"><h1 class="grow">{{ a.name }}</h1><a class="btn ghost sm" href="{{ url_for('playbook_export', domain=a.domain) }}">Export Markdown</a><a class="btn sm" href="{{ url_for('account', domain=a.domain) }}">Open account</a></div>
-<p class="lead">Tier {{ a.tier }}. {{ a.next_action }}</p>
-<pre style="white-space:pre-wrap;font:inherit;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:var(--s3)">{{ md }}</pre>
+<div class="row"><div class="av av{{ a.score|int % 4 }}" style="width:52px;height:52px;font-size:17px">{{ a.name[:2]|upper }}</div><h1 class="grow">{{ a.name }}</h1><a class="btn ghost sm" href="{{ url_for('playbook_export', domain=a.domain) }}">Export Markdown</a><a class="btn sm" href="{{ url_for('account', domain=a.domain) }}">Open account</a></div>
+<div class="bento" style="margin-top:14px"><div class="tile v s4"><div class="k">Score</div><div class="big">{{ a.score|round|int }}</div><div class="small">Tier {{ a.tier }}</div></div>
+<div class="tile s s8"><div class="k">Next action</div><p style="margin:10px 0 0;font-size:18px;font-weight:600">{{ a.next_action }}</p></div></div>
+<pre style="white-space:pre-wrap;font:inherit;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:22px 26px;overflow-wrap:anywhere">{{ md }}</pre>
 <p class="small mute">Tasks and approvals are managed on the account page.</p>
 {% endblock %}
