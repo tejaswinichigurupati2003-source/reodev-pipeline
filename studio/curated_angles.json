@@ -1,0 +1,137 @@
+{
+  "_note": "Hand-written by a person-in-the-loop review on 2026-12-08 for the five highest-scoring accounts. Every evidence line comes from the stored research (job boards, package stats, site pages, Tracxn). Reo capabilities named here come from Reo's 2 Dec call and are Reo's claims; confirm each with Reo before sending.",
+  "livekit.io": [
+    {
+      "key": "oss_to_cloud", "title": "Which open-source users are ready for LiveKit Cloud", "persona": "Head of Growth / Staff Developer Advocate",
+      "evidence": ["PyPI package 'livekit': about 1.84M weekly downloads (registry stats, scanned 2026-11-28)", "Described as an open-source framework plus LiveKit Cloud (company site)", "Open role: Staff Developer Advocate, Community & Events (careers page)"],
+      "why": "The open-source server is free to self-host, so the people who would pay for Cloud are mixed in with hobbyists and invisible to sales.",
+      "why_now": "Series C in Jan 2026 and active DevRel hiring suggest the Cloud growth plan is being set now.",
+      "hypothesis": "A small share of companies behind the open-source usage already run it in production and would convert to Cloud with the right nudge.",
+      "capability": "Person- and company-level identity behind open-source usage, which Reo says is its strongest segment. Confirm with Reo which public sources it can use here.",
+      "channel": "LinkedIn note to the DevRel hiring manager, then email to growth", "route": "direct",
+      "message": "LiveKit's `livekit` package passes 1.8M installs a week and the server is open source. If I ran Cloud growth, the question I'd want answered is which of the companies behind that usage already run it in production, and which look ready for Cloud. We can map company-level activity from public signals. I'd like to send you the ten most Cloud-ready companies we find, free, and you keep the list either way.",
+      "cta": "Free list of ten Cloud-ready companies", "objection": "We already see our Cloud signups and talk to self-hosters in the forum.",
+      "risk": "Do not claim we can see private usage; only public signals. Check what Reo can actually map before promising ten names.",
+      "validation": "How do you decide today which self-hosting teams to reach out to?", "confidence": "medium", "tone": "US: direct and value-first."
+    },
+    {
+      "key": "events_to_pipeline", "title": "The event follow-up gap", "persona": "Staff Developer Advocate (Community & Events) / SDR lead",
+      "evidence": ["Open roles: Staff Developer Advocate, Community & Events; Senior Developer Advocate, Social (careers page)", "Several open SDR and Account Executive roles on the same job board", "Public community forum: community.livekit.io"],
+      "why": "Events and community content create a lot of names and very few clear next steps for sales.",
+      "why_now": "A new events lead and new SDRs are starting at the same time, so the handoff rules are being written now.",
+      "hypothesis": "Attendees and forum posters are sold to late, if at all, because nobody ranks the companies behind them.",
+      "capability": "Mapping people from events and community activity to their companies, then ranking them for an SDR. Confirm the workflow with Reo.",
+      "channel": "LinkedIn to the events hire; offer to share a one-page routine", "route": "direct",
+      "message": "I saw LiveKit is hiring a Staff Developer Advocate for Community & Events, and a handful of SDRs. Events usually break at one point: the follow-up. Attendees arrive as names, and sales hears about them a week later. I can share a one-page routine for turning an attendee or forum list into a short ranked list of companies worth an SDR's first hour. No pitch attached.",
+      "cta": "Share the one-page routine", "objection": "Our SDRs already follow up on every event lead.",
+      "risk": "Role postings may be stale or backfills; confirm the roles are open.", "validation": "How long after an event does the first sales touch usually happen?", "confidence": "medium", "tone": "US: direct and value-first."
+    }
+  ],
+  "supabase.com": [
+    {
+      "key": "territory_map", "title": "A map of who already builds on Supabase, territory by territory", "persona": "VP Sales / GTM strategic planning",
+      "evidence": ["Open sales roles: Account Executive (German-speaking), Account Executive (AU, NZ), and an ASEAN AE role (job board)", "Open role: GTM, Strategic Planning (job board)", "PyPI package 'supabase': about 7.24M weekly downloads (registry stats, scanned 2026-11-28)", "Series F, Oct 2026 (Tracxn)"],
+      "why": "Sellers opening a new region start without a view of which local companies already use the product.",
+      "why_now": "Hiring across DACH, ANZ and ASEAN at the same time, right after a large round.",
+      "hypothesis": "Heavy developer usage in each region is not mapped to named companies, so the new AEs start from cold lists.",
+      "capability": "Company-level identity behind developer usage and a ranked list by region. Confirm data sources with Reo.",
+      "channel": "LinkedIn to the strategic planning hire, email to sales leadership", "route": "direct",
+      "message": "Supabase is hiring account executives for German-speaking markets, AU/NZ and ASEAN, plus a GTM strategic planning role. Sellers opening a territory start with no map of who is already building on the platform there. With over 7 million weekly installs of the Python client alone, a territory list of companies behind that usage could be a real head start. I can build a sample for one region from public signals. Which would help most: DACH, ANZ or ASEAN?",
+      "cta": "Pick a region for a free sample", "objection": "We already know our biggest users; the long tail doesn't matter.",
+      "risk": "A pure public-signal list will miss private usage; be clear about that.", "validation": "How do new AEs get their first target list in a territory today?", "confidence": "medium",
+      "tone": "Direct for US/ANZ; for DACH, lead with GDPR-safe handling before any claim."
+    },
+    {
+      "key": "ai_search_referrals", "title": "Developers arriving from AI answers, with no source", "persona": "Growth Manager, GEO / AEO",
+      "evidence": ["Open role: Growth Manager, GEO / AEO (job board)", "Supabase markets heavily to developers via docs and open-source community (company site)", "Series F, Oct 2026 (Tracxn)"],
+      "why": "A team investing in AI-search visibility will soon be asked whether it produced accounts, not just visits.",
+      "why_now": "The role is open now, so measurement can be designed in from the start.",
+      "hypothesis": "Visits from answer engines arrive with weak referrer data, so the resulting sign-ups are hard to attribute to companies.",
+      "capability": "Possibly: identifying the company behind a visit. Whether it applies to AI-referral traffic is not confirmed; check with Reo before writing this.",
+      "channel": "LinkedIn to the hiring manager; a short written teardown", "route": "inbound",
+      "message": "I noticed Supabase is hiring a Growth Manager for GEO and AEO. Answer engines send developers to the docs with a thin referrer story: they land, sign up, and the source is a shrug. If it's useful, I'll write a short note on how teams connect AI-search visits to the companies behind them, including what can't be measured. Worth sending to whoever joins the role?",
+      "cta": "Send the short teardown", "objection": "AI referral volume is still too small to measure.",
+      "risk": "Capability for AI-referral traffic is unverified. Do not promise attribution Reo cannot show.", "validation": "How will you show leadership what AEO produced?", "confidence": "low", "tone": "US: direct and value-first."
+    }
+  ],
+  "pulumi.com": [
+    {
+      "key": "parallel_mops", "title": "A second identity source next to the one Pulumi has", "persona": "Director of Marketing Operations",
+      "evidence": ["Common Room tracking script detected on pulumi.com (script scan, 2026-11-28; use not confirmed)", "Contact found by Hunter: Director of Marketing Operations (verify current role)", "About 118 staff (company data); PyPI package 'pulumi' about 1.22M weekly downloads"],
+      "why": "Marketing operations owns identity quality in the CRM, and a side-by-side test is a low-risk way to judge it.",
+      "why_now": "Reo says renewals mostly fall January to March; this account's date is unknown.",
+      "hypothesis": "Pulumi's identity coverage on site visitors has gaps that a second source would fill.",
+      "capability": "Person-level visitor identity; Reo reports about 2x more anonymous visitors identified than Common Room (Reo's claim, unverified).",
+      "channel": "Direct email to marketing operations", "route": "direct",
+      "message": "Pulumi's site runs a Common Room script, so identity data is likely something you think hard about already. A narrow question for marketing operations: if you put a second identity source next to what you use today for two weeks, how many more real people at real companies would you see, and how many would just be the same ones? I'd like to run that comparison on your traffic and hand you only the difference. If it's empty, you've lost twenty minutes.",
+      "cta": "Two-week side-by-side on their traffic", "objection": "Common Room is embedded in our workflows.",
+      "risk": "A script does not prove a current contract or who uses it. Never imply we know their renewal or tool use.", "validation": "Which team owns identity data, and what do you wish it did better?", "confidence": "medium", "tone": "US: direct and value-first."
+    },
+    {
+      "key": "slack_to_accounts", "title": "10,000 Slack members and one account view", "persona": "VP of Growth",
+      "evidence": ["Pulumi site: 'Join 10k+ developers in the Pulumi Community Slack' (pulumi.com/community)", "Contact found by Hunter: VP of Growth (verify current role)", "PyPI package 'pulumi' about 1.22M weekly downloads (registry stats)"],
+      "why": "A Slack member is a handle; a buyer is a company. Community and website signals often never meet on one account.",
+      "why_now": "Evergreen; no specific trigger found.",
+      "hypothesis": "Community activity and website visits identify the same accounts differently, and nobody sees both at once.",
+      "capability": "Unified person and account view across community, product and web activity. Common Room began as a community tool, so Pulumi may already cover the Slack side.",
+      "channel": "Short written teardown by email", "route": "inbound",
+      "message": "Pulumi's community Slack has more than 10,000 developers. A Slack member is a handle and a name, and a buyer is a company. I'm curious how your team joins the two today, and whether the community's signal and the website's signal land on the same account in one view. I can share how some developer-tool teams close that gap, as a one-page teardown.",
+      "cta": "One-page teardown", "objection": "We already do this in our existing tool.",
+      "risk": "The Slack side may already be solved by their current tool; lead with the question, not the claim.", "validation": "Where does community activity end up in your account view?", "confidence": "low", "tone": "US: direct and value-first."
+    }
+  ],
+  "kestra.io": [
+    {
+      "key": "inbound_qualification", "title": "Qualifying inbound before the new team sets the rules", "persona": "Senior Demand Generation Manager",
+      "evidence": ["Open roles: Senior Demand Generation Manager; Sales Development Representative (Inbound) (job board)", "Open source since its first commit; engine, plugins and roadmap public (kestra.io/community)", "Series A, Mar 2026 (Tracxn); about 89 staff"],
+      "why": "For an open-source tool, inbound is mostly an email address, not a company.",
+      "why_now": "Both roles that will own inbound are open, so qualification rules are not set yet.",
+      "hypothesis": "Without company-level identity, inbound SDRs treat every sign-up the same.",
+      "capability": "Ranking inbound by the company behind it using public signals. Confirm workflow with Reo.",
+      "channel": "Email to the demand generation hire or the hiring manager", "route": "direct",
+      "message": "Kestra is hiring a Senior Demand Generation Manager and an inbound SDR while the project stays fully open source. Inbound for an open-source tool is mostly unattributed: a sign-up is an email, not a company. Before the new team sets its qualification rules, I'd like to share a one-page method for ranking inbound by the company behind it, using public signals only. Worth passing to whoever owns that process?",
+      "cta": "One-page qualification method", "objection": "We are small; SDRs just call everyone.",
+      "risk": "Roles may be filled by the time we reach out.", "validation": "How does an inbound SDR pick who to call first?", "confidence": "medium",
+      "tone": "Kestra's HQ is believed to be in Paris (verify). If so, lead with GDPR-safe handling before any claim; otherwise US: direct and value-first."
+    },
+    {
+      "key": "ambassador_map", "title": "Ambassadors are the best map of where Kestra lives inside companies", "persona": "Head of Community / Ambassador Program owner",
+      "evidence": ["Kestra Ambassador Program: share what you build, apply on kestra.io/community", "Public Reddit community: r/kestra_io", "Common Room tracking script detected on kestra.io (use not confirmed)"],
+      "why": "People who build with Kestra in public also reveal which companies already use it, which is the warmest account list available.",
+      "why_now": "Evergreen; the program is live.",
+      "hypothesis": "Ambassador and contributor affiliations are not turned into a target-account list.",
+      "capability": "Mapping public contributor and ambassador affiliations to companies. Ambassadors must opt in; nobody is approached through them without asking.",
+      "channel": "Email to community lead, offering a method, not a pitch", "route": "indirect",
+      "message": "Kestra's Ambassador Program invites people to share what they build. Ambassadors are also the best map of where Kestra already lives inside companies. I can share a simple method, using public information only, for turning an ambassador and contributor list into a list of target companies, and doing it respectfully: ambassadors opt in, and nobody is contacted through them without asking.",
+      "cta": "Share the method", "objection": "Ambassadors are volunteers; we won't use them for sales.",
+      "risk": "Must not feel like mining the community; keep opt-in at the center.", "validation": "Do you track which companies your ambassadors work at, and with their consent?", "confidence": "low",
+      "tone": "Respectful and community-first; GDPR-forward if Europe-based (verify)."
+    }
+  ],
+  "lightning.ai": [
+    {
+      "key": "public_studios", "title": "Public studios as a buying signal", "persona": "Business Development Lead",
+      "evidence": ["Careers page: 'Build public studios. Enhance our open source projects.' (lightning.ai/careers)", "Open roles: Business Development Strategist; Business Development Lead (job board)", "Public community: Discord and r/lightningAI"],
+      "why": "A public studio shows a developer running real work on the platform, a signal sales cannot see at scale.",
+      "why_now": "BD roles are open, so the target-list method is being chosen.",
+      "hypothesis": "Heavy public-studio builders concentrate in a few companies that would buy team plans.",
+      "capability": "Mapping public activity to companies and ranking them. Confirm with Reo what public pages it can use.",
+      "channel": "LinkedIn to the BD hiring manager", "route": "direct",
+      "message": "Lightning's careers page invites people to build public studios. A public studio is a developer showing what they run on your platform, and it's a signal sales can't read at scale: who is building seriously, and at which company. I can sketch what a studio-based account ranking looks like from public pages and share it as a short example. Would that help the BD team?",
+      "cta": "Short example ranking", "objection": "Studios are mostly individuals and students.",
+      "risk": "Many studios will belong to hobbyists; set expectations on how many companies surface.", "validation": "How does BD pick which studio users to approach?", "confidence": "low", "tone": "US: direct and value-first."
+    },
+    {
+      "key": "warm_bd_list", "title": "A warmer list for new BD hires", "persona": "Business Development Lead / Strategist",
+      "evidence": ["PyPI package 'lightning': about 1.02M weekly downloads (registry stats, verified as the company's own)", "Open roles: Business Development Strategist; Business Development Lead (job board)", "Series C, Nov 2024 (Tracxn)"],
+      "why": "New BD hires usually inherit a cold list, while the framework's users are already evaluating the company's code.",
+      "why_now": "Two BD roles open at once.",
+      "hypothesis": "Companies whose engineers already use the open-source framework convert better than a purchased list.",
+      "capability": "Company-level identity behind open-source usage (Reo's stated strongest segment).",
+      "channel": "Email to BD lead", "route": "direct",
+      "message": "Lightning is hiring a Business Development Strategist and a Lead. New BD hires usually inherit a cold list. The framework behind `lightning` sees over a million installs a week, so there is a warmer list inside it: companies whose engineers already use your open-source code. I can show what that list looks like for 25 accounts from public signals, free.",
+      "cta": "Free 25-account sample", "objection": "We already have a target-account list from our sales tools.",
+      "risk": "Overlaps with the open-source angle used elsewhere; keep this version about BD list quality.", "validation": "Where do BD target accounts come from today?", "confidence": "medium", "tone": "US: direct and value-first."
+    }
+  ]
+}

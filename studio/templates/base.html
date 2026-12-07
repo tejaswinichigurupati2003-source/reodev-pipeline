@@ -3,10 +3,25 @@
 <title>{% block title %}{% endblock %} · Reo GTM Studio</title>
 <link rel="stylesheet" href="{{ url_for('static', filename='studio.css') }}"></head>
 <body>
-<header class="top"><div class="bar">
-<a class="brand" href="{{ url_for('overview') }}">Reo GTM Studio</a>
-<nav class="main" aria-label="Primary">{% for ep, label in nav %}<a href="{{ url_for(ep) }}" class="{{ 'on' if request.endpoint and request.endpoint.startswith(ep.rstrip('s')) or request.endpoint==ep }}">{{ label }}</a>{% endfor %}</nav>
-<div class="sec"><a href="{{ url_for('methodology') }}">Methodology</a><a href="{{ url_for('logout') }}">Sign out</a></div>
-</div></header>
+{% set icons = {
+ 'overview': '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+ 'accounts': '<path d="M4 21V5a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v16M14 9h5a1 1 0 0 1 1 1v11M8 8h2M8 12h2M8 16h2M3 21h18"/>',
+ 'signals': '<path d="M3 12h4l3-8 4 16 3-8h4"/>',
+ 'messaging': '<path d="M4 5h16v11H9l-5 4z"/>',
+ 'channels': '<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 11l7.6-4M8.2 13l7.6 4"/>',
+ 'playbooks': '<path d="M5 4h14v16H5zM9 9h6M9 13h6M9 17h3"/>',
+ 'findings': '<circle cx="11" cy="11" r="6"/><path d="M21 21l-5-5"/>',
+ 'methodology': '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM8 7h7"/>',
+ 'logout': '<path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/>'} %}
+{% macro item(ep, label) %}<a class="nav {{ 'on' if request.endpoint and (request.endpoint==ep or request.endpoint.startswith(ep.rstrip('s'))) }}" href="{{ url_for(ep) }}"><svg viewBox="0 0 24 24" aria-hidden="true">{{ icons[ep]|safe }}</svg><span>{{ label }}</span></a>{% endmacro %}
+<div class="shell">
+<aside class="side" aria-label="Primary">
+<a class="brand" href="{{ url_for('overview') }}"><i>R</i><div>Reo GTM Studio<small>Intelligence to acquisition</small></div></a>
+{% for ep, label in nav %}{{ item(ep, label) }}{% endfor %}
+<div class="sep"></div><div class="lab">Research</div>
+{{ item('findings', 'What we found') }}{{ item('methodology', 'Methodology') }}
+<a class="nav" href="{{ url_for('logout') }}"><svg viewBox="0 0 24 24" aria-hidden="true">{{ icons['logout']|safe }}</svg><span>Sign out</span></a>
+</aside>
 <main>{% block body %}{% endblock %}</main>
+</div>
 </body></html>

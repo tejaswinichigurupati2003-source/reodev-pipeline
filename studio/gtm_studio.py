@@ -135,7 +135,10 @@ def overview():
     top = [a for a in A if a["tier"] == 1][:6]
     opps = sorted((x for x in d["angles"] if x["tier"] == 1 and x["confidence"] == "medium"), key=lambda x: -len(x["evidence"]))[:4]
     sig = recent_signals(d)[:5]
-    return render_template("overview.html", d=d, top=top, opps=opps, sig=sig, tiers=Counter(a["tier"] for a in A), st=st, events={r["kind"]: r["n"] for r in ev},
+    hist = [0] * 10
+    for a in A:
+        hist[min(int(a["score"] // 10), 9)] += 1
+    return render_template("overview.html", d=d, hist=hist, hmax=max(hist), top=top, opps=opps, sig=sig, tiers=Counter(a["tier"] for a in A), st=st, events={r["kind"]: r["n"] for r in ev},
                            gaps=sum(a["evidence_gap"] for a in A), with_angle=sum(bool(a["angles"]) for a in A), cr=Counter(a["cr_status"] for a in A))
 
 
@@ -322,6 +325,18 @@ def playbook_export(domain):
 def playbook(domain):
     a = data()["by"].get(domain) or abort(404)
     return render_template("playbook.html", a=a, md=playbook_md(a), tasks=db().execute("SELECT * FROM task WHERE domain=?", (domain,)).fetchall())
+
+
+@app.route("/findings")
+def findings():
+    d = data(); A = d["accounts"]
+    cr = Counter(a["cr_status"] for a in A)
+    rd = json.load(open(HERE / "out" / "signals_reddit.json", encoding="utf-8")) if (HERE / "out" / "signals_reddit.json").exists() else {}
+    live = _live()
+    hn_cr = sum(h.get("mentions_common_room", False) for v in (live.get("accounts") or {}).values() for h in v)
+    scripted = [a for a in A if a["cr_status"] == "script_detected" and not a["reo_detected"]]
+    return render_template("findings.html", cr=cr, n=len(A), hn_cr=hn_cr, live_n=sum(len(v) for v in (live.get("accounts") or {}).values()), live_glob=len(live.get("global") or []),
+                           reddit_n=len(rd.get("threads") or []), scripted=scripted, curated=[a for a in A if a["angles"] and a["angles"][0].get("curated")])
 
 
 @app.route("/methodology")

@@ -1,29 +1,36 @@
 {% extends "base.html" %}{% block title %}Overview{% endblock %}{% block body %}
 <h1>Where the opportunity is</h1>
 <p class="lead">{{ d.counts.organisations }} accounts from Reo's list ({{ d.counts.received }} domains received, duplicates folded). Scores come from public evidence and are hypotheses to validate, not forecasts.</p>
-<div class="stats">
-<div class="stat"><b>{{ tiers[1] }} / {{ tiers[2] }} / {{ tiers[3] }}</b><span>Tier 1 / 2 / 3</span></div>
-<div class="stat"><b>{{ with_angle }}</b><span>accounts with an evidenced angle</span></div>
-<div class="stat"><b>{{ gaps }}</b><span>flagged evidence gaps</span></div>
-<div class="stat"><b>{{ cr.script_detected }}</b><span>with Common Room script detected</span></div>
+{% set tot = d.counts.organisations %}
+<div class="bento">
+<div class="tile v s5"><div class="k">Tiers</div><div class="big">{{ tiers[1] }}<span style="font-size:22px;opacity:.7"> priority</span></div>
+<div class="tierbar"><div style="flex:{{ tiers[1] }};background:#fff;color:var(--violet)">{{ tiers[1] }}</div><div style="flex:{{ tiers[2] }};background:var(--coral);color:#2b0c04">{{ tiers[2] }}</div><div style="flex:{{ tiers[3] }};background:rgba(255,255,255,.22)">{{ tiers[3] }}</div></div>
+<div class="small" style="opacity:.85">Tier 1 · Tier 2 · Tier 3</div></div>
+<div class="tile c s3"><div class="k">With an evidenced angle</div><div class="big">{{ with_angle }}</div><div class="small">of {{ tot }} accounts</div></div>
+<div class="tile t s4"><div class="k">Score spread</div>
+<div class="hist">{% for b in hist %}<i class="{{ 'hot' if loop.index0 >= 7 }}" style="height:{{ (b/hmax*100)|round }}%" title="{{ b }} accounts"></i>{% endfor %}</div>
+<div class="axis"><span>0</span><span>score</span><span>100</span></div></div>
+<div class="tile s s3"><div class="k">Evidence gaps</div><div class="big">{{ gaps }}</div><div class="small">need more research</div></div>
+<div class="tile d s3"><div class="k">Common Room script</div><div class="big">{{ cr.script_detected }}</div><div class="small">accounts, <a href="{{ url_for('findings') }}" style="color:#fff">see findings</a></div></div>
+<div class="tile s6"><div class="k mute">Execution (logged by people only)</div>
+<div class="row" style="gap:28px;margin-top:10px">{% for l, k in (('Sent','sent'),('Responses','response'),('Meetings','meeting'),('Opportunities','opportunity')) %}<div class="stat" style="margin:0"><b>{{ events[k] or 0 }}</b><span>{{ l }}</span></div>{% endfor %}</div></div>
 </div>
-<div class="note">No outreach has been recorded yet. Execution figures appear only from actions people log here: sent {{ events.sent or 0 }}, responses {{ events.response or 0 }}, meetings {{ events.meeting or 0 }}, opportunities {{ events.opportunity or 0 }}.</div>
 
 <h2>Start with these accounts</h2>
-<div class="list">{% for a in top %}<div class="item"><div class="score">{{ a.score|round|int }}</div>
-<div class="main"><a href="{{ url_for('account', domain=a.domain) }}"><b>{{ a.name }}</b></a><div class="mute small">{{ a.next_action }}</div></div>
-<span class="tag">{{ CR[a.cr_status] }}</span></div>{% endfor %}</div>
+<div class="bento">{% for a in top %}<a class="tile s4" href="{{ url_for('account', domain=a.domain) }}" style="color:inherit;text-decoration:none"><div class="row"><div class="av av{{ loop.index0 % 4 }}">{{ a.name[:2]|upper }}</div><div class="grow"><b>{{ a.name }}</b><div class="small mute">{{ a.domain }}</div></div><div class="score">{{ a.score|round|int }}</div></div>
+<div class="bar2" style="margin:12px 0"><i style="width:{{ a.score|round|int }}%"></i></div><div class="small">{{ a.angles[0].title if a.angles else a.next_action }}</div>{% if a.angles and a.angles[0].curated %}<div style="margin-top:8px"><span class="tag hand">Hand-written</span></div>{% endif %}</a>{% endfor %}</div>
 <p><a href="{{ url_for('accounts', tier=1) }}">All Tier 1 accounts</a></p>
 
-<h2>Strongest messaging opportunities</h2>
+<div class="bento" style="margin-top:34px">
+<div class="s7"><h2 style="margin-top:0">Strongest messaging opportunities</h2>
 <div class="list">{% for x in opps %}<div class="item"><div class="main"><a href="{{ url_for('account', domain=x.domain) }}#angles"><b>{{ x.title }}</b></a> <span class="mute">· {{ x.account }}</span>
 <div class="small mute">{{ x.evidence[0] }}</div></div><span class="tag">{{ x.route }}</span></div>{% endfor %}</div>
-<p><a href="{{ url_for('messaging') }}">Open Messaging Studio</a></p>
-
-<h2>Recent signals worth acting on</h2>
-<div class="list">{% for s in sig %}<div class="item"><div class="main"><b>{{ s.account }}</b> <span class="tag">{{ s.type }}</span><div class="small">{{ s.fact }}</div><div class="small mute">Next: {{ s.action }}</div></div></div>{% endfor %}</div>
-<p><a href="{{ url_for('signals') }}">All signals</a></p>
+<p><a href="{{ url_for('messaging') }}">Open Messaging Studio</a></p></div>
+<div class="s5"><h2 style="margin-top:0">Recent signals</h2>
+<div class="list">{% for s in sig %}<div class="item"><div class="main"><b>{{ s.account }}</b> <span class="tag">{{ s.type }}</span><div class="small">{{ s.fact }}</div></div></div>{% endfor %}</div>
+<p><a href="{{ url_for('signals') }}">All signals</a></p></div>
+</div>
 
 <h2>Broader initiatives</h2>
-<div class="list">{% for i in d.initiatives %}<div class="item"><div class="main"><b>{{ i.title }}</b><div class="small mute">{{ i.thesis }}</div></div><span class="tag">{{ i.route }}</span><span class="tag">{{ i.count }} accounts</span></div>{% endfor %}</div>
+<div class="bento">{% for i in d.initiatives %}<div class="tile s6"><div class="row"><b class="grow">{{ i.title }}</b><span class="tag">{{ i.count }} accounts</span></div><div class="small mute" style="margin-top:6px">{{ i.thesis }}</div></div>{% endfor %}</div>
 {% endblock %}

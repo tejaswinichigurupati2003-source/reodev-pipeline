@@ -1,7 +1,7 @@
 {% extends "base.html" %}{% block title %}{{ a.name }}{% endblock %}{% block body %}
 {% set best = a.angles[0] if a.angles else none %}
 <p class="small"><a href="{{ url_for('accounts') }}">Accounts</a></p>
-<div class="row"><h1 class="grow">{{ a.name }}</h1><span class="tag">Tier {{ a.tier }}</span><span class="tag">{{ stage }}</span></div>
+<div class="row"><div class="av av{{ a.score|int % 4 }}" style="width:52px;height:52px;font-size:17px">{{ a.name[:2]|upper }}</div><h1 class="grow">{{ a.name }}</h1><span class="tag">Tier {{ a.tier }}</span><span class="tag">{{ stage }}</span><span class="score" style="font-size:34px">{{ a.score|round|int }}</span></div>
 <p class="lead">{{ a.summary or 'No product summary extracted yet.' }} <a href="https://{{ a.domain }}" rel="noopener noreferrer" target="_blank">{{ a.domain }}</a></p>
 {% if a.reo_detected %}<div class="note"><b>Already a Reo account.</b> The Reo script was detected on its site. Do not prospect.</div>{% endif %}
 {% if a.parent %}<div class="note">Possibly acquired by {{ a.parent }} (unverified). Kept as its own row.</div>{% endif %}
@@ -16,11 +16,11 @@
 
 <h2 id="angles">Messaging angles</h2>
 {% for x in a.angles %}{% set dr = drafts.get(x.id) %}
-<div class="angle"><div class="row"><h3 class="grow">{{ x.title }}</h3><span class="tag">{{ x.route }}</span><span class="tag">confidence {{ x.confidence }}</span>{% if dr %}<span class="tag {{ 'good' if dr.state!='draft' }}">{{ dr.state }}</span>{% endif %}</div>
+<div class="angle"><div class="row"><h3 class="grow">{{ x.title }}</h3>{% if x.curated %}<span class="tag hand">Hand-written</span>{% endif %}<span class="tag">{{ x.route }}</span><span class="tag">confidence {{ x.confidence }}</span>{% if dr %}<span class="tag {{ 'good' if dr.state!='draft' }}">{{ dr.state }}</span>{% endif %}</div>
 <dl><dt>Persona</dt><dd>{{ x.persona }}</dd><dt>Evidence</dt><dd>{% for e in x.evidence if e %}{{ e }}<br>{% endfor %}</dd><dt>Why relevant</dt><dd>{{ x.why }}</dd>
 <dt>Reo capability</dt><dd>{{ x.capability }}</dd><dt>Channel</dt><dd>{{ x.channel }}</dd></dl>
 <form method="post" action="{{ url_for('angle_action', domain=a.domain) }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="angle" value="{{ x.id }}">
-<label class="small mute" for="t{{ loop.index }}">Draft (rule-written from the evidence above; edit before use). {{ x.tone }}</label>
+<label class="small mute" for="t{{ loop.index }}">Draft ({{ 'hand-written from the evidence above' if x.curated else 'rule-written from the evidence above' }}; edit before use). {{ x.tone }}</label>
 <textarea id="t{{ loop.index }}" name="text">{{ dr.text if dr else x.message }}</textarea>
 <div class="row" style="margin-top:8px"><button class="btn sm" name="act" value="approve">Approve draft</button><button class="btn ghost sm" name="act" value="save">Save edit</button>
 <button class="btn ghost sm" type="button" onclick="navigator.clipboard.writeText(this.closest('form').querySelector('textarea').value)">Copy</button></div></form>

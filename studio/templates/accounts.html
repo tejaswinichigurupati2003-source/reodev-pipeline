@@ -6,9 +6,9 @@
 <label class="small row"><input type="checkbox" name="gap" value="1" {{ 'checked' if gap }}> Evidence gaps only</label>
 <button class="btn ghost" type="submit">Filter</button></form>
 <div class="tw"><table><thead><tr><th>Company</th><th>Tier</th><th>Score</th><th>Strongest opportunity</th><th>Next action</th><th>Research</th></tr></thead><tbody>
-{% for a in rows %}<tr><td><a href="{{ url_for('account', domain=a.domain) }}"><b>{{ a.name }}</b></a><div class="small mute">{{ a.domain }}</div></td>
-<td>{{ a.tier }}</td><td class="score">{{ a.score|round|int }}</td>
-<td>{{ a.angles[0].title if a.angles else '—' }}</td><td class="small">{{ a.next_action }}</td>
+{% for a in rows %}<tr><td><div class="row" style="flex-wrap:nowrap;gap:10px"><div class="av av{{ loop.index0 % 4 }}">{{ a.name[:2]|upper }}</div><div><a href="{{ url_for('account', domain=a.domain) }}"><b>{{ a.name }}</b></a><div class="small mute">{{ a.domain }}</div></div></div></td>
+<td><span class="tag {{ 'good' if a.tier==1 }}">Tier {{ a.tier }}</span></td><td><div class="score">{{ a.score|round|int }}</div><div class="bar2" style="width:70px"><i style="width:{{ a.score|round|int }}%"></i></div></td>
+<td>{{ a.angles[0].title if a.angles else '—' }}{% if a.angles and a.angles[0].curated %} <span class="tag hand">Hand-written</span>{% endif %}</td><td class="small">{{ a.next_action }}</td>
 <td class="small">{% if a.evidence_gap %}<span class="tag warn">Evidence gap</span>{% else %}<span class="tag good">{{ a.completeness }}% complete</span>{% endif %} <span class="mute">{{ stage_of(a) }}</span></td></tr>
 {% else %}<tr><td colspan="6" class="mute">No accounts match these filters.</td></tr>{% endfor %}</tbody></table></div>
 {% endblock %}

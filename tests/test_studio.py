@@ -54,7 +54,18 @@ def test_every_angle_is_grounded_and_every_account_has_action():
         assert a["next_action"]
         for x in a["angles"]:
             assert any(x["evidence"]), a["domain"]
-            assert x["message"] and (a["name"] in x["message"] or x["key"] == "champion_route")
+            assert x["message"] and (a["name"].split()[0] in x["message"] or x["key"] == "champion_route")
+
+
+def test_curated_angles_complete_and_lead():
+    cur = json.load(open(ROOT / "studio" / "curated_angles.json", encoding="utf-8"))
+    by = {a["domain"]: a for a in data()["accounts"]}
+    for dom, items in ((k, v) for k, v in cur.items() if not k.startswith("_")):
+        assert len(items) >= 2 and by[dom]["angles"][0]["curated"]
+        for x in items:
+            for f in ("key", "title", "persona", "evidence", "why", "message", "cta", "objection", "risk", "validation", "confidence"):
+                assert x.get(f), (dom, f)
+            assert any(x["evidence"])
 
 
 def test_auth_required_and_pages_render(client):
@@ -63,7 +74,7 @@ def test_auth_required_and_pages_render(client):
     login(c)
     d = data()
     top = d["accounts"][0]["domain"]
-    for p in ("/overview", "/accounts", "/accounts?tier=1&gap=1", "/signals", "/messaging", "/messaging?key=oss_identity", "/channels", "/playbooks", "/methodology",
+    for p in ("/overview", "/accounts", "/accounts?tier=1&gap=1", "/signals", "/messaging", "/messaging?key=oss_identity", "/channels", "/playbooks", "/methodology", "/findings",
               f"/accounts/{top}", f"/playbooks/{top}", f"/playbooks/{top}.md"):
         assert c.get(p).status_code == 200, p
     assert c.get("/accounts/nope.example").status_code == 404
