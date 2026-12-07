@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% block title %}Messaging{% endblock %}{% block body %}
+<h1>Messaging Studio</h1>
+<p class="lead">An angle is a thesis about why a company should care now. Each one below exists only because specific evidence was found for that account. Drafts are rule-written from that evidence and must be edited by a person before use.</p>
+<h2 style="margin-top:0">Recurring narratives across accounts</h2>
+<div class="list">{% for k, n in themes.most_common() %}<div class="item"><div class="main"><a href="{{ url_for('messaging', key=k) }}"><b>{{ titles[k] }}</b></a></div><span class="tag">{{ n }} accounts</span></div>{% endfor %}</div>
+<div class="note">Angles of the same type share a structure; what differs is the account's own evidence. Reo should test the narrative first, then the wording. Test results appear in Feedback below only once people record them.</div>
+<h2>Compare angles</h2>
+<form class="filters" method="get">
+<select name="key" aria-label="Angle type"><option value="">All angle types</option>{% for k, t in titles.items() %}<option value="{{ k }}" {{ 'selected' if f.key==k }}>{{ t }}</option>{% endfor %}</select>
+<select name="route" aria-label="Route"><option value="">Direct, indirect, inbound</option>{% for r in ('direct','indirect','inbound') %}<option {{ 'selected' if f.route==r }}>{{ r }}</option>{% endfor %}</select>
+<select name="tier" aria-label="Tier"><option value="">All tiers</option>{% for t in (1,2,3) %}<option value="{{ t }}" {{ 'selected' if f.tier==t|string }}>Tier {{ t }}</option>{% endfor %}</select>
+<select name="conf" aria-label="Confidence"><option value="">Any confidence</option>{% for c in ('medium','low') %}<option {{ 'selected' if f.conf==c }}>{{ c }}</option>{% endfor %}</select><button class="btn ghost" type="submit">Filter</button></form>
+<p class="small mute">{{ total }} angles{% if total>60 %}, showing 60{% endif %}. Feedback so far: {% for v in ('useful','irrelevant','inaccurate','successful') %}{{ v }} {{ fb.get(v,0) }}{{ ', ' if not loop.last }}{% endfor %}.</p>
+{% for x in ang %}<div class="angle"><div class="row"><h3 class="grow"><a href="{{ url_for('account', domain=x.domain) }}#angles">{{ x.account }}</a> · {{ x.title }}</h3><span class="tag">{{ x.route }}</span><span class="tag">{{ x.confidence }}</span></div>
+<div class="small mute">{{ x.persona }} · {{ x.channel }}</div><div class="small" style="margin-top:6px">Evidence: {{ x.evidence[0] }}</div><div class="msg">{{ x.message }}</div></div>
+{% else %}<p class="mute">No angles match.</p>{% endfor %}
+{% endblock %}

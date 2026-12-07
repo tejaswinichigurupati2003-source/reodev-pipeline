@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% block title %}Overview{% endblock %}{% block body %}
+<h1>Where the opportunity is</h1>
+<p class="lead">{{ d.counts.organisations }} accounts from Reo's list ({{ d.counts.received }} domains received, duplicates folded). Scores come from public evidence and are hypotheses to validate, not forecasts.</p>
+<div class="stats">
+<div class="stat"><b>{{ tiers[1] }} / {{ tiers[2] }} / {{ tiers[3] }}</b><span>Tier 1 / 2 / 3</span></div>
+<div class="stat"><b>{{ with_angle }}</b><span>accounts with an evidenced angle</span></div>
+<div class="stat"><b>{{ gaps }}</b><span>flagged evidence gaps</span></div>
+<div class="stat"><b>{{ cr.script_detected }}</b><span>with Common Room script detected</span></div>
+</div>
+<div class="note">No outreach has been recorded yet. Execution figures appear only from actions people log here: sent {{ events.sent or 0 }}, responses {{ events.response or 0 }}, meetings {{ events.meeting or 0 }}, opportunities {{ events.opportunity or 0 }}.</div>
+
+<h2>Start with these accounts</h2>
+<div class="list">{% for a in top %}<div class="item"><div class="score">{{ a.score|round|int }}</div>
+<div class="main"><a href="{{ url_for('account', domain=a.domain) }}"><b>{{ a.name }}</b></a><div class="mute small">{{ a.next_action }}</div></div>
+<span class="tag">{{ CR[a.cr_status] }}</span></div>{% endfor %}</div>
+<p><a href="{{ url_for('accounts', tier=1) }}">All Tier 1 accounts</a></p>
+
+<h2>Strongest messaging opportunities</h2>
+<div class="list">{% for x in opps %}<div class="item"><div class="main"><a href="{{ url_for('account', domain=x.domain) }}#angles"><b>{{ x.title }}</b></a> <span class="mute">· {{ x.account }}</span>
+<div class="small mute">{{ x.evidence[0] }}</div></div><span class="tag">{{ x.route }}</span></div>{% endfor %}</div>
+<p><a href="{{ url_for('messaging') }}">Open Messaging Studio</a></p>
+
+<h2>Recent signals worth acting on</h2>
+<div class="list">{% for s in sig %}<div class="item"><div class="main"><b>{{ s.account }}</b> <span class="tag">{{ s.type }}</span><div class="small">{{ s.fact }}</div><div class="small mute">Next: {{ s.action }}</div></div></div>{% endfor %}</div>
+<p><a href="{{ url_for('signals') }}">All signals</a></p>
+
+<h2>Broader initiatives</h2>
+<div class="list">{% for i in d.initiatives %}<div class="item"><div class="main"><b>{{ i.title }}</b><div class="small mute">{{ i.thesis }}</div></div><span class="tag">{{ i.route }}</span><span class="tag">{{ i.count }} accounts</span></div>{% endfor %}</div>
+{% endblock %}

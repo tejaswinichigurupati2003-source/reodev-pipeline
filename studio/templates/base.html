@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}{% endblock %} · Reo GTM Studio</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='studio.css') }}"></head>
+<body>
+<header class="top"><div class="bar">
+<a class="brand" href="{{ url_for('overview') }}">Reo GTM Studio</a>
+<nav class="main" aria-label="Primary">{% for ep, label in nav %}<a href="{{ url_for(ep) }}" class="{{ 'on' if request.endpoint and request.endpoint.startswith(ep.rstrip('s')) or request.endpoint==ep }}">{{ label }}</a>{% endfor %}</nav>
+<div class="sec"><a href="{{ url_for('methodology') }}">Methodology</a><a href="{{ url_for('logout') }}">Sign out</a></div>
+</div></header>
+<main>{% block body %}{% endblock %}</main>
+</body></html>

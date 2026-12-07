@@ -1,0 +1,337 @@
+"""Reo GTM Studio: six-page decision UI over studio/out/studio.json, plus human-approved execution tracking.
+
+    STUDIO_PASSWORD=... python studio/gtm_studio.py        # http://127.0.0.1:5050
+
+Nothing here sends anything. A draft becomes 'approved' by a person and 'sent' only when a person records that they sent it elsewhere.
+Own state lives in studio/state.db (STUDIO_STATE_DB), separate from the original app's database.
+"""
+import hmac, json, os, re, secrets, sqlite3
+from collections import Counter
+from datetime import datetime, timezone
+from pathlib import Path
+
+from flask import Flask, Response, abort, g, redirect, render_template, request, session, url_for
+
+HERE = Path(__file__).resolve().parent
+PASSWORD = os.getenv("STUDIO_PASSWORD", "")
+DB = os.getenv("STUDIO_STATE_DB", str(HERE / "state.db"))
+STAGES = ["Discovered", "Researched", "Prioritized", "Playbook ready", "Approved", "Engaged", "Responded", "Meeting booked", "Opportunity", "Won", "Lost", "Nurture"]
+EVENTS = {"sent": "I sent this (outside the app)", "response": "They responded", "meeting": "Meeting booked", "opportunity": "Opportunity created", "note": "Note"}
+STAGE_FROM_EVENT = {"sent": "Engaged", "response": "Responded", "meeting": "Meeting booked", "opportunity": "Opportunity"}
+VERDICTS = ("useful", "irrelevant", "inaccurate", "successful")
+DIMS = {"icp": "Reo ICP alignment", "intent": "Buying and switching intent", "displacement": "Common Room use and displacement fit",
+        "pain": "Pain points and unmet needs", "commercial": "Commercial opportunity", "access": "Stakeholder and channel access"}
+CR = {"script_detected": "Common Room script detected", "public_customer_page": "Named on a Common Room page (historical)", "supplied_only": "No Common Room evidence"}
+
+app = Flask(__name__)
+app.secret_key = os.getenv("SECRET_KEY") or secrets.token_hex(16)
+app.config.update(SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax")
+_data = {}
+
+
+def data():
+    p = HERE / "out" / "studio.json"
+    m = p.stat().st_mtime
+    if _data.get("m") != m:
+        d = json.load(open(p, encoding="utf-8"))
+        d["by"] = {a["domain"]: a for a in d["accounts"]}
+        d["angles"] = [dict(x, domain=a["domain"], account=a["name"], tier=a["tier"]) for a in d["accounts"] for x in a["angles"]]
+        _data.update(m=m, d=d)
+    return _data["d"]
+
+
+def _live():
+    p = HERE / "out" / "signals_live.json"
+    return json.load(open(p, encoding="utf-8")) if p.exists() else {}
+
+
+def db():
+    if "db" not in g:
+        g.db = sqlite3.connect(DB)
+        g.db.row_factory = sqlite3.Row
+        g.db.executescript("""CREATE TABLE IF NOT EXISTS stage(domain TEXT PRIMARY KEY, stage TEXT, at TEXT);
+        CREATE TABLE IF NOT EXISTS draft(angle_id TEXT PRIMARY KEY, domain TEXT, text TEXT, state TEXT, at TEXT);
+        CREATE TABLE IF NOT EXISTS event(id INTEGER PRIMARY KEY, domain TEXT, angle_id TEXT, channel TEXT, kind TEXT, note TEXT, value REAL, at TEXT);
+        CREATE TABLE IF NOT EXISTS feedback(angle_id TEXT PRIMARY KEY, domain TEXT, verdict TEXT, at TEXT);
+        CREATE TABLE IF NOT EXISTS task(id INTEGER PRIMARY KEY, domain TEXT, text TEXT, done INTEGER DEFAULT 0, at TEXT)""")
+    return g.db
+
+
+@app.teardown_appcontext
+def close(_):
+    c = g.pop("db", None)
+    if c:
+        c.close()
+
+
+def now():
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+@app.before_request
+def guard():
+    if not PASSWORD:
+        return "Studio disabled: set STUDIO_PASSWORD.", 503
+    if request.endpoint in ("login", "static"):
+        return
+    if not session.get("ok"):
+        return redirect(url_for("login"))
+    if request.method == "POST":
+        if not hmac.compare_digest(request.form.get("csrf", ""), session.get("csrf", "x")):
+            abort(400)
+
+
+@app.after_request
+def headers(r):
+    r.headers["X-Content-Type-Options"] = "nosniff"
+    r.headers["X-Frame-Options"] = "DENY"
+    r.headers["Cache-Control"] = "no-store"
+    return r
+
+
+@app.context_processor
+def ctx():
+    session.setdefault("csrf", secrets.token_hex(16))
+    return dict(csrf=session["csrf"], nav=[("overview", "Overview"), ("accounts", "Accounts"), ("signals", "Signals"), ("messaging", "Messaging"),
+                                            ("channels", "Channels"), ("playbooks", "Playbooks")], DIMS=DIMS, CR=CR, STAGES=STAGES, EVENTS=EVENTS)
+
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    err = None
+    if request.method == "POST":
+        if hmac.compare_digest(request.form.get("password", ""), PASSWORD):
+            session.clear(); session["ok"] = True
+            return redirect(url_for("overview"))
+        err = "Incorrect password."
+    return render_template("login.html", err=err)
+
+
+@app.route("/logout")
+def logout():
+    session.clear()
+    return redirect(url_for("login"))
+
+
+def stage_of(a):
+    row = db().execute("SELECT stage FROM stage WHERE domain=?", (a["domain"],)).fetchone()
+    if row:
+        return row["stage"]
+    if a["evidence_gap"] and not a["angles"]:
+        return "Discovered"
+    return "Playbook ready" if a["angles"] and a["tier"] < 3 else ("Prioritized" if a["tier"] < 3 else "Researched")
+
+
+def set_stage(domain, stage):
+    db().execute("INSERT INTO stage VALUES(?,?,?) ON CONFLICT(domain) DO UPDATE SET stage=excluded.stage, at=excluded.at", (domain, stage, now()))
+
+
+@app.route("/")
+@app.route("/overview")
+def overview():
+    d = data(); A = d["accounts"]
+    st = Counter(stage_of(a) for a in A)
+    ev = db().execute("SELECT kind, COUNT(*) n FROM event GROUP BY kind").fetchall()
+    top = [a for a in A if a["tier"] == 1][:6]
+    opps = sorted((x for x in d["angles"] if x["tier"] == 1 and x["confidence"] == "medium"), key=lambda x: -len(x["evidence"]))[:4]
+    sig = recent_signals(d)[:5]
+    return render_template("overview.html", d=d, top=top, opps=opps, sig=sig, tiers=Counter(a["tier"] for a in A), st=st, events={r["kind"]: r["n"] for r in ev},
+                           gaps=sum(a["evidence_gap"] for a in A), with_angle=sum(bool(a["angles"]) for a in A), cr=Counter(a["cr_status"] for a in A))
+
+
+@app.route("/accounts")
+def accounts():
+    d = data(); q = request.args.get("q", "").lower(); tier = request.args.get("tier", ""); gap = request.args.get("gap", "")
+    rows = [a for a in d["accounts"] if (not q or q in a["name"].lower() or q in a["domain"]) and (not tier or str(a["tier"]) == tier) and (not gap or a["evidence_gap"])]
+    return render_template("accounts.html", rows=rows, q=q, tier=tier, gap=gap, stage_of=stage_of)
+
+
+@app.route("/accounts/<domain>")
+def account(domain):
+    a = data()["by"].get(domain) or abort(404)
+    d = db()
+    drafts = {r["angle_id"]: r for r in d.execute("SELECT * FROM draft WHERE domain=?", (domain,))}
+    fb = {r["angle_id"]: r["verdict"] for r in d.execute("SELECT * FROM feedback WHERE domain=?", (domain,))}
+    ev = d.execute("SELECT * FROM event WHERE domain=? ORDER BY id DESC", (domain,)).fetchall()
+    tasks = d.execute("SELECT * FROM task WHERE domain=? ORDER BY id", (domain,)).fetchall()
+    live = (_live().get("accounts") or {}).get(domain, [])
+    return render_template("account.html", live=live, a=a, drafts=drafts, fb=fb, ev=ev, tasks=tasks, stage=stage_of(a), channels=account_channels(a))
+
+
+@app.route("/accounts/<domain>/angle", methods=["POST"])
+def angle_action(domain):
+    a = data()["by"].get(domain) or abort(404)
+    aid = request.form["angle"]
+    ang = next((x for x in a["angles"] if x["id"] == aid), None) or abort(404)
+    act, d = request.form["act"], db()
+    text = request.form.get("text") or ang["message"]
+    if act in ("save", "approve"):
+        d.execute("INSERT INTO draft VALUES(?,?,?,?,?) ON CONFLICT(angle_id) DO UPDATE SET text=excluded.text, state=excluded.state, at=excluded.at",
+                  (aid, domain, text, "approved" if act == "approve" else "draft", now()))
+        if act == "approve":
+            set_stage(domain, "Approved")
+    elif act == "feedback" and request.form.get("verdict") in VERDICTS:
+        d.execute("INSERT INTO feedback VALUES(?,?,?,?) ON CONFLICT(angle_id) DO UPDATE SET verdict=excluded.verdict, at=excluded.at", (aid, domain, request.form["verdict"], now()))
+    d.commit()
+    return redirect(url_for("account", domain=domain) + "#angles")
+
+
+@app.route("/accounts/<domain>/event", methods=["POST"])
+def add_event(domain):
+    data()["by"].get(domain) or abort(404)
+    kind = request.form["kind"]
+    if kind not in EVENTS:
+        abort(400)
+    aid = request.form.get("angle") or None
+    if kind == "sent":  # only an approved draft can be recorded as sent
+        r = db().execute("SELECT state FROM draft WHERE angle_id=?", (aid,)).fetchone()
+        if not r or r["state"] not in ("approved", "sent"):
+            return "Approve the draft before recording it as sent.", 400
+        db().execute("UPDATE draft SET state='sent' WHERE angle_id=?", (aid,))
+    try:
+        val = float(request.form.get("value") or 0) or None
+    except ValueError:
+        val = None
+    db().execute("INSERT INTO event(domain,angle_id,channel,kind,note,value,at) VALUES(?,?,?,?,?,?,?)",
+                 (domain, aid, request.form.get("channel", "")[:60], kind, request.form.get("note", "")[:500], val, now()))
+    if kind in STAGE_FROM_EVENT:
+        set_stage(domain, STAGE_FROM_EVENT[kind])
+    db().commit()
+    return redirect(url_for("account", domain=domain) + "#log")
+
+
+@app.route("/accounts/<domain>/stage", methods=["POST"])
+def stage_action(domain):
+    data()["by"].get(domain) or abort(404)
+    if request.form["stage"] in STAGES:
+        set_stage(domain, request.form["stage"]); db().commit()
+    return redirect(url_for("account", domain=domain))
+
+
+@app.route("/accounts/<domain>/task", methods=["POST"])
+def task_action(domain):
+    data()["by"].get(domain) or abort(404)
+    if request.form.get("done"):
+        db().execute("UPDATE task SET done=1-done WHERE id=? AND domain=?", (request.form["done"], domain))
+    elif request.form.get("text", "").strip():
+        db().execute("INSERT INTO task(domain,text,at) VALUES(?,?,?)", (domain, request.form["text"][:300], now()))
+    db().commit()
+    return redirect(url_for("account", domain=domain) + "#tasks")
+
+
+def recent_signals(d):
+    out = []
+    for a in d["accounts"]:
+        if a["reo_detected"]:
+            continue
+        j = a["jobs"] or {}
+        if a["recent_round"]:
+            out.append(dict(domain=a["domain"], account=a["name"], type="Funding", fact=f"{a['stage']} round, last round {a['last_round']} (Tracxn)", kind="fact",
+                            why="New budget often follows a raise; a go-to-market build-out is plausible but not confirmed.", alt="Round may be small or for a non-GTM purpose.",
+                            action="Use angle 'New funding, new pipeline plan'", conf="medium", weight=3, url=""))
+        if j.get("devrel"):
+            out.append(dict(domain=a["domain"], account=a["name"], type="Hiring", fact=f"Open DevRel/community roles: {', '.join(x.strip() for x in j['devrel'][:2])}", kind="fact",
+                            why="A DevRel program is being built and will have to show pipeline impact.", alt="Backfill of an existing role, or a stale posting.",
+                            action="Use angle 'A new DevRel program must prove pipeline'", conf="medium", weight=3, url=j.get("board", "")))
+        if a["cr_status"] == "script_detected":
+            out.append(dict(domain=a["domain"], account=a["name"], type="Common Room", fact="Common Room tracking script found on the site", kind="fact",
+                            why="Strongest available evidence of current Common Room use for this account.", alt="A script can outlive the contract; use is unconfirmed.",
+                            action="Validate who owns Common Room, then offer a side-by-side sample", conf="medium", weight=4, url=a["cr_source"]))
+        if j.get("gtm") and len(j["gtm"]) >= 3:
+            out.append(dict(domain=a["domain"], account=a["name"], type="Sales build-out", fact=f"{len(j['gtm'])} sales roles open on {j.get('ats', 'job board')}", kind="fact",
+                            why="Sales capacity growing alongside self-serve developer signups.", alt="Normal growth hiring.",
+                            action="Use angle 'Self-serve signups meeting a growing sales team'", conf="low", weight=2, url=j.get("board", "")))
+    return sorted(out, key=lambda s: (-s["weight"], s["account"]))
+
+
+@app.route("/signals")
+def signals():
+    d = data(); s = recent_signals(d)
+    typ, conf, q = request.args.get("type", ""), request.args.get("conf", ""), request.args.get("q", "").lower()
+    s = [x for x in s if (not typ or x["type"] == typ) and (not conf or x["conf"] == conf) and (not q or q in x["account"].lower())]
+    return render_template("signals.html", s=s, types=sorted({x["type"] for x in recent_signals(d)}), typ=typ, conf=conf, q=q)
+
+
+@app.route("/messaging")
+def messaging():
+    d = data(); f = {k: request.args.get(k, "") for k in ("key", "route", "tier", "conf")}
+    ang = [x for x in d["angles"] if all(not v or str(x[k if k != "key" else "key"]) == v for k, v in f.items())]
+    ang.sort(key=lambda x: (x["tier"], -len(x["evidence"])))
+    themes = Counter(x["key"] for x in d["angles"])
+    titles = {x["key"]: x["title"] for x in d["angles"]}
+    fb = db().execute("SELECT verdict, COUNT(*) n FROM feedback GROUP BY verdict").fetchall()
+    return render_template("messaging.html", ang=ang[:60], total=len(ang), f=f, themes=themes, titles=titles, fb={r["verdict"]: r["n"] for r in fb}, d=d)
+
+
+def account_channels(a):
+    """Only channels evidenced for this account (links found on its own site) plus route-level channels from its angles."""
+    ch = [dict(platform=k, url=u, evidence="Linked from the company's own site") for k, u in (a["community"] or {}).items()]
+    return ch
+
+
+@app.route("/channels")
+def channels():
+    d = data(); dirs = {}
+    for a in d["accounts"]:
+        for k, u in (a["community"] or {}).items():
+            dirs.setdefault((k, u), []).append(a["name"])
+    plat = Counter(k for (k, _u) in dirs)
+    rows = sorted(({"platform": k, "url": u, "accounts": v} for (k, u), v in dirs.items()), key=lambda r: (r["platform"], r["url"]))
+    pq = request.args.get("p", "")
+    rows = [r for r in rows if not pq or r["platform"] == pq]
+    rd = json.load(open(HERE / "out" / "signals_reddit.json", encoding="utf-8")) if (HERE / "out" / "signals_reddit.json").exists() else None
+    return render_template("channels.html", reddit=rd, rows=rows, plat=plat, pq=pq, init=d["initiatives"], d=d)
+
+
+@app.route("/playbooks")
+def playbooks():
+    d = data()
+    return render_template("playbooks.html", t1=[a for a in d["accounts"] if a["tier"] == 1], t2=[a for a in d["accounts"] if a["tier"] == 2], t3=[a for a in d["accounts"] if a["tier"] == 3], init=d["initiatives"])
+
+
+def playbook_md(a):
+    L = [f"# {a['name']} ({a['domain']}): Tier {a['tier']} playbook", "",
+         f"Opportunity score {a['score']}/100 (rubric {a['rubric']}), evidence confidence {a['confidence']}%, research completeness {a['completeness']}%.",
+         f"Common Room: {CR[a['cr_status']]}.", "", "## Why this account"]
+    L += [f"- {DIMS[k]} {v['score']}/{v['max']}: {v['why']}" for k, v in a["dims"].items()]
+    L += ["", "## Next action", a["next_action"], ""]
+    for i, x in enumerate(a["angles"] or [], 1):
+        L += [f"## Angle {i}: {x['title']} ({x['route']}, confidence {x['confidence']})", f"- Persona: {x['persona']}", f"- Evidence: " + "; ".join(e for e in x["evidence"] if e),
+              f"- Why now: {x['why_now']}", f"- Channel: {x['channel']}", f"- Draft (needs human edit): {x['message']}", f"- Call to action: {x['cta']}",
+              f"- Likely objection: {x['objection']}", f"- Risk: {x['risk']}", f"- Validation question: {x['validation']}", ""]
+    if not a["angles"]:
+        L += ["## Evidence gap", "No account-specific angle is supported by the evidence yet. Research action: " + ", ".join(a["missing"][:4] or ["find a hiring, community or Common Room signal"]), ""]
+    if a["tier"] == 1:
+        L += ["## 30-day activation plan", "- Week 1: verify Common Room status and current roles; confirm the first contact; check for a warm connection (none is claimed here).",
+              "- Week 2: publish one useful community contribution (read the rules first) and send the approved note.",
+              "- Week 3: follow up with the offer (sample or teardown); log responses.", "- Week 4: review outcomes by angle; promote, revise or park.", "",
+              "Success: a reply from the target persona and a meeting booked. Pipeline value is recorded only when an opportunity is actually created.", ""]
+    else:
+        L += [f"## Monitoring", "Re-check job boards and funding quarterly; promote to a higher tier if a new signal appears.", ""]
+    L += ["## Contacts found"] + ([f"- {c['name']}, {c['title']} ({c['persona']})" for c in a["contacts"]] or ["- None found yet"])
+    return "\n".join(L)
+
+
+@app.route("/playbooks/<domain>.md")
+def playbook_export(domain):
+    a = data()["by"].get(domain) or abort(404)
+    return Response(playbook_md(a), mimetype="text/markdown", headers={"Content-Disposition": f"attachment; filename={re.sub('[^a-z0-9.-]', '', domain)}-playbook.md"})
+
+
+@app.route("/playbooks/<domain>")
+def playbook(domain):
+    a = data()["by"].get(domain) or abort(404)
+    return render_template("playbook.html", a=a, md=playbook_md(a), tasks=db().execute("SELECT * FROM task WHERE domain=?", (domain,)).fetchall())
+
+
+@app.route("/methodology")
+def methodology():
+    d = data(); A = d["accounts"]
+    cov = dict(accounts=len(A), jobs=sum(a["jobs"] is not None for a in A), community=sum(bool(a["community"]) for a in A), packages=sum(bool(a["packages"]) for a in A),
+               funding=sum(bool(a["stage"]) for a in A), contacts=sum(bool(a["contacts"]) for a in A), angles=sum(bool(a["angles"]) for a in A))
+    icp = json.load(open(HERE / "icp.json"))
+    return render_template("methodology.html", d=d, cov=cov, icp=icp)
+
+
+if __name__ == "__main__":
+    app.run(port=int(os.getenv("PORT", 5050)))

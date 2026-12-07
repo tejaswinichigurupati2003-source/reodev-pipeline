@@ -1,0 +1,61 @@
+{
+ "run": "2026-12-07",
+ "method": "Apify trudax/reddit-scraper-lite, cookie-free mode, newest posts of 4 subreddits (search needs a Reddit login cookie, which was not provided). Usernames and post bodies not stored.",
+ "scanned": {
+  "r/devrel": 15,
+  "r/revops": 30,
+  "r/b2bmarketing": 30,
+  "r/opensource": 15
+ },
+ "findings": "No post mentions Common Room, a Common Room alternative, or any Tier 1 company. 6 of 90 recent posts are on topic; r/opensource had none.",
+ "threads": [
+  {
+   "subreddit": "r/devrel",
+   "title": "How are you running developer ambassador programs that actually work?",
+   "url": "https://www.reddit.com/r/devrel/comments/1y6q8v2/how_are_you_running_developer_ambassador_programs/",
+   "date": "2026-11-27",
+   "why": "Asks what metrics to track beyond member count and attendance: the DevRel-to-pipeline measurement gap Reo addresses.",
+   "approach": "Contribute a measurement perspective; no product pitch."
+  },
+  {
+   "subreddit": "r/devrel",
+   "title": "A bigger dev newsletter got 1,003 clicks and 0 sign-ups, a ~15k one actually converted. How do you pick sponsorships?",
+   "url": "https://www.reddit.com/r/devrel/comments/1ybozjc/a_bigger_dev_newsletter_got_1003_clicks_and_0/",
+   "date": "2026-12-03",
+   "why": "Attribution of developer channels to sign-ups (UTMs, bot filtering). Also informs where Reo could sponsor.",
+   "approach": "Share how to connect clicks to accounts, not just sessions."
+  },
+  {
+   "subreddit": "r/revops",
+   "title": "Do you let a trigger event override a low fit score?",
+   "url": "https://www.reddit.com/r/revops/comments/1yb4qbg/do_you_let_a_trigger_event_override_a_low_fit/",
+   "date": "2026-12-02",
+   "why": "RevOps practitioners discussing signal-versus-fit prioritisation, the same logic as Reo's intent signals.",
+   "approach": "Answer from experience; link only if asked."
+  },
+  {
+   "subreddit": "r/revops",
+   "title": "How do you actually find out when something happens at a target account, and does it change what reps do that week?",
+   "url": "https://www.reddit.com/r/revops/comments/1xx7n3h/how_do_you_actually_find_out_when_something/",
+   "date": "2026-11-15",
+   "why": "Direct discussion of account signal monitoring and rep action.",
+   "approach": "Useful reply on signal-to-action; fits Reo's positioning."
+  },
+  {
+   "subreddit": "r/revops",
+   "title": "How fast do reps have to work an account after it moves up the list?",
+   "url": "https://www.reddit.com/r/revops/comments/1ydq7rc/how_fast_do_reps_have_to_work_an_account_after_it/",
+   "date": "2026-12-05",
+   "why": "Speed-to-lead on intent-driven account lists.",
+   "approach": "Share a response-time rule of thumb with its source."
+  },
+  {
+   "subreddit": "r/b2bmarketing",
+   "title": "Building an account-based funnel in HubSpot for ~60 target accounts. How do you show marketing actually moved them?",
+   "url": "https://www.reddit.com/r/b2bmarketing/comments/1ycodez/building_an_accountbased_funnel_in_hubspot_for_60/",
+   "date": "2026-12-04",
+   "why": "ABM attribution for a small named-account list, similar to Reo's own 213-account campaign.",
+   "approach": "Offer a simple account-level engagement method."
+  }
+ ]
+}

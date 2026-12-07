@@ -1,0 +1,6 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sign in · Reo GTM Studio</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='studio.css') }}"></head><body>
+<form class="login" method="post"><h1>Reo GTM Studio</h1><p class="lead">From competitive intelligence to customer acquisition.</p>
+{% if err %}<p class="tag bad" role="alert">{{ err }}</p>{% endif %}
+<p><label for="p">Password</label><br><input id="p" type="password" name="password" autofocus required style="width:100%"></p>
+<button class="btn" type="submit">Sign in</button></form></body></html>

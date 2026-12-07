@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% block title %}Channels{% endblock %}{% block body %}
+<h1>Channel Intelligence</h1>
+<p class="lead">Three routes to an account: reach people directly, influence the communities and ecosystems around them, or attract them with something useful. Every community below was linked from the account's own site. Rules, activity and participants have not been reviewed yet, so read each community's rules before contributing.</p>
+<h2 style="margin-top:0">Initiatives that reach many accounts at once</h2>
+{% for i in init %}<div class="angle"><div class="row"><h3 class="grow">{{ i.title }}</h3><span class="tag">{{ i.route }}</span><span class="tag">{{ i.count }} accounts</span></div>
+<p>{{ i.thesis }}</p><dl><dt>Evidence</dt><dd>{{ i.evidence }}</dd><dt>Needs</dt><dd>{{ i.requirements }}</dd><dt>Success</dt><dd>{{ i.success }}</dd></dl>
+<details><summary>Target accounts</summary><p class="small">{% for dm in i.accounts[:60] %}<a href="{{ url_for('account', domain=dm) }}">{{ d.by[dm].name }}</a>{{ ', ' if not loop.last }}{% endfor %}{% if i.accounts|length>60 %} and {{ i.accounts|length-60 }} more{% endif %}</p></details></div>{% endfor %}
+{% if reddit %}<h2>Reddit conversations worth joining</h2>
+<p class="small mute">{{ reddit.findings }} Method: {{ reddit.method }} Reddit rules were not reviewed; read each community's rules before contributing, and disclose any affiliation.</p>
+<div class="list">{% for t in reddit.threads %}<div class="item"><div class="main"><a href="{{ t.url }}" rel="noopener noreferrer" target="_blank"><b>{{ t.title }}</b></a> <span class="tag">{{ t.subreddit }}</span> <span class="mute small">{{ t.date }}</span>
+<div class="small">{{ t.why }}</div><div class="small mute">Approach: {{ t.approach }}</div></div></div>{% endfor %}</div>{% endif %}
+<h2>Community directory</h2>
+<form class="filters" method="get"><select name="p" aria-label="Platform"><option value="">All platforms ({{ rows|length }})</option>{% for k, n in plat.most_common() %}<option value="{{ k }}" {{ 'selected' if k==pq }}>{{ k }} ({{ n }})</option>{% endfor %}</select><button class="btn ghost" type="submit">Filter</button></form>
+<div class="tw"><table><thead><tr><th>Platform</th><th>Link</th><th>Supports accounts</th></tr></thead><tbody>
+{% for r in rows %}<tr><td>{{ r.platform }}</td><td class="small"><a href="{{ r.url }}" rel="noopener noreferrer" target="_blank">{{ r.url }}</a></td><td class="small">{{ r.accounts|join(', ') }}</td></tr>{% endfor %}</tbody></table></div>
+<div class="note">Reddit search was not possible (it needs a login cookie we did not provide); the Reddit threads above come from reading the newest posts of four subreddits. Subreddits in the directory come from the companies' own sites and were not read. Hacker News and Dev.to were searched for Tier 1 only. Not yet researched: X, Substack, Medium, Product Hunt, podcasts and conference directories. No channel in those platforms is recommended because none has been verified. Discord and Slack require authorized access and are not scraped.</div>
+{% endblock %}
