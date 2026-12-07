@@ -5,7 +5,7 @@
 Nothing here sends anything. A draft becomes 'approved' by a person and 'sent' only when a person records that they sent it elsewhere.
 Own state lives in studio/state.db (STUDIO_STATE_DB), separate from the original app's database.
 """
-import hmac, json, os, re, secrets, sqlite3, time
+import hashlib, hmac, json, os, re, secrets, sqlite3, time
 from collections import Counter
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -138,10 +138,13 @@ def headers(r):
     return r
 
 
+CSS_V = hashlib.md5((HERE / "static" / "studio.css").read_bytes()).hexdigest()[:10]  # content hash: file times are not reliable on Vercel
+
+
 @app.context_processor
 def ctx():
     session.setdefault("csrf", secrets.token_hex(16))
-    return dict(csrf=session["csrf"], ai_on=ai.enabled(), css_v=int((HERE / "static" / "studio.css").stat().st_mtime), nav=[("overview", "Overview"), ("accounts", "Accounts"), ("signals", "Signals"), ("messaging", "Messaging"),
+    return dict(csrf=session["csrf"], ai_on=ai.enabled(), css_v=CSS_V, nav=[("overview", "Overview"), ("accounts", "Accounts"), ("signals", "Signals"), ("messaging", "Messaging"),
                                             ("channels", "Channels"), ("playbooks", "Playbooks")], DIMS=DIMS, CR=CR, STAGES=STAGES, EVENTS=EVENTS)
 
 

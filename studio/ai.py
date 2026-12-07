@@ -209,5 +209,5 @@ def assist(question, facts, history=()):
         out = chat(SYSTEM_ASSIST, f"<facts>\n{facts}\n</facts>\n<history>\n{hist}\n</history>\nQuestion: {_clip(question, 400)}{fix}", 450).strip()
         problems = check_answer(out, facts + " " + question)
         if not problems:
-            return dict(ok=True, text=out)
+            return dict(ok=True, text=out.replace("**", ""))
     return dict(ok=False, error="Scout's answer broke the fact rules and was discarded: " + "; ".join(problems) + ". Try rephrasing the question.")
