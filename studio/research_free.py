@@ -2,7 +2,7 @@
 
     python studio/research_free.py
 
-Writes studio/out/signals_live.json. Reddit is NOT used: its unauthenticated endpoint returns 403 and we do not bypass that.
+Writes studio/out/signals_live.json. Reddit is NOT used: it is blocked on every route and we do not bypass that.
 Only title, url, date and points are stored (no personal data). An item counts as account-specific only if the company
 name appears in its title; it counts as a Common Room signal only if the title or text mentions Common Room.
 """
