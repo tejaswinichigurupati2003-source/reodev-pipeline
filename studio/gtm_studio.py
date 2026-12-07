@@ -279,7 +279,8 @@ def channels():
     rows = sorted(({"platform": k, "url": u, "accounts": v} for (k, u), v in dirs.items()), key=lambda r: (r["platform"], r["url"]))
     pq = request.args.get("p", "")
     rows = [r for r in rows if not pq or r["platform"] == pq]
-    return render_template("channels.html", rows=rows, plat=plat, pq=pq, init=d["initiatives"], d=d)
+    rd = json.load(open(HERE / "out" / "signals_reddit.json", encoding="utf-8")) if (HERE / "out" / "signals_reddit.json").exists() else None
+    return render_template("channels.html", reddit=rd, rows=rows, plat=plat, pq=pq, init=d["initiatives"], d=d)
 
 
 @app.route("/playbooks")
