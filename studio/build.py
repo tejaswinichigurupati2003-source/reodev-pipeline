@@ -310,6 +310,9 @@ def build_domains():
     return sorted({ALIAS.get(d, d) for d in reo_list.RECEIVED_DOMAINS})
 
 
+CURATED = {k: v for k, v in jload(HERE / "curated_angles.json", {}).items() if not k.startswith("_")}
+
+
 def build(data=None):
     D = data_dir(data)
     if not (D / "accounts.csv").exists():
@@ -344,7 +347,7 @@ def build(data=None):
                  contacts=contacts, known_users=ku, cr_status=cr, reo_detected=bool(scr.get("reo")), region=region, signals_date=sdate)
         total, dims, conf = score(a)
         fields = [bool(e.get("product_summary")), bool(hc), sc.get("jobs") is not None, bool(sc.get("community")), bool(t), bool(contacts), bool(scr.get("scanned"))]
-        ang = angles(a)
+        ang = [dict(x, id=f"{d}::{x['key']}", curated=True) for x in CURATED.get(d, [])] + angles(a)  # hand-written first
         rows.append(dict(
             domain=d, name=a["name"], summary=e.get("product_summary"), company_type=e.get("company_type"), open_source=bool(e.get("is_open_source")),
             headcount=hc, stage=t.get("stage"), funding=t.get("funding"), last_round=t.get("last_round"), recent_round=recent, region=region,

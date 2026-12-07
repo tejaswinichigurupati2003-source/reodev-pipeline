@@ -1,17 +1,24 @@
 {% extends "base.html" %}{% block title %}Channels{% endblock %}{% block body %}
 <h1>Channel Intelligence</h1>
-<p class="lead">Three routes to an account: reach people directly, influence the communities and ecosystems around them, or attract them with something useful. Every community below was linked from the account's own site. Rules, activity and participants have not been reviewed yet, so read each community's rules before contributing.</p>
-<h2 style="margin-top:0">Initiatives that reach many accounts at once</h2>
-{% for i in init %}<div class="angle"><div class="row"><h3 class="grow">{{ i.title }}</h3><span class="tag">{{ i.route }}</span><span class="tag">{{ i.count }} accounts</span></div>
-<p>{{ i.thesis }}</p><dl><dt>Evidence</dt><dd>{{ i.evidence }}</dd><dt>Needs</dt><dd>{{ i.requirements }}</dd><dt>Success</dt><dd>{{ i.success }}</dd></dl>
-<details><summary>Target accounts</summary><p class="small">{% for dm in i.accounts[:60] %}<a href="{{ url_for('account', domain=dm) }}">{{ d.by[dm].name }}</a>{{ ', ' if not loop.last }}{% endfor %}{% if i.accounts|length>60 %} and {{ i.accounts|length-60 }} more{% endif %}</p></details></div>{% endfor %}
+<p class="lead">Three routes to an account: reach people directly, influence the communities around them, or attract them with something useful. Every community below was linked from the account's own site. Rules and activity have not been reviewed, so read each community's rules before contributing.</p>
+<div class="bento">
+<div class="tile v s4"><div class="k">Communities found</div><div class="big">{{ plat.values()|sum }}</div><div class="small">linked from company sites</div></div>
+<div class="tile c s4"><div class="k">Platforms</div><div class="big">{{ plat|length }}</div><div class="small">{{ plat.most_common(1)[0][0] }} is the most common</div></div>
+<div class="tile t s4"><div class="k">Reddit threads worth joining</div><div class="big">{{ reddit.threads|length if reddit else 0 }}</div><div class="small">on-topic, recent</div></div>
+<div class="tile s12"><div class="k mute">Communities by platform</div>{% set mx = plat.most_common(1)[0][1] %}
+{% for k, n in plat.most_common(8) %}<div class="row" style="flex-wrap:nowrap;margin-top:10px"><span style="width:110px" class="small">{{ k }}</span><div class="bar2 grow" style="height:12px"><i style="width:{{ (n/mx*100)|round }}%;{{ ['','background:var(--coral)','background:var(--teal)','background:var(--sun)'][loop.index0 % 4] }}"></i></div><b class="small" style="width:36px;text-align:right">{{ n }}</b></div>{% endfor %}</div>
+</div>
+<h2>Initiatives that reach many accounts at once</h2>
+<div class="bento">{% for i in init %}<div class="tile s6"><div class="row"><h3 class="grow">{{ i.title }}</h3><span class="tag">{{ i.route }}</span><span class="tag">{{ i.count }} accounts</span></div>
+<p class="small" style="margin:8px 0">{{ i.thesis }}</p><dl><dt>Evidence</dt><dd class="small">{{ i.evidence }}</dd><dt>Needs</dt><dd class="small">{{ i.requirements }}</dd><dt>Success</dt><dd class="small">{{ i.success }}</dd></dl>
+<details style="margin:6px 0 0"><summary>Target accounts</summary><p class="small">{% for dm in i.accounts[:60] %}<a href="{{ url_for('account', domain=dm) }}">{{ d.by[dm].name }}</a>{{ ', ' if not loop.last }}{% endfor %}{% if i.accounts|length>60 %} and {{ i.accounts|length-60 }} more{% endif %}</p></details></div>{% endfor %}</div>
 {% if reddit %}<h2>Reddit conversations worth joining</h2>
-<p class="small mute">{{ reddit.findings }} Method: {{ reddit.method }} Reddit rules were not reviewed; read each community's rules before contributing, and disclose any affiliation.</p>
-<div class="list">{% for t in reddit.threads %}<div class="item"><div class="main"><a href="{{ t.url }}" rel="noopener noreferrer" target="_blank"><b>{{ t.title }}</b></a> <span class="tag">{{ t.subreddit }}</span> <span class="mute small">{{ t.date }}</span>
-<div class="small">{{ t.why }}</div><div class="small mute">Approach: {{ t.approach }}</div></div></div>{% endfor %}</div>{% endif %}
+<p class="small mute">{{ reddit.findings }} Method: {{ reddit.method }} Reddit rules were not reviewed; read each community's rules first and disclose any affiliation.</p>
+<div class="bento">{% for t in reddit.threads %}<div class="angle s6" style="margin:0"><div class="row"><span class="tag">{{ t.subreddit }}</span><span class="mute small">{{ t.date }}</span></div><a href="{{ t.url }}" rel="noopener noreferrer" target="_blank"><b>{{ t.title }}</b></a>
+<div class="small" style="margin-top:6px">{{ t.why }}</div><div class="small mute" style="margin-top:4px">Approach: {{ t.approach }}</div></div>{% endfor %}</div>{% endif %}
 <h2>Community directory</h2>
 <form class="filters" method="get"><select name="p" aria-label="Platform"><option value="">All platforms ({{ rows|length }})</option>{% for k, n in plat.most_common() %}<option value="{{ k }}" {{ 'selected' if k==pq }}>{{ k }} ({{ n }})</option>{% endfor %}</select><button class="btn ghost" type="submit">Filter</button></form>
 <div class="tw"><table><thead><tr><th>Platform</th><th>Link</th><th>Supports accounts</th></tr></thead><tbody>
-{% for r in rows %}<tr><td>{{ r.platform }}</td><td class="small"><a href="{{ r.url }}" rel="noopener noreferrer" target="_blank">{{ r.url }}</a></td><td class="small">{{ r.accounts|join(', ') }}</td></tr>{% endfor %}</tbody></table></div>
-<div class="note">Reddit search was not possible (it needs a login cookie we did not provide); the Reddit threads above come from reading the newest posts of four subreddits. Subreddits in the directory come from the companies' own sites and were not read. Hacker News and Dev.to were searched for Tier 1 only. Not yet researched: X, Substack, Medium, Product Hunt, podcasts and conference directories. No channel in those platforms is recommended because none has been verified. Discord and Slack require authorized access and are not scraped.</div>
+{% for r in rows %}<tr><td><span class="tag">{{ r.platform }}</span></td><td class="small"><a href="{{ r.url }}" rel="noopener noreferrer" target="_blank">{{ r.url }}</a></td><td class="small">{{ r.accounts|join(', ') }}</td></tr>{% endfor %}</tbody></table></div>
+<div class="note">Reddit search was not possible (it needs a login cookie we did not provide); the threads above come from reading the newest posts of four subreddits. Subreddits in the directory come from the companies' own sites and were not read. Hacker News and Dev.to were searched for Tier 1 only. Not yet researched: X, Substack, Medium, Product Hunt, podcasts and conference directories; no channel there is recommended because none has been verified. Discord and Slack need authorized access and are not scraped.</div>
 {% endblock %}

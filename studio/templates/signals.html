@@ -1,11 +1,12 @@
 {% extends "base.html" %}{% block title %}Signals{% endblock %}{% block body %}
-<h1>Signals</h1><p class="lead">Commercially meaningful events found in public sources, each with why it matters, the alternative explanation and a next action. No account has public evidence of dissatisfaction with Common Room yet: none was found, and none is assumed.</p>
+<h1>Signals</h1><p class="lead">Commercially meaningful events found in public sources, each with why it matters, the alternative explanation and a next action. No public evidence of dissatisfaction with Common Room was found, and none is assumed.</p>
+<div class="bento">{% for t, n in tc %}<a class="tile s3 {{ ['v','c','t','s'][loop.index0 % 4] }}" href="{{ url_for('signals', type=t) }}" style="text-decoration:none"><div class="k">{{ t }}</div><div class="big" style="font-size:44px">{{ n }}</div></a>{% endfor %}</div>
 <form class="filters" method="get"><input type="search" name="q" value="{{ q }}" placeholder="Account" aria-label="Account">
 <select name="type" aria-label="Type"><option value="">All types</option>{% for t in types %}<option {{ 'selected' if t==typ }}>{{ t }}</option>{% endfor %}</select>
 <select name="conf" aria-label="Confidence"><option value="">Any confidence</option>{% for c in ('medium','low') %}<option {{ 'selected' if c==conf }}>{{ c }}</option>{% endfor %}</select><button class="btn ghost" type="submit">Filter</button></form>
-<p class="small mute">{{ s|length }} signals. Signals reflect the latest scan ({{ d.built if d is defined else '' }}); freshness is not yet tracked per signal.</p>
-<div class="list">{% for x in s[:120] %}<div class="item"><div class="main"><a href="{{ url_for('account', domain=x.domain) }}"><b>{{ x.account }}</b></a> <span class="tag">{{ x.type }}</span> <span class="tag">{{ x.conf }}</span>
-<div>{{ x.fact }}{% if x.url %} <a class="small" href="{{ x.url }}" rel="noopener noreferrer" target="_blank">source</a>{% endif %}</div>
-<div class="small mute">Why it matters: {{ x.why }} Alternative: {{ x.alt }}</div><div class="small">Next: {{ x.action }}</div></div></div>
+<p class="small mute">{{ s|length }} signals from the scan of {{ built }}; freshness is not tracked per signal.</p>
+<div class="bento">{% for x in s[:120] %}<div class="angle s6" style="margin:0"><div class="row"><a href="{{ url_for('account', domain=x.domain) }}"><b>{{ x.account }}</b></a><span class="tag">{{ x.type }}</span><span class="tag {{ 'good' if x.conf=='medium' else 'warn' }}">{{ x.conf }}</span></div>
+<div style="margin-top:8px">{{ x.fact }}{% if x.url %} <a class="small" href="{{ x.url }}" rel="noopener noreferrer" target="_blank">source</a>{% endif %}</div>
+<div class="small mute" style="margin-top:6px">Why it matters: {{ x.why }} Alternative: {{ x.alt }}</div><div class="small" style="margin-top:6px"><b>Next:</b> {{ x.action }}</div></div>
 {% else %}<p class="mute">No signals match.</p>{% endfor %}</div>
 {% endblock %}

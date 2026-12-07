@@ -5,14 +5,23 @@
 Nothing here sends anything. A draft becomes 'approved' by a person and 'sent' only when a person records that they sent it elsewhere.
 Own state lives in studio/state.db (STUDIO_STATE_DB), separate from the original app's database.
 """
-import hmac, json, os, re, secrets, sqlite3
+import hmac, json, os, re, secrets, sqlite3, time
 from collections import Counter
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from flask import Flask, Response, abort, g, redirect, render_template, request, session, url_for
+from flask import Flask, Response, abort, g, jsonify, redirect, render_template, request, session, url_for
+
+import ai
 
 HERE = Path(__file__).resolve().parent
+for _f in (HERE.parent / ".env.local", HERE / ".env.local"):  # simple KEY=VALUE loader; real environment variables win
+    if _f.exists():
+        for _l in _f.read_text(encoding="utf-8").splitlines():
+            if "=" in _l and not _l.lstrip().startswith("#"):
+                _k, _v = _l.split("=", 1)
+                if _v.strip():
+                    os.environ.setdefault(_k.strip(), _v.strip().strip('"\''))
 PASSWORD = os.getenv("STUDIO_PASSWORD", "")
 DB = os.getenv("STUDIO_STATE_DB", str(HERE / "state.db"))
 STAGES = ["Discovered", "Researched", "Prioritized", "Playbook ready", "Approved", "Engaged", "Responded", "Meeting booked", "Opportunity", "Won", "Lost", "Nurture"]
@@ -25,7 +34,11 @@ CR = {"script_detected": "Common Room script detected", "public_customer_page": 
 
 app = Flask(__name__)
 app.secret_key = os.getenv("SECRET_KEY") or secrets.token_hex(16)
-app.config.update(SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax")
+app.config.update(SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Lax", SESSION_COOKIE_SECURE=os.getenv("STUDIO_HTTPS") == "1")
+if os.getenv("STUDIO_HTTPS") == "1":  # behind a trusted reverse proxy (Render): use the real client IP and scheme
+    from werkzeug.middleware.proxy_fix import ProxyFix
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1)
+_fails = {}  # shortcut: in-memory login lockout, per process; use a shared store if run on several workers
 _data = {}
 
 
@@ -53,6 +66,7 @@ def db():
         CREATE TABLE IF NOT EXISTS draft(angle_id TEXT PRIMARY KEY, domain TEXT, text TEXT, state TEXT, at TEXT);
         CREATE TABLE IF NOT EXISTS event(id INTEGER PRIMARY KEY, domain TEXT, angle_id TEXT, channel TEXT, kind TEXT, note TEXT, value REAL, at TEXT);
         CREATE TABLE IF NOT EXISTS feedback(angle_id TEXT PRIMARY KEY, domain TEXT, verdict TEXT, at TEXT);
+        CREATE TABLE IF NOT EXISTS ai_log(id INTEGER PRIMARY KEY, at TEXT, kind TEXT, domain TEXT);
         CREATE TABLE IF NOT EXISTS task(id INTEGER PRIMARY KEY, domain TEXT, text TEXT, done INTEGER DEFAULT 0, at TEXT)""")
     return g.db
 
@@ -92,7 +106,7 @@ def headers(r):
 @app.context_processor
 def ctx():
     session.setdefault("csrf", secrets.token_hex(16))
-    return dict(csrf=session["csrf"], nav=[("overview", "Overview"), ("accounts", "Accounts"), ("signals", "Signals"), ("messaging", "Messaging"),
+    return dict(csrf=session["csrf"], ai_on=ai.enabled(), nav=[("overview", "Overview"), ("accounts", "Accounts"), ("signals", "Signals"), ("messaging", "Messaging"),
                                             ("channels", "Channels"), ("playbooks", "Playbooks")], DIMS=DIMS, CR=CR, STAGES=STAGES, EVENTS=EVENTS)
 
 
@@ -100,9 +114,14 @@ def ctx():
 def login():
     err = None
     if request.method == "POST":
+        ip, t = request.remote_addr, time.time()
+        _fails[ip] = [x for x in _fails.get(ip, []) if t - x < 600]
+        if len(_fails[ip]) >= 5:
+            return render_template("login.html", err="Too many attempts. Try again in 10 minutes."), 429
         if hmac.compare_digest(request.form.get("password", ""), PASSWORD):
             session.clear(); session["ok"] = True
             return redirect(url_for("overview"))
+        _fails[ip].append(t)
         err = "Incorrect password."
     return render_template("login.html", err=err)
 
@@ -135,7 +154,10 @@ def overview():
     top = [a for a in A if a["tier"] == 1][:6]
     opps = sorted((x for x in d["angles"] if x["tier"] == 1 and x["confidence"] == "medium"), key=lambda x: -len(x["evidence"]))[:4]
     sig = recent_signals(d)[:5]
-    return render_template("overview.html", d=d, top=top, opps=opps, sig=sig, tiers=Counter(a["tier"] for a in A), st=st, events={r["kind"]: r["n"] for r in ev},
+    hist = [0] * 10
+    for a in A:
+        hist[min(int(a["score"] // 10), 9)] += 1
+    return render_template("overview.html", d=d, hist=hist, hmax=max(hist), top=top, opps=opps, sig=sig, tiers=Counter(a["tier"] for a in A), st=st, events={r["kind"]: r["n"] for r in ev},
                            gaps=sum(a["evidence_gap"] for a in A), with_angle=sum(bool(a["angles"]) for a in A), cr=Counter(a["cr_status"] for a in A))
 
 
@@ -249,7 +271,7 @@ def signals():
     d = data(); s = recent_signals(d)
     typ, conf, q = request.args.get("type", ""), request.args.get("conf", ""), request.args.get("q", "").lower()
     s = [x for x in s if (not typ or x["type"] == typ) and (not conf or x["conf"] == conf) and (not q or q in x["account"].lower())]
-    return render_template("signals.html", s=s, types=sorted({x["type"] for x in recent_signals(d)}), typ=typ, conf=conf, q=q)
+    return render_template("signals.html", s=s, built=d["built"], tc=Counter(x["type"] for x in recent_signals(d)).most_common(), types=sorted({x["type"] for x in recent_signals(d)}), typ=typ, conf=conf, q=q)
 
 
 @app.route("/messaging")
@@ -322,6 +344,53 @@ def playbook_export(domain):
 def playbook(domain):
     a = data()["by"].get(domain) or abort(404)
     return render_template("playbook.html", a=a, md=playbook_md(a), tasks=db().execute("SELECT * FROM task WHERE domain=?", (domain,)).fetchall())
+
+
+@app.route("/accounts/<domain>/ai/<kind>", methods=["POST"])
+def ai_action(domain, kind):
+    a = data()["by"].get(domain) or abort(404)
+    if kind not in ("rewrite", "test", "triage"):
+        abort(404)
+    if not ai.enabled():
+        return jsonify(ok=False, error="AI assist is switched off: no key is configured."), 503
+    d = db()
+    minute = (datetime.now(timezone.utc) - timedelta(seconds=60)).isoformat(timespec="seconds")
+    recent = d.execute("SELECT COUNT(*) FROM ai_log WHERE at>?", (minute,)).fetchone()[0]
+    today = d.execute("SELECT COUNT(*) FROM ai_log WHERE at>=?", (now()[:10],)).fetchone()[0]
+    if recent >= 6 or today >= int(os.getenv("AI_DAILY_CAP", "60")):
+        return jsonify(ok=False, error="AI limit reached (6 a minute, daily cap). Try again shortly."), 429
+    ang = next((x for x in a["angles"] if x["id"] == request.form.get("angle")), None)
+    mode, reply = request.form.get("mode", ""), request.form.get("reply", "").strip()
+    if (kind != "triage" and not ang) or (kind == "rewrite" and mode not in ai.MODES) or (kind == "triage" and len(reply) < 5):
+        return jsonify(ok=False, error="Missing or invalid input."), 400
+    d.execute("INSERT INTO ai_log(at,kind,domain) VALUES(?,?,?)", (now(), kind, domain)); d.commit()  # counted before the call; no content is stored
+    draft = (request.form.get("text") or (ang or {}).get("message", ""))[:1500]
+    try:
+        res = ai.triage(reply) if kind == "triage" else (ai.rewrite(ang, a, mode, draft) if kind == "rewrite" else ai.pressure_test(ang, a, draft))
+    except ai.AIError as e:
+        res = dict(ok=False, error=str(e))
+    return jsonify(res)
+
+
+@app.errorhandler(400)
+@app.errorhandler(404)
+@app.errorhandler(500)
+def oops(e):
+    code = getattr(e, "code", 500)
+    msg = {400: "That request could not be processed. Go back and try again.", 404: "That page or account does not exist."}.get(code, "Something went wrong on our side. Nothing was lost.")
+    return render_template("error.html", code=code, msg=msg), code
+
+
+@app.route("/findings")
+def findings():
+    d = data(); A = d["accounts"]
+    cr = Counter(a["cr_status"] for a in A)
+    rd = json.load(open(HERE / "out" / "signals_reddit.json", encoding="utf-8")) if (HERE / "out" / "signals_reddit.json").exists() else {}
+    live = _live()
+    hn_cr = sum(h.get("mentions_common_room", False) for v in (live.get("accounts") or {}).values() for h in v)
+    scripted = [a for a in A if a["cr_status"] == "script_detected" and not a["reo_detected"]]
+    return render_template("findings.html", cr=cr, n=len(A), hn_cr=hn_cr, live_n=sum(len(v) for v in (live.get("accounts") or {}).values()), live_glob=len(live.get("global") or []),
+                           reddit_n=len(rd.get("threads") or []), scripted=scripted, curated=[a for a in A if a["angles"] and a["angles"][0].get("curated")])
 
 
 @app.route("/methodology")
