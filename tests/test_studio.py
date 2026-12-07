@@ -244,3 +244,25 @@ def test_timely_note_uses_stored_signal_only(aic, monkeypatch):
     assert j["ok"] and j["angle"] == x["id"]
     assert _post(c, a, "timely", angle=x["id"], signal="999999").status_code == 400  # unknown signal: refused, nothing sent to the AI
     assert _post(c, a, "timely", angle=x["id"], signal="1; DROP").status_code == 400
+
+
+def test_news_same_name_guard():
+    from studio import live
+    k = {"domain": "kestra.io", "name": "Kestra", "summary": "Kestra is an open-source orchestration platform for infrastructure"}
+    assert not live.about(k, "Kestra Impact - Kestra Medical Technologies defibrillator")
+    assert live.about(k, "Kestra raises funding for workflow orchestration")
+    assert live.BLOCK.search("Account Executive at LiveKit") and not live.BLOCK.search("LiveKit launches Cloud at scale")
+
+
+def test_assistant_grounded_and_guarded(aic, monkeypatch):
+    c, studio = aic
+    a, _ = _angle()
+    def post(q, **kw):
+        return c.post("/assistant", data=dict(csrf=csrf(c), q=q, domain=a["domain"], **kw))
+    monkeypatch.setattr(studio.ai, "chat", lambda *x, **k: f"Start with {a['name']}: lead with its best angle and confirm the Common Room status first.")
+    j = post("What should I do first?").get_json()
+    assert j["ok"] and any(x["domain"] == a["domain"] for x in j["accounts"])
+    monkeypatch.setattr(studio.ai, "chat", lambda *x, **k: f"{a['name']} has 9,876,543 weekly installs, see https://x.test")
+    assert not post("How big is it?").get_json()["ok"]  # invented figure and a link: discarded after one retry
+    assert post("hi").status_code == 400
+    assert c.get("/search?q=" + a["name"][:3]).get_json()

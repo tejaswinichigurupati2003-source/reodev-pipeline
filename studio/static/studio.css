@@ -68,3 +68,25 @@ dl{display:grid;grid-template-columns:130px 1fr;gap:6px 16px;margin:10px 0}dt{co
 .axis{display:flex;justify-content:space-between;font-size:11px;opacity:.65;margin-top:6px}
 @media(max-width:900px){.shell{grid-template-columns:minmax(0,1fr)}main{min-width:0}aside.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;padding:10px;border-right:0;border-bottom:1px solid var(--line)}.brand{padding:0 8px}.side .sep,.side .lab{display:none}.side a.nav{padding:8px 10px}.side a.nav span{display:none}.side a.nav.on span{display:inline}.s3,.s4,.s5,.s6,.s7,.s8{grid-column:span 12}h1{font-size:27px}dl{grid-template-columns:1fr}.tile .big{font-size:44px}}
 .aibar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0 0}.aiout{background:#faf9ff;border:1px dashed var(--violet);border-radius:12px;padding:12px 14px;margin-top:10px;display:grid;gap:6px}.aiout[hidden]{display:none}
+/* top search + Scout assistant */
+.topbar{display:flex;gap:10px;align-items:center;margin:-8px 0 22px}
+.sbox{position:relative;flex:1;max-width:560px}.sbox svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:18px;height:18px;fill:none;stroke:var(--mute);stroke-width:2;stroke-linecap:round}
+.sbox input{width:100%;padding:11px 16px 11px 42px;border:1px solid var(--line);border-radius:14px;background:var(--panel);font:inherit;color:var(--ink);box-shadow:0 1px 2px rgba(91,61,245,.06)}
+.sbox input:focus{outline:2px solid var(--violet);border-color:transparent}
+.gres{position:absolute;top:calc(100% + 6px);left:0;right:0;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px rgba(40,24,120,.16);padding:6px;z-index:30;display:grid}
+.gres[hidden]{display:none}.gres a,.gres .ask{display:flex;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:10px;color:var(--ink);font-weight:550;border:0;background:none;font:inherit;text-align:left;cursor:pointer}
+.gres a:hover,.gres .ask:hover{background:var(--violet-soft);text-decoration:none}.gres small{color:var(--mute);font-weight:500}.gres .ask{color:var(--violet);font-weight:650}
+.scoutbtn{background:linear-gradient(135deg,var(--violet),#8b5cf6);white-space:nowrap}
+.fab{position:fixed;right:22px;bottom:22px;width:58px;height:58px;border-radius:50%;border:0;background:linear-gradient(135deg,var(--violet),#8b5cf6);color:#fff;font-size:26px;cursor:pointer;box-shadow:0 10px 28px rgba(91,61,245,.45);z-index:40;transition:transform .15s}
+.fab:hover{transform:scale(1.07)}
+.chat{position:fixed;right:22px;bottom:92px;width:392px;max-width:calc(100vw - 24px);height:min(600px,calc(100vh - 120px));background:var(--panel);border:1px solid var(--line);border-radius:20px;box-shadow:0 24px 60px rgba(40,24,120,.28);display:flex;flex-direction:column;z-index:41;overflow:hidden}
+.chat[hidden]{display:none}.chat header{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;padding:14px 16px;background:linear-gradient(135deg,var(--violet),#8b5cf6);color:#fff}
+.chat header b{font-size:17px}.chat header small{display:block;font-size:12px;opacity:.88;line-height:1.35;margin-top:2px}.chat header button{background:none;border:0;color:#fff;font-size:26px;line-height:1;cursor:pointer}
+.msgs{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px;background:#faf9ff}
+.m{max-width:92%;padding:10px 13px;border-radius:14px;font-size:14px;line-height:1.5}.m .t{white-space:pre-wrap}.m.u{align-self:flex-end;background:var(--violet);color:#fff;border-bottom-right-radius:4px}
+.m.a{align-self:flex-start;background:#fff;border:1px solid var(--line);border-bottom-left-radius:4px}.m.err{border-color:var(--coral);color:var(--bad)}
+.chip{display:inline-block;margin:8px 6px 0 0;padding:3px 10px;border-radius:999px;background:var(--violet-soft);font-size:12.5px;font-weight:600}
+.sugg{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 10px;background:#faf9ff}.sugg[hidden]{display:none}.sugg button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 11px;font-size:12.5px;cursor:pointer;color:#3a24b8;font:inherit;font-size:12.5px}
+.sugg button:hover{background:var(--violet-soft)}
+.chat form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}.chat form input{flex:1;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;font:inherit}
+@media(max-width:900px){.topbar{margin-top:0}.scoutbtn{display:none}.chat{right:8px;bottom:84px;height:calc(100vh - 110px)}.fab{right:14px;bottom:14px}}

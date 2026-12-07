@@ -16,7 +16,7 @@ UA = {"User-Agent": "reo-gtm-studio/1.0 (public-source research)"}
 DEVREL = re.compile(r"developer (advocate|relations|experience|evangelist)|devrel|community|evangelist|ecosystem", re.I)
 NOT_DEVREL = re.compile(r"technical writer|technical staff|recruit|engineering manager", re.I)
 GTM = re.compile(r"sales|account executive|business development|\bsdr\b|\bbdr\b|revenue|marketing|growth|partnership|go[- ]to[- ]market|\bgtm\b|customer success|solutions engineer", re.I)
-BLOCK = re.compile(r"instagram|facebook|tiktok|linkedin|twitter|x\.com|youtube|reddit|tracxn|crunchbase|pitchbook|nasdaqprivatemarket|axevil|forge|stockanalysis|cbinsights|owler|zoominfo|rocketreach|glassdoor|indeed|g2\.com|capterra|preipo|pre-ipo|/stocks?/", re.I)  # profile, stock-price and social pages are not news
+BLOCK = re.compile(r"instagram|facebook|tiktok|linkedin|twitter|x\.com|youtube|reddit|tracxn|crunchbase|pitchbook|nasdaqprivatemarket|axevil|forge|stockanalysis|cbinsights|owler|zoominfo|rocketreach|glassdoor|indeed|g2\.com|capterra|preipo|pre-ipo|/stocks?/|/jobs?\b|/careers?|\bjobs?\b|(?:executive|engineer|manager|designer|recruiter|specialist|developer|director) at ", re.I)  # profile, stock-price and social pages are not news
 NEWS_KIND = [("Funding news", r"\b(raises?|raised|funding|series [a-e]|valuation|seed round)\b"), ("Leadership change", r"\b(appoints?|names?|hires?|joins as|new (cro|cmo|cto|ceo|vp|chief))\b"),
              ("Product launch", r"\b(launch(?:es|ed)?|announces?|introduc\w+|releas\w+|unveils?|ships?)\b"), ("Partnership", r"\b(partner(?:s|ship)?|integrat\w+|acquir\w+|acquisition)\b")]
 # which standing angle a live signal strengthens
@@ -89,6 +89,18 @@ def fetch_jobs(a):
     return out, ({"roles:total": (float(len(titles)), float(j.get("count") or 0))} if titles else {})
 
 
+GENERIC = {"platform", "company", "developer", "developers", "software", "provides", "building", "business", "customers", "solution", "solutions", "products", "services", "applications", "application", "enterprise"}
+
+
+def about(a, text):
+    """Same-name guard: a result must mention the company's domain or a distinctive word from its own description, so a different company with the same name is dropped."""
+    t = text.lower()
+    if a["domain"].lower() in t:
+        return True
+    words = {w for w in re.findall(r"[a-z][a-z-]{6,}", (a.get("summary") or "").lower())} - GENERIC - {a["name"].lower()}
+    return any(w in t for w in words)
+
+
 def fetch_news(a):
     """Firecrawl web search for the past month. Costs credits: only called on request, under a daily cap."""
     key = os.getenv("FIRECRAWL_API_KEY")
@@ -105,7 +117,7 @@ def fetch_news(a):
     pat = re.compile(r"\b" + re.escape(name) + r"\b", re.I)
     for x in data:
         title, desc, url = x.get("title") or "", x.get("description") or "", x.get("url") or ""
-        if not url or BLOCK.search(url) or not pat.search(title):  # must be a news-style page with the company named in the title
+        if not url or BLOCK.search(url + " " + title) or not pat.search(title) or not about(a, f"{title} {desc} {url}"):  # must be a news-style page with the company named in the title
             continue
         kind = next((k for k, rx in NEWS_KIND if re.search(rx, title, re.I)), "News")  # label from the headline only
         out.append(_sig(a["domain"], kind, "web:" + url.split("#")[0], f"{title.strip()}", url, "Web search (Firecrawl)"))

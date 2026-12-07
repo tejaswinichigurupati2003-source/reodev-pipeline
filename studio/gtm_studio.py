@@ -449,6 +449,74 @@ def playbook(domain):
                            tasks=db().execute("SELECT * FROM studio_task WHERE domain=?", (domain,)).fetchall())
 
 
+def ai_gate():
+    """Shared AI limits: 6 calls a minute and a daily cap. Returns an error response, or None when a call may go ahead."""
+    d = db()
+    minute = (datetime.now(timezone.utc) - timedelta(seconds=60)).isoformat(timespec="seconds")
+    recent = d.execute("SELECT COUNT(*) AS n FROM studio_ai_log WHERE at>?", (minute,)).fetchone()["n"]
+    today = d.execute("SELECT COUNT(*) AS n FROM studio_ai_log WHERE at>=?", (now()[:10],)).fetchone()["n"]
+    if recent >= 6 or today >= int(os.getenv("AI_DAILY_CAP", "60")):
+        return jsonify(ok=False, error="AI limit reached (6 a minute, daily cap). Try again shortly."), 429
+
+
+def acct_facts(a, full=True):
+    L = [f"{a['name']} ({a['domain']}): Tier {a['tier']}, score {round(a['score'])}/100, stage {stage_of(a)}. {(a.get('summary') or '')[:220]}", f"Next action: {a['next_action']}"]
+    if not full:
+        return " ".join(L)
+    ang = a["angles"][:3]
+    if ang:
+        L.append("Why now: " + ang[0]["why_now"])
+    L += [f"Score part {DIMS.get(k, k)}: {v['score']}/{v['max']} ({v['why'][:140]})" for k, v in (a.get("dims") or {}).items()]
+    L += [f"Angle '{x['title']}' for {x['persona']} ({x['confidence']} confidence): " + "; ".join(e for e in x["evidence"][:2] if e)[:260] for x in ang]
+    L += ["Fresh signal: " + f"{r['fact']} ({r['source']}, {r['detected_at'][:10]})" for r in live.recent(db(), 30, a["domain"], 5)]
+    L += ["Open task: " + t["text"] for t in db().execute("SELECT * FROM studio_task WHERE domain=? AND done=0", (a["domain"],)).fetchall()][:5]
+    return "\n".join(L)
+
+
+def mentioned(text):
+    t = text.lower()
+    return [a for a in data()["accounts"] if re.search(r"\b" + re.escape(a["name"].lower()) + r"\b", t) or a["domain"] in t]
+
+
+@app.route("/search")
+def search():
+    q = request.args.get("q", "").strip().lower()[:60]
+    hits = [a for a in data()["accounts"] if q and (q in a["name"].lower() or q in a["domain"])] if len(q) >= 2 else []
+    hits.sort(key=lambda a: (not a["name"].lower().startswith(q), -a["score"]))
+    return jsonify([dict(name=a["name"], domain=a["domain"], tier=a["tier"], score=round(a["score"])) for a in hits[:6]])
+
+
+@app.route("/assistant", methods=["POST"])
+def assistant():
+    q = request.form.get("q", "").strip()[:400]
+    if len(q) < 3:
+        return jsonify(ok=False, error="Ask a question, for example: which accounts should I work first?"), 400
+    if not ai.enabled():
+        return jsonify(ok=False, error="Scout is switched off: no AI key is configured."), 503
+    if (lim := ai_gate()):
+        return lim
+    d, A = data(), data()["accounts"]
+    cur = d["by"].get(request.form.get("domain", ""))
+    picked = ([cur] if cur else []) + [a for a in mentioned(q) if a is not cur][:2]
+    top = sorted((a for a in A if a["tier"] == 1 and not a["reo_detected"]), key=lambda a: -a["score"])[:8]
+    facts = [f"Studio: {len(A)} accounts; Tier 1 {sum(a['tier'] == 1 for a in A)}, Tier 2 {sum(a['tier'] == 2 for a in A)}, Tier 3 {sum(a['tier'] == 3 for a in A)}. Scores are from public evidence, Common Room status is only 'script detected' or unknown.",
+             "Top Tier 1 accounts:"] + ["- " + acct_facts(a, False) for a in top]
+    facts += ["Latest live signals:"] + [f"- {x['account']}: {x['fact']} ({x['source']}, {x['detected_at'][:10]})" for x in enrich(live.recent(db(), 14, limit=6))]
+    facts += ["", "Focus account details:" if picked else ""] + [acct_facts(a) + "\n" for a in picked]
+    try:
+        hist = [(("User" if h.get("r") == "u" else "Scout"), str(h.get("t", ""))) for h in json.loads(request.form.get("hist") or "[]")[-4:]]
+    except Exception:
+        hist = []
+    db().execute("INSERT INTO studio_ai_log(at,kind,domain) VALUES(?,?,?)", (now(), "assist", (cur or {}).get("domain", ""))); db().commit()
+    try:
+        res = ai.assist(q, "\n".join(facts), hist)
+    except ai.AIError as e:
+        res = dict(ok=False, error=str(e))
+    if res.get("ok"):
+        res["accounts"] = [dict(name=a["name"], domain=a["domain"]) for a in mentioned(res["text"])[:4]]
+    return jsonify(res)
+
+
 @app.route("/accounts/<domain>/ai/<kind>", methods=["POST"])
 def ai_action(domain, kind):
     a = data()["by"].get(domain) or abort(404)
@@ -457,11 +525,8 @@ def ai_action(domain, kind):
     if not ai.enabled():
         return jsonify(ok=False, error="AI assist is switched off: no key is configured."), 503
     d = db()
-    minute = (datetime.now(timezone.utc) - timedelta(seconds=60)).isoformat(timespec="seconds")
-    recent = d.execute("SELECT COUNT(*) AS n FROM studio_ai_log WHERE at>?", (minute,)).fetchone()["n"]
-    today = d.execute("SELECT COUNT(*) AS n FROM studio_ai_log WHERE at>=?", (now()[:10],)).fetchone()["n"]
-    if recent >= 6 or today >= int(os.getenv("AI_DAILY_CAP", "60")):
-        return jsonify(ok=False, error="AI limit reached (6 a minute, daily cap). Try again shortly."), 429
+    if (lim := ai_gate()):
+        return lim
     ang = next((x for x in a["angles"] if x["id"] == request.form.get("angle")), None)
     mode, reply = request.form.get("mode", ""), request.form.get("reply", "").strip()
     sg = None
