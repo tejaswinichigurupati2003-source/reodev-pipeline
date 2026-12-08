@@ -560,3 +560,10 @@ def test_default_feed_filters_irrelevant_signals_and_pages_use_one_vocabulary(cl
         h = c.get(p).get_data(as_text=True)
         assert "evidenced angle" not in h, p
     assert "at least one named person" in c.get("/methodology").get_data(as_text=True).lower()
+
+
+def test_people_are_labelled_unverified_and_none_is_outreach_ready(client):
+    c, studio = client
+    login(c)
+    h = c.get("/accounts/livekit.io?tab=people").get_data(as_text=True)
+    assert "Verified, outreach-ready contacts: 0" in h and h.count("unverified</span>") >= 1
