@@ -8,19 +8,20 @@
 {% if a.parent %}<div class="note">Possibly acquired by {{ a.parent }} (unverified). Kept as its own row.</div>{% endif %}
 
 <div class="row" style="margin:10px 0 0"><span class="tag" title="How strong the public evidence says the opportunity is">Opportunity {{ a.score|round|int }}/100</span><span class="tag" title="How much of the score rests on evidence rather than neutral priors">Evidence confidence {{ a.confidence }}%</span><span class="tag {{ 'good' if v.ready=='Ready to draft' else 'warn' }}" title="{{ v.ready_why }}">Outreach readiness: {{ v.ready }}</span></div>
+{% if v.rec.best %}<div class="note" style="margin-top:14px"><b>Strategy:</b> {{ v.rec.best.title }} ({{ v.rec.best.label }}) via {{ v.rec.best.offer.title|lower }}. <b>Next:</b> {{ a.next_action }} <a href="{{ url_for('account', domain=a.domain, tab='strategy') }}#activate">Activate this angle</a></div>{% endif %}
 <nav class="tabs" aria-label="Account sections">{% for t, l in (('summary','Summary'),('people','People'),('evidence','Evidence'),('strategy','Strategy')) %}<button type="button" data-t="{{ t }}" class="{{ 'on' if tab==t }}">{{ l }}</button>{% endfor %}</nav>
 <section class="tab" id="t-summary" {{ 'hidden' if tab!='summary' }}>
 <div class="hero">
 <div><h3>Why this account</h3><p>Score {{ a.score|round|int }}/100. {{ (a.dims.values()|sort(attribute='score', reverse=true))[0].why }}.</p></div>
-<div><h3>Why now</h3><p>{{ best.why_now if best else 'No time-sensitive signal found.' }}</p></div>
-<div><h3>Best angle</h3><p>{{ best.title if best else 'None evidenced yet' }}</p></div>
-<div><h3>Best channel</h3><p>{{ best.channel if best else 'Research first' }}</p></div>
+<div><h3>Growth signals</h3><p>{{ v.need|join('; ') if v.need else 'None found.' }} Buying intent: none verified.</p></div>
+<div><h3>Recommended angle</h3><p>{{ v.rec.best.title if v.rec.best else 'None eligible yet' }}</p></div>
+<div><h3>Who to reach</h3><p>{% set b = v.rec.best %}{% if b and b.persona %}{{ b.persona.name }}, {{ b.persona.title }}{% elif b %}<a href="{{ b.search }}" rel="noopener noreferrer" target="_blank">Search LinkedIn for this role</a> (no named person yet){% else %}Research first{% endif %}</p></div>
 <div><h3>Next action</h3><p>{{ a.next_action }}</p></div>
 </div>
 
 
 <div class="angle"><h3>Common Room relationship</h3><p class="small"><span class="tag">{{ CRC[v.cr[0]] }}</span> {{ v.cr[1] }}.{% if a.cr_source %} <a href="{{ a.cr_source }}" rel="noopener noreferrer" target="_blank">source</a>{% endif %}</p><p class="small mute">A tracking script does not prove a current paid subscription, a logo does not prove a current contract, and no public evidence does not prove there is no relationship.</p></div>
-<div class="angle"><h3>Active need (public proxies)</h3>{% for x in v.need %}<p class="small" style="margin:4px 0">{{ x }}</p>{% else %}<p class="small mute">No public sign of need found. That is unknown, not a no.</p>{% endfor %}<p class="small mute">Renewal date: unknown. Only a general January to March window was reported, not per account.</p></div>
+<div class="angle"><h3>Growth signals (not buying intent)</h3>{% for x in v.need %}<p class="small" style="margin:4px 0">{{ x }}</p>{% else %}<p class="small mute">No public growth signal found. That is unknown, not a no.</p>{% endfor %}<p class="small mute">Buying or switching intent: none verified. Renewal date: unknown. Only a general January to March window was reported, not per account.</p></div>
 <div class="row" style="margin-top:34px"><h2 id="signals" class="grow" style="margin:0">Fresh signals</h2><span class="small mute" id="rmsg">{% if last %}Signals checked {{ last }}{% else %}Signals not checked yet{% endif %}</span>
 <button class="btn ghost sm" type="button" id="rbtn">Check for new signals</button>{% if fc %}<label class="small row" style="gap:4px"><input type="checkbox" id="rdeep"> include web news ({{ fc }} left today)</label>{% endif %}</div>
 {% if fresh %}<div class="list" style="margin:12px 0"><div class="small mute" style="padding-top:10px">New since research</div>{% for x in fresh[:5] %}<div class="item"><span class="tag good">{{ x.ago }}</span><span class="tag">{{ x.kind }}</span><div class="main small">{{ x.fact }}{% if x.url %} <a href="{{ x.url }}" rel="noopener noreferrer" target="_blank">source</a>{% endif %}{% if x.angle %}<div class="mute">Strengthens "{{ x.angle }}"</div>{% endif %}</div></div>{% endfor %}</div>{% endif %}
@@ -28,8 +29,8 @@
 </section>
 <section class="tab" id="t-people" {{ 'hidden' if tab!='people' }}>
 <h2 style="margin-top:0">People</h2>
-{% for p in reco.people(a) %}<p class="small"><b>{{ p.name }}</b>, {{ p.title }} {% if p.persona %}<span class="tag">{{ K.personas[p.persona].label }}</span>{% endif %} <span class="mute">{{ p.src }}; current role unverified</span> {% if p.url %}<a href="{{ p.url }}" rel="noopener noreferrer" target="_blank">link</a>{% endif %}</p>{% else %}<p class="small mute">No people found yet.</p>{% endfor %}
-<p class="small mute">Buyer, champion and blocker roles are not assigned: that needs research. LinkedIn links come from a data provider and have not been opened or verified.</p>
+{% for p in reco.people(a) %}<p class="small"><b>{{ p.name }}</b>, {{ p.title }} {% if p.persona %}<span class="tag">{{ K.personas[p.persona].label }}</span>{% endif %} <span class="tag">{{ p.role }}</span> <span class="mute">{{ p.src }}; current role unverified</span> {% if p.url %}<a href="{{ p.url }}" rel="noopener noreferrer" target="_blank">link</a>{% endif %}</p>{% else %}<p class="small mute">No people found yet.</p>{% endfor %}
+{% if v.rec.best and not v.rec.best.persona %}<p class="small"><a href="{{ v.rec.best.search }}" rel="noopener noreferrer" target="_blank">Search LinkedIn for the target role at {{ a.name }}</a> <span class="mute">(a search, not a found person)</span></p>{% endif %}<p class="small mute">Buyer and blocker roles are not assigned: that needs research. Provider LinkedIn links have not been opened or verified.</p>
 <h3>Warm-entry routes</h3>
 {% for w in v.warm.potential %}<p class="small"><span class="tag warn">potential, unconfirmed</span> {{ w }}</p>{% else %}<p class="small mute">None known. No connection to this account is claimed. Reo's own network (customers, investors, advisers) was not shared with us; ask Reo whether anyone knows this team.</p>{% endfor %}
 <p class="small mute">Reo's founders' verified backgrounds are on the Findings page. No shared school, employer or investor with this team has been confirmed, and a shared background alone is not a warm route.</p>
@@ -60,7 +61,7 @@
 {% if assets %}<p class="small"><a href="{{ url_for('assets_export', domain=a.domain) }}">Export all as Markdown</a></p>{% endif %}
 {% for x in assets %}<form method="post" action="{{ url_for('asset_action', aid=x.id) }}" class="angle"><input type="hidden" name="csrf" value="{{ csrf }}"><div class="row"><b class="grow">{{ CHANNELS[x.channel] }}</b><span class="tag">{{ x.angle }}</span><span class="tag">{{ x.region }}</span><span class="tag {{ 'good' if x.state=='approved' }}">{{ x.state }}</span></div>
 <textarea name="text" aria-label="Draft text" style="min-height:140px">{{ x.text }}</textarea><div class="row" style="margin-top:8px"><select name="state" aria-label="Review state">{% for st in ('draft','needs_review','approved','rejected') %}<option {{ 'selected' if st==x.state }}>{{ st }}</option>{% endfor %}</select><button class="btn sm">Save</button><button class="btn ghost sm" type="button" onclick="navigator.clipboard.writeText(this.closest('form').querySelector('textarea').value)">Copy</button></div></form>{% else %}<p class="small mute">No drafts yet. Use "Activate this angle" above.</p>{% endfor %}
-<h2>Account-specific angle drafts</h2><p class="small mute">Earlier hand-built angles for this account, now grouped under the canonical angles above.</p>
+<details><summary>Earlier account-specific drafts ({{ a.angles|length }})</summary><p class="small mute">Hand-built angles from before the canonical set; kept for reference.</p>
 {% for x in a.angles %}{% set dr = drafts.get(x.id) %}
 <div class="angle"><div class="row"><h3 class="grow">{{ x.title }}</h3>{% if x.curated %}{% endif %}<span class="tag">{{ x.route }}</span><span class="tag">confidence {{ x.confidence }}</span>{% if dr %}<span class="tag {{ 'good' if dr.state!='draft' }}">{{ dr.state }}</span>{% endif %}</div>
 <dl><dt>Persona</dt><dd>{{ x.persona }}</dd><dt>Evidence</dt><dd>{% for e in x.evidence if e %}{{ e }}<br>{% endfor %}</dd><dt>Why relevant</dt><dd>{{ x.why }}</dd>
@@ -78,6 +79,7 @@
 </div>
 {% else %}<div class="note">No angle is supported by the evidence yet. Research action: {{ a.missing[:4]|join(', ') or 'look for a hiring, community or Common Room signal' }}.</div>{% endfor %}
 
+</details>
 <h2 id="log">Execution</h2>
 <p class="small mute">Drafts are not sent by this app. Record what you actually did elsewhere.</p>
 <form method="post" action="{{ url_for('add_event', domain=a.domain) }}" class="filters"><input type="hidden" name="csrf" value="{{ csrf }}">
@@ -95,7 +97,7 @@
 <p><a href="{{ url_for('playbook', domain=a.domain) }}">Open playbook</a></p>
 
 </section>
-<style>.tabs{display:flex;gap:6px;margin:18px 0 14px;border-bottom:1px solid var(--line,#e3e0f5)}.tabs button{background:none;border:0;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer;color:var(--mute);border-bottom:3px solid transparent}.tabs button.on{color:var(--violet);border-color:var(--violet)}</style>
+<style>.tab[hidden]{display:none!important}.tabs{display:flex;gap:6px;margin:18px 0 14px;border-bottom:1px solid var(--line,#e3e0f5)}.tabs button{background:none;border:0;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer;color:var(--mute);border-bottom:3px solid transparent}.tabs button.on{color:var(--violet);border-color:var(--violet)}</style>
 <script>document.querySelectorAll('.tabs button').forEach(function(b){b.addEventListener('click',function(){document.querySelectorAll('.tabs button').forEach(function(x){x.classList.toggle('on',x===b);});document.querySelectorAll('.tab').forEach(function(t){t.hidden=t.id!=='t-'+b.dataset.t;});history.replaceState(null,'','?tab='+b.dataset.t);});});</script>
 <script>
 (function(){

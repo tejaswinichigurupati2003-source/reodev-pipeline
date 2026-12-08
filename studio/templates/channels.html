@@ -12,11 +12,12 @@
 <p class="small mute">Three complete campaigns. Every draft is for human review; no benchmark is invented and nothing is published automatically. Reddit, Slack and Discord drafts must follow each community's rules and disclose the Reo.Dev affiliation.</p>
 <div class="bento">{% for c in camp.campaigns %}<div class="tile s12"><div class="row"><h3 class="grow" style="margin:0">{{ c.title }}</h3><span class="tag">{{ c.angle }}</span><a class="small" href="{{ url_for('campaign_export', cid=c.id) }}">Export .md</a></div>
 <p class="small" style="margin:8px 0">{{ c.thesis }} <span class="mute">Audience: {{ c.audience }}.</span></p><p class="small mute">Targets: {{ c.targets }}</p>
-<details><summary>Full article</summary><pre class="msg small" style="white-space:pre-wrap">{{ c.article }}</pre></details>
+<details><summary>Assets: article, LinkedIn, X, Reddit, community</summary><div style="margin-top:8px"><details><summary>Full article</summary><pre class="msg small" style="white-space:pre-wrap">{{ c.article }}</pre></details>
 <details><summary>LinkedIn post</summary><pre class="msg small" style="white-space:pre-wrap">{{ c.linkedin }}</pre></details>
 <details><summary>X thread</summary><pre class="msg small" style="white-space:pre-wrap">{{ c.x|join('\n') }}</pre></details>
 <details><summary>Reddit draft</summary><pre class="msg small" style="white-space:pre-wrap">{{ c.reddit.title }}\n\n{{ c.reddit.body }}</pre><p class="small mute">Before posting: {{ c.reddit.rules }}</p></details>
-<details><summary>Slack or Discord contribution</summary><pre class="msg small" style="white-space:pre-wrap">{{ c.community }}</pre></details>
+<details><summary>Slack or Discord contribution</summary><pre class="msg small" style="white-space:pre-wrap">{{ c.community }}</pre></details></div></details>
+<p class="small"><span class="tag warn">{{ c.proposed_offer.status }}</span> {{ c.proposed_offer.text }}</p>
 <p class="small mute">Leading indicators to track: {{ c.kpis|join('; ') }}. No target numbers are set: there is no baseline yet.</p></div>{% endfor %}</div>
 <h2>Where to distribute</h2>
 <div class="tw"><table><thead><tr><th>Channel</th><th>Best for</th><th>Access</th><th>Cost</th><th>Note</th></tr></thead><tbody>{% for x in camp.distribution %}<tr><td><b>{{ x.channel }}</b></td><td class="small">{{ x.fit }}</td><td class="small">{{ x.access }}</td><td class="small">{{ x.cost }}</td><td class="small">{{ x.note }}</td></tr>{% endfor %}</tbody></table></div>
@@ -32,5 +33,5 @@
 <form class="filters" method="get"><select name="p" aria-label="Platform"><option value="">All platforms ({{ rows|length }})</option>{% for k, n in plat.most_common() %}<option value="{{ k }}" {{ 'selected' if k==pq }}>{{ k }} ({{ n }})</option>{% endfor %}</select><button class="btn ghost" type="submit">Filter</button></form>
 <div class="tw"><table><thead><tr><th>Platform</th><th>Link</th><th>Supports accounts</th></tr></thead><tbody>
 {% for r in rows %}<tr><td><span class="tag">{{ r.platform }}</span></td><td class="small"><a href="{{ r.url }}" rel="noopener noreferrer" target="_blank">{{ r.url }}</a></td><td class="small">{{ r.accounts|join(', ') }}</td></tr>{% endfor %}</tbody></table></div>
-<div class="note">Reddit search was not possible (it needs a login cookie we did not provide); the threads above come from reading the newest posts of four subreddits. Subreddits in the directory come from the companies' own sites and were not read. Hacker News and Dev.to were searched for Tier 1 only. Not yet researched: X, Substack, Medium, Product Hunt, podcasts and conference directories; no channel there is recommended because none has been verified. Discord and Slack need authorized access and are not scraped.</div>
+<div class="note">Reddit is read through the public Arctic Shift archive (newest posts of relevant communities); subreddits in the directory come from the companies' own sites and were not read. Hacker News is searched for Tier 1 accounts. Not researched: X, Substack, Medium, Product Hunt, podcasts and conference directories. Discord and Slack need authorised access and are never scraped.</div>
 {% endblock %}

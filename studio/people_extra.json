@@ -1,0 +1,145 @@
+{
+ "_note": "People named on public pages in the Sales research. Names and titles are as published on the cited page; current employment is NOT verified; no LinkedIn profile is asserted. Tailscale and Fireworks AI entries came from public web search on 2026-12-09 and cite the page; LiveKit, Exa and Lightning AI have open DevRel roles but no named lead was found.",
+ "accounts": {
+  "atlan.com": [
+   {
+    "name": "Jake Biskar",
+    "title": "Pipeline Operations",
+    "src": "named on Common Room's public customer or quotes page",
+    "url": "https://www.commonroom.io/customers/atlan/"
+   }
+  ],
+  "incident.io": [
+   {
+    "name": "Khaled AlSaleh",
+    "title": "RevOps Leader",
+    "src": "named on Common Room's public customer or quotes page",
+    "url": "https://www.commonroom.io/customers/incident-io/"
+   }
+  ],
+  "semgrep.dev": [
+   {
+    "name": "Jason Klumpp",
+    "title": "Director of Sales Development",
+    "src": "named on Common Room's public customer or quotes page",
+    "url": "https://www.commonroom.io/customers/semgrep-warm-outbound-grow-pipeline/"
+   }
+  ],
+  "weaviate.io": [
+   {
+    "name": "Soham Maniar",
+    "title": "Director of RevOps",
+    "src": "named on Common Room's public customer or quotes page",
+    "url": "https://www.commonroom.io/customers/weaviate-gtm-command-center-triple-pipeline/"
+   }
+  ],
+  "vercel.com": [
+   {
+    "name": "Nicholas Gage",
+    "title": "Head of Sales Development",
+    "src": "named on Common Room's public customer or quotes page",
+    "url": "https://www.commonroom.io/customers/"
+   }
+  ],
+  "lenses.io": [
+   {
+    "name": "Alvaro Encina",
+    "title": "Business Ops, Automation & AI Strategy Manager",
+    "src": "named on Common Room's public customer or quotes page",
+    "url": "https://www.commonroom.io/customers/"
+   }
+  ],
+  "pulumi.com": [
+   {
+    "name": "Tyler Hayden",
+    "title": "Director of Sales Development",
+    "src": "named on Common Room's public customer or quotes page",
+    "url": "https://www.commonroom.io/customers/pulumi-signals-meetings-booked/"
+   }
+  ],
+  "projectdiscovery.io": [
+   {
+    "name": "Brendan O’Leary",
+    "title": "Head of Community",
+    "src": "named on Common Room's public customer or quotes page",
+    "url": "https://www.commonroom.io/customers/how-projectdiscovery-used-common-room-to-map-its-open-source-ecosystem/"
+   }
+  ],
+  "northflank.com": [
+   {
+    "name": "Cristina Bunea",
+    "title": "Head of Marketing & Operations",
+    "src": "named on Common Room's public customer or quotes page",
+    "url": "https://www.commonroom.io/customers/northflank/"
+   }
+  ],
+  "suse.com": [
+   {
+    "name": "Bianca Romero",
+    "title": "NA Inside Sales Director",
+    "src": "named on Common Room's public customer or quotes page",
+    "url": "https://www.commonroom.io/customers/"
+   },
+   {
+    "name": "Anna Filippova",
+    "title": "Senior Director of Data",
+    "src": "named on Common Room's public customer or quotes page",
+    "url": "https://www.commonroom.io/customers/how-dbt-labs-uses-common-room-to-support-their-community/"
+   }
+  ],
+  "celerdata.com": [
+   {
+    "name": "Tyler Wishnoff",
+    "title": "Senior Marketing Manager",
+    "src": "named on Common Room's public customer or quotes page",
+    "url": "https://www.commonroom.io/customers/celerdata-optimized-go-to-market/"
+   }
+  ],
+  "replit.com": [
+   {
+    "name": "Lena Vu Sawyer",
+    "title": "Customer Success Manager",
+    "src": "named on Common Room's public customer or quotes page",
+    "url": "https://www.commonroom.io/customers/how-replit-used-common-room-to-speed-up-support-and-uncover-customers/"
+   }
+  ],
+  "docker.com": [
+   {
+    "name": "Andy Ramirez",
+    "title": "SVP of Marketing",
+    "src": "named in Sales research on a public page",
+    "url": "https://www.commonroom.io/quotes/"
+   }
+  ],
+  "livekit.io": [
+   {
+    "name": "@shayneparlo",
+    "title": "Developer Advocate",
+    "src": "handle quoted on the company's own site",
+    "url": "https://livekit.io"
+   }
+  ],
+  "tailscale.com": [
+   {
+    "name": "Alex Kretzschmar",
+    "title": "Head of Developer Relations",
+    "src": "listed on the company's own speakers page (public web search, 2026-12-09; may be dated)",
+    "url": "https://tailscale.com/tailscaleup/speakers"
+   },
+   {
+    "name": "Natasha Sawires",
+    "title": "Senior Community Manager",
+    "src": "listed on the company's own speakers page (public web search, 2026-12-09; may be dated)",
+    "url": "https://tailscale.com/tailscaleup/speakers"
+   }
+  ],
+  "fireworks.ai": [
+   {
+    "name": "Aishwarya Srinivasan",
+    "title": "Head of AI Developer Relations",
+    "src": "public author page (TechCrunch, undated; public web search 2026-12-09)",
+    "url": "https://techcrunch.com/author/aishwarya-srinivasan"
+   }
+  ]
+ }
+}

@@ -61,17 +61,17 @@ def build(a, rec, channel, region="US"):
         ob = "\n".join(f"- {o['theme']}: {o['answer']}" for o in rec["objections"][:3])
         return (f"# {ang['title']}\n\n**Audience:** {K['personas'][ang['personas'][0]]['label']}. **Draft for review; no benchmark is claimed.**\n\n## The problem\n{ang['thesis']}\n\n"
                 f"## What public evidence shows (example: {a['name']})\n{ev}\n\n## What to check before trusting any tool\n{ob}\n\n## A way to test it\n{off['title']}: {off['what']}\n\n"
-                f"## Disclosure\nWritten by Reo.Dev. {ang['avoid']}")
+                "## Disclosure\nWritten by Reo.Dev.")
     if channel == "reddit":
         return (f"Title: How do you tell which {('open-source users' if ang['id'] == 'oss_revenue' else 'accounts')} are worth a conversation?\n\n"
                 f"I work at Reo.Dev (disclosure). {ang['thesis']} I am curious how teams here handle it: {q}? "
-                "No pitch, genuinely comparing notes. Happy to share what we have learned if useful.\n\nBefore posting: read the subreddit's rules, check self-promotion limits, and do not link to Reo.Dev in the post.")
+                "No pitch, genuinely comparing notes.\n\nBefore posting: read the subreddit's rules, check self-promotion limits, and do not link to Reo.Dev in the post.")
     if channel == "x":
         t = [f"1/ {ang['title']}.", f"2/ {ang['thesis']}", f"3/ One test: ask {q}.", f"4/ Whatever tool you use, ask for the source and the date behind every signal. If it cannot show them, treat it as a guess."]
         return "\n".join(t) + "\n\n(Draft; add no number you cannot source.)"
     if channel == "slack_discord":
         return (f"Context: a community the account's team already runs or joins (read its rules first).\n\nMessage: Disclosure, I work at Reo.Dev. A thought on something people here ask about: {ang['thesis']} "
-                f"If it helps, here is how I would check it: {q}. Glad to share the checklist; no sales follow-up.")
+                f"If it helps, one way to check it: {q}. No sales follow-up.")
     raise ValueError(channel)
 
 

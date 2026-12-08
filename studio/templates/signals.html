@@ -7,6 +7,7 @@
 {% for k, n in lk[:3] %}<div class="tile {{ ['c','t','s'][loop.index0] }} s4"><div class="k">{{ k }}</div><div class="big" style="font-size:44px">{{ n }}</div></div>{% endfor %}
 </div>
 <h2>Live feed</h2>
+<p class="small mute">Showing commercially relevant signals (hiring, funding, adoption, category mentions). {% if hidden %}{{ hidden }} other item{{ 's' if hidden!=1 }} hidden. {% endif %}<a href="{{ url_for('signals', all=(None if show_all else 1)) }}">{{ 'Hide the rest' if show_all else 'Show everything' }}</a></p>
 {% if not lv %}<div class="note">Nothing new yet. Press "Refresh Tier 1 now" to check Hacker News, package downloads and job boards. The first check only sets a baseline for job boards, so open roles show up as new only when they appear after that.</div>{% endif %}
 <div class="bento">{% for x in lv %}<div class="angle s6" style="margin:0"><div class="row"><span class="tag good">Live · {{ x.ago }}</span><span class="tag">{{ x.kind }}</span><a class="grow" href="{{ url_for('account', domain=x.domain) }}"><b>{{ x.account }}</b></a></div>
 <div style="margin-top:8px">{{ x.fact }}{% if x.url %} <a class="small" href="{{ x.url }}" rel="noopener noreferrer" target="_blank">source</a>{% endif %}</div>

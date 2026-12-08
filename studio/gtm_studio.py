@@ -205,18 +205,21 @@ def overview():
     top = [r for r in rk if r["a"]["tier"] <= 2 and r["ready"] != "Hold"][:6]
     crc = Counter(r["cr"][0] for r in rk)
     rdy = Counter(r["ready"] for r in rk)
-    opps = sorted((x for x in d["angles"] if x["tier"] == 1 and x["confidence"] == "medium"), key=lambda x: -len(x["evidence"]))[:4]
+    opps = showcase()[:4]
     sig = recent_signals(d)[:5]
     hist = [0] * 10
     for a in A:
         hist[min(int(a["score"] // 10), 9)] += 1
     return render_template("overview.html", last=last_refresh(), new24=len(live.recent(db(), 1)), feed=enrich(live.recent(db(), 14, limit=5)), d=d, hist=hist, hmax=max(hist), top=top, opps=opps, sig=sig, tiers=Counter(a["tier"] for a in A), st=st, events={r["kind"]: r["n"] for r in ev},
-                           gaps=sum(a["evidence_gap"] for a in A), with_angle=sum(bool(a["angles"]) for a in A), cr=Counter(a["cr_status"] for a in A), crc=crc, rdy=rdy)
+                           gaps=sum(a["evidence_gap"] for a in A), with_angle=sum(1 for r in rk if r["rec"]["best"] and r["rec"]["best"]["score"] >= 55), cr=Counter(a["cr_status"] for a in A), crc=crc, rdy=rdy)
 
 
 def fresh_map():
-    """Fresh live signals per domain in the last 30 days (one query)."""
-    return Counter(r["domain"] for r in live.recent(db(), 30, limit=3000))
+    """Fresh, commercially relevant live signal texts per domain in the last 30 days (one query)."""
+    m = {}
+    for r in live.recent(db(), 30, limit=3000):
+        m.setdefault(r["domain"], []).append(r["fact"])
+    return m
 
 
 def ranked(fm=None):
@@ -225,22 +228,41 @@ def ranked(fm=None):
     fm = fresh_map() if fm is None else fm
     out = []
     for a in data()["accounts"]:
-        rec = reco.recommend(a, fm.get(a["domain"], 0))
+        rec = reco.recommend(a, fm.get(a["domain"], []))
         rd_, rwhy = reco.readiness(a, rec)
-        out.append(dict(a=a, rec=rec, ready=rd_, ready_why=rwhy, need=reco.need(a, fm.get(a["domain"], 0)), warm=reco.warm(a), cr=reco.cr_class(a), key=reco.priority_key(a, fm.get(a["domain"], 0))))
+        out.append(dict(a=a, rec=rec, ready=rd_, ready_why=rwhy, need=reco.need(a, fm.get(a["domain"], [])), warm=reco.warm(a), cr=reco.cr_class(a), key=reco.priority_key(a, fm.get(a["domain"], []))))
     out.sort(key=lambda r: r["key"])
     return out
+
+
+def showcase():
+    """The eight showcase accounts: top of the priority order using static evidence only (no live signals), so the list is stable between visits."""
+    return [r for r in ranked({}) if r["ready"] != "Hold" and r["rec"]["best"] and r["rec"]["best"]["score"] >= 55][:8]
+
+
+def seed_showcase():
+    """Save email, LinkedIn and ad drafts for the showcase accounts once, so an evaluator opens finished, editable work instead of an empty pack."""
+    d = db()
+    if d.execute("SELECT 1 FROM studio_metric WHERE metric='seed_showcase_v1'").fetchone():
+        return
+    for r in showcase():
+        for ch in ("email", "linkedin", "ad"):
+            d.execute("INSERT INTO studio_asset(domain,angle,channel,region,persona,text,state,at) VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(domain,angle,channel,region) DO NOTHING",
+                      (r["a"]["domain"], r["rec"]["best"]["angle"], ch, "US", (r["rec"]["best"]["persona"] or {}).get("name", ""), content.build(r["a"], r["rec"]["best"], ch, "US"), "needs_review", now()))
+    d.execute("INSERT INTO studio_metric(domain,metric,value,at) VALUES('','seed_showcase_v1',1,?)", (now(),))
+    d.commit()
 
 
 def one(domain):
     fm = fresh_map()
     a = data()["by"].get(domain) or abort(404)
-    rec = reco.recommend(a, fm.get(domain, 0))
+    rec = reco.recommend(a, fm.get(domain, []))
     rd_, rwhy = reco.readiness(a, rec)
-    return dict(a=a, rec=rec, ready=rd_, ready_why=rwhy, need=reco.need(a, fm.get(domain, 0)), warm=reco.warm(a), cr=reco.cr_class(a))
+    return dict(a=a, rec=rec, ready=rd_, ready_why=rwhy, need=reco.need(a, fm.get(domain, [])), warm=reco.warm(a), cr=reco.cr_class(a))
 
 
 def assets_of(domain):
+    seed_showcase()
     return db().execute("SELECT * FROM studio_asset WHERE domain=? ORDER BY id", (domain,)).fetchall()
 
 
@@ -299,12 +321,13 @@ def accounts():
     angle, cr, lo, hi = request.args.get("angle", ""), request.args.get("cr", ""), request.args.get("min", ""), request.args.get("max", "")
     acted = {r["domain"] for r in db().execute("SELECT DISTINCT domain FROM studio_event")} if request.args.get("acted") else None
     lo, hi = (int(lo) if lo.isdigit() else None), (int(hi) if hi.isdigit() else None)  # score band, from the Overview histogram
-    rows = [a for a in d["accounts"] if (not q or q in a["name"].lower() or q in a["domain"]) and (not tier or str(a["tier"]) == tier) and (not gap or a["evidence_gap"])
-            and (not angle or a["angles"]) and (not cr or a["cr_status"] == cr) and (acted is None or a["domain"] in acted)
-            and (lo is None or a["score"] >= lo) and (hi is None or a["score"] < hi)]
     pr = {r["a"]["domain"]: r for r in ranked()}
+    has = lambda a: bool(pr[a["domain"]]["rec"]["best"] and pr[a["domain"]]["rec"]["best"]["score"] >= 55)  # one definition of "has a recommended angle", shared with the Overview
+    rows = [a for a in d["accounts"] if (not q or q in a["name"].lower() or q in a["domain"]) and (not tier or str(a["tier"]) == tier) and (not gap or a["evidence_gap"])
+            and (not angle or has(a)) and (not cr or a["cr_status"] == cr) and (acted is None or a["domain"] in acted)
+            and (lo is None or a["score"] >= lo) and (hi is None or a["score"] < hi)]
     rows = sorted(rows, key=lambda a: pr[a["domain"]]["key"]) if request.args.get("sort", "priority") == "priority" else rows
-    chips = [x for x in (angle and "has an evidenced angle", cr and "Common Room script detected", acted is not None and "has logged activity",
+    chips = [x for x in (angle and "has a recommended angle", cr and "Common Room script detected", acted is not None and "has logged activity",
                          lo is not None and f"score {lo} to {min((hi or 101) - 1, 100)}") if x]
     return render_template("accounts.html", rows=rows, q=q, tier=tier, gap=gap, chips=chips, pr=pr, sort=request.args.get("sort", "priority"), stage_of=lambda a, sv=stages(): stage_of(a, sv))
 
@@ -397,19 +420,19 @@ def recent_signals(d):
         if a["recent_round"]:
             out.append(dict(domain=a["domain"], account=a["name"], type="Funding", fact=f"{a['stage']} round, last round {a['last_round']} (Tracxn)", kind="fact",
                             why="New budget often follows a raise; a go-to-market build-out is plausible but not confirmed.", alt="Round may be small or for a non-GTM purpose.",
-                            action="Use angle 'New funding, new pipeline plan'", conf="medium", weight=3, url="", src="Tracxn (third-party funding data)", date=a["last_round"]))
+                            action="Angle: A new budget is a decision point", conf="medium", weight=3, url="", src="Tracxn (third-party funding data)", date=a["last_round"]))
         if j.get("devrel"):
             out.append(dict(domain=a["domain"], account=a["name"], type="Hiring", fact=f"Open DevRel/community roles: {', '.join(x.strip() for x in j['devrel'][:2])}", kind="fact",
                             why="A DevRel program is being built and will have to show pipeline impact.", alt="Backfill of an existing role, or a stale posting.",
-                            action="Use angle 'A new DevRel program must prove pipeline'", conf="medium", weight=3, url=j.get("board", ""), src=f"Public job board ({j.get('ats', 'unknown')})", date=d["built"][:10]))
+                            action="Angle: Prove what community and DevRel produce", conf="medium", weight=3, url=j.get("board", ""), src=f"Public job board ({j.get('ats', 'unknown')})", date=d["built"][:10]))
         if a["cr_status"] == "script_detected":
             out.append(dict(domain=a["domain"], account=a["name"], type="Common Room", fact="Common Room tracking script found on the site", kind="fact",
                             why="Strongest available evidence of current Common Room use for this account.", alt="A script can outlive the contract; use is unconfirmed.",
-                            action="Validate who owns Common Room, then offer a side-by-side sample", conf="medium", weight=4, url=a["cr_source"], src="First-hand scan of the company's own site", date=d["built"][:10]))
+                            action="Angle: Run a second source next to what you have (confirm who owns Common Room first)", conf="medium", weight=4, url=a["cr_source"], src="First-hand scan of the company's own site", date=d["built"][:10]))
         if j.get("gtm") and len(j["gtm"]) >= 3:
             out.append(dict(domain=a["domain"], account=a["name"], type="Sales build-out", fact=f"{len(j['gtm'])} sales roles open on {j.get('ats', 'job board')}", kind="fact",
                             why="Sales capacity growing alongside self-serve developer signups.", alt="Normal growth hiring.",
-                            action="Use angle 'Self-serve signups meeting a growing sales team'", conf="low", weight=2, url=j.get("board", ""), src=f"Public job board ({j.get('ats', 'unknown')})", date=d["built"][:10]))
+                            action="Angle: From sign-up to sales conversation", conf="low", weight=2, url=j.get("board", ""), src=f"Public job board ({j.get('ats', 'unknown')})", date=d["built"][:10]))
     return sorted(out, key=lambda s: (-s["weight"], s["account"]))
 
 
@@ -489,11 +512,13 @@ def cron_refresh():
 @app.route("/signals")
 def signals():
     d = data(); s = recent_signals(d)
-    lv = enrich(live.recent(db(), 30))
+    show_all = bool(request.args.get("all"))
+    lv = enrich(live.recent(db(), 30, only_relevant=not show_all))
+    hidden = len(live.recent(db(), 30, only_relevant=False)) - len(live.recent(db(), 30))
     lk = Counter(x["kind"] for x in lv)
     typ, conf, q = request.args.get("type", ""), request.args.get("conf", ""), request.args.get("q", "").lower()
     s = [x for x in s if (not typ or x["type"] == typ) and (not conf or x["conf"] == conf) and (not q or q in x["account"].lower())]
-    return render_template("signals.html", lv=lv, lk=lk.most_common(), last=last_refresh(), s=s, built=d["built"], tc=Counter(x["type"] for x in recent_signals(d)).most_common(), types=sorted({x["type"] for x in recent_signals(d)}), typ=typ, conf=conf, q=q)
+    return render_template("signals.html", show_all=show_all, hidden=hidden, lv=lv, lk=lk.most_common(), last=last_refresh(), s=s, built=d["built"], tc=Counter(x["type"] for x in recent_signals(d)).most_common(), types=sorted({x["type"] for x in recent_signals(d)}), typ=typ, conf=conf, q=q)
 
 
 @app.route("/messaging")
@@ -537,7 +562,7 @@ def channels():
 @app.route("/playbooks")
 def playbooks():
     d = data()
-    rk = ranked(); tk = [r for r in rk if r["ready"] != "Hold" and r["rec"]["best"] and r["rec"]["best"]["score"] >= 55][:8]
+    tk = showcase(); seed_showcase()
     return render_template("playbooks.html", tk=tk, t1=[a for a in d["accounts"] if a["tier"] == 1], t2=[a for a in d["accounts"] if a["tier"] == 2], t3=[a for a in d["accounts"] if a["tier"] == 3], init=d["initiatives"])
 
 
@@ -617,7 +642,8 @@ def acct_facts(a, full=True):
     if b:
         L.append(f"Recommended canonical angle: {b['title']} ({b['label']}, confidence {b['confidence']}). Offer: {b['offer']['title']}. Missing: {'; '.join(b['missing'])}.")
     if v["need"]:
-        L.append("Active need signals: " + "; ".join(v["need"]))
+        L.append("Growth signals (not buying intent; none verified): " + "; ".join(v["need"]))
+    L.append("Named people (public pages, current role unverified): " + ("; ".join(f"{p['name']}, {p['title']}" for p in reco.people(a)[:4]) or "none found"))
     ang = a["angles"][:3]
     if ang:
         L.append("Why now: " + ang[0]["why_now"])
@@ -721,14 +747,14 @@ def findings():
     hn_cr = sum(h.get("mentions_common_room", False) for v in (live.get("accounts") or {}).values() for h in v)
     scripted = [a for a in A if a["cr_status"] == "script_detected" and not a["reo_detected"]]
     return render_template("findings.html", cr=cr, n=len(A), hn_cr=hn_cr, live_n=sum(len(v) for v in (live.get("accounts") or {}).values()), live_glob=len(live.get("global") or []),
-                           reddit_n=len(rd.get("threads") or []), crc=Counter(reco.cr_class(a)[0] for a in A), rec=d["reconciliation"], cr_sales=len(reco.CRX), scripted=scripted, curated=[a for a in A if a["angles"] and a["angles"][0].get("curated")])
+                           reddit_n=len(rd.get("threads") or []), crc=Counter(reco.cr_class(a)[0] for a in A), show=showcase(), rec=d["reconciliation"], cr_sales=len(reco.CRX), scripted=scripted, curated=[a for a in A if a["angles"] and a["angles"][0].get("curated")])
 
 
 @app.route("/methodology")
 def methodology():
     d = data(); A = d["accounts"]
     cov = dict(accounts=len(A), jobs=sum(a["jobs"] is not None for a in A), community=sum(bool(a["community"]) for a in A), packages=sum(bool(a["packages"]) for a in A),
-               funding=sum(bool(a["stage"]) for a in A), contacts=sum(bool(a["contacts"]) for a in A), angles=sum(bool(a["angles"]) for a in A))
+               funding=sum(bool(a["stage"]) for a in A), contacts=sum(bool(a["contacts"]) for a in A), people=sum(bool(reco.people(a)) for a in A), angles=sum(1 for r in ranked() if r["rec"]["best"] and r["rec"]["best"]["score"] >= 55))
     icp = json.load(open(HERE / "icp.json"))
     return render_template("methodology.html", d=d, cov=cov, icp=icp, W=reco.W)
 

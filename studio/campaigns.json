@@ -1,49 +1,148 @@
 {
-  "_note": "Three content-led campaigns written from repo evidence and the G2 objection themes. Drafts for human review: no benchmark is invented, no competitor weakness is asserted, Reo capability claims are Reo's own and flagged. Nothing is published automatically.",
-  "campaigns": [
-    {
-      "id": "oss_blind_spot", "angle": "oss_revenue", "title": "The OSS Revenue Blind Spot",
-      "audience": "Growth, DevRel and founders at commercial open-source companies (Reo's strongest segment, per Reo)",
-      "thesis": "Open-source usage is large and anonymous. The companies behind it that would pay are invisible to sales.",
-      "article": "# The open-source revenue blind spot\n\nIf your product is open source, your most important number is one you cannot see: how many of the companies behind your downloads would pay you.\n\nA package that is installed a million times a week tells you people like it. It does not tell you which installs belong to a company with a budget, a production workload and a reason to want support, hosting or enterprise features. Those companies are mixed in with students, hobbyists and CI jobs that reinstall the package on every build.\n\n## Why the usual signals miss it\n\nSign-up forms only capture people who chose to register. Package statistics are anonymous by design. Community chat shows who talks, not who ships. Each source is true and each is partial, so sales ends up working the loudest accounts rather than the likeliest ones.\n\n## What public evidence can and cannot tell you\n\nSome of the picture is public: which companies employ the people contributing, which companies list your project in their stack or their job posts, and which communities are active around it. None of that proves a company runs your software in production. Treat each item as a lead to check, and write down where it came from and when.\n\n## A test you can run this week\n\nPick one open-source project you own. List ten companies that look likely from public sources only. For each, write the evidence in one line and the date. Then ask the one person who knows your customers which ones they already recognise. The overlap tells you how much the public picture adds, and the rest is what you can learn from.\n\n## What to ask any vendor\n\nAsk for the source and the date behind every company or person they show you. Ask how they separate a hobbyist from a team. Ask what they cannot see. A vendor that answers plainly is worth a pilot.\n\nReo.Dev builds person- and company-level intelligence for developer-focused companies. Its own view is that open source is where it is strongest; test that on your own project before you believe it.\n\n*Draft for review. No benchmark or customer result is cited.*",
-      "linkedin": "Your open-source project is installed a million times a week. How many of the companies behind those installs would pay you?\n\nThe usual sources each show a slice: sign-ups show who registered, package stats are anonymous, community chat shows who talks.\n\nA test: list ten companies that look likely from public sources only, write the evidence and date for each, then check them against what your team already knows.\n\nWe wrote up how to run it: [link]. Disclosure: I work at Reo.Dev.",
-      "x": ["1/ Your open-source package is installed a million times a week. Which of those installs are companies that would pay?", "2/ Sign-ups show who registered. Package stats are anonymous. Chat shows who talks. Each is true, each is partial.", "3/ A test: list ten likely companies from public sources only. One line of evidence and a date each. Check against what your team already knows.", "4/ Ask any vendor for the source and the date behind every company they show you. If they cannot, it is a guess. (I work at Reo.Dev.)"],
-      "reddit": {"title": "How do you work out which companies behind your open-source usage might become customers?", "body": "I work at Reo.Dev (disclosure), so I am biased, but I would like to compare notes. For a project with lots of anonymous installs, what do you actually use to tell hobbyists from teams? We have been trying a simple test: ten likely companies from public sources, with one line of evidence and a date each, then check against what the team already knows. Curious what has worked for you and what has not.", "rules": "Read the subreddit's rules and self-promotion limits first. No link to Reo.Dev in the post."},
-      "community": "Disclosure: I work at Reo.Dev. For anyone running an open-source project with a paid tier, here is a one-page checklist for telling hobbyist usage from team usage using only public sources. Glad to share; no sales follow-up.",
-      "targets": "Accounts whose recommended angle is oss_revenue (open-source project or public package).",
-      "kpis": ["Article reads and replies", "Replies from target accounts", "Samples requested", "Meetings booked (counted only when logged)"]
-    },
-    {
-      "id": "signal_quality", "angle": "signal_quality", "title": "Signal Quality Over Signal Quantity",
-      "audience": "RevOps, sales development and marketing operations leaders who already use an intent or identity tool",
-      "thesis": "Fewer signals that each say what happened, where and when beat a long list nobody trusts.",
-      "article": "# Signal quality over signal quantity\n\nMost teams do not have too few signals. They have too many they cannot explain.\n\nPublic reviews of sales-intelligence tools repeat the same complaints: it is hard to see why an account appeared, intent spikes for people who only opened a marketing email, the accounts shown are mostly ones the rep already works, and contact details need re-checking before anyone writes. (These themes come from G2 review excerpts compiled in a team deck; the original review links are not available, so treat them as themes, not statistics.)\n\n## Four questions for any signal\n\n1. **What happened?** A pricing page visit, a repository star, a job post. Name the event.\n2. **Where did it come from?** A link or a source you can open.\n3. **When?** A date. A signal without one cannot be prioritised.\n4. **Is it new to us?** If the rep already knows the account, the signal added nothing.\n\n## Filter before you add\n\nEmail engagement is the easiest false positive: opens and unsubscribe clicks look like interest. Known contacts are the next: a spike for someone already in conversation is noise. Remove both before counting anything.\n\n## How to test your own tool\n\nTake the top twenty accounts it flagged last month. For each, write down whether you could see the trigger, whether it was new to you, and whether it led to a conversation. Do not skip the last column. If you cannot fill the first, the signal was not explainable.\n\n## Where a second source helps\n\nA second source is not a replacement; it is a way to measure the first. Run it beside your current tool for two weeks and look only at the difference: what it found that the first missed, and what the first found that it missed.\n\nReo.Dev reports about twice as many anonymous visitors identified as one competitor; that is Reo's own figure and unverified, which is why the test above matters more than the claim.\n\n*Draft for review. No benchmark is cited and no competitor is named as failing.*",
-      "linkedin": "Most teams do not have too few signals. They have too many they cannot explain.\n\nFour questions for any signal: What happened? Where did it come from? When? Is it new to us?\n\nAnd two filters before you count anything: remove email engagement, remove known contacts.\n\nTake the top twenty accounts your tool flagged last month and score them on those four. The gaps tell you more than any vendor demo.\n\nFull checklist: [link]. Disclosure: I work at Reo.Dev.",
-      "x": ["1/ Most teams do not have too few signals. They have too many they cannot explain.", "2/ Four questions for every signal: what happened, where did it come from, when, is it new to us?", "3/ Two filters first: drop email opens and unsubscribe clicks, drop contacts you already talk to.", "4/ Test your tool on its own top twenty accounts from last month. Where you cannot see the trigger, it was a guess. (I work at Reo.Dev.)"],
-      "reddit": {"title": "What do you check before you trust an intent signal?", "body": "Disclosure: I work at Reo.Dev. I keep seeing the same complaints about intent data: no way to see the trigger, spikes from email unsubscribes, accounts the rep already works. My checklist is what happened, where from, when, and is it new to us. What would you add?", "rules": "Read the subreddit's rules first; post as a question, not a promotion; no links to Reo.Dev."},
-      "community": "Disclosure: I work at Reo.Dev. A quick checklist I use for any intent signal: what happened, where from, when, and is it new to us. Happy to share the one-pager; no follow-up.",
-      "targets": "Accounts whose recommended angle is signal_quality or parallel_pilot, and any account with documented Common Room evidence.",
-      "kpis": ["Replies asking for the checklist", "Teardowns requested", "Side-by-sides accepted", "Meetings booked (counted only when logged)"]
-    },
-    {
-      "id": "proof_first", "angle": "parallel_pilot", "title": "Proof Before Promises",
-      "audience": "Buyers who have been burned by a tool that did not deliver, and enterprise-leaning teams that need a low-risk way to look",
-      "thesis": "A short, narrow, written test on your own data answers the question better than any claim.",
-      "article": "# Proof before promises\n\nEvery vendor says their data is better. You cannot check that from a slide.\n\nReviewers of tools in this category describe the same pattern: a long setup, credits that are hard to predict, support that changes hands, and a platform that takes months to show value. The lesson buyers draw is to ask for proof before commitment.\n\n## What a fair test looks like\n\n- **Narrow:** one use case and one team, not the whole company.\n- **Short:** two weeks, with the start and end dates written down.\n- **On your data:** your traffic, your accounts, your definition of a good result.\n- **Written:** the scope, the owner, the cost basis and what happens at the end, agreed before it begins.\n- **Reversible:** nothing to unplug if the answer is no.\n\n## How to score it\n\nPick three measures before you start, such as how many identified accounts were new to you, how many had a trigger you could verify, and how much time your team spent. Compare them with what your current tool gave you over the same period. Look at the difference, not the total.\n\n## What to ask the vendor first\n\nWho owns this on your side and mine? How fast is the first result? What will you not be able to show me? How is it priced after the test?\n\n## What this does not claim\n\nA test does not prove a vendor is better overall. It tells you whether one specific thing is better for you, cheaply. If the answer is no, you have lost a few hours.\n\nReo.Dev is offering this kind of test to teams that want one. Its pricing is now higher than the competitor's, per Reo, so the test is how it earns the conversation, not a discount.\n\n*Draft for review. No customer result or benchmark is cited.*",
-      "linkedin": "Every vendor says their data is better. You cannot check that from a slide.\n\nA fair test is narrow (one team), short (two weeks), on your data, written down in advance, and reversible.\n\nPick three measures first: how many accounts were new to you, how many had a trigger you could verify, how much time it took. Compare with what you have today.\n\nHere is the checklist: [link]. Disclosure: I work at Reo.Dev.",
-      "x": ["1/ Every vendor says their data is better. You cannot check that from a slide.", "2/ A fair test: one team, two weeks, your data, scope and cost written down in advance, nothing to unplug if the answer is no.", "3/ Pick three measures first. New-to-you accounts, verifiable triggers, hours spent. Compare with what you use today.", "4/ It will not prove a vendor is better overall. It tells you if one thing is better for you, cheaply. (I work at Reo.Dev.)"],
-      "reddit": {"title": "How do you run a fair trial of a sales-intelligence tool?", "body": "Disclosure: I work at Reo.Dev. When evaluating tools like this, I think a narrow two-week trial with measures agreed in advance beats any demo. What measures do you use, and what has gone wrong in trials you ran?", "rules": "Read the rules first; no promotion; no links to Reo.Dev."},
-      "community": "Disclosure: I work at Reo.Dev. If you are evaluating an intent or identity tool, here is a one-page trial plan (scope, three measures, end date, cost basis). Happy to share; no follow-up.",
-      "targets": "Accounts whose recommended angle is parallel_pilot, plus accounts where an enterprise route is confirmed by Reo.",
-      "kpis": ["Trial plans requested", "Side-by-sides accepted", "Time to first result (when a trial runs)", "Meetings booked (counted only when logged)"]
-    }
-  ],
-  "distribution": [
-    {"channel": "LinkedIn organic", "fit": "Persona reach: sales, RevOps and growth leaders", "access": "Own page and employees; no login scraping", "cost": "Time only", "note": "Best first channel for the signal-quality and proof campaigns."},
-    {"channel": "Direct email with the article as the offer", "fit": "Named people at target accounts", "access": "Needs a verified contact", "cost": "Time and existing tooling", "note": "Send only after human approval; the article replaces a pitch."},
-    {"channel": "Reddit", "fit": "OSS and developer-tool communities", "access": "Public posts; read each subreddit's rules", "cost": "Time only", "note": "Question-style posts with disclosure; many communities ban promotion."},
-    {"channel": "X", "fit": "Developer and founder audiences", "access": "Own account", "cost": "Time only", "note": "Thread version; no automation."},
-    {"channel": "Slack and Discord communities", "fit": "Communities the target accounts already run", "access": "Only where the team is already a member and rules allow it", "cost": "Time only", "note": "Contribute first; never scrape or message members privately."},
-    {"channel": "Paid LinkedIn", "fit": "Company-list targeting of the target accounts", "access": "Ad account needed", "cost": "Paid: needs approval and budget", "note": "Deferred until a campaign shows interest organically."}
-  ]
+ "_note": "Three content-led campaigns written from repo evidence and the G2 objection themes. Drafts for human review: no benchmark is invented, no competitor weakness is asserted, Reo capability claims are Reo's own and flagged. Nothing is published automatically. Offers named here are proposals until Reo.Dev authorises them; no draft promises one as already available.",
+ "campaigns": [
+  {
+   "id": "oss_blind_spot",
+   "angle": "oss_revenue",
+   "title": "The OSS Revenue Blind Spot",
+   "audience": "Growth, DevRel and founders at commercial open-source companies (Reo's strongest segment, per Reo)",
+   "thesis": "Open-source usage is large and anonymous. The companies behind it that would pay are invisible to sales.",
+   "article": "# The open-source revenue blind spot\n\nIf your product is open source, your most important number is one you cannot see: how many of the companies behind your downloads would pay you.\n\nA package that is installed a million times a week tells you people like it. It does not tell you which installs belong to a company with a budget, a production workload and a reason to want support, hosting or enterprise features. Those companies are mixed in with students, hobbyists and CI jobs that reinstall the package on every build.\n\n## Why the usual signals miss it\n\nSign-up forms only capture people who chose to register. Package statistics are anonymous by design. Community chat shows who talks, not who ships. Each source is true and each is partial, so sales ends up working the loudest accounts rather than the likeliest ones.\n\n## What public evidence can and cannot tell you\n\nSome of the picture is public: which companies employ the people contributing, which companies list your project in their stack or their job posts, and which communities are active around it. None of that proves a company runs your software in production. Treat each item as a lead to check, and write down where it came from and when.\n\n## A test you can run this week\n\nPick one open-source project you own. List ten companies that look likely from public sources only. For each, write the evidence in one line and the date. Then ask the one person who knows your customers which ones they already recognise. The overlap tells you how much the public picture adds, and the rest is what you can learn from.\n\n## What to ask any vendor\n\nAsk for the source and the date behind every company or person they show you. Ask how they separate a hobbyist from a team. Ask what they cannot see. A vendor that answers plainly is worth a pilot.\n\n*Draft for review. No benchmark or customer result is cited.*",
+   "linkedin": "Your open-source project is installed a million times a week. How many of the companies behind those installs would pay you?\n\nThe usual sources each show a slice: sign-ups show who registered, package stats are anonymous, community chat shows who talks.\n\nA test: list ten companies that look likely from public sources only, write the evidence and date for each, then check them against what your team already knows.\n\nHow do you tell hobbyist installs from teams today? Disclosure: I work at Reo.Dev.",
+   "x": [
+    "1/ Your open-source package is installed a million times a week. Which of those installs are companies that would pay?",
+    "2/ Sign-ups show who registered. Package stats are anonymous. Chat shows who talks. Each is true, each is partial.",
+    "3/ A test: list ten likely companies from public sources only. One line of evidence and a date each. Check against what your team already knows.",
+    "4/ Ask any vendor for the source and the date behind every company they show you. If they cannot, it is a guess. (I work at Reo.Dev.)"
+   ],
+   "reddit": {
+    "title": "How do you work out which companies behind your open-source usage might become customers?",
+    "body": "I work at Reo.Dev (disclosure), so I am biased, but I would like to compare notes. For a project with lots of anonymous installs, what do you actually use to tell hobbyists from teams? We have been trying a simple test: ten likely companies from public sources, with one line of evidence and a date each, then check against what the team already knows. Curious what has worked for you and what has not.",
+    "rules": "Read the subreddit's rules and self-promotion limits first. No link to Reo.Dev in the post."
+   },
+   "community": "Disclosure: I work at Reo.Dev. For anyone running an open-source project with a paid tier: how do you tell hobbyist usage from team usage using only public sources? Curious what has worked; no sales follow-up.",
+   "targets": "Accounts whose recommended angle is oss_revenue (open-source project or public package).",
+   "kpis": [
+    "Article reads and replies",
+    "Replies from target accounts",
+    "Samples requested",
+    "Meetings booked (counted only when logged)"
+   ],
+   "proposed_offer": {
+    "status": "Proposed, not authorised by Reo.Dev",
+    "text": "A short public-data sample for one open-source project"
+   },
+   "basis": "Objection themes: G2 review excerpts in the team deck (original links unavailable). Reo capability claims are Reo's and are not stated in any draft."
+  },
+  {
+   "id": "signal_quality",
+   "angle": "signal_quality",
+   "title": "Signal Quality Over Signal Quantity",
+   "audience": "RevOps, sales development and marketing operations leaders who already use an intent or identity tool",
+   "thesis": "Fewer signals that each say what happened, where and when beat a long list nobody trusts.",
+   "article": "# Signal quality over signal quantity\n\nMost teams do not have too few signals. They have too many they cannot explain.\n\nSome public reviews of sales-intelligence tools raise the same complaints: it is hard to see why an account appeared, intent spikes for people who only opened a marketing email, the accounts shown are mostly ones the rep already works, and contact details need re-checking before anyone writes. These are themes from a handful of reviews, not statistics.\n\n## Four questions for any signal\n\n1. **What happened?** A pricing page visit, a repository star, a job post. Name the event.\n2. **Where did it come from?** A link or a source you can open.\n3. **When?** A date. A signal without one cannot be prioritised.\n4. **Is it new to us?** If the rep already knows the account, the signal added nothing.\n\n## Filter before you add\n\nEmail engagement is the easiest false positive: opens and unsubscribe clicks look like interest. Known contacts are the next: a spike for someone already in conversation is noise. Remove both before counting anything.\n\n## How to test your own tool\n\nTake the top twenty accounts it flagged last month. For each, write down whether you could see the trigger, whether it was new to you, and whether it led to a conversation. Do not skip the last column. If you cannot fill the first, the signal was not explainable.\n\n## Where a second source helps\n\nA second source is not a replacement; it is a way to measure the first. Run it beside your current tool for two weeks and look only at the difference: what it found that the first missed, and what the first found that it missed.\n\nWhatever a vendor claims about identification rates, the test above matters more than the claim.\n\n*Draft for review. No benchmark is cited and no competitor is named.*",
+   "linkedin": "Most teams do not have too few signals. They have too many they cannot explain.\n\nFour questions for any signal: What happened? Where did it come from? When? Is it new to us?\n\nAnd two filters before you count anything: remove email engagement, remove known contacts.\n\nTake the top twenty accounts your tool flagged last month and score them on those four. The gaps tell you more than any vendor demo.\n\nWhat would you add? Disclosure: I work at Reo.Dev.",
+   "x": [
+    "1/ Most teams do not have too few signals. They have too many they cannot explain.",
+    "2/ Four questions for every signal: what happened, where did it come from, when, is it new to us?",
+    "3/ Two filters first: drop email opens and unsubscribe clicks, drop contacts you already talk to.",
+    "4/ Test your tool on its own top twenty accounts from last month. Where you cannot see the trigger, it was a guess. (I work at Reo.Dev.)"
+   ],
+   "reddit": {
+    "title": "What do you check before you trust an intent signal?",
+    "body": "Disclosure: I work at Reo.Dev. I keep seeing the same complaints about intent data: no way to see the trigger, spikes from email unsubscribes, accounts the rep already works. My checklist is what happened, where from, when, and is it new to us. What would you add?",
+    "rules": "Read the subreddit's rules first; post as a question, not a promotion; no links to Reo.Dev."
+   },
+   "community": "Disclosure: I work at Reo.Dev. A checklist I use for any intent signal: what happened, where from, when, and is it new to us. What would you add? No follow-up.",
+   "targets": "Accounts whose recommended angle is signal_quality or parallel_pilot, and any account with documented Common Room evidence.",
+   "kpis": [
+    "Replies to the posts",
+    "Teardowns requested",
+    "Side-by-sides accepted",
+    "Meetings booked (counted only when logged)"
+   ],
+   "proposed_offer": {
+    "status": "Proposed, not authorised by Reo.Dev",
+    "text": "An explainable-signal teardown of the prospect's own flagged accounts"
+   },
+   "basis": "Objection themes: G2 review excerpts in the team deck (original links unavailable). Reo capability claims are Reo's and are not stated in any draft."
+  },
+  {
+   "id": "proof_first",
+   "angle": "parallel_pilot",
+   "title": "Proof Before Promises",
+   "audience": "Buyers who have been burned by a tool that did not deliver, and enterprise-leaning teams that need a low-risk way to look",
+   "thesis": "A short, narrow, written test on your own data answers the question better than any claim.",
+   "article": "# Proof before promises\n\nEvery vendor says their data is better. You cannot check that from a slide.\n\nSome reviewers of tools in this category describe a pattern: a long setup, credits that are hard to predict, support that changes hands, and a platform that takes months to show value. The lesson buyers draw is to ask for proof before commitment.\n\n## What a fair test looks like\n\n- **Narrow:** one use case and one team, not the whole company.\n- **Short:** two weeks, with the start and end dates written down.\n- **On your data:** your traffic, your accounts, your definition of a good result.\n- **Written:** the scope, the owner, the cost basis and what happens at the end, agreed before it begins.\n- **Reversible:** nothing to unplug if the answer is no.\n\n## How to score it\n\nPick three measures before you start, such as how many identified accounts were new to you, how many had a trigger you could verify, and how much time your team spent. Compare them with what your current tool gave you over the same period. Look at the difference, not the total.\n\n## What to ask the vendor first\n\nWho owns this on your side and mine? How fast is the first result? What will you not be able to show me? How is it priced after the test?\n\n## What a disappointing result still teaches\n\nA trial that shows little is useful if you wrote down in advance what little meant. It tells you whether the gap you feared is real, whether your own data is the constraint, and whether the vendor was straightforward when things were quiet. Write those three observations next to the three measures, and share them with whoever signs off. A short, honest record beats a long debate about who was right.\n\n## What this does not claim\n\nA test does not prove a vendor is better overall. It tells you whether one specific thing is better for you, cheaply. If the answer is no, you have lost a few hours.\n\n*Draft for review. No customer result or benchmark is cited.*",
+   "linkedin": "Every vendor says their data is better. You cannot check that from a slide.\n\nA fair test is narrow (one team), short (two weeks), on your data, written down in advance, and reversible.\n\nPick three measures first: how many accounts were new to you, how many had a trigger you could verify, how much time it took. Compare with what you have today.\n\nWhat would you measure? Disclosure: I work at Reo.Dev.",
+   "x": [
+    "1/ Every vendor says their data is better. You cannot check that from a slide.",
+    "2/ A fair test: one team, two weeks, your data, scope and cost written down in advance, nothing to unplug if the answer is no.",
+    "3/ Pick three measures first. New-to-you accounts, verifiable triggers, hours spent. Compare with what you use today.",
+    "4/ It will not prove a vendor is better overall. It tells you if one thing is better for you, cheaply. (I work at Reo.Dev.)"
+   ],
+   "reddit": {
+    "title": "How do you run a fair trial of a sales-intelligence tool?",
+    "body": "Disclosure: I work at Reo.Dev. When evaluating tools like this, I think a narrow two-week trial with measures agreed in advance beats any demo. What measures do you use, and what has gone wrong in trials you ran?",
+    "rules": "Read the rules first; no promotion; no links to Reo.Dev."
+   },
+   "community": "Disclosure: I work at Reo.Dev. If you are evaluating an intent or identity tool, what three measures would you agree in advance for a two-week trial? Curious how others do it; no follow-up.",
+   "targets": "Accounts whose recommended angle is parallel_pilot, plus accounts where an enterprise route is confirmed by Reo.",
+   "kpis": [
+    "Replies about trials",
+    "Side-by-sides accepted",
+    "Time to first result (when a trial runs)",
+    "Meetings booked (counted only when logged)"
+   ],
+   "proposed_offer": {
+    "status": "Proposed, not authorised by Reo.Dev",
+    "text": "A narrow two-week side-by-side"
+   },
+   "basis": "Objection themes: G2 review excerpts in the team deck (original links unavailable). Reo capability claims are Reo's and are not stated in any draft."
+  }
+ ],
+ "distribution": [
+  {
+   "channel": "LinkedIn organic",
+   "fit": "Persona reach: sales, RevOps and growth leaders",
+   "access": "Own page and employees; no login scraping",
+   "cost": "Time only",
+   "note": "Best first channel for the signal-quality and proof campaigns."
+  },
+  {
+   "channel": "Direct email with the article as the offer",
+   "fit": "Named people at target accounts",
+   "access": "Needs a verified contact",
+   "cost": "Time and existing tooling",
+   "note": "Send only after human approval; the article replaces a pitch."
+  },
+  {
+   "channel": "Reddit",
+   "fit": "OSS and developer-tool communities",
+   "access": "Public posts; read each subreddit's rules",
+   "cost": "Time only",
+   "note": "Question-style posts with disclosure; many communities ban promotion."
+  },
+  {
+   "channel": "X",
+   "fit": "Developer and founder audiences",
+   "access": "Own account",
+   "cost": "Time only",
+   "note": "Thread version; no automation."
+  },
+  {
+   "channel": "Slack and Discord communities",
+   "fit": "Communities the target accounts already run",
+   "access": "Only where the team is already a member and rules allow it",
+   "cost": "Time only",
+   "note": "Contribute first; never scrape or message members privately."
+  },
+  {
+   "channel": "Paid LinkedIn",
+   "fit": "Company-list targeting of the target accounts",
+   "access": "Ad account needed",
+   "cost": "Paid: needs approval and budget",
+   "note": "Deferred until a campaign shows interest organically."
+  }
+ ]
 }
