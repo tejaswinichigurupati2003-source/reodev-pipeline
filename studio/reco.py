@@ -11,6 +11,8 @@ HERE = Path(__file__).parent
 K = json.load(open(HERE / "knowledge.json", encoding="utf-8"))
 CRX = json.load(open(HERE / "cr_evidence.json", encoding="utf-8"))["accounts"]
 PX = json.load(open(HERE / "people_extra.json", encoding="utf-8"))["accounts"]
+_SK = json.load(open(HERE / "stakeholders.json", encoding="utf-8"))
+SK, SK_DATE = _SK["accounts"], _SK["verified_on"]  # the one canonical store of researched stakeholders
 W = K["weights"]
 ANGLES = {x["id"]: x for x in K["angles"]}
 LEGACY = {k: x["id"] for x in K["angles"] for k in x["legacy"]}
@@ -58,16 +60,31 @@ def persona_of(text):
     return None
 
 
-def people(a):
+def stakeholders(a):
+    """Researched stakeholders for this account: primary first, then alternatives. A role-search link is never one of them."""
+    return [dict(s, persona=persona_of(s["title"]), src=("current role evidenced" if s["status"] == "current" else "role from a dated or secondary source"), role=s["rank"], verified_on=SK_DATE,
+                 url=s.get("url") or (s["urls"][0] if s.get("urls") else None)) for s in SK.get(a["domain"], [])]
+
+
+def primary(a):
+    return next((s for s in stakeholders(a) if s["rank"] == "primary"), None)
+
+
+def people(a, enriched=True):
     """Found contacts plus people named on public pages, each tagged with a persona key and a role in our plan. Nothing here is a verified current role."""
     out = [dict(name=c["name"], title=c["title"], persona=persona_of(c["title"]) or persona_of(c.get("persona")), src="contact found by a data provider", url=c.get("linkedin"), role="contact") for c in a["contacts"]]
     named = [(u["name"], u["title"], u.get("source_url"), "named on Common Room's public customer page: potential champion (knows the category)") for u in a["known_users"]]
     named += [(p["name"], p["title"], p.get("url"), p["src"] + (": potential champion (knows the category)" if "Common Room" in p["src"] else "")) for p in PX.get(a["domain"], [])]
+    named = [x for x in named if not x[0].startswith("@")]  # a social handle is not a person's name
     seen = {p["name"].lower() for p in out}
     for n, t, u, src in named:
         if n.lower() not in seen:
             seen.add(n.lower())
             out.append(dict(name=n, title=t, persona=persona_of(t), src=src, url=u, role="potential champion" if "champion" in src else "named person"))
+    if enriched:  # researched entries win over older ones with the same name
+        sk = stakeholders(a)
+        names = {p["name"].lower() for p in sk}
+        out = sk + [p for p in out if p["name"].lower() not in names]
     return out
 
 
@@ -190,7 +207,7 @@ def eligible(a, ang):
             return False, "Enterprise (over 1,000 staff): hard to displace; use only with a confirmed warm route"
     if i == "signal_quality" and cls == "insufficient" and not a["known_users"]:
         return False, "No Common Room evidence to anchor a data-quality conversation"
-    if i == "devrel_proof" and not (j.get("devrel") or a["community"] or any(p["persona"] == "devrel" for p in people(a))):
+    if i == "devrel_proof" and not (j.get("devrel") or a["community"] or any(p["persona"] == "devrel" for p in people(a, False))):
         return False, "No DevRel role, community or DevRel contact found"
     if i == "budget_window" and not (a["recent_round"] or j.get("gtm")):
         return False, "No recent funding and no open go-to-market roles"
@@ -201,7 +218,7 @@ def eligible(a, ang):
 
 def score_angle(a, ang, fresh=()):
     ev = evidence_for(a, ang)
-    ppl = [p for p in people(a) if p["persona"] in ang["personas"]]
+    ppl = [p for p in people(a, False) if p["persona"] in ang["personas"]]  # scoring keeps its original inputs; enrichment does not move scores
     legacy = next((x for x in a["angles"] if LEGACY.get(x["key"]) == ang["id"]), None)
     comp = {
         "evidence": min(1, sum(_key(e)[1] for e in ev) / 3),  # independent facts, weighted by how direct they are; repeats count once
@@ -230,7 +247,7 @@ def score_angle(a, ang, fresh=()):
         contra.append(f"Possibly acquired by {a['parent']} (unverified)")
     conf = "high" if len(ev) >= 3 and ppl and (a["confidence"] or 0) >= 70 else ("medium" if len(ev) >= 2 or (ev and ppl) else "low")
     return dict(angle=ang["id"], title=ang["title"], score=total, label="Strong fit" if total >= 75 else ("Plausible" if total >= 55 else "Weak"),
-                comp={k: round(v * W[k], 1) for k, v in comp.items()}, evidence=ev, persona=(ppl[0] if ppl else None), search=role_search(a, ang), confidence=conf, missing=missing, contradictions=contra,
+                comp={k: round(v * W[k], 1) for k, v in comp.items()}, evidence=ev, persona=(primary(a) or (ppl[0] if ppl else None)), search=role_search(a, ang), confidence=conf, missing=missing, contradictions=contra,
                 offer=K["offers"][ang["offer"]], objections=[o for o in K["objections"] if ang["id"] in o["angles"]], legacy=legacy)
 
 

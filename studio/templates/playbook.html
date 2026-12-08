@@ -25,10 +25,7 @@
 {% else %}<div class="note">No angle is supported by the evidence yet. Research first: {{ a.missing[:4]|join(', ') or 'find a hiring, community or Common Room signal' }}.</div>{% endfor %}
 
 <h2>Who to reach</h2>
-<div class="bento">{% for c in a.contacts %}<div class="tile s4"><b>{{ c.name }}</b><div class="small mute">{{ c.title }}</div><div style="margin-top:6px"><span class="tag">{{ c.persona }}</span> {% if c.linkedin %}<a class="small" href="{{ c.linkedin }}" rel="noopener noreferrer" target="_blank">LinkedIn</a>{% endif %}</div></div>
-{% else %}<div class="tile s12"><span class="mute">No contacts found yet. Research a {{ best.persona if best else 'DevRel or growth' }} contact first.</span></div>{% endfor %}</div>
-{% if a.known_users %}<p class="small mute">Named in a public Common Room story (current role unverified): {% for u in a.known_users %}{{ u.name }}, {{ u.title }}{{ '; ' if not loop.last }}{% endfor %}.</p>{% endif %}
-<p class="small mute">Buyer, champion and blocker roles are not assigned yet, and no warm pathway is claimed.</p>
+<p class="small">{% if b and b.persona %}<b>{{ b.persona.name }}</b>, {{ b.persona.title }}. <span class="mute">Next action: {{ a.next_action }}. Details are on the People tab.</span>{% else %}<span class="mute">No named person yet. Research a {{ best.persona if best else 'DevRel or growth' }} contact first.</span>{% endif %}</p>
 
 <h2>Where to engage</h2>
 <div class="list">{% for c in channels %}<div class="item"><span class="tag">{{ c.platform }}</span><div class="main small"><a href="{{ c.url }}" rel="noopener noreferrer" target="_blank">{{ c.url }}</a><div class="mute">Read the community's rules before posting; not reviewed here.</div></div></div>{% else %}<div class="item small mute">No public community found for this account.</div>{% endfor %}</div>

@@ -448,7 +448,7 @@ def test_toolkits_two_week_plan_and_playbook_export(client):
     doms = re.findall(r"/toolkits/([a-z0-9.-]+)\.md", h)
     assert 5 <= len(doms) <= 10
     md = c.get(f"/toolkits/{doms[0]}.md").get_data(as_text=True)
-    assert "Two-week ABM plan" in md and "Days 13-14" in md and "Subject:" in md and "No connection is claimed" in md
+    assert "Two-week ABM plan" in md and "Days 13-14" in md and "Subject:" in md and "Internal relationship checks" in md
     assert "Two-week ABM plan" in c.get(f"/playbooks/{doms[0]}").get_data(as_text=True)
 
 
@@ -566,7 +566,7 @@ def test_people_are_labelled_unverified_and_none_is_outreach_ready(client):
     c, studio = client
     login(c)
     h = c.get("/accounts/livekit.io?tab=people").get_data(as_text=True)
-    assert "Verified, outreach-ready contacts: 0" in h and h.count("unverified</span>") >= 1
+    assert "Verified, outreach-ready contacts: 0" in h and "current role evidenced" in h
 
 
 def test_handle_is_never_used_as_a_greeting(client):
@@ -575,3 +575,20 @@ def test_handle_is_never_used_as_a_greeting(client):
     b = reco.recommend(lk)["best"]
     for ch in ("email", "linkedin", "call"):
         assert "Hi @" not in content.build(lk, b, ch, "US")
+
+
+def test_stakeholder_enrichment_is_canonical_and_honest(client):
+    import reco
+    c, studio = client
+    login(c)
+    sk = reco.SK
+    assert {"livekit.io", "supabase.com", "exa.ai", "fireworks.ai", "crusoe.ai", "tailscale.com", "lightning.ai", "vercel.com"} <= set(sk)
+    for dom, lst in sk.items():
+        assert sum(s["rank"] == "primary" for s in lst) == 1
+        for s in lst:
+            assert not s["name"].startswith("@") and s["urls"] and s["status"] in ("current", "dated")
+    a = next(x for x in studio.data()["accounts"] if x["domain"] == "livekit.io")
+    assert all(not p["name"].startswith("@") for p in reco.people(a))
+    h = c.get("/accounts/livekit.io?tab=people").get_data(as_text=True)
+    assert "recommended contact" in h and "Tom Davies" in h and "Internal relationship checks" in h and "Warm-entry" not in h
+    assert reco.people(a, False) != reco.people(a)  # scoring inputs stay unenriched

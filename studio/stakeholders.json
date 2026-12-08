@@ -1,0 +1,262 @@
+{
+ "_note": "Public-source stakeholder research for the showcase accounts. Verified on 2026-12-09 from the cited pages only (no paid provider, no login). 'current' = role stated by a page dated within the last 12 months; 'dated' = older, undated or third-party source, confirm before outreach. A verified role is not evidence of buying authority or intent. committee, reason and hook are our inference.",
+ "verified_on": "2026-12-09",
+ "accounts": {
+  "livekit.io": [
+   {
+    "name": "Tom Davies",
+    "title": "Chief Revenue Officer",
+    "status": "current",
+    "committee": "Economic buyer",
+    "rank": "primary",
+    "source_date": "2026-05-21",
+    "urls": [
+     "https://eznewswire.com/newsroom/livekit-chief-revenue-officer-enterprise-growth"
+    ],
+    "reason": "Newly appointed (May 2026) to scale enterprise revenue, so likely defining how pipeline is sourced from developer adoption.",
+    "activity": null,
+    "hook": null
+   },
+   {
+    "name": "Michelle Schroeder",
+    "title": "VP of Marketing",
+    "status": "current",
+    "committee": "Functional buyer",
+    "rank": "alternative",
+    "source_date": "2026-05-21",
+    "urls": [
+     "https://eznewswire.com/newsroom/livekit-chief-revenue-officer-enterprise-growth"
+    ],
+    "reason": "Joined May 2026 and is building the marketing function and its pipeline measurement.",
+    "activity": null,
+    "hook": null
+   },
+   {
+    "name": "Megan Barros",
+    "title": "Regional VP of Sales",
+    "status": "current",
+    "committee": "Potential champion",
+    "rank": "alternative",
+    "source_date": "2026-05-21",
+    "urls": [
+     "https://eznewswire.com/newsroom/livekit-chief-revenue-officer-enterprise-growth"
+    ],
+    "reason": "A sales leader hired in the same expansion who needs account-level signal beyond anonymous usage.",
+    "activity": null,
+    "hook": null
+   }
+  ],
+  "supabase.com": [
+   {
+    "name": "Craig Cannon",
+    "title": "Head of Developer Relations and Marketing",
+    "status": "dated",
+    "committee": "Potential champion",
+    "rank": "primary",
+    "source_date": null,
+    "urls": [
+     "https://supabase.com/blog/authors/craig_cannon",
+     "https://craftventures.com/articles/inside-supabase-breakout-growth"
+    ],
+    "reason": "Owns the developer-facing top of funnel, where sign-ups lack sales context.",
+    "activity": null,
+    "hook": null
+   }
+  ],
+  "crusoe.ai": [
+   {
+    "name": "Emmanuel Acheampong",
+    "title": "Senior Manager, Developer Relations",
+    "status": "current",
+    "committee": "Functional buyer",
+    "rank": "primary",
+    "source_date": "2026-09",
+    "urls": [
+     "https://www.wearedevelopers.com/@emmanuel-acheampong",
+     "https://sessionize.com/emmanuel-acheampong"
+    ],
+    "reason": "Founding member of the DevRel team, who likely feels the pressure to show what developer programmes produce.",
+    "activity": {
+     "title": "Talk at WeAreDevelopers World Congress North America 2026 (23 Sep 2026)",
+     "url": "https://www.wearedevelopers.com/@emmanuel-acheampong",
+     "date": "2026-09-23"
+    },
+    "hook": "Your World Congress talk on resilient agents across open and closed LLMs is the kind of DevRel output that is hard to trace to adoption; curious how you do it today."
+   },
+   {
+    "name": "Connor Guerrero",
+    "title": "Senior Developer Relations Manager",
+    "status": "current",
+    "committee": "Potential champion",
+    "rank": "alternative",
+    "source_date": "2026-11",
+    "urls": [
+     "https://sessionize.com/connor-guerrero"
+    ],
+    "reason": "Hands-on DevRel practitioner across many 2026 events, who would see the attribution gap first-hand.",
+    "activity": {
+     "title": "Speaker, KubeCon + CloudNativeCon North America 2026",
+     "url": "https://sessionize.com/connor-guerrero",
+     "date": "2026-11"
+    },
+    "hook": null
+   }
+  ],
+  "tailscale.com": [
+   {
+    "name": "Alex Kretzschmar",
+    "title": "Head of Developer Relations",
+    "status": "dated",
+    "committee": "Economic buyer",
+    "rank": "primary",
+    "source_date": "2025-10",
+    "urls": [
+     "https://tailscale.com/tailscaleup/speakers/alex-kretzschmar",
+     "https://2025.allthingsopen.org/speakers/alex-kretzschmar"
+    ],
+    "reason": "Heads DevRel, so likely accountable for showing what DevRel and community produce.",
+    "activity": {
+     "title": "Talk 'Connecting to Your Homelab Remotely', All Things Open 2025",
+     "url": "https://2025.allthingsopen.org/speakers/alex-kretzschmar",
+     "date": "2025-10"
+    },
+    "hook": null
+   },
+   {
+    "name": "Natasha Sawires",
+    "title": "Senior Community Manager",
+    "status": "dated",
+    "committee": "Potential champion",
+    "rank": "alternative",
+    "source_date": "2025-08-20",
+    "urls": [
+     "https://tailscale.com/blog/tailscale-s-community-discord-lives"
+    ],
+    "reason": "Runs the Discord and meetups, whose business impact is hardest to demonstrate.",
+    "activity": {
+     "title": "Blog: Tailscale's Community Discord lives!",
+     "url": "https://tailscale.com/blog/tailscale-s-community-discord-lives",
+     "date": "2025-08-20"
+    },
+    "hook": null
+   }
+  ],
+  "lightning.ai": [
+   {
+    "name": "Betty Junod",
+    "title": "Chief Marketing Officer",
+    "status": "current",
+    "committee": "Economic buyer",
+    "rank": "primary",
+    "source_date": "2026-09-27",
+    "urls": [
+     "https://pulse2.com/lightning-ai-appoints-heather-paduck-as-cfo-betty-junod-as-cmo-and-jarlath-doherty-as-chief-people-officer/"
+    ],
+    "reason": "Newly appointed (Sept 2026) over marketing including developer engagement, and hiring DevRel.",
+    "activity": null,
+    "hook": null
+   },
+   {
+    "name": "Kaya Woods",
+    "title": "Developer & Community Program Manager",
+    "status": "dated",
+    "committee": "End user",
+    "rank": "alternative",
+    "source_date": null,
+    "urls": [
+     "https://luma.com/ifu54996"
+    ],
+    "reason": "Runs community events and would feel the pain of proving their outcomes.",
+    "activity": null,
+    "hook": null
+   }
+  ],
+  "vercel.com": [
+   {
+    "name": "Timothy Jordan",
+    "title": "VP of Developer Experience",
+    "status": "dated",
+    "committee": "Functional buyer",
+    "rank": "primary",
+    "source_date": "2025-11-03",
+    "urls": [
+     "https://theorg.com/org/vercel/org-chart/timothy-jordan"
+    ],
+    "reason": "Leads the Developer Experience team, the likeliest home of DevRel and community.",
+    "activity": null,
+    "hook": null
+   },
+   {
+    "name": "Keith Messick",
+    "title": "Chief Marketing Officer",
+    "status": "dated",
+    "committee": "Economic buyer",
+    "rank": "alternative",
+    "source_date": "2025-06-23",
+    "urls": [
+     "https://www.vercel.com/blog/keith-messick-joins-vercel-as-cmo"
+    ],
+    "reason": "Marketing head and a likely budget owner for developer marketing.",
+    "activity": null,
+    "hook": null
+   }
+  ],
+  "exa.ai": [
+   {
+    "name": "Will Bryk",
+    "title": "Co-founder and CEO",
+    "status": "current",
+    "committee": "Economic buyer",
+    "rank": "primary",
+    "source_date": "2026",
+    "urls": [
+     "https://www.ai.engineer/speakers/will-bryk",
+     "https://www.exa.ai/team"
+    ],
+    "reason": "The only evidenced person: the Head of DevRel seat is an open posting, so the founder-CEO would sponsor tying developer activity to revenue.",
+    "activity": {
+     "title": "Talk 'The Search Engine for the Agentic Web', AI Engineer World's Fair 2026",
+     "url": "https://www.ai.engineer/speakers/will-bryk",
+     "date": "2026"
+    },
+    "hook": null
+   }
+  ],
+  "fireworks.ai": [
+   {
+    "name": "Sinan Ozdemir",
+    "title": "Head of AI Developer Education",
+    "status": "current",
+    "committee": "Potential champion",
+    "rank": "primary",
+    "source_date": "2026-09-10",
+    "url": "https://www.linkedin.com/in/sinan-ozdemir/",
+    "urls": [
+     "https://fireworks.ai/webinars/webinar-making-the-leap-to-specialized-intelligence"
+    ],
+    "reason": "Public face of Fireworks developer education, so a plausible champion for measuring what education and community produce.",
+    "activity": {
+     "title": "Fireworks webinar: Making the leap to specialized intelligence",
+     "url": "https://fireworks.ai/webinars/webinar-making-the-leap-to-specialized-intelligence",
+     "date": "2026-09-10"
+    },
+    "hook": "Your September webinar on moving from renting closed models to training open ones is a clear developer-education motion; do you see which sessions turn into production usage?"
+   },
+   {
+    "name": "Aishwarya Srinivasan",
+    "title": "Head of AI Developer Relations",
+    "status": "dated",
+    "committee": "Functional buyer",
+    "rank": "alternative",
+    "source_date": null,
+    "urls": [
+     "https://techcrunch.com/author/aishwarya-srinivasan",
+     "https://aishwaryasrinivasan.substack.com/about"
+    ],
+    "reason": "Named DevRel leader on public pages, but the evidence is undated and conflicting, so confirm before approaching.",
+    "activity": null,
+    "hook": null
+   }
+  ]
+ }
+}

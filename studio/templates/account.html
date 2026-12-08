@@ -29,12 +29,25 @@
 </section>
 <section class="tab" id="t-people" {{ 'hidden' if tab!='people' }}>
 <h2 style="margin-top:0">People</h2>
-<p class="small"><b>Verified, outreach-ready contacts: 0.</b> Everyone below is unverified: names and titles come from the cited source, and role, employer and email must be confirmed before any outreach.</p>
-{% for p in reco.people(a) %}<p class="small"><b>{{ p.name }}</b>, {{ p.title }} {% if p.persona %}<span class="tag">{{ K.personas[p.persona].label }}</span>{% endif %} <span class="tag warn">unverified</span> <span class="tag">{{ p.role }}</span> <span class="mute">{{ p.src }}; current role unverified</span> {% if p.url %}<a href="{{ p.url }}" rel="noopener noreferrer" target="_blank">link</a>{% endif %}</p>{% else %}<p class="small mute">No people found yet.</p>{% endfor %}
-{% if v.rec.best and not v.rec.best.persona %}<p class="small"><a href="{{ v.rec.best.search }}" rel="noopener noreferrer" target="_blank">Search LinkedIn for the target role at {{ a.name }}</a> <span class="mute">(a search, not a found person)</span></p>{% endif %}<p class="small mute">Buyer and blocker roles are not assigned: that needs research. Provider LinkedIn links have not been opened or verified.</p>
-<h3>Warm-entry routes</h3>
-{% for w in v.warm.potential %}<p class="small"><span class="tag warn">potential, unconfirmed</span> {{ w }}</p>{% else %}<p class="small mute">None known. No connection to this account is claimed. Reo's own network (customers, investors, advisers) was not shared with us; ask Reo whether anyone knows this team.</p>{% endfor %}
-<p class="small mute">Reo's founders' verified backgrounds are on the Findings page. No shared school, employer or investor with this team has been confirmed, and a shared background alone is not a warm route.</p>
+{% set sk = reco.stakeholders(a) %}{% set pr = sk|selectattr('rank','equalto','primary')|first %}
+{% if pr %}<div class="note"><span class="tag good">recommended contact</span> <b>{{ pr.name }}</b>, {{ pr.title }}
+<span class="tag {{ 'good' if pr.status=='current' else 'warn' }}">{{ 'current role evidenced' if pr.status=='current' else 'role needs confirming' }}</span>{% if pr.url %} <a href="{{ pr.url }}" rel="noopener noreferrer" target="_blank">profile / source</a>{% endif %}
+<div class="small" style="margin-top:6px">{{ pr.reason }}</div>
+<div class="small" style="margin-top:6px"><a href="{{ url_for('account', domain=a.domain, tab='strategy') }}#activate">Activate this angle</a> <span class="mute">(drafts are addressed to {{ pr.name.split()[0] }}; nothing is sent)</span></div>
+<details style="margin-top:8px"><summary class="small">Evidence and reasoning</summary>
+<p class="small"><b>Buying-committee role:</b> {{ pr.committee }} (our inference). <b>Verified {{ pr.verified_on }}</b>{% if pr.source_date %}; source dated {{ pr.source_date }}{% else %}; source undated{% endif %}. A verified role is not buying authority or intent.</p>
+<p class="small">{% for u in pr.urls %}<a href="{{ u }}" rel="noopener noreferrer" target="_blank">source {{ loop.index }}</a> {% endfor %}</p>
+{% if pr.activity %}<p class="small"><b>Recent activity:</b> {{ pr.activity.title }} ({{ pr.activity.date }}) <a href="{{ pr.activity.url }}" rel="noopener noreferrer" target="_blank">source</a></p>{% endif %}
+{% if pr.hook %}<p class="small"><b>Possible opening:</b> {{ pr.hook }}</p>{% endif %}</details></div>
+{% set alts = sk|rejectattr('rank','equalto','primary')|list %}
+{% if alts %}<h3>Alternatives</h3>{% for s in alts %}<details class="small" style="margin:4px 0"><summary><b>{{ s.name }}</b>, {{ s.title }} <span class="tag">{{ s.committee }}</span> <span class="tag {{ 'good' if s.status=='current' else 'warn' }}">{{ 'current' if s.status=='current' else 'needs confirming' }}</span></summary>
+<p class="small">{{ s.reason }} {% for u in s.urls %}<a href="{{ u }}" rel="noopener noreferrer" target="_blank">source</a> {% endfor %}<span class="mute">Verified {{ s.verified_on }}{% if s.source_date %}; source dated {{ s.source_date }}{% endif %}.</span></p></details>{% endfor %}{% endif %}
+{% else %}{% set others = reco.people(a) %}
+{% if others %}<p class="small mute">No researched stakeholder yet. Names below come from the cited public source and are unconfirmed.</p>
+{% for p in others %}<p class="small"><b>{{ p.name }}</b>, {{ p.title }} <span class="tag warn">unverified</span> <span class="mute">{{ p.src }}</span> {% if p.url %}<a href="{{ p.url }}" rel="noopener noreferrer" target="_blank">link</a>{% endif %}</p>{% endfor %}
+{% else %}<p class="small mute">No named person yet.</p>{% endif %}
+{% if v.rec.best and not v.rec.best.persona %}<p class="small"><a href="{{ v.rec.best.search }}" rel="noopener noreferrer" target="_blank">Search LinkedIn for the target role at {{ a.name }}</a> <span class="mute">(a search, not a found person)</span></p>{% endif %}{% endif %}
+<p class="small mute"><b>Verified, outreach-ready contacts: 0.</b> Confirm role and email before any outreach. Internal relationship checks can be performed by Reo.Dev.</p>
 </section>
 <section class="tab" id="t-evidence" {{ 'hidden' if tab!='evidence' }}>
 <h2 style="margin-top:0">Evidence</h2>
