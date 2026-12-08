@@ -567,3 +567,11 @@ def test_people_are_labelled_unverified_and_none_is_outreach_ready(client):
     login(c)
     h = c.get("/accounts/livekit.io?tab=people").get_data(as_text=True)
     assert "Verified, outreach-ready contacts: 0" in h and h.count("unverified</span>") >= 1
+
+
+def test_handle_is_never_used_as_a_greeting(client):
+    import reco, content
+    lk = next(a for a in data()["accounts"] if a["domain"] == "livekit.io")
+    b = reco.recommend(lk)["best"]
+    for ch in ("email", "linkedin", "call"):
+        assert "Hi @" not in content.build(lk, b, ch, "US")

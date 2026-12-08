@@ -20,7 +20,7 @@ ASK = {  # the one question each angle puts to the reader
 
 
 def _first(person):
-    return (person["name"].split()[0] if person else "").strip()
+    return "" if not person or person["name"].startswith("@") else person["name"].split()[0].strip()  # a social handle is not a greeting
 
 
 def _hook(rec):
@@ -37,7 +37,7 @@ def build(a, rec, channel, region="US"):
     ang = reco.ANGLES[rec["angle"]]
     p = rec["persona"]
     off = rec["offer"]
-    hello = f"Hi {_first(p)}," if p else "Hi,"
+    hello = f"Hi {_first(p)}," if _first(p) else "Hi,"
     q = ASK[ang["id"]]
     hook = _hook(rec)
     soft = region == "Europe"

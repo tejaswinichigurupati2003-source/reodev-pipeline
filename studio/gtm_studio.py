@@ -253,6 +253,15 @@ def seed_showcase():
     d.commit()
 
 
+def fix_handle_greeting():
+    """One-time repair of drafts saved before handles were excluded from greetings ('Hi @handle,' became 'Hi,')."""
+    d = db()
+    if not d.execute("SELECT 1 FROM studio_metric WHERE metric='fix_handle_greeting_v1'").fetchone():
+        d.execute("UPDATE studio_asset SET text=REPLACE(text, 'Hi @shayneparlo,', 'Hi,') WHERE domain='livekit.io'")
+        d.execute("INSERT INTO studio_metric(domain,metric,value,at) VALUES('','fix_handle_greeting_v1',1,?)", (now(),))
+        d.commit()
+
+
 def one(domain):
     fm = fresh_map()
     a = data()["by"].get(domain) or abort(404)
@@ -263,6 +272,7 @@ def one(domain):
 
 def assets_of(domain):
     seed_showcase()
+    fix_handle_greeting()
     return db().execute("SELECT * FROM studio_asset WHERE domain=? ORDER BY id", (domain,)).fetchall()
 
 
@@ -562,7 +572,7 @@ def channels():
 @app.route("/playbooks")
 def playbooks():
     d = data()
-    tk = showcase(); seed_showcase()
+    tk = showcase(); seed_showcase(); fix_handle_greeting()
     return render_template("playbooks.html", tk=tk, t1=[a for a in d["accounts"] if a["tier"] == 1], t2=[a for a in d["accounts"] if a["tier"] == 2], t3=[a for a in d["accounts"] if a["tier"] == 3], init=d["initiatives"])
 
 

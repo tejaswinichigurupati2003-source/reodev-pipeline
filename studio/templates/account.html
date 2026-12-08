@@ -98,7 +98,7 @@
 <p><a href="{{ url_for('playbook', domain=a.domain) }}">Open playbook</a></p>
 
 </section>
-<style>.tab[hidden]{display:none!important}.tabs{display:flex;gap:6px;margin:18px 0 14px;border-bottom:1px solid var(--line,#e3e0f5)}.tabs button{background:none;border:0;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer;color:var(--mute);border-bottom:3px solid transparent}.tabs button.on{color:var(--violet);border-color:var(--violet)}</style>
+<style>.tab[hidden]{display:none!important}.tabs{display:flex;overflow-x:auto;gap:6px;margin:18px 0 14px;border-bottom:1px solid var(--line,#e3e0f5)}.tabs button{background:none;border:0;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer;color:var(--mute);border-bottom:3px solid transparent}.tabs button.on{color:var(--violet);border-color:var(--violet)}</style>
 <script>document.querySelectorAll('.tabs button').forEach(function(b){b.addEventListener('click',function(){document.querySelectorAll('.tabs button').forEach(function(x){x.classList.toggle('on',x===b);});document.querySelectorAll('.tab').forEach(function(t){t.hidden=t.id!=='t-'+b.dataset.t;});history.replaceState(null,'','?tab='+b.dataset.t);});});</script>
 <script>
 (function(){
