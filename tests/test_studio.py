@@ -214,7 +214,7 @@ def test_live_store_baselines_dedupes_and_surfaces_new(client):
 
 def test_cron_needs_secret(client, monkeypatch):
     c, studio = client
-    monkeypatch.setattr(studio.live, "collect", lambda a, deep=False: ([], {}))
+    monkeypatch.setattr(studio.live, "collect", lambda a, deep=False, sweep=False: ([], {}))
     monkeypatch.setenv("CRON_SECRET", "s3cret")
     assert c.get("/cron/refresh").status_code == 404
     assert c.get("/cron/refresh", headers={"Authorization": "Bearer wrong"}).status_code == 404
@@ -278,3 +278,15 @@ def test_reddit_source(monkeypatch):
     sigs, _ = live.fetch_reddit({"domain": "kestra.io", "community": {"Reddit": "https://www.reddit.com/r/kestra_io"}})
     assert [x["skey"] for x in sigs] == ["rd:a1"] and "r/kestra_io" in sigs[0]["fact"]
     assert live.fetch_reddit({"domain": "x.io", "community": {}}) == ([], {})
+
+
+def test_reddit_scan_matches_names_and_skips_generic(monkeypatch):
+    from studio import live
+    import time
+    now = time.time()
+    posts = [dict(id="p1", title="How's Kestra as an orchestrator?", subreddit="x", score=5, num_comments=3, permalink="/r/x/comments/p1/a/", created_utc=now - 3600, selftext="q"),
+             dict(id="p2", title="Circle of friends", subreddit="x", score=1, num_comments=0, permalink="/r/x/comments/p2/a/", created_utc=now - 3600, selftext="q"),
+             dict(id="p3", title="Kestra old news", subreddit="x", score=1, num_comments=0, permalink="/r/x/comments/p3/a/", created_utc=now - 90 * 86400, selftext="q")]
+    monkeypatch.setattr(live, "_bulk", lambda sub: (posts, 200) if sub != "devops" else ([], 429)); monkeypatch.setattr(live.time, "sleep", lambda *_: None)
+    found, checked = live.reddit_scan([{"domain": "kestra.io", "name": "Kestra"}, {"domain": "circle.so", "name": "Circle"}], subs=("a", "devops", "b"))
+    assert list(found) == ["kestra.io"] and [x["skey"] for x in found["kestra.io"]] == ["rd:p1"] and checked == 1  # stopped at the 429

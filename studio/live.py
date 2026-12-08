@@ -6,7 +6,7 @@ Sources (all public, no logins, no bypassing):
 Rules: a signal needs a source URL or a named public API; the first run for an account stores jobs as a baseline (not "new");
 duplicates are ignored; nothing here writes messages. Signals feed the Signals page and the timely-note AI, which still needs a human.
 """
-import os, re
+import os, re, time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 
@@ -16,11 +16,11 @@ UA = {"User-Agent": "reo-gtm-studio/1.0 (public-source research)"}
 DEVREL = re.compile(r"developer (advocate|relations|experience|evangelist)|devrel|community|evangelist|ecosystem", re.I)
 NOT_DEVREL = re.compile(r"technical writer|technical staff|recruit|engineering manager", re.I)
 GTM = re.compile(r"sales|account executive|business development|\bsdr\b|\bbdr\b|revenue|marketing|growth|partnership|go[- ]to[- ]market|\bgtm\b|customer success|solutions engineer", re.I)
-BLOCK = re.compile(r"instagram|facebook|tiktok|linkedin|twitter|x\.com|youtube|reddit|tracxn|crunchbase|pitchbook|nasdaqprivatemarket|axevil|forge|stockanalysis|cbinsights|owler|zoominfo|rocketreach|glassdoor|indeed|g2\.com|capterra|preipo|pre-ipo|/stocks?/|docs?\.|/docs?/|docs|/jobs?\b|/careers?|\bjobs?\b|(?:executive|engineer|manager|designer|recruiter|specialist|developer|director) at ", re.I)  # profile, stock-price and social pages are not news
+BLOCK = re.compile(r"instagram|facebook|tiktok|linkedin|twitter|x\.com|youtube|reddit|tracxn|crunchbase|pitchbook|nasdaqprivatemarket|axevil|forge|stockanalysis|cbinsights|owler|zoominfo|rocketreach|glassdoor|indeed|g2\.com|capterra|preipo|pre-ipo|/stocks?/|docs?\.|/docs?/|\bdocs\b|/jobs?\b|/careers?|\bjobs?\b|(?:executive|engineer|manager|designer|recruiter|specialist|developer|director) at ", re.I)  # profile, stock-price and social pages are not news
 NEWS_KIND = [("Funding news", r"\b(raises?|raised|funding|series [a-e]|valuation|seed round)\b"), ("Leadership change", r"\b(appoints?|names?|hires?|joins as|new (cro|cmo|cto|ceo|vp|chief))\b"),
              ("Product launch", r"\b(launch(?:es|ed)?|announces?|introduc\w+|releas\w+|unveils?|ships?)\b"), ("Partnership", r"\b(partner(?:s|ship)?|integrat\w+|acquir\w+|acquisition)\b")]
 # which standing angle a live signal strengthens
-KIND_ANGLE = {"Hiring (DevRel)": "devrel_roi", "Hiring (sales)": "plg_handoff", "Funding news": "new_budget", "Adoption": "oss_identity", "Community mention": "community_revenue", "Community post": "community_revenue"}
+KIND_ANGLE = {"Hiring (DevRel)": "devrel_roi", "Hiring (sales)": "plg_handoff", "Funding news": "new_budget", "Adoption": "oss_identity", "Community mention": "community_revenue", "Community post": "community_revenue", "Reddit discussion": "community_revenue"}
 
 
 def now_iso():
@@ -65,6 +65,62 @@ def fetch_reddit(a):
             out.append(_sig(a["domain"], "Community post", f"rd:{p['id']}", f'"{p["title"].strip()}" in r/{sub} ({p.get("score", 0)} points, {p.get("num_comments", 0)} comments)',
                             "https://www.reddit.com" + p["permalink"], "Reddit (public archive)", datetime.fromtimestamp(p["created_utc"], timezone.utc).date().isoformat()))
     return out, {}
+
+
+SCAN_SUBS = ("dataengineering", "devops", "MachineLearning", "selfhosted", "opensource", "LocalLLaMA", "programming", "kubernetes", "webdev", "Python", "cybersecurity", "aws")
+# names that are also ordinary words: matching them in titles would mostly find unrelated posts
+GENERIC_NAMES = {"circle", "coda", "dust", "port", "orb", "plane", "safety", "scout", "selector", "shaped", "tiny", "unit", "onyx", "nominal", "reflex", "glide", "exa", "kong", "runway",
+                 "ditto", "lookout", "pathway", "solace", "sieve", "collate", "jit", "elastic", "embrace", "oso", "orkes", "kevel", "yuno", "agno", "atlan", "ably", "docker"}
+
+
+def _bulk(sub):
+    """Newest 100 posts of one community from the public archive. Returns (posts, status); it can time out (422) or hit its minute limit (429)."""
+    try:
+        r = requests.get(f"https://arctic-shift.photon-reddit.com/api/posts/search?subreddit={sub}&limit=100&sort=desc", headers=UA, timeout=25)
+        return ((r.json().get("data") or []) if r.status_code == 200 else []), r.status_code
+    except Exception:
+        return [], 0
+
+
+def reddit_scan(accounts, subs=SCAN_SUBS, budget=45):
+    """One pass over relevant communities: fetch each community's newest posts once and match every account name in the titles.
+    Cheap for the archive (about 12 requests for all accounts). Best effort: a busy archive skips some communities, and a busy community only shows its newest 100 posts.
+    Returns (signals_by_domain, communities_checked)."""
+    pats = [(a, re.compile(r"\b" + re.escape(a["name"]) + r"\b", re.I)) for a in accounts if len(a["name"]) >= 4 and a["name"].lower() not in GENERIC_NAMES]
+    cutoff, found, checked, start = datetime.now(timezone.utc).timestamp() - 30 * 86400, {}, 0, time.time()
+    for sub in subs:
+        if time.time() - start > budget:
+            break
+        posts, code = _bulk(sub)
+        if code == 422:  # timeout: one retry after a pause
+            time.sleep(2.5)
+            posts, code = _bulk(sub)
+        if code == 429:
+            break
+        if code != 200:
+            continue
+        checked += 1
+        for p in posts:
+            if p.get("created_utc", 0) < cutoff or p.get("selftext") in ("[removed]", "[deleted]"):
+                continue
+            for a, pat in pats:
+                if pat.search(p.get("title") or ""):
+                    found.setdefault(a["domain"], []).append(_sig(a["domain"], "Reddit discussion", f"rd:{p['id']}", f'"{p["title"].strip()}" in r/{p.get("subreddit", sub)} ({p.get("score", 0)} points, {p.get("num_comments", 0)} comments)',
+                                                                    "https://www.reddit.com" + p["permalink"], "Reddit (public archive)", datetime.fromtimestamp(p["created_utc"], timezone.utc).date().isoformat()))
+        time.sleep(1.0)
+    return found, checked
+
+
+def store_found(db, found):
+    """Save scan hits (deduplicated by post). Does not touch the per-account refresh clock. Returns the number of new signals."""
+    stamp, new = now_iso(), 0
+    for d, sigs in found.items():
+        for s in sigs:
+            res = db.execute("INSERT INTO studio_signal(domain,kind,skey,fact,url,source,event_at,detected_at,baseline) VALUES(?,?,?,?,?,?,?,?,0) ON CONFLICT(domain,skey) DO NOTHING",
+                             (d, s["kind"], s["skey"], s["fact"], s["url"], s["source"], s["event_at"], stamp))
+            new += res.rowcount or 0
+    db.commit()
+    return new
 
 
 def fetch_packages(a):

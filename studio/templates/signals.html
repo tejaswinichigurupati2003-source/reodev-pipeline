@@ -1,7 +1,7 @@
 {% extends "base.html" %}{% block title %}Signals{% endblock %}{% block body %}
 <div class="row"><div class="grow"><h1>Signals</h1>
 <p class="lead" style="margin-bottom:6px">A live feed of what changed at the target accounts: new roles, adoption shifts, community and news mentions. Each one can become a timely note, which a person still reviews.</p></div>
-<div><button class="btn" id="refreshAll" type="button">Refresh Tier 1 now</button><div class="small mute" id="refreshMsg" style="margin-top:6px;text-align:right">{% if last %}Last checked {{ last }}{% else %}Not checked yet{% endif %}. Refreshes daily on its own.</div></div></div>
+<div><button class="btn" id="refreshAll" type="button">Refresh Tier 1 now</button> <button class="btn ghost" id="redditScan" type="button">Scan Reddit</button><div class="small mute" id="refreshMsg" style="margin-top:6px;text-align:right">{% if last %}Last checked {{ last }}{% else %}Not checked yet{% endif %}. Refreshes daily on its own.</div></div></div>
 <div class="bento">
 <div class="tile v s4"><div class="k">New in the last 30 days</div><div class="big">{{ lv|length }}</div><div class="small">found by live checks</div></div>
 {% for k, n in lk[:3] %}<div class="tile {{ ['c','t','s'][loop.index0] }} s4"><div class="k">{{ k }}</div><div class="big" style="font-size:44px">{{ n }}</div></div>{% endfor %}
@@ -32,6 +32,11 @@ document.getElementById('refreshAll').addEventListener('click',function(){
   var fd=new FormData();fd.set('csrf',tok);
   fetch('{{ url_for("signals_refresh") }}',{method:'POST',body:fd}).then(function(r){return r.json();}).then(function(j){m.textContent='Checked '+j.refreshed+' accounts, '+j.new+' new. Reloading...';location.reload();})
    .catch(function(){m.textContent='The check did not finish. Try again.';b.disabled=false;});
+});
+document.getElementById('redditScan').addEventListener('click',function(){
+  var b=this,m=document.getElementById('refreshMsg');b.disabled=true;m.textContent='Scanning Reddit communities (about 40 seconds)...';var fd=new FormData();fd.set('csrf',tok);
+  fetch('/signals/reddit',{method:'POST',body:fd}).then(function(r){return r.json();}).then(function(j){m.textContent='Checked '+j.communities+' of '+j.total+' communities, '+j.new+' new posts. Reloading...';location.reload();})
+   .catch(function(){m.textContent='The scan did not finish. Try again in a minute.';b.disabled=false;});
 });
 document.querySelectorAll('[data-timely]').forEach(function(btn){btn.addEventListener('click',function(){
   var f=btn.closest('form'),out=f.querySelector('.aiout'),sig=f.querySelector('[name=signal]'),dom=sig.dataset.domain,fd=new FormData(f);

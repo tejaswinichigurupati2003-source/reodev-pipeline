@@ -355,6 +355,24 @@ def account_refresh(domain):
     return jsonify(ok=True, new=res[domain], deep=deep)
 
 
+def run_reddit_scan():
+    found, checked = live.reddit_scan(data()["accounts"])
+    return dict(ok=True, new=live.store_found(db(), found), communities=checked, total=len(live.SCAN_SUBS))
+
+
+@app.route("/signals/reddit", methods=["POST"])
+def signals_reddit():
+    return jsonify(run_reddit_scan())
+
+
+@app.route("/cron/reddit")
+def cron_reddit():
+    secret = os.getenv("CRON_SECRET", "")
+    if not secret or not hmac.compare_digest(request.headers.get("Authorization", ""), f"Bearer {secret}"):
+        abort(404)
+    return jsonify(run_reddit_scan())
+
+
 @app.route("/cron/refresh")
 def cron_refresh():
     secret = os.getenv("CRON_SECRET", "")
