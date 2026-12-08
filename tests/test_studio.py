@@ -266,3 +266,15 @@ def test_assistant_grounded_and_guarded(aic, monkeypatch):
     assert not post("How big is it?").get_json()["ok"]  # invented figure and a link: discarded after one retry
     assert post("hi").status_code == 400
     assert c.get("/search?q=" + a["name"][:3]).get_json()
+
+
+def test_reddit_source(monkeypatch):
+    from studio import live
+    import time
+    now = time.time()
+    posts = [dict(id="a1", title="Need SSO on free tier", score=2, num_comments=2, permalink="/r/kestra_io/comments/a1/x/", created_utc=now - 86400, selftext="hi"),
+             dict(id="old", title="Ancient", score=9, num_comments=1, permalink="/r/kestra_io/comments/old/x/", created_utc=now - 90 * 86400, selftext="hi")]
+    monkeypatch.setattr(live, "_get", lambda *a, **k: {"data": posts})
+    sigs, _ = live.fetch_reddit({"domain": "kestra.io", "community": {"Reddit": "https://www.reddit.com/r/kestra_io"}})
+    assert [x["skey"] for x in sigs] == ["rd:a1"] and "r/kestra_io" in sigs[0]["fact"]
+    assert live.fetch_reddit({"domain": "x.io", "community": {}}) == ([], {})

@@ -20,7 +20,7 @@ BLOCK = re.compile(r"instagram|facebook|tiktok|linkedin|twitter|x\.com|youtube|r
 NEWS_KIND = [("Funding news", r"\b(raises?|raised|funding|series [a-e]|valuation|seed round)\b"), ("Leadership change", r"\b(appoints?|names?|hires?|joins as|new (cro|cmo|cto|ceo|vp|chief))\b"),
              ("Product launch", r"\b(launch(?:es|ed)?|announces?|introduc\w+|releas\w+|unveils?|ships?)\b"), ("Partnership", r"\b(partner(?:s|ship)?|integrat\w+|acquir\w+|acquisition)\b")]
 # which standing angle a live signal strengthens
-KIND_ANGLE = {"Hiring (DevRel)": "devrel_roi", "Hiring (sales)": "plg_handoff", "Funding news": "new_budget", "Adoption": "oss_identity", "Community mention": "community_revenue"}
+KIND_ANGLE = {"Hiring (DevRel)": "devrel_roi", "Hiring (sales)": "plg_handoff", "Funding news": "new_budget", "Adoption": "oss_identity", "Community mention": "community_revenue", "Community post": "community_revenue"}
 
 
 def now_iso():
@@ -29,7 +29,7 @@ def now_iso():
 
 def _get(url, **kw):
     try:
-        r = requests.get(url, headers=UA, timeout=12, **kw)
+        r = requests.get(url, headers=UA, **{"timeout": 12, **kw})
         return r.json() if r.status_code == 200 else None
     except Exception:
         return None
@@ -49,6 +49,21 @@ def fetch_hn(a):
         if pat.search(t) and (h.get("points") or 0) >= 3 and not re.match(r"ask hn: who (is hiring|wants)", t, re.I):  # 1-point hobby posts are noise
             out.append(_sig(a["domain"], "Community mention", f"hn:{h['objectID']}", f'"{t}" on Hacker News ({h.get("points") or 0} points)',
                             f"https://news.ycombinator.com/item?id={h['objectID']}", "Hacker News", h["created_at"][:10]))
+    return out, {}
+
+
+def fetch_reddit(a):
+    """Recent posts in the company's own subreddit, from the public Arctic Shift archive (free, read-only, no login)."""
+    m = re.search(r"/r/([A-Za-z0-9_]+)", (a.get("community") or {}).get("Reddit") or "")
+    if not m:
+        return [], {}
+    sub, cutoff = m.group(1), datetime.now(timezone.utc).timestamp() - 30 * 86400
+    d = _get(f"https://arctic-shift.photon-reddit.com/api/posts/search?subreddit={sub}&limit=8&sort=desc", timeout=20)
+    out = []
+    for p in ((d or {}).get("data") or []):
+        if p.get("created_utc", 0) >= cutoff and not p.get("stickied") and p.get("selftext") not in ("[removed]", "[deleted]") and len(out) < 3:
+            out.append(_sig(a["domain"], "Community post", f"rd:{p['id']}", f'"{p["title"].strip()}" in r/{sub} ({p.get("score", 0)} points, {p.get("num_comments", 0)} comments)',
+                            "https://www.reddit.com" + p["permalink"], "Reddit (public archive)", datetime.fromtimestamp(p["created_utc"], timezone.utc).date().isoformat()))
     return out, {}
 
 
@@ -127,7 +142,7 @@ def fetch_news(a):
 def collect(a, deep=False):
     """Network only (safe to run in threads). Returns (signals, metrics)."""
     sigs, metrics = [], {}
-    for fn in (fetch_hn, fetch_packages, fetch_jobs) + ((fetch_news,) if deep else ()):
+    for fn in (fetch_hn, fetch_reddit, fetch_packages, fetch_jobs) + ((fetch_news,) if deep else ()):
         try:
             s, m = fn(a)
             sigs += s; metrics.update(m)
