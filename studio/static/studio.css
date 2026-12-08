@@ -90,3 +90,17 @@ dl{display:grid;grid-template-columns:130px 1fr;gap:6px 16px;margin:10px 0}dt{co
 .sugg button:hover{background:var(--violet-soft)}
 .chat form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}.chat form input{flex:1;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:12px;font:inherit}
 @media(max-width:900px){.topbar{margin-top:0}.scoutbtn{display:none}.chat{right:8px;bottom:84px;height:calc(100vh - 110px)}.fab{right:14px;bottom:14px}}
+
+/* dashboard: clickable cards, motion, live pulse */
+.tile.link{position:relative;transition:transform .18s ease,box-shadow .18s ease}.tile.link:hover,.tile.hov:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(60,40,160,.18)}
+a.tile.hov{transition:transform .18s ease,box-shadow .18s ease}a.stretch::after{content:"";position:absolute;inset:0;border-radius:var(--r)}
+.tile.link a:not(.stretch),.tile.link .tierbar a{position:relative;z-index:1}.tierbar a{display:flex;align-items:center;justify-content:center;font-weight:700;min-width:34px;text-decoration:none;transition:filter .15s}.tierbar a:hover{filter:brightness(.92);text-decoration:none}
+.hist a{flex:1;display:block;border-radius:5px 5px 2px 2px;background:#cfc8fb;min-height:3px;transform-origin:bottom;animation:grow .6s ease both;transition:filter .15s}.hist a.hot{background:var(--coral)}.hist a:hover{filter:brightness(.88)}
+.pulse{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:-6px 0 20px;font-size:14px;color:var(--mute)}.pulse b{color:var(--ink)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 0 rgba(0,184,163,.6);animation:ping 2s infinite}
+.rise>*{animation:rise .5s ease both}.rise>*:nth-child(2){animation-delay:.06s}.rise>*:nth-child(3){animation-delay:.12s}.rise>*:nth-child(4){animation-delay:.18s}.rise>*:nth-child(5){animation-delay:.24s}.rise>*:nth-child(6){animation-delay:.3s}
+.item.flash{animation:flash 2.4s ease}.list a.item.hov:hover{background:var(--violet-soft);transform:none;box-shadow:none}
+@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(0,184,163,.55)}70%{box-shadow:0 0 0 9px rgba(0,184,163,0)}100%{box-shadow:0 0 0 0 rgba(0,184,163,0)}}@keyframes flash{from{background:#d9fff8}to{background:transparent}}
+@media(prefers-reduced-motion:reduce){.rise>*,.hist a,.dot,.item.flash{animation:none}.tile.link:hover,.tile.hov:hover{transform:none}}
+.tile.link>*{pointer-events:none}.tile.link a{pointer-events:auto}

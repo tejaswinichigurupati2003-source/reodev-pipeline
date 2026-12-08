@@ -313,3 +313,18 @@ def test_generic_names_and_invented_names_are_rejected(aic, monkeypatch):
     facts = "Kestra (kestra.io): Tier 1, score 75/100. Next action: Engage via the angle."
     assert ai.check_answer("Start with Kestra and engage via the angle.", facts) == []
     assert any("names" in p for p in ai.check_answer("Start with Kestra, then call Zorblax Dynamics about it.", facts))
+
+
+def test_overview_cards_link_to_matching_filters(client):
+    c, _ = client
+    login(c)
+    A = data()["accounts"]
+    assert len(c.get("/accounts?tier=1").data) and b"has an evidenced angle" in c.get("/accounts?angle=1").data
+    n_gap = sum(a["evidence_gap"] for a in A)
+    assert c.get("/accounts?gap=1").data.count(b"Evidence gap</span>") >= min(n_gap, 1)
+    assert b"score 70 to 79" in c.get("/accounts?min=70&max=80").data and c.get("/accounts?cr=script_detected").status_code == 200
+    html = c.get("/overview").data
+    for href in (b"/accounts?tier=1", b"/accounts?angle=1", b"/accounts?gap=1", b"/accounts?cr=script_detected", b"/accounts?acted=1", b"/accounts?min=0&amp;max=10"):
+        assert href in html, href
+    j = c.get("/live/pulse").get_json()
+    assert set(j) == {"last", "new24", "feed"}

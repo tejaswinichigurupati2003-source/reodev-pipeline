@@ -201,15 +201,28 @@ def overview():
     hist = [0] * 10
     for a in A:
         hist[min(int(a["score"] // 10), 9)] += 1
-    return render_template("overview.html", feed=enrich(live.recent(db(), 14, limit=5)), d=d, hist=hist, hmax=max(hist), top=top, opps=opps, sig=sig, tiers=Counter(a["tier"] for a in A), st=st, events={r["kind"]: r["n"] for r in ev},
+    return render_template("overview.html", last=last_refresh(), new24=len(live.recent(db(), 1)), feed=enrich(live.recent(db(), 14, limit=5)), d=d, hist=hist, hmax=max(hist), top=top, opps=opps, sig=sig, tiers=Counter(a["tier"] for a in A), st=st, events={r["kind"]: r["n"] for r in ev},
                            gaps=sum(a["evidence_gap"] for a in A), with_angle=sum(bool(a["angles"]) for a in A), cr=Counter(a["cr_status"] for a in A))
 
 
 @app.route("/accounts")
 def accounts():
     d = data(); q = request.args.get("q", "").lower(); tier = request.args.get("tier", ""); gap = request.args.get("gap", "")
-    rows = [a for a in d["accounts"] if (not q or q in a["name"].lower() or q in a["domain"]) and (not tier or str(a["tier"]) == tier) and (not gap or a["evidence_gap"])]
-    return render_template("accounts.html", rows=rows, q=q, tier=tier, gap=gap, stage_of=lambda a, sv=stages(): stage_of(a, sv))
+    angle, cr, lo, hi = request.args.get("angle", ""), request.args.get("cr", ""), request.args.get("min", ""), request.args.get("max", "")
+    acted = {r["domain"] for r in db().execute("SELECT DISTINCT domain FROM studio_event")} if request.args.get("acted") else None
+    lo, hi = (int(lo) if lo.isdigit() else None), (int(hi) if hi.isdigit() else None)  # score band, from the Overview histogram
+    rows = [a for a in d["accounts"] if (not q or q in a["name"].lower() or q in a["domain"]) and (not tier or str(a["tier"]) == tier) and (not gap or a["evidence_gap"])
+            and (not angle or a["angles"]) and (not cr or a["cr_status"] == cr) and (acted is None or a["domain"] in acted)
+            and (lo is None or a["score"] >= lo) and (hi is None or a["score"] < hi)]
+    chips = [x for x in (angle and "has an evidenced angle", cr and "Common Room script detected", acted is not None and "has logged activity",
+                         lo is not None and f"score {lo} to {min((hi or 101) - 1, 100)}") if x]
+    return render_template("accounts.html", rows=rows, q=q, tier=tier, gap=gap, chips=chips, stage_of=lambda a, sv=stages(): stage_of(a, sv))
+
+
+@app.route("/live/pulse")
+def live_pulse():
+    """Small JSON for the Overview: when the last check ran, how many signals arrived in 24 h, and the newest few."""
+    return jsonify(last=last_refresh(), new24=len(live.recent(db(), 1)), feed=[dict(account=x["account"], domain=x["domain"], fact=x["fact"], ago=x["ago"]) for x in enrich(live.recent(db(), 14, limit=5))])
 
 
 @app.route("/accounts/<domain>")

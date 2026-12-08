@@ -5,6 +5,7 @@
 <select name="tier" aria-label="Tier"><option value="">All tiers</option>{% for t in (1,2,3) %}<option value="{{ t }}" {{ 'selected' if tier==t|string }}>Tier {{ t }}</option>{% endfor %}</select>
 <label class="small row"><input type="checkbox" name="gap" value="1" {{ 'checked' if gap }}> Evidence gaps only</label>
 <button class="btn ghost" type="submit">Filter</button></form>
+{% if chips %}<p class="small">Showing accounts that: {% for c in chips %}<span class="tag good">{{ c }}</span> {% endfor %}<a href="{{ url_for('accounts') }}">Clear</a></p>{% endif %}
 <div class="tw"><table><thead><tr><th>Company</th><th>Tier</th><th>Score</th><th>Strongest opportunity</th><th>Next action</th><th>Research</th></tr></thead><tbody>
 {% for a in rows %}<tr><td><div class="row" style="flex-wrap:nowrap;gap:10px"><div class="av av{{ loop.index0 % 4 }}">{{ a.name[:2]|upper }}</div><div><a href="{{ url_for('account', domain=a.domain) }}"><b>{{ a.name }}</b></a><div class="small mute">{{ a.domain }}</div></div></div></td>
 <td><span class="tag {{ 'good' if a.tier==1 }}">Tier {{ a.tier }}</span></td><td><div class="score">{{ a.score|round|int }}</div><div class="bar2" style="width:70px"><i style="width:{{ a.score|round|int }}%"></i></div></td>
