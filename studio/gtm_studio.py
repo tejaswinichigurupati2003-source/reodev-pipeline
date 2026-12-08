@@ -12,7 +12,7 @@ from pathlib import Path
 
 from flask import Flask, Response, abort, g, jsonify, redirect, render_template, request, session, url_for
 
-import ai, live
+import ai, content, live, reco
 
 HERE = Path(__file__).resolve().parent
 for _f in (HERE.parent / ".env.local", HERE / ".env.local"):  # simple KEY=VALUE loader; real environment variables win
@@ -68,7 +68,8 @@ DDL = ["CREATE TABLE IF NOT EXISTS studio_stage(domain TEXT PRIMARY KEY, stage T
        "CREATE TABLE IF NOT EXISTS studio_signal(id {pk}, domain TEXT, kind TEXT, skey TEXT, fact TEXT, url TEXT, source TEXT, event_at TEXT, detected_at TEXT, baseline INTEGER DEFAULT 0, UNIQUE(domain, skey))",
        "CREATE TABLE IF NOT EXISTS studio_metric(id {pk}, domain TEXT, metric TEXT, value REAL, at TEXT)",
        "CREATE TABLE IF NOT EXISTS studio_refresh(domain TEXT PRIMARY KEY, at TEXT, new_count INTEGER)",
-       "CREATE TABLE IF NOT EXISTS studio_task(id {pk}, domain TEXT, text TEXT, done INTEGER DEFAULT 0, at TEXT)"]
+       "CREATE TABLE IF NOT EXISTS studio_task(id {pk}, domain TEXT, text TEXT, done INTEGER DEFAULT 0, at TEXT)",
+       "CREATE TABLE IF NOT EXISTS studio_asset(id {pk}, domain TEXT, angle TEXT, channel TEXT, region TEXT, persona TEXT, text TEXT, state TEXT, at TEXT, UNIQUE(domain, angle, channel, region))"]
 _ready = set()
 
 
@@ -148,7 +149,7 @@ CSS_V = hashlib.md5((HERE / "static" / "studio.css").read_bytes()).hexdigest()[:
 def ctx():
     session.setdefault("csrf", secrets.token_hex(16))
     return dict(public=PUBLIC, csrf=session["csrf"], ai_on=ai.enabled(), css_v=CSS_V, nav=[("overview", "Overview"), ("accounts", "Accounts"), ("signals", "Signals"), ("messaging", "Messaging"),
-                                            ("channels", "Channels"), ("playbooks", "Playbooks")], DIMS=DIMS, CR=CR, STAGES=STAGES, EVENTS=EVENTS)
+                                            ("channels", "Channels"), ("playbooks", "Playbooks")], DIMS=DIMS, CR=CR, STAGES=STAGES, EVENTS=EVENTS, reco=reco, K=reco.K, CRC=reco.CR_CLASSES, CHANNELS=content.CHANNELS, COMP=reco.COMP, W=reco.W)
 
 
 @app.route("/login", methods=["GET", "POST"])
@@ -200,14 +201,96 @@ def overview():
     sv = stages()
     st = Counter(stage_of(a, sv) for a in A)
     ev = db().execute("SELECT kind, COUNT(*) n FROM studio_event GROUP BY kind").fetchall()
-    top = [a for a in A if a["tier"] == 1][:6]
+    rk = ranked()
+    top = [r for r in rk if r["a"]["tier"] <= 2 and r["ready"] != "Hold"][:6]
+    crc = Counter(r["cr"][0] for r in rk)
+    rdy = Counter(r["ready"] for r in rk)
     opps = sorted((x for x in d["angles"] if x["tier"] == 1 and x["confidence"] == "medium"), key=lambda x: -len(x["evidence"]))[:4]
     sig = recent_signals(d)[:5]
     hist = [0] * 10
     for a in A:
         hist[min(int(a["score"] // 10), 9)] += 1
     return render_template("overview.html", last=last_refresh(), new24=len(live.recent(db(), 1)), feed=enrich(live.recent(db(), 14, limit=5)), d=d, hist=hist, hmax=max(hist), top=top, opps=opps, sig=sig, tiers=Counter(a["tier"] for a in A), st=st, events={r["kind"]: r["n"] for r in ev},
-                           gaps=sum(a["evidence_gap"] for a in A), with_angle=sum(bool(a["angles"]) for a in A), cr=Counter(a["cr_status"] for a in A))
+                           gaps=sum(a["evidence_gap"] for a in A), with_angle=sum(bool(a["angles"]) for a in A), cr=Counter(a["cr_status"] for a in A), crc=crc, rdy=rdy)
+
+
+def fresh_map():
+    """Fresh live signals per domain in the last 30 days (one query)."""
+    return Counter(r["domain"] for r in live.recent(db(), 30, limit=3000))
+
+
+def ranked(fm=None):
+    """All accounts in Muni's priority order (active need, warm connection, referral, intent), with recommendation and readiness attached.
+    Opportunity, evidence confidence and outreach readiness stay three separate fields."""
+    fm = fresh_map() if fm is None else fm
+    out = []
+    for a in data()["accounts"]:
+        rec = reco.recommend(a, fm.get(a["domain"], 0))
+        rd_, rwhy = reco.readiness(a, rec)
+        out.append(dict(a=a, rec=rec, ready=rd_, ready_why=rwhy, need=reco.need(a, fm.get(a["domain"], 0)), warm=reco.warm(a), cr=reco.cr_class(a), key=reco.priority_key(a, fm.get(a["domain"], 0))))
+    out.sort(key=lambda r: r["key"])
+    return out
+
+
+def one(domain):
+    fm = fresh_map()
+    a = data()["by"].get(domain) or abort(404)
+    rec = reco.recommend(a, fm.get(domain, 0))
+    rd_, rwhy = reco.readiness(a, rec)
+    return dict(a=a, rec=rec, ready=rd_, ready_why=rwhy, need=reco.need(a, fm.get(domain, 0)), warm=reco.warm(a), cr=reco.cr_class(a))
+
+
+def assets_of(domain):
+    return db().execute("SELECT * FROM studio_asset WHERE domain=? ORDER BY id", (domain,)).fetchall()
+
+
+@app.route("/accounts/<domain>/activate", methods=["POST"])
+def activate(domain):
+    """The one content workflow: generate drafts for the chosen angle. Core channels by default; article, Reddit, X and Slack/Discord on request."""
+    v = one(domain); a = v["a"]
+    aid, region = request.form.get("angle", ""), request.form.get("region", "US")
+    region = region if region in reco.K["regions"] else "US"
+    cands = ([v["rec"]["best"]] if v["rec"]["best"] else []) + v["rec"]["alternatives"] + v["rec"]["others"]
+    rec = next((r for r in cands if r["angle"] == aid), None) or abort(400)
+    chans = [c for c in request.form.getlist("channel") if c in content.CHANNELS] or list(content.CORE)
+    if db().execute("SELECT COUNT(*) AS n FROM studio_asset").fetchone()["n"] > 5000:
+        abort(400)  # shortcut: a hard cap stops anyone filling the table; raise it or add per-user limits if this ever has real users
+    for ch in chans:
+        txt = content.build(a, rec, ch, region)
+        db().execute("INSERT INTO studio_asset(domain,angle,channel,region,persona,text,state,at) VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(domain,angle,channel,region) DO NOTHING",
+                     (domain, aid, ch, region, (rec["persona"] or {}).get("name", ""), txt, "draft", now()))
+    db().commit()
+    return redirect(url_for("account", domain=domain, tab="strategy") + "#assets")
+
+
+@app.route("/assets/<int:aid>", methods=["POST"])
+def asset_action(aid):
+    r = db().execute("SELECT * FROM studio_asset WHERE id=?", (aid,)).fetchone() or abort(404)
+    st = request.form.get("state", r["state"])
+    if st not in content.STATES:
+        abort(400)
+    text = request.form.get("text", r["text"])[:8000]
+    db().execute("UPDATE studio_asset SET text=?, state=?, at=? WHERE id=?", (text, st, now(), aid))
+    db().commit()
+    return redirect(url_for("account", domain=r["domain"], tab="strategy") + "#assets")
+
+
+@app.route("/accounts/<domain>/assets.md")
+def assets_export(domain):
+    a = data()["by"].get(domain) or abort(404)
+    return Response(content.markdown(a, assets_of(domain)), mimetype="text/markdown", headers={"Content-Disposition": f"attachment; filename={re.sub('[^a-z0-9.-]', '', domain)}-content.md"})
+
+
+@app.route("/campaigns/<cid>.md")
+def campaign_export(cid):
+    c = next((x for x in campaigns()["campaigns"] if x["id"] == cid), None) or abort(404)
+    L = [f"# {c['title']}", "", f"Audience: {c['audience']}", f"Thesis: {c['thesis']}", "", "Drafts for review. Nothing is published automatically.", "", "## Article", "", c["article"], "", "## LinkedIn post", "", c["linkedin"], "",
+         "## X thread", ""] + c["x"] + ["", "## Reddit draft", "", "Title: " + c["reddit"]["title"], "", c["reddit"]["body"], "", "Before posting: " + c["reddit"]["rules"], "", "## Slack or Discord contribution", "", c["community"], ""]
+    return Response("\n".join(L), mimetype="text/markdown", headers={"Content-Disposition": f"attachment; filename={cid}.md"})
+
+
+def campaigns():
+    return json.load(open(HERE / "campaigns.json", encoding="utf-8"))
 
 
 @app.route("/accounts")
@@ -219,9 +302,11 @@ def accounts():
     rows = [a for a in d["accounts"] if (not q or q in a["name"].lower() or q in a["domain"]) and (not tier or str(a["tier"]) == tier) and (not gap or a["evidence_gap"])
             and (not angle or a["angles"]) and (not cr or a["cr_status"] == cr) and (acted is None or a["domain"] in acted)
             and (lo is None or a["score"] >= lo) and (hi is None or a["score"] < hi)]
+    pr = {r["a"]["domain"]: r for r in ranked()}
+    rows = sorted(rows, key=lambda a: pr[a["domain"]]["key"]) if request.args.get("sort", "priority") == "priority" else rows
     chips = [x for x in (angle and "has an evidenced angle", cr and "Common Room script detected", acted is not None and "has logged activity",
                          lo is not None and f"score {lo} to {min((hi or 101) - 1, 100)}") if x]
-    return render_template("accounts.html", rows=rows, q=q, tier=tier, gap=gap, chips=chips, stage_of=lambda a, sv=stages(): stage_of(a, sv))
+    return render_template("accounts.html", rows=rows, q=q, tier=tier, gap=gap, chips=chips, pr=pr, sort=request.args.get("sort", "priority"), stage_of=lambda a, sv=stages(): stage_of(a, sv))
 
 
 @app.route("/live/pulse")
@@ -239,7 +324,7 @@ def account(domain):
     ev = d.execute("SELECT * FROM studio_event WHERE domain=? ORDER BY id DESC", (domain,)).fetchall()
     tasks = d.execute("SELECT * FROM studio_task WHERE domain=? ORDER BY id", (domain,)).fetchall()
     _live_old = (_live().get("accounts") or {}).get(domain, [])
-    return render_template("account.html", fresh=enrich(live.recent(db(), 30, domain)), last=(lambda r: ago(r["at"]) if r else None)(db().execute("SELECT at FROM studio_refresh WHERE domain=?", (domain,)).fetchone()), fc=fc_left(), live=_live_old, a=a, drafts=drafts, fb=fb, ev=ev, tasks=tasks, stage=stage_of(a), channels=account_channels(a))
+    return render_template("account.html", v=one(domain), assets=assets_of(domain), tab=request.args.get("tab", "summary"), regions=list(reco.K["regions"]), fresh=enrich(live.recent(db(), 30, domain)), last=(lambda r: ago(r["at"]) if r else None)(db().execute("SELECT at FROM studio_refresh WHERE domain=?", (domain,)).fetchone()), fc=fc_left(), live=_live_old, a=a, drafts=drafts, fb=fb, ev=ev, tasks=tasks, stage=stage_of(a), channels=account_channels(a))
 
 
 @app.route("/accounts/<domain>/angle", methods=["POST"])
@@ -312,19 +397,19 @@ def recent_signals(d):
         if a["recent_round"]:
             out.append(dict(domain=a["domain"], account=a["name"], type="Funding", fact=f"{a['stage']} round, last round {a['last_round']} (Tracxn)", kind="fact",
                             why="New budget often follows a raise; a go-to-market build-out is plausible but not confirmed.", alt="Round may be small or for a non-GTM purpose.",
-                            action="Use angle 'New funding, new pipeline plan'", conf="medium", weight=3, url=""))
+                            action="Use angle 'New funding, new pipeline plan'", conf="medium", weight=3, url="", src="Tracxn (third-party funding data)", date=a["last_round"]))
         if j.get("devrel"):
             out.append(dict(domain=a["domain"], account=a["name"], type="Hiring", fact=f"Open DevRel/community roles: {', '.join(x.strip() for x in j['devrel'][:2])}", kind="fact",
                             why="A DevRel program is being built and will have to show pipeline impact.", alt="Backfill of an existing role, or a stale posting.",
-                            action="Use angle 'A new DevRel program must prove pipeline'", conf="medium", weight=3, url=j.get("board", "")))
+                            action="Use angle 'A new DevRel program must prove pipeline'", conf="medium", weight=3, url=j.get("board", ""), src=f"Public job board ({j.get('ats', 'unknown')})", date=d["built"][:10]))
         if a["cr_status"] == "script_detected":
             out.append(dict(domain=a["domain"], account=a["name"], type="Common Room", fact="Common Room tracking script found on the site", kind="fact",
                             why="Strongest available evidence of current Common Room use for this account.", alt="A script can outlive the contract; use is unconfirmed.",
-                            action="Validate who owns Common Room, then offer a side-by-side sample", conf="medium", weight=4, url=a["cr_source"]))
+                            action="Validate who owns Common Room, then offer a side-by-side sample", conf="medium", weight=4, url=a["cr_source"], src="First-hand scan of the company's own site", date=d["built"][:10]))
         if j.get("gtm") and len(j["gtm"]) >= 3:
             out.append(dict(domain=a["domain"], account=a["name"], type="Sales build-out", fact=f"{len(j['gtm'])} sales roles open on {j.get('ats', 'job board')}", kind="fact",
                             why="Sales capacity growing alongside self-serve developer signups.", alt="Normal growth hiring.",
-                            action="Use angle 'Self-serve signups meeting a growing sales team'", conf="low", weight=2, url=j.get("board", "")))
+                            action="Use angle 'Self-serve signups meeting a growing sales team'", conf="low", weight=2, url=j.get("board", ""), src=f"Public job board ({j.get('ats', 'unknown')})", date=d["built"][:10]))
     return sorted(out, key=lambda s: (-s["weight"], s["account"]))
 
 
@@ -413,13 +498,20 @@ def signals():
 
 @app.route("/messaging")
 def messaging():
-    d = data(); f = {k: request.args.get(k, "") for k in ("key", "route", "tier", "conf")}
-    ang = [x for x in d["angles"] if all(not v or str(x[k if k != "key" else "key"]) == v for k, v in f.items())]
-    ang.sort(key=lambda x: (x["tier"], -len(x["evidence"])))
-    themes = Counter(x["key"] for x in d["angles"])
-    titles = {x["key"]: x["title"] for x in d["angles"]}
+    rk = ranked(); by = {r["a"]["domain"]: r for r in rk}
+    view, dom, ang = request.args.get("view", "account"), request.args.get("account", ""), request.args.get("angle", "")
+    cur = by.get(dom)
+    rows = []
+    if view == "angle" and ang in reco.ANGLES:  # angle-first: who fits this angle, best first
+        for r in rk:
+            x = next((y for y in ([r["rec"]["best"]] if r["rec"]["best"] else []) + r["rec"]["alternatives"] + r["rec"]["others"] if y["angle"] == ang), None)
+            if x:
+                rows.append(dict(r=r, x=x))
+        rows.sort(key=lambda z: -z["x"]["score"])
+    n_el = {k: sum(1 for r in rk if any(y["angle"] == k for y in ([r["rec"]["best"]] if r["rec"]["best"] else []) + r["rec"]["alternatives"] + r["rec"]["others"])) for k in reco.ANGLES}
     fb = db().execute("SELECT verdict, COUNT(*) n FROM studio_feedback GROUP BY verdict").fetchall()
-    return render_template("messaging.html", ang=ang[:60], total=len(ang), f=f, themes=themes, titles=titles, fb={r["verdict"]: r["n"] for r in fb}, d=d)
+    return render_template("messaging.html", view=view, cur=cur, dom=dom, ang=ang, rows=rows[:40], n_rows=len(rows), n_el=n_el, accts=[(r["a"]["domain"], r["a"]["name"]) for r in sorted(rk, key=lambda r: r["a"]["name"].lower())],
+                           fb={r["verdict"]: r["n"] for r in fb}, K=reco.K, d=data())
 
 
 def account_channels(a):
@@ -439,36 +531,55 @@ def channels():
     pq = request.args.get("p", "")
     rows = [r for r in rows if not pq or r["platform"] == pq]
     rd = json.load(open(HERE / "out" / "signals_reddit.json", encoding="utf-8")) if (HERE / "out" / "signals_reddit.json").exists() else None
-    return render_template("channels.html", reddit=rd, rows=rows, plat=plat, pq=pq, init=d["initiatives"], d=d)
+    return render_template("channels.html", camp=campaigns(), reddit=rd, rows=rows, plat=plat, pq=pq, init=d["initiatives"], d=d)
 
 
 @app.route("/playbooks")
 def playbooks():
     d = data()
-    return render_template("playbooks.html", t1=[a for a in d["accounts"] if a["tier"] == 1], t2=[a for a in d["accounts"] if a["tier"] == 2], t3=[a for a in d["accounts"] if a["tier"] == 3], init=d["initiatives"])
+    rk = ranked(); tk = [r for r in rk if r["ready"] != "Hold" and r["rec"]["best"] and r["rec"]["best"]["score"] >= 55][:8]
+    return render_template("playbooks.html", tk=tk, t1=[a for a in d["accounts"] if a["tier"] == 1], t2=[a for a in d["accounts"] if a["tier"] == 2], t3=[a for a in d["accounts"] if a["tier"] == 3], init=d["initiatives"])
+
+
+def two_week(v):
+    """Two-week ABM blitz (Muni: short, focused bursts). Dates are relative; nothing is scheduled or sent."""
+    b = v["rec"]["best"]; a = v["a"]
+    who = (b["persona"]["name"] + ", " + b["persona"]["title"]) if b and b["persona"] else "the target persona (find a named person first)"
+    return [("Days 1-2", f"Verify before writing: Common Room status ({v['cr'][1]}), the contact ({who}), and any warm route (none is confirmed)."),
+            ("Day 3", "Generate and review the content pack (email, LinkedIn, ad, call). Edit and approve; nothing sends itself."),
+            ("Days 4-5", "Touch 1: LinkedIn note and a first email to the primary contact. Log it on the account page."),
+            ("Days 6-7", "Contribute once where this team already is (community or thread), following its rules. No pitch."),
+            ("Days 8-9", "Touch 2: follow-up email with the offer; a second contact in the same account if one exists."),
+            ("Days 10-11", "Call attempt using the call opener; record the response."),
+            ("Day 12", "Touch 3: a short follow-up with one new fact (a fresh signal if any)."),
+            ("Days 13-14", "Review: replies, meetings, objections heard. Promote, revise the angle, or park. Record the outcome.")]
 
 
 def playbook_md(a):
+    v = one(a["domain"]); b = v["rec"]["best"]
     L = [f"# {a['name']} ({a['domain']}): Tier {a['tier']} playbook", "",
-         f"Opportunity score {a['score']}/100 (rubric {a['rubric']}), evidence confidence {a['confidence']}%, research completeness {a['completeness']}%.",
-         f"Common Room: {CR[a['cr_status']]}.", "", "## Why this account"]
-    L += [f"- {DIMS[k]} {v['score']}/{v['max']}: {v['why']}" for k, v in a["dims"].items()]
-    L += ["", "## Next action", a["next_action"], ""]
-    for i, x in enumerate(a["angles"] or [], 1):
-        L += [f"## Angle {i}: {x['title']} ({x['route']}, confidence {x['confidence']})", f"- Persona: {x['persona']}", f"- Evidence: " + "; ".join(e for e in x["evidence"] if e),
-              f"- Why now: {x['why_now']}", f"- Channel: {x['channel']}", f"- Draft (needs human edit): {x['message']}", f"- Call to action: {x['cta']}",
-              f"- Likely objection: {x['objection']}", f"- Risk: {x['risk']}", f"- Validation question: {x['validation']}", ""]
-    if not a["angles"]:
-        L += ["## Evidence gap", "No account-specific angle is supported by the evidence yet. Research action: " + ", ".join(a["missing"][:4] or ["find a hiring, community or Common Room signal"]), ""]
-    if a["tier"] == 1:
-        L += ["## 30-day activation plan", "- Week 1: verify Common Room status and current roles; confirm the first contact; check for a warm connection (none is claimed here).",
-              "- Week 2: publish one useful community contribution (read the rules first) and send the approved note.",
-              "- Week 3: follow up with the offer (sample or teardown); log responses.", "- Week 4: review outcomes by angle; promote, revise or park.", "",
-              "Success: a reply from the target persona and a meeting booked. Pipeline value is recorded only when an opportunity is actually created.", ""]
+         f"Opportunity score {a['score']}/100 (rubric {a['rubric']}). Evidence confidence {a['confidence']}%. Outreach readiness: {v['ready']} ({v['ready_why']}).",
+         f"Common Room: {v['cr'][1]} ({reco.CR_CLASSES[v['cr'][0]]}).", "", "## Why this account"]
+    L += [f"- {DIMS[k]} {x['score']}/{x['max']}: {x['why']}" for k, x in a["dims"].items()]
+    L += ["", "## Active need (public proxies)"] + ([f"- {x}" for x in v["need"]] or ["- None found"]) + ["", "## Next action", a["next_action"], ""]
+    if b:
+        L += [f"## Recommended angle: {b['title']} ({b['label']}, {b['score']}/100, confidence {b['confidence']})", "- Evidence: " + "; ".join(b["evidence"]),
+              f"- Offer: {b['offer']['title']}: {b['offer']['what']}", "- Missing: " + "; ".join(b["missing"]), "- Contradictory or risky: " + ("; ".join(b["contradictions"]) or "none found"), ""]
+        L += ["## Likely objections (G2 review themes; deck excerpts, original links unavailable)"] + [f"- {o['theme']}: {o['answer']}" for o in b["objections"][:4]] + [""]
     else:
-        L += [f"## Monitoring", "Re-check job boards and funding quarterly; promote to a higher tier if a new signal appears.", ""]
-    L += ["## Contacts found"] + ([f"- {c['name']}, {c['title']} ({c['persona']})" for c in a["contacts"]] or ["- None found yet"])
+        L += ["## Evidence gap", "No angle is eligible. Research action: " + ", ".join(a["missing"][:4] or ["find a hiring, community or Common Room signal"]), ""]
+    L += ["## Two-week ABM plan"] + [f"- {w}: {t}" for w, t in two_week(v)] + ["", "Success: a reply from the target persona and a meeting booked. Pipeline value is recorded only when an opportunity is actually created.", ""]
+    L += ["## People"] + ([f"- {p['name']}, {p['title']} ({p['src']}; current role unverified)" for p in reco.people(a)] or ["- None found yet"])
+    L += ["", "## Warm routes"] + ([f"- {x}" for x in v["warm"]["potential"]] or ["- None known. No connection is claimed."])
     return "\n".join(L)
+
+
+@app.route("/toolkits/<domain>.md")
+def toolkit_export(domain):
+    """Playbook plus a generated content pack for one priority account."""
+    v = one(domain); a = v["a"]; b = v["rec"]["best"] or abort(404)
+    pack = [dict(angle=b["angle"], region="US", state="draft", channel=c, text=content.build(a, b, c, "US")) for c in content.CORE]
+    return Response(playbook_md(a) + "\n\n---\n\n" + content.markdown(a, pack), mimetype="text/markdown", headers={"Content-Disposition": f"attachment; filename={re.sub('[^a-z0-9.-]', '', domain)}-toolkit.md"})
 
 
 @app.route("/playbooks/<domain>.md")
@@ -480,11 +591,9 @@ def playbook_export(domain):
 @app.route("/playbooks/<domain>")
 def playbook(domain):
     a = data()["by"].get(domain) or abort(404)
-    plan = [("Week 1", "Verify Common Room status and current roles; confirm the first contact; check for a warm connection (none is claimed here)."),
-            ("Week 2", "Publish one useful community contribution (read the rules first) and send the approved note."),
-            ("Week 3", "Follow up with the offer (a sample or teardown); log every response."),
-            ("Week 4", "Review outcomes by angle; promote, revise or park.")] if a["tier"] == 1 else []
-    return render_template("playbook.html", a=a, plan=plan, stage=stage_of(a), channels=account_channels(a), fresh=enrich(live.recent(db(), 30, domain)),
+    v = one(domain)
+    plan = two_week(v) if v["rec"]["best"] and v["ready"] != "Hold" else []
+    return render_template("playbook.html", a=a, v=v, plan=plan, stage=stage_of(a), channels=account_channels(a), fresh=enrich(live.recent(db(), 30, domain)),
                            tasks=db().execute("SELECT * FROM studio_task WHERE domain=?", (domain,)).fetchall())
 
 
@@ -503,6 +612,12 @@ def acct_facts(a, full=True):
     if not full:
         b = a["angles"][0] if a["angles"] else None
         return " ".join(L) + (f" Best angle: '{b['title']}' for {b['persona']}." if b else "")
+    v = one(a["domain"]); b = v["rec"]["best"]
+    L.append(f"Common Room: {v['cr'][1]}. Outreach readiness: {v['ready']} ({v['ready_why']}).")
+    if b:
+        L.append(f"Recommended canonical angle: {b['title']} ({b['label']}, confidence {b['confidence']}). Offer: {b['offer']['title']}. Missing: {'; '.join(b['missing'])}.")
+    if v["need"]:
+        L.append("Active need signals: " + "; ".join(v["need"]))
     ang = a["angles"][:3]
     if ang:
         L.append("Why now: " + ang[0]["why_now"])
@@ -606,7 +721,7 @@ def findings():
     hn_cr = sum(h.get("mentions_common_room", False) for v in (live.get("accounts") or {}).values() for h in v)
     scripted = [a for a in A if a["cr_status"] == "script_detected" and not a["reo_detected"]]
     return render_template("findings.html", cr=cr, n=len(A), hn_cr=hn_cr, live_n=sum(len(v) for v in (live.get("accounts") or {}).values()), live_glob=len(live.get("global") or []),
-                           reddit_n=len(rd.get("threads") or []), scripted=scripted, curated=[a for a in A if a["angles"] and a["angles"][0].get("curated")])
+                           reddit_n=len(rd.get("threads") or []), crc=Counter(reco.cr_class(a)[0] for a in A), rec=d["reconciliation"], cr_sales=len(reco.CRX), scripted=scripted, curated=[a for a in A if a["angles"] and a["angles"][0].get("curated")])
 
 
 @app.route("/methodology")
@@ -615,7 +730,7 @@ def methodology():
     cov = dict(accounts=len(A), jobs=sum(a["jobs"] is not None for a in A), community=sum(bool(a["community"]) for a in A), packages=sum(bool(a["packages"]) for a in A),
                funding=sum(bool(a["stage"]) for a in A), contacts=sum(bool(a["contacts"]) for a in A), angles=sum(bool(a["angles"]) for a in A))
     icp = json.load(open(HERE / "icp.json"))
-    return render_template("methodology.html", d=d, cov=cov, icp=icp)
+    return render_template("methodology.html", d=d, cov=cov, icp=icp, W=reco.W)
 
 
 if __name__ == "__main__":

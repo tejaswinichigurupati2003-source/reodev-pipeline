@@ -321,7 +321,7 @@ def test_overview_cards_link_to_matching_filters(client):
     A = data()["accounts"]
     assert len(c.get("/accounts?tier=1").data) and b"has an evidenced angle" in c.get("/accounts?angle=1").data
     n_gap = sum(a["evidence_gap"] for a in A)
-    assert c.get("/accounts?gap=1").data.count(b"Evidence gap</span>") >= min(n_gap, 1)
+    assert c.get("/accounts?gap=1").data.count(b'tag warn">') >= min(n_gap, 1)
     assert b"score 70 to 79" in c.get("/accounts?min=70&max=80").data and c.get("/accounts?cr=script_detected").status_code == 200
     html = c.get("/overview").data
     for href in (b"/accounts?tier=1", b"/accounts?angle=1", b"/accounts?gap=1", b"/accounts?cr=script_detected", b"/accounts?acted=1", b"/accounts?min=0&amp;max=10"):
@@ -336,3 +336,175 @@ def test_public_mode_needs_no_login_but_keeps_csrf(client, monkeypatch):
     assert c.get("/overview").status_code == 200 and c.get("/login").status_code == 302
     assert b"Sign out" not in c.get("/overview").data
     assert c.post("/signals/reddit", data={"csrf": "wrong"}).status_code == 400  # writes still need the page's own token
+
+
+# ---------------- final sprint: recommendation service, content workflow, evidence rules
+def _tok(c):
+    return csrf(c)
+
+
+def test_cr_classes_add_up_and_never_overclaim(client):
+    import reco
+    A = data()["accounts"]
+    from collections import Counter
+    n = Counter(reco.cr_class(a)[0] for a in A)
+    assert sum(n.values()) == len(A) == 213 and data()["counts"]["received"] == 219
+    assert set(n) <= set(reco.CR_CLASSES)
+    assert n["current_supported"] <= 2  # only dated, documented current customers; a script alone never qualifies
+    assert all(reco.cr_class(a)[0] != "current_supported" for a in A if a["cr_status"] == "script_detected" and a["domain"] not in reco.CRX)
+
+
+def test_weights_and_eligibility_rules(client):
+    import reco
+    assert sum(reco.W.values()) == 100 and list(reco.W.values()) == [25, 20, 15, 15, 15, 10]
+    A = {a["domain"]: a for a in data()["accounts"]}
+    for a in A.values():
+        r = reco.recommend(a)
+        if a["reo_detected"]:
+            assert r["best"] is None  # never prospect an existing Reo account
+        for x in ([r["best"]] if r["best"] else []) + r["alternatives"]:
+            assert 0 <= x["score"] <= 100 and x["missing"] and x["confidence"] in ("low", "medium", "high")
+        for x in r["ineligible"]:
+            assert x["why_not"]
+        if r["best"] and r["best"]["angle"] == "parallel_pilot":
+            assert (a["headcount"] or 0) <= 1000 and reco.cr_class(a)[0] != "insufficient"
+
+
+def test_priority_order_follows_active_need_and_keeps_scores_separate(client):
+    c, studio = client
+    login(c)
+    with studio.app.test_request_context():
+        studio.session["ok"] = True
+        rk = studio.ranked()
+    needs = [len(r["need"]) for r in rk]
+    assert needs == sorted(needs, reverse=True)  # active need leads
+    assert all(r["warm"]["confirmed"] is False for r in rk)  # no warm connection is ever asserted
+    assert {"score", "confidence"} <= set(rk[0]["a"]) and rk[0]["ready"] in ("Ready to draft", "Needs contact research", "Needs evidence", "Hold")
+
+
+def test_objections_cite_the_deck_and_say_original_links_are_missing(client):
+    import reco
+    assert "Original review URLs not available" in reco.K["deck"]
+    assert all(o["tool"] and o["role"] and o["proof_needed"] for o in reco.K["objections"])
+    assert any("not Common Room" in o["tool"] for o in reco.K["objections"])  # the adjacent-tool review is labelled, not passed off as Common Room
+
+
+def test_messaging_account_first_and_angle_first(client):
+    c, studio = client
+    login(c)
+    a = next(x for x in data()["accounts"] if x["name"] == "Pulumi")
+    h = c.get(f"/messaging?view=account&account={a['domain']}").get_data(as_text=True)
+    assert "Recommended:" in h and "Activate this angle" in h and "Why other angles" in h
+    h2 = c.get("/messaging?view=angle&angle=oss_revenue").get_data(as_text=True)
+    assert "accounts that fit" in h2 and "Strong fit" in h2 + "Plausible"
+
+
+def test_activate_creates_drafts_persists_review_state_and_exports(client):
+    c, studio = client
+    login(c)
+    a = next(x for x in data()["accounts"] if x["name"] == "Pulumi")
+    t = _tok(c)
+    r = c.post(f"/accounts/{a['domain']}/activate", data={"csrf": t, "angle": "oss_revenue", "region": "Europe", "channel": ["email", "article", "reddit"]})
+    assert r.status_code == 302
+    page = c.get(f"/accounts/{a['domain']}?tab=strategy").get_data(as_text=True)
+    assert "Email" in page and "Reddit post" in page and "Article outline" in page
+    md = c.get(f"/accounts/{a['domain']}/assets.md").get_data(as_text=True)
+    assert "Drafts only. Nothing here has been sent" in md and "Europe" in md and "I work at Reo.Dev" in md
+    aid = int(re.search(r"/assets/(\d+)", page).group(1))
+    assert c.post(f"/assets/{aid}", data={"csrf": t, "state": "approved", "text": "edited"}).status_code == 302
+    assert "approved" in c.get(f"/accounts/{a['domain']}/assets.md").get_data(as_text=True)
+    assert c.post(f"/assets/{aid}", data={"csrf": "bad", "state": "approved"}).status_code == 400
+    assert c.post(f"/assets/{aid}", data={"csrf": t, "state": "sent"}).status_code == 400  # there is no 'sent' state: the app never sends
+    assert c.post(f"/accounts/{a['domain']}/activate", data={"csrf": t, "angle": "nonsense"}).status_code == 400
+
+
+def test_europe_drafts_make_no_gdpr_claim_and_no_invented_numbers(client):
+    import reco, content
+    a = next(x for x in data()["accounts"] if x["name"] == "Supabase")
+    b = reco.recommend(a)["best"]
+    for ch in list(content.CORE) + list(content.ON_DEMAND):
+        for reg in ("US", "Europe"):
+            t = content.build(a, b, ch, reg)
+            assert "GDPR" not in t and "%" not in t and "guarantee" not in t.lower()
+
+
+def test_campaigns_complete_and_exportable(client):
+    c, studio = client
+    login(c)
+    camps = json.load(open(ROOT / "studio" / "campaigns.json", encoding="utf-8"))["campaigns"]
+    assert len(camps) == 3
+    for x in camps:
+        assert len(x["article"].split()) > 300 and x["linkedin"] and len(x["x"]) >= 4 and x["reddit"]["body"] and x["community"]
+        assert "Reo.Dev" in x["reddit"]["body"] or "Reo.Dev" in x["community"]  # disclosure
+        assert c.get(f"/campaigns/{x['id']}.md").status_code == 200
+    assert b"Proof Before Promises" in c.get("/channels").data
+
+
+def test_toolkits_two_week_plan_and_playbook_export(client):
+    c, studio = client
+    login(c)
+    h = c.get("/playbooks").get_data(as_text=True)
+    doms = re.findall(r"/toolkits/([a-z0-9.-]+)\.md", h)
+    assert 5 <= len(doms) <= 10
+    md = c.get(f"/toolkits/{doms[0]}.md").get_data(as_text=True)
+    assert "Two-week ABM plan" in md and "Days 13-14" in md and "Subject:" in md and "No connection is claimed" in md
+    assert "Two-week ABM plan" in c.get(f"/playbooks/{doms[0]}").get_data(as_text=True)
+
+
+def test_nav_unchanged_and_no_send_routes(client):
+    c, studio = client
+    login(c)
+    h = c.get("/overview").get_data(as_text=True)
+    for label in ("Overview", "Accounts", "Signals", "Messaging", "Channels", "Playbooks", "What we found", "Methodology"):
+        assert label in h
+    rules = {r.rule for r in studio.app.url_map.iter_rules()}
+    assert not any("send" in r or "publish" in r for r in rules)
+
+
+def test_journey_oss_account_from_priority_to_approved_draft(client):
+    c, studio = client
+    login(c)
+    t = _tok(c)
+    dom = re.search(r'/accounts/([a-z0-9.-]+)"', c.get("/accounts").get_data(as_text=True)).group(1)  # top of the priority list
+    page = c.get(f"/accounts/{dom}").get_data(as_text=True)
+    assert "Outreach readiness" in page and "Evidence confidence" in page
+    ang = re.search(r'name="angle" aria-label="Angle"><option value="([a-z_]+)"', c.get(f"/accounts/{dom}?tab=strategy").get_data(as_text=True))
+    assert ang, "top priority account should have an eligible angle"
+    if ang:
+        c.post(f"/accounts/{dom}/activate", data={"csrf": t, "angle": ang.group(1)})
+        aid = int(re.search(r"/assets/(\d+)", c.get(f"/accounts/{dom}?tab=strategy").get_data(as_text=True)).group(1))
+        c.post(f"/assets/{aid}", data={"csrf": t, "state": "needs_review"})
+        c.post(f"/accounts/{dom}/event", data={"csrf": t, "kind": "note", "note": "journey 1"})
+    assert "journey 1" in c.get(f"/accounts/{dom}").get_data(as_text=True)
+
+
+def test_journey_script_detected_account_gets_side_by_side_and_objections(client):
+    c, studio = client
+    login(c)
+    a = next(x for x in data()["accounts"] if x["cr_status"] == "script_detected" and (x["headcount"] or 0) <= 1000 and not x["reo_detected"])
+    h = c.get(f"/accounts/{a['domain']}?tab=strategy").get_data(as_text=True)
+    assert "Buyer objections to prepare for" in h and "G2 review excerpts" in h
+    assert "Tracking technology detected, current usage unconfirmed" in c.get(f"/accounts/{a['domain']}").get_data(as_text=True) or "Historical relationship" in c.get(f"/accounts/{a['domain']}").get_data(as_text=True)
+
+
+def test_journey_enterprise_or_thin_account_is_held_back_honestly(client):
+    import reco
+    c, studio = client
+    login(c)
+    big = next(x for x in data()["accounts"] if (x["headcount"] or 0) > 1000)
+    r = reco.recommend(big)
+    assert all(x["angle"] != "parallel_pilot" for x in [r["best"]] + r["alternatives"] + r["others"] if x)
+    assert any("Enterprise" in x["why_not"] for x in r["ineligible"] if x["angle"] == "parallel_pilot") or reco.cr_class(big)[0] == "insufficient"
+    thin = next(x for x in data()["accounts"] if not x["contacts"] and not x["known_users"])
+    assert reco.readiness(thin, reco.recommend(thin))[0] != "Ready to draft"
+    assert c.get(f"/accounts/{big['domain']}?tab=people").status_code == 200
+
+
+def test_every_page_renders(client):
+    c, studio = client
+    login(c)
+    for p in ("/overview", "/accounts", "/signals", "/messaging", "/channels", "/playbooks", "/findings", "/methodology", "/accounts?sort=score"):
+        assert c.get(p).status_code == 200, p
+    d = data()["accounts"][0]["domain"]
+    for tab in ("summary", "people", "evidence", "strategy"):
+        assert c.get(f"/accounts/{d}?tab={tab}").status_code == 200

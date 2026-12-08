@@ -1,4 +1,5 @@
 {% extends "base.html" %}{% block title %}{{ a.name }}{% endblock %}{% block body %}
+{% set a = v.a %}
 {% set best = a.angles[0] if a.angles else none %}
 <p class="small"><a href="{{ url_for('accounts') }}">Accounts</a></p>
 <div class="row"><div class="av av{{ a.score|int % 4 }}" style="width:52px;height:52px;font-size:17px">{{ a.name[:2]|upper }}</div><h1 class="grow">{{ a.name }}</h1><span class="tag">Tier {{ a.tier }}</span><span class="tag">{{ stage }}</span><span class="score" style="font-size:34px">{{ a.score|round|int }}</span></div>
@@ -6,6 +7,9 @@
 {% if a.reo_detected %}<div class="note"><b>Already a Reo account.</b> The Reo script was detected on its site. Do not prospect.</div>{% endif %}
 {% if a.parent %}<div class="note">Possibly acquired by {{ a.parent }} (unverified). Kept as its own row.</div>{% endif %}
 
+<div class="row" style="margin:10px 0 0"><span class="tag" title="How strong the public evidence says the opportunity is">Opportunity {{ a.score|round|int }}/100</span><span class="tag" title="How much of the score rests on evidence rather than neutral priors">Evidence confidence {{ a.confidence }}%</span><span class="tag {{ 'good' if v.ready=='Ready to draft' else 'warn' }}" title="{{ v.ready_why }}">Outreach readiness: {{ v.ready }}</span></div>
+<nav class="tabs" aria-label="Account sections">{% for t, l in (('summary','Summary'),('people','People'),('evidence','Evidence'),('strategy','Strategy')) %}<button type="button" data-t="{{ t }}" class="{{ 'on' if tab==t }}">{{ l }}</button>{% endfor %}</nav>
+<section class="tab" id="t-summary" {{ 'hidden' if tab!='summary' }}>
 <div class="hero">
 <div><h3>Why this account</h3><p>Score {{ a.score|round|int }}/100. {{ (a.dims.values()|sort(attribute='score', reverse=true))[0].why }}.</p></div>
 <div><h3>Why now</h3><p>{{ best.why_now if best else 'No time-sensitive signal found.' }}</p></div>
@@ -14,9 +18,49 @@
 <div><h3>Next action</h3><p>{{ a.next_action }}</p></div>
 </div>
 
-<div class="row" style="margin-top:34px"><h2 id="angles" class="grow" style="margin:0">Messaging angles</h2><span class="small mute" id="rmsg">{% if last %}Signals checked {{ last }}{% else %}Signals not checked yet{% endif %}</span>
+
+<div class="angle"><h3>Common Room relationship</h3><p class="small"><span class="tag">{{ CRC[v.cr[0]] }}</span> {{ v.cr[1] }}.{% if a.cr_source %} <a href="{{ a.cr_source }}" rel="noopener noreferrer" target="_blank">source</a>{% endif %}</p><p class="small mute">A tracking script does not prove a current paid subscription, a logo does not prove a current contract, and no public evidence does not prove there is no relationship.</p></div>
+<div class="angle"><h3>Active need (public proxies)</h3>{% for x in v.need %}<p class="small" style="margin:4px 0">{{ x }}</p>{% else %}<p class="small mute">No public sign of need found. That is unknown, not a no.</p>{% endfor %}<p class="small mute">Renewal date: unknown. Only a general January to March window was reported, not per account.</p></div>
+<div class="row" style="margin-top:34px"><h2 id="signals" class="grow" style="margin:0">Fresh signals</h2><span class="small mute" id="rmsg">{% if last %}Signals checked {{ last }}{% else %}Signals not checked yet{% endif %}</span>
 <button class="btn ghost sm" type="button" id="rbtn">Check for new signals</button>{% if fc %}<label class="small row" style="gap:4px"><input type="checkbox" id="rdeep"> include web news ({{ fc }} left today)</label>{% endif %}</div>
 {% if fresh %}<div class="list" style="margin:12px 0"><div class="small mute" style="padding-top:10px">New since research</div>{% for x in fresh[:5] %}<div class="item"><span class="tag good">{{ x.ago }}</span><span class="tag">{{ x.kind }}</span><div class="main small">{{ x.fact }}{% if x.url %} <a href="{{ x.url }}" rel="noopener noreferrer" target="_blank">source</a>{% endif %}{% if x.angle %}<div class="mute">Strengthens "{{ x.angle }}"</div>{% endif %}</div></div>{% endfor %}</div>{% endif %}
+
+</section>
+<section class="tab" id="t-people" {{ 'hidden' if tab!='people' }}>
+<h2 style="margin-top:0">People</h2>
+{% for p in reco.people(a) %}<p class="small"><b>{{ p.name }}</b>, {{ p.title }} {% if p.persona %}<span class="tag">{{ K.personas[p.persona].label }}</span>{% endif %} <span class="mute">{{ p.src }}; current role unverified</span> {% if p.url %}<a href="{{ p.url }}" rel="noopener noreferrer" target="_blank">link</a>{% endif %}</p>{% else %}<p class="small mute">No people found yet.</p>{% endfor %}
+<p class="small mute">Buyer, champion and blocker roles are not assigned: that needs research. LinkedIn links come from a data provider and have not been opened or verified.</p>
+<h3>Warm-entry routes</h3>
+{% for w in v.warm.potential %}<p class="small"><span class="tag warn">potential, unconfirmed</span> {{ w }}</p>{% else %}<p class="small mute">None known. No connection to this account is claimed. Reo's own network (customers, investors, advisers) was not shared with us; ask Reo whether anyone knows this team.</p>{% endfor %}
+<p class="small mute">Reo's founders' verified backgrounds are on the Findings page. No shared school, employer or investor with this team has been confirmed, and a shared background alone is not a warm route.</p>
+</section>
+<section class="tab" id="t-evidence" {{ 'hidden' if tab!='evidence' }}>
+<h2 style="margin-top:0">Evidence</h2>
+<details open><summary>Score breakdown (rubric {{ a.rubric }}, confidence {{ a.confidence }}%, completeness {{ a.completeness }}%)</summary>
+{% for k, v in a.dims.items() %}<div class="row small" style="margin:6px 0"><span style="width:260px">{{ DIMS[k] }}</span><div class="bar2" style="width:120px"><i style="width:{{ (v.score/v.max*100)|round }}%"></i></div><span class="score">{{ v.score }}/{{ v.max }}</span>
+<span class="mute grow">{{ v.why }}{% if not v.evidenced %} (no evidence: neutral prior, not zero){% endif %}</span></div>{% endfor %}
+<p class="small mute">Common Room: {{ CR[a.cr_status] }}.{% if a.cr_source %} <a href="{{ a.cr_source }}" rel="noopener noreferrer" target="_blank">source</a>{% endif %} Script or logo presence does not prove a current contract.</p></details>
+<details><summary>Evidence ({{ a.evidence|length }} extracted statements)</summary>
+{% for e in a.evidence %}<p class="small"><b>{{ e.text }}</b><br>“{{ e.quote }}” <a href="{{ e.url }}" rel="noopener noreferrer" target="_blank">source</a></p>{% else %}<p class="mute small">No verified quotes extracted.</p>{% endfor %}
+{% if a.jobs %}<p class="small">Job board ({{ a.jobs.ats }}): {{ a.jobs.count }} roles. <a href="{{ a.jobs.board }}" rel="noopener noreferrer" target="_blank">board</a></p>{% endif %}
+{% if a.packages %}<p class="small">Packages: {% for k,v in a.packages.items() %}{{ k }} {{ v.get('package') or (v.get('packages') or [])[:2]|join(', ') }} ({{ '{:,}'.format(v.get('weekly',0)) }}/week). {% endfor %}</p>{% endif %}
+{% if a.missing %}<p class="small mute">Missing: {{ a.missing|join(', ') }}</p>{% endif %}</details>
+<details><summary>Recent public conversation ({{ live|length }} items, context only)</summary>
+{% for h in live[:8] %}<p class="small">{{ h.date }} · {{ h.source }}: <a href="{{ h.url }}" rel="noopener noreferrer" target="_blank">{{ h.title }}</a></p>{% else %}<p class="small mute">Nothing relevant found on Hacker News or Dev.to in the last 12 months.</p>{% endfor %}
+<p class="small mute">Only Tier 1 accounts were searched. These are mentions, not buying intent. None mentions Common Room.</p></details>
+<details><summary>Channels ({{ channels|length }} evidenced)</summary>
+{% for c in channels %}<p class="small"><b>{{ c.platform }}</b> <a href="{{ c.url }}" rel="noopener noreferrer" target="_blank">{{ c.url }}</a> <span class="mute">{{ c.evidence }}. Read the community's rules before posting; they have not been reviewed here.</span></p>{% else %}<p class="small mute">No public community found for this account.</p>{% endfor %}</details>
+
+
+</section>
+<section class="tab" id="t-strategy" {{ 'hidden' if tab!='strategy' }}>
+<h2 id="angles" style="margin-top:0">Recommended strategy</h2>
+{% include "_reco.html" %}
+<h2 id="assets">Content pack ({{ assets|length }})</h2>
+{% if assets %}<p class="small"><a href="{{ url_for('assets_export', domain=a.domain) }}">Export all as Markdown</a></p>{% endif %}
+{% for x in assets %}<form method="post" action="{{ url_for('asset_action', aid=x.id) }}" class="angle"><input type="hidden" name="csrf" value="{{ csrf }}"><div class="row"><b class="grow">{{ CHANNELS[x.channel] }}</b><span class="tag">{{ x.angle }}</span><span class="tag">{{ x.region }}</span><span class="tag {{ 'good' if x.state=='approved' }}">{{ x.state }}</span></div>
+<textarea name="text" aria-label="Draft text" style="min-height:140px">{{ x.text }}</textarea><div class="row" style="margin-top:8px"><select name="state" aria-label="Review state">{% for st in ('draft','needs_review','approved','rejected') %}<option {{ 'selected' if st==x.state }}>{{ st }}</option>{% endfor %}</select><button class="btn sm">Save</button><button class="btn ghost sm" type="button" onclick="navigator.clipboard.writeText(this.closest('form').querySelector('textarea').value)">Copy</button></div></form>{% else %}<p class="small mute">No drafts yet. Use "Activate this angle" above.</p>{% endfor %}
+<h2>Account-specific angle drafts</h2><p class="small mute">Earlier hand-built angles for this account, now grouped under the canonical angles above.</p>
 {% for x in a.angles %}{% set dr = drafts.get(x.id) %}
 <div class="angle"><div class="row"><h3 class="grow">{{ x.title }}</h3>{% if x.curated %}{% endif %}<span class="tag">{{ x.route }}</span><span class="tag">confidence {{ x.confidence }}</span>{% if dr %}<span class="tag {{ 'good' if dr.state!='draft' }}">{{ dr.state }}</span>{% endif %}</div>
 <dl><dt>Persona</dt><dd>{{ x.persona }}</dd><dt>Evidence</dt><dd>{% for e in x.evidence if e %}{{ e }}<br>{% endfor %}</dd><dt>Why relevant</dt><dd>{{ x.why }}</dd>
@@ -34,25 +78,6 @@
 </div>
 {% else %}<div class="note">No angle is supported by the evidence yet. Research action: {{ a.missing[:4]|join(', ') or 'look for a hiring, community or Common Room signal' }}.</div>{% endfor %}
 
-<details><summary>Score breakdown (rubric {{ a.rubric }}, confidence {{ a.confidence }}%, completeness {{ a.completeness }}%)</summary>
-{% for k, v in a.dims.items() %}<div class="row small" style="margin:6px 0"><span style="width:260px">{{ DIMS[k] }}</span><div class="bar2" style="width:120px"><i style="width:{{ (v.score/v.max*100)|round }}%"></i></div><span class="score">{{ v.score }}/{{ v.max }}</span>
-<span class="mute grow">{{ v.why }}{% if not v.evidenced %} (no evidence: neutral prior, not zero){% endif %}</span></div>{% endfor %}
-<p class="small mute">Common Room: {{ CR[a.cr_status] }}.{% if a.cr_source %} <a href="{{ a.cr_source }}" rel="noopener noreferrer" target="_blank">source</a>{% endif %} Script or logo presence does not prove a current contract.</p></details>
-<details><summary>Evidence ({{ a.evidence|length }} extracted statements)</summary>
-{% for e in a.evidence %}<p class="small"><b>{{ e.text }}</b><br>“{{ e.quote }}” <a href="{{ e.url }}" rel="noopener noreferrer" target="_blank">source</a></p>{% else %}<p class="mute small">No verified quotes extracted.</p>{% endfor %}
-{% if a.jobs %}<p class="small">Job board ({{ a.jobs.ats }}): {{ a.jobs.count }} roles. <a href="{{ a.jobs.board }}" rel="noopener noreferrer" target="_blank">board</a></p>{% endif %}
-{% if a.packages %}<p class="small">Packages: {% for k,v in a.packages.items() %}{{ k }} {{ v.get('package') or (v.get('packages') or [])[:2]|join(', ') }} ({{ '{:,}'.format(v.get('weekly',0)) }}/week). {% endfor %}</p>{% endif %}
-{% if a.missing %}<p class="small mute">Missing: {{ a.missing|join(', ') }}</p>{% endif %}</details>
-<details><summary>Stakeholders ({{ a.contacts|length }} found, {{ a.known_users|length }} named in a public story)</summary>
-{% for c in a.contacts %}<p class="small"><b>{{ c.name }}</b>, {{ c.title }} <span class="tag">{{ c.persona }}</span> {% if c.linkedin %}<a href="{{ c.linkedin }}" rel="noopener noreferrer" target="_blank">LinkedIn</a>{% endif %}</p>{% endfor %}
-{% for u in a.known_users %}<p class="small">{{ u.name }}, {{ u.title }} (named in <a href="{{ u.source_url }}" rel="noopener noreferrer" target="_blank">a Common Room story</a>; current role unverified)</p>{% endfor %}
-<p class="small mute">Buyer, champion and blocker roles are not assigned: that needs research. No warm pathway is claimed; none has been verified.</p></details>
-<details><summary>Recent public conversation ({{ live|length }} items, context only)</summary>
-{% for h in live[:8] %}<p class="small">{{ h.date }} · {{ h.source }}: <a href="{{ h.url }}" rel="noopener noreferrer" target="_blank">{{ h.title }}</a></p>{% else %}<p class="small mute">Nothing relevant found on Hacker News or Dev.to in the last 12 months.</p>{% endfor %}
-<p class="small mute">Only Tier 1 accounts were searched. These are mentions, not buying intent. None mentions Common Room.</p></details>
-<details><summary>Channels ({{ channels|length }} evidenced)</summary>
-{% for c in channels %}<p class="small"><b>{{ c.platform }}</b> <a href="{{ c.url }}" rel="noopener noreferrer" target="_blank">{{ c.url }}</a> <span class="mute">{{ c.evidence }}. Read the community's rules before posting; they have not been reviewed here.</span></p>{% else %}<p class="small mute">No public community found for this account.</p>{% endfor %}</details>
-
 <h2 id="log">Execution</h2>
 <p class="small mute">Drafts are not sent by this app. Record what you actually did elsewhere.</p>
 <form method="post" action="{{ url_for('add_event', domain=a.domain) }}" class="filters"><input type="hidden" name="csrf" value="{{ csrf }}">
@@ -68,6 +93,10 @@
 {% for t in tasks %}<form method="post" action="{{ url_for('task_action', domain=a.domain) }}" class="row small"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="done" value="{{ t.id }}"><button class="btn sm ghost">{{ 'Reopen' if t.done else 'Done' }}</button><span style="{{ 'text-decoration:line-through' if t.done }}">{{ t.text }}</span></form>{% endfor %}
 <form method="post" action="{{ url_for('task_action', domain=a.domain) }}" class="filters"><input type="hidden" name="csrf" value="{{ csrf }}"><input name="text" placeholder="Add a task" aria-label="Task" style="min-width:260px"><button class="btn sm">Add</button></form>
 <p><a href="{{ url_for('playbook', domain=a.domain) }}">Open playbook</a></p>
+
+</section>
+<style>.tabs{display:flex;gap:6px;margin:18px 0 14px;border-bottom:1px solid var(--line,#e3e0f5)}.tabs button{background:none;border:0;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer;color:var(--mute);border-bottom:3px solid transparent}.tabs button.on{color:var(--violet);border-color:var(--violet)}</style>
+<script>document.querySelectorAll('.tabs button').forEach(function(b){b.addEventListener('click',function(){document.querySelectorAll('.tabs button').forEach(function(x){x.classList.toggle('on',x===b);});document.querySelectorAll('.tab').forEach(function(t){t.hidden=t.id!=='t-'+b.dataset.t;});history.replaceState(null,'','?tab='+b.dataset.t);});});</script>
 <script>
 (function(){
 var base="{{ url_for('account', domain=a.domain) }}/ai/";

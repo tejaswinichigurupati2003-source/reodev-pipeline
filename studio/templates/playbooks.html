@@ -1,11 +1,14 @@
 {% extends "base.html" %}{% block title %}Playbooks{% endblock %}{% block body %}
 <h1>Playbooks</h1>
-<p class="lead">Why this company, why now, who, what to say, where, what next. Tier 1 gets a full 30-day plan; Tier 2 and 3 get a concise brief and a monitoring rule. Export any playbook as Markdown.</p>
+<p class="lead">Why this company, why now, who, what to say, where, what next. Every account with an eligible angle gets a two-week ABM blitz; the top priority accounts also get a toolkit (playbook plus ready drafts). Export any of them as Markdown.</p>
 <div class="bento">
 <div class="tile v s4"><div class="k">Tier 1 · 1:1</div><div class="big">{{ t1|length }}</div><div class="small">Individual account plans</div></div>
 <div class="tile c s4"><div class="k">Tier 2 · 1:few</div><div class="big">{{ t2|length }}</div><div class="small">Grouped by shared evidence</div></div>
 <div class="tile t s4"><div class="k">Tier 3 · 1:many</div><div class="big">{{ t3|length }}</div><div class="small">Nurture; promote on a new signal</div></div>
 </div>
+<h2>Priority toolkits</h2>
+<p class="small mute">The {{ tk|length }} highest-priority accounts with a strong enough angle. Each toolkit holds the recommendation, people, objections, a two-week plan and drafts to review.</p>
+<div class="bento">{% for r in tk %}{% set a = r.a %}<div class="tile s6"><div class="row"><b class="grow"><a href="{{ url_for('playbook', domain=a.domain) }}">{{ a.name }}</a></b><span class="tag">{{ r.ready }}</span></div><div class="small" style="margin:8px 0">{{ r.rec.best.title }} <span class="mute">({{ r.rec.best.label }}, {{ r.rec.best.score }})</span></div><div class="small mute">{{ r.need|join('; ') or 'No public need signal found' }}</div><div class="row small" style="margin-top:8px"><a href="{{ url_for('toolkit_export', domain=a.domain) }}">Export toolkit .md</a><a href="{{ url_for('account', domain=a.domain, tab='strategy') }}">Open strategy</a></div></div>{% endfor %}</div>
 <h2>Tier 1 playbooks</h2>
 <div class="bento">{% for a in t1 %}<div class="tile s4"><div class="row" style="flex-wrap:nowrap"><div class="av av{{ loop.index0 % 4 }}">{{ a.name[:2]|upper }}</div><div class="grow"><a href="{{ url_for('playbook', domain=a.domain) }}"><b>{{ a.name }}</b></a><div class="small mute">{{ a.domain }}</div></div><div class="score">{{ a.score|round|int }}</div></div>
 <div class="small" style="margin:10px 0">{{ a.next_action }}</div><a class="small" href="{{ url_for('playbook_export', domain=a.domain) }}">Export .md</a></div>{% endfor %}</div>

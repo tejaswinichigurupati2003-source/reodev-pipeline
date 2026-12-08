@@ -1,15 +1,17 @@
 {% extends "base.html" %}{% block title %}Accounts{% endblock %}{% block body %}
-<h1>Accounts</h1><p class="lead">{{ rows|length }} shown. Ranked by opportunity score. A low score with a gap flag means little evidence yet, not a poor fit.</p>
+<h1>Accounts</h1><p class="lead">{{ rows|length }} shown. Ordered by priority: active need first, then warm connections, referrals and intent signals. Opportunity, evidence confidence and outreach readiness are shown separately. <a href="{{ url_for('accounts', sort='score') }}">Sort by score instead</a>.</p>
 <form class="filters" method="get">
 <input type="search" name="q" value="{{ q }}" placeholder="Search company or domain" aria-label="Search">
 <select name="tier" aria-label="Tier"><option value="">All tiers</option>{% for t in (1,2,3) %}<option value="{{ t }}" {{ 'selected' if tier==t|string }}>Tier {{ t }}</option>{% endfor %}</select>
 <label class="small row"><input type="checkbox" name="gap" value="1" {{ 'checked' if gap }}> Evidence gaps only</label>
 <button class="btn ghost" type="submit">Filter</button></form>
 {% if chips %}<p class="small">Showing accounts that: {% for c in chips %}<span class="tag good">{{ c }}</span> {% endfor %}<a href="{{ url_for('accounts') }}">Clear</a></p>{% endif %}
-<div class="tw"><table><thead><tr><th>Company</th><th>Tier</th><th>Score</th><th>Strongest opportunity</th><th>Next action</th><th>Research</th></tr></thead><tbody>
+<div class="tw"><table><thead><tr><th>Company</th><th>Tier</th><th>Opportunity</th><th>Active need</th><th>Recommended angle</th><th>Evidence · readiness</th></tr></thead><tbody>
 {% for a in rows %}<tr><td><div class="row" style="flex-wrap:nowrap;gap:10px"><div class="av av{{ loop.index0 % 4 }}">{{ a.name[:2]|upper }}</div><div><a href="{{ url_for('account', domain=a.domain) }}"><b>{{ a.name }}</b></a><div class="small mute">{{ a.domain }}</div></div></div></td>
 <td><span class="tag {{ 'good' if a.tier==1 }}">Tier {{ a.tier }}</span></td><td><div class="score">{{ a.score|round|int }}</div><div class="bar2" style="width:70px"><i style="width:{{ a.score|round|int }}%"></i></div></td>
-<td>{{ a.angles[0].title if a.angles else '—' }}{% if a.angles and a.angles[0].curated %}{% endif %}</td><td class="small">{{ a.next_action }}</td>
-<td class="small">{% if a.evidence_gap %}<span class="tag warn">Evidence gap</span>{% else %}<span class="tag good">{{ a.completeness }}% complete</span>{% endif %} <span class="mute">{{ stage_of(a) }}</span></td></tr>
+<td class="small">{% set r = pr[a.domain] %}{% if r.need %}<span class="tag good">{{ r.need|length }} signal{{ 's' if r.need|length>1 }}</span> <span class="mute">{{ r.need[0] }}</span>{% else %}<span class="mute">none found (unknown)</span>{% endif %}</td>
+<td class="small">{{ r.rec.best.title if r.rec.best else '—' }}{% if r.rec.best %}<div class="mute">{{ r.rec.best.label }} · {{ r.rec.best.score }}</div>{% endif %}</td>
+<td class="small"><span class="tag {{ 'warn' if a.evidence_gap else 'good' }}">{{ a.confidence }}% evidence</span> <span class="tag">{{ r.ready }}</span> <span class="mute">{{ stage_of(a) }}</span></td>
+</tr>
 {% else %}<tr><td colspan="6" class="mute">No accounts match these filters.</td></tr>{% endfor %}</tbody></table></div>
 {% endblock %}

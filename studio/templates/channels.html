@@ -8,6 +8,18 @@
 <div class="tile s12"><div class="k mute">Communities by platform</div>{% set mx = plat.most_common(1)[0][1] %}
 {% for k, n in plat.most_common(8) %}<div class="row" style="flex-wrap:nowrap;margin-top:10px"><span style="width:110px" class="small">{{ k }}</span><div class="bar2 grow" style="height:12px"><i style="width:{{ (n/mx*100)|round }}%;{{ ['','background:var(--coral)','background:var(--teal)','background:var(--sun)'][loop.index0 % 4] }}"></i></div><b class="small" style="width:36px;text-align:right">{{ n }}</b></div>{% endfor %}</div>
 </div>
+<h2>Content campaigns</h2>
+<p class="small mute">Three complete campaigns. Every draft is for human review; no benchmark is invented and nothing is published automatically. Reddit, Slack and Discord drafts must follow each community's rules and disclose the Reo.Dev affiliation.</p>
+<div class="bento">{% for c in camp.campaigns %}<div class="tile s12"><div class="row"><h3 class="grow" style="margin:0">{{ c.title }}</h3><span class="tag">{{ c.angle }}</span><a class="small" href="{{ url_for('campaign_export', cid=c.id) }}">Export .md</a></div>
+<p class="small" style="margin:8px 0">{{ c.thesis }} <span class="mute">Audience: {{ c.audience }}.</span></p><p class="small mute">Targets: {{ c.targets }}</p>
+<details><summary>Full article</summary><pre class="msg small" style="white-space:pre-wrap">{{ c.article }}</pre></details>
+<details><summary>LinkedIn post</summary><pre class="msg small" style="white-space:pre-wrap">{{ c.linkedin }}</pre></details>
+<details><summary>X thread</summary><pre class="msg small" style="white-space:pre-wrap">{{ c.x|join('\n') }}</pre></details>
+<details><summary>Reddit draft</summary><pre class="msg small" style="white-space:pre-wrap">{{ c.reddit.title }}\n\n{{ c.reddit.body }}</pre><p class="small mute">Before posting: {{ c.reddit.rules }}</p></details>
+<details><summary>Slack or Discord contribution</summary><pre class="msg small" style="white-space:pre-wrap">{{ c.community }}</pre></details>
+<p class="small mute">Leading indicators to track: {{ c.kpis|join('; ') }}. No target numbers are set: there is no baseline yet.</p></div>{% endfor %}</div>
+<h2>Where to distribute</h2>
+<div class="tw"><table><thead><tr><th>Channel</th><th>Best for</th><th>Access</th><th>Cost</th><th>Note</th></tr></thead><tbody>{% for x in camp.distribution %}<tr><td><b>{{ x.channel }}</b></td><td class="small">{{ x.fit }}</td><td class="small">{{ x.access }}</td><td class="small">{{ x.cost }}</td><td class="small">{{ x.note }}</td></tr>{% endfor %}</tbody></table></div>
 <h2>Initiatives that reach many accounts at once</h2>
 <div class="bento">{% for i in init %}<div class="tile s6"><div class="row"><h3 class="grow">{{ i.title }}</h3><span class="tag">{{ i.route }}</span><span class="tag">{{ i.count }} accounts</span></div>
 <p class="small" style="margin:8px 0">{{ i.thesis }}</p><dl><dt>Evidence</dt><dd class="small">{{ i.evidence }}</dd><dt>Needs</dt><dd class="small">{{ i.requirements }}</dd><dt>Success</dt><dd class="small">{{ i.success }}</dd></dl>

@@ -1,20 +1,21 @@
 {% extends "base.html" %}{% block title %}Messaging{% endblock %}{% block body %}
 <h1>Messaging Studio</h1>
-<p class="lead">An angle is a thesis about why a company should care now. Each one exists only because specific evidence was found for that account. Drafts must be edited by a person before use.</p>
-<h2 style="margin-top:0">Recurring narratives</h2>
-{% set mx = themes.most_common()[0][1] %}
-<div class="bento">{% for k, n in themes.most_common() if n>1 %}<a class="tile s4 {{ 'v' if f.key==k }}" href="{{ url_for('messaging', key=k) }}" style="color:inherit;text-decoration:none"><div class="row"><b class="grow">{{ titles[k] }}</b><span class="score" style="{{ 'color:#fff' if f.key==k }}">{{ n }}</span></div><div class="bar2" style="margin-top:10px"><i style="width:{{ (n/mx*100)|round }}%;{{ 'background:#fff' if f.key==k else ('background:var(--coral)' if loop.index0%3==1 else ('background:var(--teal)' if loop.index0%3==2 else '')) }}"></i></div><div class="small" style="margin-top:6px;opacity:.75">accounts</div></a>{% endfor %}</div>
-<p class="small mute">Angles specific to a single account: {% for k, n in themes.most_common() if n==1 %}<a href="{{ url_for('messaging', key=k) }}">{{ titles[k] }}</a>{{ ' · ' if not loop.last }}{% endfor %}</p>
-<div class="note">Angles of the same type share a structure; what differs is the account's own evidence. Test the narrative first, then the wording. Test results appear below only once people record them.</div>
-<h2>Compare angles</h2>
-<form class="filters" method="get">
-<select name="key" aria-label="Angle type"><option value="">All angle types</option>{% for k, t in titles.items() %}<option value="{{ k }}" {{ 'selected' if f.key==k }}>{{ t }}</option>{% endfor %}</select>
-<select name="route" aria-label="Route"><option value="">Direct, indirect, inbound</option>{% for r in ('direct','indirect','inbound') %}<option {{ 'selected' if f.route==r }}>{{ r }}</option>{% endfor %}</select>
-<select name="tier" aria-label="Tier"><option value="">All tiers</option>{% for t in (1,2,3) %}<option value="{{ t }}" {{ 'selected' if f.tier==t|string }}>Tier {{ t }}</option>{% endfor %}</select>
-<select name="conf" aria-label="Confidence"><option value="">Any confidence</option>{% for c in ('medium','low') %}<option {{ 'selected' if f.conf==c }}>{{ c }}</option>{% endfor %}</select><button class="btn ghost" type="submit">Filter</button></form>
-<p class="small mute">{{ total }} angles{% if total>60 %}, showing 60{% endif %}. Feedback so far: {% for v in ('useful','irrelevant','inaccurate','successful') %}{{ v }} {{ fb.get(v,0) }}{{ ', ' if not loop.last }}{% endfor %}.</p>
-<div class="bento">{% for x in ang %}<div class="angle s6" style="margin:0"><div class="row" style="flex-wrap:nowrap"><div class="av av{{ loop.index0 % 4 }}">{{ x.account[:2]|upper }}</div><div class="grow"><a href="{{ url_for('account', domain=x.domain) }}#angles"><b>{{ x.account }}</b></a><div class="small mute">{{ x.title }}</div></div></div>
-<div style="margin-top:10px">{% if x.curated %} {% endif %}<span class="tag">{{ x.route }}</span> <span class="tag {{ 'good' if x.confidence=='medium' else 'warn' }}">{{ x.confidence }}</span> <span class="tag">Tier {{ x.tier }}</span></div>
-<div class="small mute" style="margin-top:8px">{{ x.persona }} · {{ x.channel }}</div><div class="small" style="margin-top:6px"><b>Evidence:</b> {{ x.evidence[0] }}</div><div class="msg small">{{ x.message }}</div></div>
-{% else %}<p class="mute">No angles match.</p>{% endfor %}</div>
+<p class="lead">Seven canonical angles, one recommendation service. Pick an account to see which angle fits and why, or pick an angle to see which accounts fit it. Drafts are reviewed by a person; nothing is sent.</p>
+<div class="row" style="margin-bottom:14px"><a class="btn {{ '' if view=='account' else 'ghost' }}" href="{{ url_for('messaging', view='account') }}">Account first</a><a class="btn {{ '' if view=='angle' else 'ghost' }}" href="{{ url_for('messaging', view='angle') }}">Angle first</a></div>
+{% if view=='account' %}
+<form class="filters" method="get"><input type="hidden" name="view" value="account"><select name="account" aria-label="Account" style="min-width:260px"><option value="">Choose an account</option>{% for dm, nm in accts %}<option value="{{ dm }}" {{ 'selected' if dm==dom }}>{{ nm }}</option>{% endfor %}</select><button class="btn ghost" type="submit">Recommend</button></form>
+{% if cur %}{% set v = cur %}{% set regions = K.regions.keys()|list %}
+<div class="row"><h2 class="grow" style="margin:0"><a href="{{ url_for('account', domain=cur.a.domain) }}">{{ cur.a.name }}</a></h2><span class="tag">Opportunity {{ cur.a.score|round|int }}</span><span class="tag">Evidence {{ cur.a.confidence }}%</span><span class="tag {{ 'good' if cur.ready=='Ready to draft' }}">{{ cur.ready }}</span></div>
+{% include "_reco.html" %}
+{% else %}<div class="note">Choose an account to see its recommended angle, alternatives, why others do not apply, and what evidence is missing.</div>{% endif %}
+{% else %}
+<div class="bento">{% for a in K.angles %}<a class="tile s4 {{ 'v' if ang==a.id }}" href="{{ url_for('messaging', view='angle', angle=a.id) }}" style="color:inherit;text-decoration:none"><div class="row"><b class="grow">{{ a.title }}</b><span class="score">{{ n_el[a.id] }}</span></div><div class="small" style="margin-top:6px;opacity:.8">{{ a.thesis }}</div><div class="small" style="margin-top:6px;opacity:.7">Entry: {{ a.entry }}</div></a>{% endfor %}</div>
+{% if ang %}{% set A = K.angles|selectattr('id','equalto',ang)|first %}
+<h2>{{ A.title }}: accounts that fit</h2>
+<p class="small mute">{{ n_rows }} eligible accounts{% if n_rows>40 %}, showing 40{% endif %}. Requires: {{ A.requires }}. Avoid: {{ A.avoid }}</p>
+<div class="tw"><table><thead><tr><th>Company</th><th>Fit</th><th>Confidence</th><th>Persona</th><th>Readiness</th></tr></thead><tbody>
+{% for z in rows %}<tr><td><a href="{{ url_for('messaging', view='account', account=z.r.a.domain) }}"><b>{{ z.r.a.name }}</b></a></td><td><span class="tag {{ 'good' if z.x.label=='Strong fit' else 'warn' }}">{{ z.x.label }}</span> <span class="small mute">{{ z.x.score }}</span></td><td>{{ z.x.confidence }}</td><td class="small">{{ z.x.persona.title if z.x.persona else 'none named' }}</td><td class="small">{{ z.r.ready }}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}<div class="note">Choose an angle to see which accounts fit it.</div>{% endif %}
+{% endif %}
+<div class="note">Weights: account-specific evidence {{ W.evidence }}, ICP fit {{ W.fit }}, persona {{ W.persona }}, timing and active need {{ W.timing }}, Reo differentiation {{ W.diff }}, feasibility {{ W.feasible }}. These are proposed defaults, not validated predictors of response. Feedback recorded so far: {% for v2 in ('useful','irrelevant','inaccurate','successful') %}{{ v2 }} {{ fb.get(v2,0) }}{{ ', ' if not loop.last }}{% endfor %}.</div>
 {% endblock %}

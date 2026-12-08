@@ -2,9 +2,8 @@
 <h1>What we found</h1>
 <p class="lead">The honest result of the research so far, including what we looked for and did not find.</p>
 <div class="bento">
-<div class="tile c s4"><div class="k">Common Room script detected</div><div class="big">{{ cr.script_detected }}</div><div>of {{ n }} accounts: the strongest evidence of current use.</div></div>
-<div class="tile s s4"><div class="k">Named on a Common Room page</div><div class="big">{{ cr.public_customer_page }}</div><div>Historical; may no longer be customers.</div></div>
-<div class="tile d s4"><div class="k">No Common Room evidence</div><div class="big">{{ cr.supplied_only }}</div><div>Not evidence of absence; the script can be hidden.</div></div>
+{% for k, l in CRC.items() %}<div class="tile {{ ['c','s','d','t','v','s'][loop.index0] }} s4"><div class="k">{{ l }}</div><div class="big">{{ crc.get(k, 0) }}</div><div class="small">of {{ n }} accounts</div></div>{% endfor %}
+<div class="tile s12"><div class="small">{{ n }} organisations from {{ rec.received }} domains received (219 → 213: {{ rec.received - n }} same-company duplicates folded, {{ rec.aliases|length }} aliases). A script does not prove a paid subscription, a logo does not prove a current contract, and absence of public evidence does not prove absence of a relationship. Research notes from the Sales repository documented 37 customers in a separate 106-company list: 4 current and 33 historical, mostly resting on Common Room's own pages; {{ cr_sales }} of them are among these {{ n }} accounts.</div></div>
 <div class="tile v s12"><div class="k">The finding</div><h2 style="margin:8px 0 6px;color:#fff">No public sign that Common Room users are unhappy</h2>
 <p style="margin:0">We checked Hacker News and Dev.to ({{ live_n }} account-specific items, {{ live_glob }} general items on Common Room topics) and {{ reddit_n }} Reddit threads from four subreddits. Items that mention Common Room at all: {{ hn_cr }}. Switching intent is therefore not scored for any account, and no message claims a company is unhappy with its current tool.</p></div>
 </div>
@@ -14,6 +13,12 @@
 <div class="item"><div class="main"><b>Lead with what Reo adds.</b><div class="small mute">Person-level identity behind anonymous open-source and developer activity, the edge Reo described, strongest with commercial open source.</div></div></div>
 <div class="item"><div class="main"><b>Dissatisfaction has to be learned in conversation.</b><div class="small mute">Calls with the {{ scripted|length }} script-detected accounts and Reo's own churn and win/loss history are the real source.</div></div></div>
 </div>
+<h2>What buyers say about tools in this category</h2>
+<p class="small mute">{{ K.deck }}</p>
+<div class="list">{% for o in K.objections %}<div class="item"><div class="main"><b>{{ o.theme }}</b> <span class="tag">{{ o.tool }}</span><div class="small mute">{{ o.role }}: {{ o.says }}</div><div class="small">Prepare: {{ o.answer }}</div></div></div>{% endfor %}</div>
+<h2>Reo's founders: what is verified</h2>
+<div class="list">{% for f in K.founders %}<div class="item"><div class="main"><b>{{ f.name }}</b> <span class="mute">{{ f.role }}</span><div class="small">{{ f.verified|join('; ') }}</div><div class="small mute">{{ f.caveat }} {% for u in f.sources %}<a href="{{ u }}" rel="noopener noreferrer" target="_blank">source</a> {% endfor %}</div></div></div>{% endfor %}</div>
+<p class="small mute">Investor route: {{ K.investors_note }} Accounts: {% for dm in K.investors.Heavybit %}<a href="{{ url_for('account', domain=dm) }}">{{ dm }}</a>{{ ', ' if not loop.last }}{% endfor %}. No other warm route has been verified.</p>
 <h2>What Reo should test first</h2>
 <div class="bento">
 <div class="tile s6"><h3>1. Parallel-entry sample</h3><p class="small mute" style="margin:6px 0 0">Offer a side-by-side list next to whatever the account uses today, to the {{ scripted|length }} accounts where the Common Room script was found: {% for a in scripted[:8] %}<a href="{{ url_for('account', domain=a.domain) }}">{{ a.name }}</a>{{ ', ' if not loop.last }}{% endfor %}{% if scripted|length>8 %} and {{ scripted|length-8 }} more{% endif %}.</p></div>
