@@ -3,7 +3,7 @@
 {% if b %}
 <div class="angle"><div class="row"><h3 class="grow">Recommended: {{ b.title }}</h3><span class="tag {{ 'good' if b.label=='Strong fit' else 'warn' }}">{{ b.label }} · {{ b.score }}/100</span><span class="tag">confidence {{ b.confidence }}</span></div>
 <dl><dt>Why</dt><dd>{% for e in b.evidence %}{{ e }}<br>{% else %}No account-specific evidence yet.{% endfor %}</dd>
-<dt>Persona</dt><dd>{% if b.persona %}{{ b.persona.name }}, {{ b.persona.title }} <span class="mute">({{ b.persona.src }}; current role unverified)</span>{% else %}<span class="mute">No named person yet. Find a {{ K.personas[(K.angles|selectattr('id','equalto',b.angle)|first).personas[0]].label }} first.</span>{% endif %}</dd>
+<dt>Persona</dt><dd>{% if b.persona %}{{ b.persona.name }}, {{ b.persona.title }} <span class="mute">({{ b.persona.src }}{% if not b.persona.verified_on %}; current role unverified{% endif %})</span>{% else %}<span class="mute">No named person yet. Find a {{ K.personas[(K.angles|selectattr('id','equalto',b.angle)|first).personas[0]].label }} first.</span>{% endif %}</dd>
 <dt>Offer</dt><dd>{{ b.offer.title }}: {{ b.offer.what }} <span class="tag warn">{{ b.offer.status }}</span> <span class="mute">Reo to confirm: {{ b.offer.needs_reo }}</span></dd>
 <dt>Missing</dt><dd>{{ b.missing|join('; ') }}</dd>
 {% if b.contradictions %}<dt>Contradictory or risky</dt><dd>{{ b.contradictions|join('; ') }}</dd>{% endif %}</dl>

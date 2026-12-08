@@ -604,8 +604,8 @@ def playbook_md(a):
     else:
         L += ["## Evidence gap", "No angle is eligible. Research action: " + ", ".join(a["missing"][:4] or ["find a hiring, community or Common Room signal"]), ""]
     L += ["## Two-week ABM plan"] + [f"- {w}: {t}" for w, t in two_week(v)] + ["", "Success: a reply from the target persona and a meeting booked. Pipeline value is recorded only when an opportunity is actually created.", ""]
-    L += ["## People"] + ([f"- {p['name']}, {p['title']} ({p['src']}; current role unverified)" for p in reco.people(a)] or ["- None found yet"])
-    L += ["", "## Warm routes"] + ([f"- {x}" for x in v["warm"]["potential"]] or ["- None known. No connection is claimed."])
+    L += ["## People"] + ([f"- {p['name']}, {p['title']} ({p['src']}{'' if p.get('verified_on') else '; current role unverified'})" for p in reco.people(a)] or ["- None found yet"])
+    L += ["", "Internal relationship checks can be performed by Reo.Dev."]
     return "\n".join(L)
 
 
@@ -764,7 +764,7 @@ def findings():
 def methodology():
     d = data(); A = d["accounts"]
     cov = dict(accounts=len(A), jobs=sum(a["jobs"] is not None for a in A), community=sum(bool(a["community"]) for a in A), packages=sum(bool(a["packages"]) for a in A),
-               funding=sum(bool(a["stage"]) for a in A), contacts=sum(bool(a["contacts"]) for a in A), people=sum(bool(reco.people(a)) for a in A), angles=sum(1 for r in ranked() if r["rec"]["best"] and r["rec"]["best"]["score"] >= 55))
+               funding=sum(bool(a["stage"]) for a in A), contacts=sum(bool(a["contacts"]) for a in A), people=sum(bool(reco.people(a)) for a in A), researched=sum(bool(reco.stakeholders(a)) for a in A), current=sum(any(x['status']=='current' for x in reco.stakeholders(a)) for a in A), angles=sum(1 for r in ranked() if r["rec"]["best"] and r["rec"]["best"]["score"] >= 55))
     icp = json.load(open(HERE / "icp.json"))
     return render_template("methodology.html", d=d, cov=cov, icp=icp, W=reco.W)
 
