@@ -328,3 +328,11 @@ def test_overview_cards_link_to_matching_filters(client):
         assert href in html, href
     j = c.get("/live/pulse").get_json()
     assert set(j) == {"last", "new24", "feed"}
+
+
+def test_public_mode_needs_no_login_but_keeps_csrf(client, monkeypatch):
+    c, studio = client
+    monkeypatch.setattr(studio, "PUBLIC", True)
+    assert c.get("/overview").status_code == 200 and c.get("/login").status_code == 302
+    assert b"Sign out" not in c.get("/overview").data
+    assert c.post("/signals/reddit", data={"csrf": "wrong"}).status_code == 400  # writes still need the page's own token

@@ -23,6 +23,7 @@ for _f in (HERE.parent / ".env.local", HERE / ".env.local"):  # simple KEY=VALUE
                 if _v.strip():
                     os.environ.setdefault(_k.strip(), _v.strip().strip('"\''))
 PASSWORD = os.getenv("STUDIO_PASSWORD", "")
+PUBLIC = os.getenv("STUDIO_PUBLIC") == "1"  # open access, no login: for a private demo link only. AI and web-search spend stay capped.
 DB = os.getenv("STUDIO_STATE_DB", str(HERE / "state.db"))
 DATABASE_URL = os.getenv("STUDIO_DATABASE_URL", "")  # set on Vercel (Postgres); empty means local SQLite file
 STAGES = ["Discovered", "Researched", "Prioritized", "Playbook ready", "Approved", "Engaged", "Responded", "Meeting booked", "Opportunity", "Won", "Lost", "Nurture"]
@@ -119,8 +120,10 @@ def now():
 
 @app.before_request
 def guard():
-    if not PASSWORD:
-        return "Studio disabled: set STUDIO_PASSWORD.", 503
+    if PUBLIC:
+        session["ok"] = True
+    elif not PASSWORD:
+        return "Studio disabled: set STUDIO_PASSWORD (or STUDIO_PUBLIC=1 for open access).", 503
     if request.endpoint in ("login", "static", "cron_refresh", "cron_reddit"):
         return
     if not session.get("ok"):
@@ -144,12 +147,14 @@ CSS_V = hashlib.md5((HERE / "static" / "studio.css").read_bytes()).hexdigest()[:
 @app.context_processor
 def ctx():
     session.setdefault("csrf", secrets.token_hex(16))
-    return dict(csrf=session["csrf"], ai_on=ai.enabled(), css_v=CSS_V, nav=[("overview", "Overview"), ("accounts", "Accounts"), ("signals", "Signals"), ("messaging", "Messaging"),
+    return dict(public=PUBLIC, csrf=session["csrf"], ai_on=ai.enabled(), css_v=CSS_V, nav=[("overview", "Overview"), ("accounts", "Accounts"), ("signals", "Signals"), ("messaging", "Messaging"),
                                             ("channels", "Channels"), ("playbooks", "Playbooks")], DIMS=DIMS, CR=CR, STAGES=STAGES, EVENTS=EVENTS)
 
 
 @app.route("/login", methods=["GET", "POST"])
 def login():
+    if PUBLIC:
+        return redirect(url_for("overview"))
     err = None
     if request.method == "POST":
         ip, t = request.remote_addr, time.time()
