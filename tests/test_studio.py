@@ -290,3 +290,26 @@ def test_reddit_scan_matches_names_and_skips_generic(monkeypatch):
     monkeypatch.setattr(live, "_bulk", lambda sub: (posts, 200) if sub != "devops" else ([], 429)); monkeypatch.setattr(live.time, "sleep", lambda *_: None)
     found, checked = live.reddit_scan([{"domain": "kestra.io", "name": "Kestra"}, {"domain": "circle.so", "name": "Circle"}], subs=("a", "devops", "b"))
     assert list(found) == ["kestra.io"] and [x["skey"] for x in found["kestra.io"]] == ["rd:p1"] and checked == 1  # stopped at the 429
+
+
+def test_cron_reddit_passes_guard_and_firecrawl_does_not_use_ai_quota(aic, monkeypatch):
+    c, studio = aic
+    monkeypatch.setenv("CRON_SECRET", "s3cret")
+    monkeypatch.setattr(studio.live, "reddit_scan", lambda accts: ({}, 0))
+    assert c.get("/cron/reddit", headers={"Authorization": "Bearer s3cret"}).status_code == 200
+    assert c.get("/cron/reddit", headers={"Authorization": "Bearer wrong"}).status_code in (302, 404)
+    a, _ = _angle()
+    with studio.app.app_context():
+        for _ in range(8):
+            studio.db().execute("INSERT INTO studio_ai_log(at,kind,domain) VALUES(?,?,?)", (studio.now(), "firecrawl", a["domain"]))
+        studio.db().commit()
+    monkeypatch.setattr(studio.ai, "chat", lambda *x, **k: f"Start with {a['name']} and confirm the Common Room status first.")
+    assert c.post("/assistant", data=dict(csrf=csrf(c), q="What first?", domain=a["domain"])).get_json()["ok"]
+
+
+def test_generic_names_and_invented_names_are_rejected(aic, monkeypatch):
+    from studio import live, ai
+    assert live.fetch_hn({"name": "Imply", "domain": "imply.io"}) == ([], {})
+    facts = "Kestra (kestra.io): Tier 1, score 75/100. Next action: Engage via the angle."
+    assert ai.check_answer("Start with Kestra and engage via the angle.", facts) == []
+    assert any("names" in p for p in ai.check_answer("Start with Kestra, then call Zorblax Dynamics about it.", facts))

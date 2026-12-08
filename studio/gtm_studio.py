@@ -121,7 +121,7 @@ def now():
 def guard():
     if not PASSWORD:
         return "Studio disabled: set STUDIO_PASSWORD.", 503
-    if request.endpoint in ("login", "static", "cron_refresh"):
+    if request.endpoint in ("login", "static", "cron_refresh", "cron_reddit"):
         return
     if not session.get("ok"):
         return redirect(url_for("login"))
@@ -379,7 +379,7 @@ def cron_refresh():
     if not secret or not hmac.compare_digest(request.headers.get("Authorization", ""), f"Bearer {secret}"):
         abort(404)
     t1 = [a for a in data()["accounts"] if a["tier"] == 1 and not a["reo_detected"]]
-    res = live.refresh_many(db(), live.oldest(db(), t1, 20))
+    res = live.refresh_many(db(), live.oldest(db(), t1, 12))
     return jsonify(ok=True, refreshed=len(res), new=sum(res.values()))
 
 
@@ -474,8 +474,8 @@ def ai_gate():
     """Shared AI limits: 6 calls a minute and a daily cap. Returns an error response, or None when a call may go ahead."""
     d = db()
     minute = (datetime.now(timezone.utc) - timedelta(seconds=60)).isoformat(timespec="seconds")
-    recent = d.execute("SELECT COUNT(*) AS n FROM studio_ai_log WHERE at>?", (minute,)).fetchone()["n"]
-    today = d.execute("SELECT COUNT(*) AS n FROM studio_ai_log WHERE at>=?", (now()[:10],)).fetchone()["n"]
+    recent = d.execute("SELECT COUNT(*) AS n FROM studio_ai_log WHERE kind!='firecrawl' AND at>?", (minute,)).fetchone()["n"]
+    today = d.execute("SELECT COUNT(*) AS n FROM studio_ai_log WHERE kind!='firecrawl' AND at>=?", (now()[:10],)).fetchone()["n"]
     if recent >= 6 or today >= int(os.getenv("AI_DAILY_CAP", "60")):
         return jsonify(ok=False, error="AI limit reached (6 a minute, daily cap). Try again shortly."), 429
 

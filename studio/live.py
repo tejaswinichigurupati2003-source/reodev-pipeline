@@ -41,6 +41,8 @@ def _sig(domain, kind, skey, fact, url, source, when=None, base=0):
 
 def fetch_hn(a):
     name, out = a["name"], []
+    if name.lower() in GENERIC_NAMES:
+        return [], {}
     since = int((datetime.now(timezone.utc) - timedelta(days=30)).timestamp())
     d = _get(f"https://hn.algolia.com/api/v1/search_by_date?query=%22{requests.utils.quote(name)}%22&tags=story&numericFilters=created_at_i>{since}&hitsPerPage=10")
     pat = re.compile(r"\b" + re.escape(name) + r"\b", re.I)
@@ -70,19 +72,19 @@ def fetch_reddit(a):
 SCAN_SUBS = ("dataengineering", "devops", "MachineLearning", "selfhosted", "opensource", "LocalLLaMA", "programming", "kubernetes", "webdev", "Python", "cybersecurity", "aws")
 # names that are also ordinary words: matching them in titles would mostly find unrelated posts
 GENERIC_NAMES = {"circle", "coda", "dust", "port", "orb", "plane", "safety", "scout", "selector", "shaped", "tiny", "unit", "onyx", "nominal", "reflex", "glide", "exa", "kong", "runway",
-                 "ditto", "lookout", "pathway", "solace", "sieve", "collate", "jit", "elastic", "embrace", "oso", "orkes", "kevel", "yuno", "agno", "atlan", "ably", "docker"}
+                 "ditto", "lookout", "pathway", "solace", "sieve", "collate", "jit", "elastic", "embrace", "oso", "orkes", "kevel", "yuno", "agno", "atlan", "ably", "docker", "imply", "coiled", "jellyfish", "modulate", "cognition"}
 
 
 def _bulk(sub):
     """Newest 100 posts of one community from the public archive. Returns (posts, status); it can time out (422) or hit its minute limit (429)."""
     try:
-        r = requests.get(f"https://arctic-shift.photon-reddit.com/api/posts/search?subreddit={sub}&limit=100&sort=desc", headers=UA, timeout=25)
+        r = requests.get(f"https://arctic-shift.photon-reddit.com/api/posts/search?subreddit={sub}&limit=100&sort=desc", headers=UA, timeout=12)
         return ((r.json().get("data") or []) if r.status_code == 200 else []), r.status_code
     except Exception:
         return [], 0
 
 
-def reddit_scan(accounts, subs=SCAN_SUBS, budget=45):
+def reddit_scan(accounts, subs=SCAN_SUBS, budget=25):  # worst case 25 + 12 + 2.5 + 12 s, inside the 60 s function limit
     """One pass over relevant communities: fetch each community's newest posts once and match every account name in the titles.
     Cheap for the archive (about 12 requests for all accounts). Best effort: a busy archive skips some communities, and a busy community only shows its newest 100 posts.
     Returns (signals_by_domain, communities_checked)."""
