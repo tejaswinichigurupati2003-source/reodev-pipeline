@@ -262,6 +262,25 @@ def fix_handle_greeting():
         d.commit()
 
 
+def sync_stakeholder_drafts():
+    """One-time: re-address saved showcase drafts to the researched primary contact. Only drafts still identical to what we generated (never edited or approved) are rewritten, and they stay 'needs_review'."""
+    d = db()
+    if d.execute("SELECT 1 FROM studio_metric WHERE metric='sync_stakeholder_v1'").fetchone():
+        return
+    for r in showcase():
+        b = r["rec"]["best"]; a = r["a"]
+        if not reco.primary(a):
+            continue
+        ang = reco.ANGLES[b["angle"]]
+        old = next((p for p in reco.people(a, False) if p["persona"] in ang["personas"]), None)
+        for ch in ("email", "linkedin", "ad"):
+            row = d.execute("SELECT id,text,state FROM studio_asset WHERE domain=? AND angle=? AND channel=? AND region='US'", (a["domain"], b["angle"], ch)).fetchone()
+            if row and row["state"] == "needs_review" and row["text"] == content.build(a, dict(b, persona=old), ch, "US"):
+                d.execute("UPDATE studio_asset SET text=?, persona=?, at=? WHERE id=?", (content.build(a, b, ch, "US"), b["persona"]["name"], now(), row["id"]))
+    d.execute("INSERT INTO studio_metric(domain,metric,value,at) VALUES('','sync_stakeholder_v1',1,?)", (now(),))
+    d.commit()
+
+
 def one(domain):
     fm = fresh_map()
     a = data()["by"].get(domain) or abort(404)
@@ -273,6 +292,7 @@ def one(domain):
 def assets_of(domain):
     seed_showcase()
     fix_handle_greeting()
+    sync_stakeholder_drafts()
     return db().execute("SELECT * FROM studio_asset WHERE domain=? ORDER BY id", (domain,)).fetchall()
 
 
@@ -572,7 +592,7 @@ def channels():
 @app.route("/playbooks")
 def playbooks():
     d = data()
-    tk = showcase(); seed_showcase(); fix_handle_greeting()
+    tk = showcase(); seed_showcase(); fix_handle_greeting(); sync_stakeholder_drafts()
     return render_template("playbooks.html", tk=tk, t1=[a for a in d["accounts"] if a["tier"] == 1], t2=[a for a in d["accounts"] if a["tier"] == 2], t3=[a for a in d["accounts"] if a["tier"] == 3], init=d["initiatives"])
 
 

@@ -592,3 +592,26 @@ def test_stakeholder_enrichment_is_canonical_and_honest(client):
     h = c.get("/accounts/livekit.io?tab=people").get_data(as_text=True)
     assert "recommended contact" in h and "Tom Davies" in h and "Internal relationship checks" in h and "Warm-entry" not in h
     assert reco.people(a, False) != reco.people(a)  # scoring inputs stay unenriched
+
+
+def test_showcase_drafts_follow_the_primary_stakeholder_and_keep_edits(client):
+    import reco, content
+    c, studio = client
+    login(c)
+    with studio.app.test_request_context():
+        studio.session["ok"] = True
+        sc = studio.showcase()
+        studio.assets_of("livekit.io")
+        d = studio.db()
+        r = next(x for x in sc if x["a"]["domain"] == "livekit.io"); a, b = r["a"], r["rec"]["best"]
+        old = dict(b, persona=None)  # simulate a draft saved before enrichment, plus one the user edited
+        d.execute("UPDATE studio_asset SET text=? WHERE domain='livekit.io' AND channel='email'", (content.build(a, old, "email", "US"),))
+        d.execute("UPDATE studio_asset SET text='my edit' WHERE domain='livekit.io' AND channel='linkedin'")
+        d.execute("DELETE FROM studio_metric WHERE metric='sync_stakeholder_v1'"); d.commit()
+        rows = {x["channel"]: x for x in studio.assets_of("livekit.io")}
+    assert "Hi Tom," in rows["email"]["text"] and rows["email"]["state"] == "needs_review"
+    assert rows["linkedin"]["text"] == "my edit"
+    for dom in ("livekit.io", "vercel.com"):
+        name = reco.primary(studio.data()["by"][dom])["name"]
+        for path in (f"/accounts/{dom}?tab=people", f"/accounts/{dom}?tab=strategy", f"/accounts/{dom}", f"/playbooks/{dom}", f"/messaging?account={dom}"):
+            assert name in c.get(path).get_data(as_text=True), path
