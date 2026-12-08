@@ -615,3 +615,13 @@ def test_showcase_drafts_follow_the_primary_stakeholder_and_keep_edits(client):
         name = reco.primary(studio.data()["by"][dom])["name"]
         for path in (f"/accounts/{dom}?tab=people", f"/accounts/{dom}?tab=strategy", f"/accounts/{dom}", f"/playbooks/{dom}", f"/messaging?account={dom}"):
             assert name in c.get(path).get_data(as_text=True), path
+
+
+def test_activation_addresses_drafts_to_the_primary_stakeholder(client):
+    c, studio = client
+    login(c)
+    t = csrf(c)
+    h = c.get("/accounts/tailscale.com?tab=strategy").get_data(as_text=True)
+    ang = re.search(r'name="angle"[^>]*value="([a-z_]+)"', h) or re.search(r'<option value="([a-z_]+)"', h)
+    r = c.post("/accounts/tailscale.com/activate", data={"csrf": t, "angle": ang.group(1), "region": "US", "channel": ["email", "call"]}, follow_redirects=True)
+    assert r.status_code == 200 and "Hi Alex," in r.get_data(as_text=True)
