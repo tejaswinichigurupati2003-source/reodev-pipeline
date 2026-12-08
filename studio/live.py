@@ -244,9 +244,19 @@ def oldest(db, accounts, n):
     return sorted(accounts, key=lambda a: seen.get(a["domain"], ""))[:n]
 
 
-def recent(db, days=30, domain=None, limit=200):
+KEEP_KINDS = {"Hiring (DevRel)", "Hiring (sales)", "Funding news", "Adoption"}
+RELEVANT_RX = re.compile(r"common room|zoom|intent data|deanonym|identity resolution|pricing|alternative|switch|migrat|renew|replac|evaluat|series [a-d]|raises", re.I)
+
+
+def relevant(r):
+    """Commercially relevant: hiring, funding, adoption, or text about the category. Other chatter stays out of the default feed."""
+    return r["kind"] in KEEP_KINDS or bool(RELEVANT_RX.search(r["fact"]))
+
+
+def recent(db, days=30, domain=None, limit=200, only_relevant=True):
     since = (datetime.now(timezone.utc) - timedelta(days=days)).isoformat(timespec="seconds")
     q, p = "SELECT * FROM studio_signal WHERE baseline=0 AND detected_at>=?", [since]
     if domain:
         q += " AND domain=?"; p.append(domain)
-    return db.execute(q + " ORDER BY detected_at DESC, id DESC LIMIT ?", p + [limit]).fetchall()
+    rows = db.execute(q + " ORDER BY detected_at DESC, id DESC LIMIT ?", p + [limit * 4 if only_relevant else limit]).fetchall()
+    return ([r for r in rows if relevant(r)] if only_relevant else rows)[:limit]

@@ -206,7 +206,8 @@ def test_live_store_baselines_dedupes_and_surfaces_new(client):
         assert n1 == 1  # the existing job is a baseline, the Hacker News post is new
         assert live.store(db, a, [_sig("Hiring (DevRel)", "job:old role", "Open DevRel role: Old"), _sig("Community mention", "hn:1", "Post one (9 points)")], {}) == 0
         assert live.store(db, a, [_sig("Hiring (DevRel)", "job:new role", "Open DevRel role: New")], {}) == 1  # appears after the baseline run
-        assert {r["skey"] for r in live.recent(db)} == {"hn:1", "job:new role"}
+        assert {r["skey"] for r in live.recent(db, only_relevant=False)} == {"hn:1", "job:new role"}
+        assert {r["skey"] for r in live.recent(db)} == {"job:new role"}  # a bare community mention is not commercially relevant and stays out of the default feed
         # a 10% jump in downloads against the last reading becomes an Adoption signal; a 1% wobble does not
         assert live.store(db, a, [], {"pypi:livekit": (1_100_000.0, 1_000_000.0)}) == 1
         assert live.store(db, a, [], {"pypi:livekit": (1_110_000.0, 0.0)}) == 0
@@ -319,7 +320,7 @@ def test_overview_cards_link_to_matching_filters(client):
     c, _ = client
     login(c)
     A = data()["accounts"]
-    assert len(c.get("/accounts?tier=1").data) and b"has an evidenced angle" in c.get("/accounts?angle=1").data
+    assert len(c.get("/accounts?tier=1").data) and b"has a recommended angle" in c.get("/accounts?angle=1").data
     n_gap = sum(a["evidence_gap"] for a in A)
     assert c.get("/accounts?gap=1").data.count(b'tag warn">') >= min(n_gap, 1)
     assert b"score 70 to 79" in c.get("/accounts?min=70&max=80").data and c.get("/accounts?cr=script_detected").status_code == 200
@@ -495,7 +496,8 @@ def test_journey_enterprise_or_thin_account_is_held_back_honestly(client):
     r = reco.recommend(big)
     assert all(x["angle"] != "parallel_pilot" for x in [r["best"]] + r["alternatives"] + r["others"] if x)
     assert any("Enterprise" in x["why_not"] for x in r["ineligible"] if x["angle"] == "parallel_pilot") or reco.cr_class(big)[0] == "insufficient"
-    thin = next(x for x in data()["accounts"] if not x["contacts"] and not x["known_users"])
+    import reco as _r
+    thin = next(x for x in data()["accounts"] if not _r.people(x))
     assert reco.readiness(thin, reco.recommend(thin))[0] != "Ready to draft"
     assert c.get(f"/accounts/{big['domain']}?tab=people").status_code == 200
 
@@ -508,3 +510,68 @@ def test_every_page_renders(client):
     d = data()["accounts"][0]["domain"]
     for tab in ("summary", "people", "evidence", "strategy"):
         assert c.get(f"/accounts/{d}?tab={tab}").status_code == 200
+
+
+def test_campaign_content_has_no_placeholders_internal_claims_or_unauthorised_offers():
+    camps = json.load(open(ROOT / "studio" / "campaigns.json", encoding="utf-8"))["campaigns"]
+    for x in camps:
+        blob = json.dumps(x["article"]) + x["linkedin"] + " ".join(x["x"]) + x["reddit"]["body"] + x["community"]
+        assert "[link]" not in blob and "G2" not in blob and "team deck" not in blob  # no placeholder links, no reference to a resource readers cannot open
+        assert "pricing is now higher" not in blob and "twice as many" not in blob and "unverified" not in x["article"]  # internal or client-reported claims stay out of publishable text
+        assert x["proposed_offer"]["status"].startswith("Proposed, not authorised")
+    import reco
+    assert all(o["status"].startswith("Proposed offer: not yet authorised") for o in reco.K["offers"].values())
+
+
+def test_showcase_accounts_open_with_saved_drafts_and_named_people(client):
+    c, studio = client
+    login(c)
+    with studio.app.test_request_context():
+        studio.session["ok"] = True
+        sc = studio.showcase()
+    assert 5 <= len(sc) <= 10
+    for r in sc:
+        pg = c.get(f"/accounts/{r['a']['domain']}?tab=strategy").get_data(as_text=True)
+        assert "Content pack (3)" in pg, r["a"]["name"]  # email, LinkedIn and ad are already saved
+        assert "needs_review" in pg and "Subject:" in pg and "Headline:" in pg
+    lk = next(a for a in data()["accounts"] if a["domain"] == "livekit.io")
+    import reco
+    assert reco.people(lk) and "Content pack (3)" in c.get("/accounts/livekit.io?tab=strategy").get_data(as_text=True)
+
+
+def test_scoring_dedupes_evidence_and_does_not_reward_growth_as_intent(client):
+    import reco
+    lk = next(a for a in data()["accounts"] if a["domain"] == "livekit.io")
+    b = reco.recommend(lk)["best"]
+    assert sum("download" in e.lower() for e in b["evidence"]) == 1  # the package statistic counts once
+    assert b["comp"]["timing"] <= reco.W["timing"] / 2  # growth signals alone earn at most half the timing points
+    assert any("buying or switching intent" in m for m in b["missing"])
+    with_intent = reco.recommend(lk, ["A team asked about switching away from Common Room"])["best"]
+    assert with_intent["comp"]["timing"] > b["comp"]["timing"]
+
+
+def test_default_feed_filters_irrelevant_signals_and_pages_use_one_vocabulary(client):
+    c, studio = client
+    login(c)
+    import live
+    assert live.relevant({"kind": "Hiring (DevRel)", "fact": "x"}) and not live.relevant({"kind": "Community post", "fact": "someone asked about a bug"})
+    assert live.relevant({"kind": "Community post", "fact": "Common Room alternatives thread"})
+    for p in ("/overview", "/accounts", "/findings", "/methodology"):
+        h = c.get(p).get_data(as_text=True)
+        assert "evidenced angle" not in h, p
+    assert "at least one named person" in c.get("/methodology").get_data(as_text=True).lower()
+
+
+def test_people_are_labelled_unverified_and_none_is_outreach_ready(client):
+    c, studio = client
+    login(c)
+    h = c.get("/accounts/livekit.io?tab=people").get_data(as_text=True)
+    assert "Verified, outreach-ready contacts: 0" in h and h.count("unverified</span>") >= 1
+
+
+def test_handle_is_never_used_as_a_greeting(client):
+    import reco, content
+    lk = next(a for a in data()["accounts"] if a["domain"] == "livekit.io")
+    b = reco.recommend(lk)["best"]
+    for ch in ("email", "linkedin", "call"):
+        assert "Hi @" not in content.build(lk, b, ch, "US")

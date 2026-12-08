@@ -8,7 +8,7 @@
 <div class="tile v s5 link"><a class="stretch" href="{{ url_for('accounts', tier=1) }}" aria-label="Open Tier 1 accounts"></a><div class="k">Tiers</div><div class="big"><span data-count="{{ tiers[1] }}">{{ tiers[1] }}</span><span style="font-size:22px;opacity:.7"> priority</span></div>
 <div class="tierbar"><a href="{{ url_for('accounts', tier=1) }}" style="flex:{{ tiers[1] }};background:#fff;color:var(--violet)" title="Tier 1 accounts">{{ tiers[1] }}</a><a href="{{ url_for('accounts', tier=2) }}" style="flex:{{ tiers[2] }};background:var(--coral);color:#2b0c04" title="Tier 2 accounts">{{ tiers[2] }}</a><a href="{{ url_for('accounts', tier=3) }}" style="flex:{{ tiers[3] }};background:rgba(255,255,255,.22);color:#fff" title="Tier 3 accounts">{{ tiers[3] }}</a></div>
 <div class="small" style="opacity:.85">Tier 1 · Tier 2 · Tier 3</div></div>
-<div class="tile c s3 link"><a class="stretch" href="{{ url_for('accounts', angle=1) }}" aria-label="Open accounts with an evidenced angle"></a><div class="k">With an evidenced angle</div><div class="big" data-count="{{ with_angle }}">{{ with_angle }}</div><div class="small">of {{ tot }} accounts</div></div>
+<div class="tile c s3 link"><a class="stretch" href="{{ url_for('accounts', angle=1) }}" aria-label="Open accounts with a recommended angle"></a><div class="k">With a recommended angle</div><div class="big" data-count="{{ with_angle }}">{{ with_angle }}</div><div class="small">of {{ tot }} accounts</div></div>
 <div class="tile t s4"><div class="k">Score spread</div>
 <div class="hist">{% for b in hist %}<a class="{{ 'hot' if loop.index0 >= 7 }}" href="{{ url_for('accounts', min=loop.index0*10, max=(loop.index0*10+10) if loop.index0 < 9 else 101) }}" style="height:{{ (b/hmax*100)|round }}%;animation-delay:{{ loop.index0*45 }}ms" title="{{ b }} accounts scoring {{ loop.index0*10 }} to {{ loop.index0*10+9 if loop.index0 < 9 else 100 }}"></a>{% endfor %}</div>
 <div class="axis"><span>0</span><span>score · click a bar</span><span>100</span></div></div>
@@ -19,9 +19,9 @@
 </div>
 
 <h2>Start with these accounts</h2>
-<p class="small mute">Ordered by active need, then warm connection, referral and intent. None has a confirmed warm route or referral: that data was not shared.</p>
+<p class="small mute">Ordered by growth signals (our proxy for need), then warm connection, referral and intent. No account has verified buying intent, a confirmed warm route or a referral: that data was not shared.</p>
 <div class="bento rise">{% for r in top %}{% set a = r.a %}<a class="tile s4 hov" href="{{ url_for('account', domain=a.domain) }}" style="color:inherit;text-decoration:none"><div class="row"><div class="av av{{ loop.index0 % 4 }}">{{ a.name[:2]|upper }}</div><div class="grow"><b>{{ a.name }}</b><div class="small mute">{{ a.domain }}</div></div><div class="score">{{ a.score|round|int }}</div></div>
-<div class="small" style="margin-top:10px"><span class="tag good">{{ r.need|length }} need signal{{ 's' if r.need|length!=1 }}</span> <span class="tag">{{ r.ready }}</span></div><div class="small" style="margin-top:6px">{{ r.rec.best.title if r.rec.best else a.next_action }}</div></a>{% endfor %}</div>
+<div class="small" style="margin-top:10px"><span class="tag good">{{ r.need|length }} growth signal{{ 's' if r.need|length!=1 }}</span> <span class="tag">{{ r.ready }}</span></div><div class="small" style="margin-top:6px">{{ r.rec.best.title if r.rec.best else a.next_action }}</div></a>{% endfor %}</div>
 <p><a href="{{ url_for('accounts') }}">All accounts in priority order</a></p>
 
 <h2>Common Room relationship evidence</h2>
@@ -29,8 +29,8 @@
 <div class="bento">{% for k, l in CRC.items() %}<div class="tile s4"><div class="k mute">{{ l }}</div><div class="big" style="font-size:38px">{{ crc.get(k, 0) }}</div></div>{% endfor %}</div>
 <div class="bento" style="margin-top:34px">
 <div class="s7"><h2 style="margin-top:0">Strongest messaging opportunities</h2>
-<div class="list">{% for x in opps %}<div class="item"><div class="main"><a href="{{ url_for('account', domain=x.domain) }}#angles"><b>{{ x.title }}</b></a> <span class="mute">· {{ x.account }}</span>
-<div class="small mute">{{ x.evidence[0] }}</div></div><span class="tag">{{ x.route }}</span></div>{% endfor %}</div>
+<div class="list">{% for r in opps %}<div class="item"><div class="main"><a href="{{ url_for('account', domain=r.a.domain, tab='strategy') }}"><b>{{ r.rec.best.title }}</b></a> <span class="mute">· {{ r.a.name }}</span>
+<div class="small mute">{{ r.rec.best.evidence[0] if r.rec.best.evidence else 'Thin evidence' }}</div></div><span class="tag">{{ r.rec.best.label }}</span></div>{% endfor %}</div>
 <p><a href="{{ url_for('messaging') }}">Open Messaging Studio</a></p></div>
 <div class="s5"><h2 style="margin-top:0">{{ 'Live feed' if feed else 'Recent signals' }}</h2>
 <div class="list" id="feed">{% if feed %}{% for x in feed %}<a class="item hov" href="{{ url_for('account', domain=x.domain) }}" style="color:inherit;text-decoration:none"><div class="main"><b>{{ x.account }}</b> <span class="tag good">Live · {{ x.ago }}</span><div class="small">{{ x.fact }}</div></div></a>{% endfor %}
@@ -39,7 +39,7 @@
 </div>
 
 <h2>Broader initiatives</h2>
-<div class="bento">{% for i in d.initiatives %}<a class="tile s6 hov" href="{{ url_for('messaging') }}" style="color:inherit;text-decoration:none"><div class="row"><b class="grow">{{ i.title }}</b><span class="tag">{{ i.count }} accounts</span></div><div class="small mute" style="margin-top:6px">{{ i.thesis }}</div></a>{% endfor %}</div>
+<div class="bento">{% for i in d.initiatives %}<a class="tile s6 hov" href="{{ url_for('channels') }}" style="color:inherit;text-decoration:none"><div class="row"><b class="grow">{{ i.title }}</b><span class="tag">{{ i.count }} accounts</span></div><div class="small mute" style="margin-top:6px">{{ i.thesis }}</div></a>{% endfor %}</div>
 <script>
 (function(){
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e;}

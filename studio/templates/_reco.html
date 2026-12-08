@@ -4,7 +4,7 @@
 <div class="angle"><div class="row"><h3 class="grow">Recommended: {{ b.title }}</h3><span class="tag {{ 'good' if b.label=='Strong fit' else 'warn' }}">{{ b.label }} · {{ b.score }}/100</span><span class="tag">confidence {{ b.confidence }}</span></div>
 <dl><dt>Why</dt><dd>{% for e in b.evidence %}{{ e }}<br>{% else %}No account-specific evidence yet.{% endfor %}</dd>
 <dt>Persona</dt><dd>{% if b.persona %}{{ b.persona.name }}, {{ b.persona.title }} <span class="mute">({{ b.persona.src }}; current role unverified)</span>{% else %}<span class="mute">No named person yet. Find a {{ K.personas[(K.angles|selectattr('id','equalto',b.angle)|first).personas[0]].label }} first.</span>{% endif %}</dd>
-<dt>Offer</dt><dd>{{ b.offer.title }}: {{ b.offer.what }} <span class="mute">Reo to confirm: {{ b.offer.needs_reo }}</span></dd>
+<dt>Offer</dt><dd>{{ b.offer.title }}: {{ b.offer.what }} <span class="tag warn">{{ b.offer.status }}</span> <span class="mute">Reo to confirm: {{ b.offer.needs_reo }}</span></dd>
 <dt>Missing</dt><dd>{{ b.missing|join('; ') }}</dd>
 {% if b.contradictions %}<dt>Contradictory or risky</dt><dd>{{ b.contradictions|join('; ') }}</dd>{% endif %}</dl>
 <details><summary>How the score is built (proposed weights, not validated)</summary>{% for k, pts in b.comp.items() %}<div class="row small" style="margin:5px 0"><span style="width:250px">{{ COMP[k] }}</span><div class="bar2" style="width:120px"><i style="width:{{ (pts/W[k]*100)|round }}%"></i></div><span class="score" style="font-size:15px;min-width:70px">{{ pts }}/{{ W[k] }}</span></div>{% endfor %}</details>

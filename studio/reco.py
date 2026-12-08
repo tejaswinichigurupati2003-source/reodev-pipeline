@@ -10,6 +10,7 @@ from pathlib import Path
 HERE = Path(__file__).parent
 K = json.load(open(HERE / "knowledge.json", encoding="utf-8"))
 CRX = json.load(open(HERE / "cr_evidence.json", encoding="utf-8"))["accounts"]
+PX = json.load(open(HERE / "people_extra.json", encoding="utf-8"))["accounts"]
 W = K["weights"]
 ANGLES = {x["id"]: x for x in K["angles"]}
 LEGACY = {k: x["id"] for x in K["angles"] for k in x["legacy"]}
@@ -58,14 +59,30 @@ def persona_of(text):
 
 
 def people(a):
-    """Found contacts plus people named in public stories, each tagged with a persona key. Nothing here is a verified current role."""
-    out = [dict(name=c["name"], title=c["title"], persona=persona_of(c["title"]) or persona_of(c.get("persona")), src="contact found by a provider", url=c.get("linkedin")) for c in a["contacts"]]
-    out += [dict(name=u["name"], title=u["title"], persona=persona_of(u["title"]), src="named in a public customer story", url=u.get("source_url")) for u in a["known_users"]]
+    """Found contacts plus people named on public pages, each tagged with a persona key and a role in our plan. Nothing here is a verified current role."""
+    out = [dict(name=c["name"], title=c["title"], persona=persona_of(c["title"]) or persona_of(c.get("persona")), src="contact found by a data provider", url=c.get("linkedin"), role="contact") for c in a["contacts"]]
+    named = [(u["name"], u["title"], u.get("source_url"), "named on Common Room's public customer page: potential champion (knows the category)") for u in a["known_users"]]
+    named += [(p["name"], p["title"], p.get("url"), p["src"] + (": potential champion (knows the category)" if "Common Room" in p["src"] else "")) for p in PX.get(a["domain"], [])]
+    seen = {p["name"].lower() for p in out}
+    for n, t, u, src in named:
+        if n.lower() not in seen:
+            seen.add(n.lower())
+            out.append(dict(name=n, title=t, persona=persona_of(t), src=src, url=u, role="potential champion" if "champion" in src else "named person"))
     return out
 
 
-def need(a, fresh=0):
-    """Public proxies for active need. Not a statement that the company wants to switch."""
+def role_search(a, ang):
+    """A LinkedIn people-search link for the target role at this company: a way to find someone, not a claim that anyone was found."""
+    from urllib.parse import quote
+    role = {"devrel": "developer relations OR community", "growth": "growth OR marketing operations", "revops": "revenue operations OR sales development", "founder": "founder OR CEO"}[ang["personas"][0]]
+    return "https://www.linkedin.com/search/results/people/?keywords=" + quote(f"{role} {a['name']}")
+
+
+INTENT_RX = re.compile(r"common room|zoom|intent data|deanonym|identity resolution|alternative|switch|migrat|replac|evaluat", re.I)
+
+
+def need(a, fresh=()):
+    """COMMERCIAL GROWTH signals (hiring, funding, fresh relevant public activity). These suggest a need may be forming; they are not buying or switching intent."""
     j = a["jobs"] or {}
     sig = []
     if j.get("devrel"):
@@ -75,8 +92,13 @@ def need(a, fresh=0):
     if a["recent_round"]:
         sig.append(f"funding round {a['last_round']}")
     if fresh:
-        sig.append(f"{fresh} fresh public signal(s) in the last 30 days")
+        sig.append(f"{len(fresh)} fresh public signal(s) in the last 30 days")
     return sig
+
+
+def intent(a, fresh=()):
+    """Evidence of actual buying or switching intent: a fresh public signal that names Common Room, a competitor or an evaluation. Almost always empty, and that is honest."""
+    return [f for f in fresh if INTENT_RX.search(f)]
 
 
 def warm(a):
@@ -84,10 +106,41 @@ def warm(a):
     return dict(confirmed=False, potential=[f"Shared investor with Reo: {i} (Reo must confirm and request the introduction)" for i in inv])
 
 
-def priority_key(a, fresh=0):
+def priority_key(a, fresh=()):
     """Muni's order: 1 active need, 2 warm connection, 3 referral, 4 intent signals. Opportunity score only breaks ties."""
     w = warm(a)
     return (-len(need(a, fresh)), -len(w["potential"]), 0, -a["dims"]["intent"]["score"], -a["score"])
+
+
+def _key(line):
+    """(independent-fact key, weight). Lines that restate the same fact share a key, so they count once."""
+    t = line.lower()
+    if "download" in t:
+        return "pkg", 1.0  # one package statistic counts once, however many angles or sources repeat it
+    if "open-source" in t or "open source" in t:
+        return "oss", 0.5
+    if "common room" in t:
+        return "cr", 1.0
+    if "devrel" in t or "developer advocate" in t or "developer relations" in t or "open role" in t:
+        return "jobs:devrel", 1.0
+    if "go-to-market role" in t or "sales role" in t:
+        return "jobs:gtm", 1.0
+    if "funding" in t or "round" in t or "series" in t:
+        return "funding", 0.7
+    if "named in a public" in t or "named on" in t:
+        return "person:" + t[:30], 0.7
+    if "community" in t:
+        return "community", 0.5
+    return re.sub(r"[\d,.]+", "#", t)[:60], 0.5
+
+
+def dedupe(ev):
+    seen, out = set(), []
+    for e in ev:
+        k = _key(e)[0]
+        if k not in seen:
+            seen.add(k); out.append(e)
+    return out
 
 
 def evidence_for(a, ang):
@@ -117,7 +170,7 @@ def evidence_for(a, ang):
             ev.append(f"{len(j['gtm'])} open go-to-market role(s)")
     if i == "champion_route":
         ev += [f"{u['name']}, {u['title']}: named in a public customer story (current role unverified)" for u in a["known_users"][:2]]
-    return list(dict.fromkeys(ev))
+    return dedupe(ev)
 
 
 def eligible(a, ang):
@@ -146,20 +199,23 @@ def eligible(a, ang):
     return True, ""
 
 
-def score_angle(a, ang, fresh=0):
+def score_angle(a, ang, fresh=()):
     ev = evidence_for(a, ang)
     ppl = [p for p in people(a) if p["persona"] in ang["personas"]]
     legacy = next((x for x in a["angles"] if LEGACY.get(x["key"]) == ang["id"]), None)
     comp = {
-        "evidence": min(1, len(ev) / 3),
+        "evidence": min(1, sum(_key(e)[1] for e in ev) / 3),  # independent facts, weighted by how direct they are; repeats count once
         "fit": a["dims"]["icp"]["score"] / a["dims"]["icp"]["max"],
         "persona": 1.0 if ppl else (0.6 if legacy else 0.3),
-        "timing": min(1, len(need(a, fresh)) / 3),
+        # half the timing points can come from growth signals (hiring, funding); the other half need actual buying or switching intent. Renewal timing is unknown and earns nothing.
+        "timing": 0.5 * min(1, len(need(a, fresh)) / 2) + 0.5 * min(1, len(intent(a, fresh))),
         "diff": ang["diff"] * (0.8 if (a["headcount"] or 0) > 1000 else 1),
         "feasible": 0.5 + (0.3 if ppl else 0) + (0.2 if legacy else 0),
     }
     total = round(sum(W[k] * v for k, v in comp.items()), 1)
     missing = ["Renewal date unknown (only a general January to March window was reported)"]
+    if not intent(a, fresh):
+        missing.append("No verified buying or switching intent; timing credit comes from growth signals only")
     if not ppl:
         missing.append("No named person in the target persona yet")
     if len(ev) < 2:
@@ -172,13 +228,13 @@ def score_angle(a, ang, fresh=0):
         contra.append("Enterprise: switching is harder and cycles are long")
     if a["parent"]:
         contra.append(f"Possibly acquired by {a['parent']} (unverified)")
-    conf = "high" if len(ev) >= 3 and ppl else ("medium" if len(ev) >= 1 else "low")
+    conf = "high" if len(ev) >= 3 and ppl and (a["confidence"] or 0) >= 70 else ("medium" if len(ev) >= 2 or (ev and ppl) else "low")
     return dict(angle=ang["id"], title=ang["title"], score=total, label="Strong fit" if total >= 75 else ("Plausible" if total >= 55 else "Weak"),
-                comp={k: round(v * W[k], 1) for k, v in comp.items()}, evidence=ev, persona=(ppl[0] if ppl else None), confidence=conf, missing=missing, contradictions=contra,
+                comp={k: round(v * W[k], 1) for k, v in comp.items()}, evidence=ev, persona=(ppl[0] if ppl else None), search=role_search(a, ang), confidence=conf, missing=missing, contradictions=contra,
                 offer=K["offers"][ang["offer"]], objections=[o for o in K["objections"] if ang["id"] in o["angles"]], legacy=legacy)
 
 
-def recommend(a, fresh=0):
+def recommend(a, fresh=()):
     """Ranked recommendation: eligible angles by score, then the ones ruled out with the reason. Priority is separate (see priority_key)."""
     ok, no = [], []
     for ang in K["angles"]:

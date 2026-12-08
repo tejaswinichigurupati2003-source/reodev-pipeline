@@ -1,108 +1,398 @@
 {
-  "_note": "Curated knowledge layer. Objections come from one G2 review excerpt deck (the team's 'Add a heading.pdf'); the original review URLs are not available, so every item cites the deck and says so. Reo capability claims come from Reo's 2 Dec call and are Reo's own, unverified. Weights are proposed defaults, not validated predictors.",
-  "weights": {"evidence": 25, "fit": 20, "persona": 15, "timing": 15, "diff": 15, "feasible": 10},
-  "deck": "G2 review excerpts compiled in the team deck 'Add a heading.pdf' (2 pages). Original review URLs not available; reviewer shown by role and company size only.",
-  "objections": [
-    {"id": "data_quality", "theme": "Data quality does not justify the cost", "tool": "Common Room", "role": "Director of Sales Development; ABM Specialist (mid-market)",
-     "says": "Not satisfied with data quality; after three years still not confident in the data or the value for such an expensive platform.",
-     "means": "Buyers who doubt the data will ask for proof before any switch, not a pitch.",
-     "answer": "Offer a test on their own traffic where every identified person or company can be checked against the page or source it came from.",
-     "proof_needed": "A sample run on the prospect's own public footprint, with the source for each row.", "angles": ["signal_quality", "parallel_pilot"]},
-    {"id": "signal_specificity", "theme": "Intent signals are non-specific; deanonymisation is doubted", "tool": "Common Room", "role": "Director of Sales Development",
-     "says": "Hard to pin down why an account showed up or what triggered it; some skepticism about the deanonymisation piece.",
-     "means": "Every signal must say what happened, where, and when.",
-     "answer": "Lead with explainable signals: the exact trigger, the source link, the date. Treat the 2x identification figure as Reo's claim to be tested, not stated.",
-     "proof_needed": "Signal examples that each show trigger, source and date.", "angles": ["signal_quality", "oss_revenue"]},
-    {"id": "false_positives", "theme": "False positives and signals about people already in touch", "tool": "Sales intelligence tool (not named in the deck)", "role": "Strategic Account Executive",
-     "says": "Intent spikes for people who only opened marketing emails or unsubscribed, and for contacts already being worked; one meeting booked from intent in two years.",
-     "means": "Reps want fewer, truer signals, with known contacts filtered out.",
-     "answer": "Show how many flagged accounts were new to the rep, and how a signal is filtered when it is only email engagement.",
-     "proof_needed": "A filtered signal list with email-only activity excluded.", "angles": ["signal_quality", "plg_handoff"]},
-    {"id": "cost_support", "theme": "Cost, slow support and account-manager churn", "tool": "Common Room", "role": "ABM Specialist (mid-market)",
-     "says": "Slow response even when wanting to spend more; customer service reps changed three times in a year; hard to show value.",
-     "means": "A named owner and a fast first result matter as much as features. Muni reports Reo's price is now higher than Common Room's, so do not lead on price.",
-     "answer": "Lead with a fixed, small pilot with a named owner and a dated result; make no price comparison.",
-     "proof_needed": "A named owner and a written pilot plan with dates.", "angles": ["parallel_pilot"]},
-    {"id": "learning_curve", "theme": "Learning curve and unpredictable credit pricing", "tool": "Not stated in the deck", "role": "Sales Manager (enterprise)",
-     "says": "Powerful but slow to learn; credit-based pricing is hard to predict; slow on thousands of rows.",
-     "means": "Simple setup and predictable cost reduce perceived risk.",
-     "answer": "Keep the pilot narrow (one use case, one team) and state the cost model in writing before it starts.",
-     "proof_needed": "Reo's written pilot scope and pricing basis (ask Reo).", "angles": ["parallel_pilot", "plg_handoff"]},
-    {"id": "already_known", "theme": "Signals mostly show accounts already worked; European data concern; CRM integration", "tool": "Not stated in the deck", "role": "Researcher (mid-market)",
-     "says": "Mostly accounts already worked; the data does not seem right in Europe; trouble with the Salesforce integration.",
-     "means": "New-to-us accounts, and regional data quality, are the proof points. Reo's integration and EU data handling are not documented in our materials.",
-     "answer": "Offer to show only accounts not already in their CRM. For Europe, ask Reo for documented data sourcing before making any GDPR statement.",
-     "proof_needed": "Reo's documented data sourcing and CRM integration notes (ask Reo).", "angles": ["signal_quality", "champion_route"]},
-    {"id": "stale_contacts", "theme": "Contact data is hit or miss and not dated", "tool": "Not stated in the deck", "role": "SDR (enterprise)",
-     "says": "Job titles and work emails need double-checking; wants to see when each detail was last verified.",
-     "means": "A visible last-verified date is a concrete, checkable improvement.",
-     "answer": "Ask Reo whether each person record carries a verified date, and offer that only if it does.",
-     "proof_needed": "Confirmation from Reo that records carry a last-verified date.", "angles": ["champion_route", "signal_quality"]},
-    {"id": "support_connectivity", "theme": "Setup, data connection and rushed support (adjacent tool)", "tool": "HockeyStack (not Common Room)", "role": "VP Marketing; mid-market reviewer",
-     "says": "Core data would not connect; support calls were rushed; cancelled after months. Setup is complex without an analytics expert.",
-     "means": "An adjacent tool's review: useful for the pattern (setup and support decide churn), not evidence about Common Room.",
-     "answer": "Show the first working output within days and name who is helping.",
-     "proof_needed": "A time-to-first-result commitment from Reo.", "angles": ["parallel_pilot"]}
-  ],
-  "personas": {
-    "devrel": {"label": "DevRel / Community", "match": ["DevRel", "Community"], "cares": "proving community and developer work reaches revenue"},
-    "growth": {"label": "Growth / Marketing / MOps", "match": ["Growth", "Marketing"], "cares": "identity quality and attribution"},
-    "revops": {"label": "RevOps / Sales leader", "match": ["RevOps", "Sales"], "cares": "signals reps trust and act on"},
-    "founder": {"label": "Founder / CEO", "match": ["Founder"], "cares": "efficient pipeline at small team size"}
+ "_note": "Curated knowledge layer. Objections come from one G2 review excerpt deck (the team's 'Add a heading.pdf'); the original review URLs are not available, so every item cites the deck and says so. Reo capability claims come from Reo's 2 Dec call and are Reo's own, unverified. Weights are proposed defaults, not validated predictors.",
+ "weights": {
+  "evidence": 25,
+  "fit": 20,
+  "persona": 15,
+  "timing": 15,
+  "diff": 15,
+  "feasible": 10
+ },
+ "deck": "G2 review excerpts compiled in the team deck 'Add a heading.pdf' (2 pages). Original review URLs not available; reviewer shown by role and company size only.",
+ "objections": [
+  {
+   "id": "data_quality",
+   "theme": "Data quality does not justify the cost",
+   "tool": "Common Room",
+   "role": "Director of Sales Development; ABM Specialist (mid-market)",
+   "says": "Not satisfied with data quality; after three years still not confident in the data or the value for such an expensive platform.",
+   "means": "Buyers who doubt the data will ask for proof before any switch, not a pitch.",
+   "answer": "Offer a test on their own traffic where every identified person or company can be checked against the page or source it came from.",
+   "proof_needed": "A sample run on the prospect's own public footprint, with the source for each row.",
+   "angles": [
+    "signal_quality",
+    "parallel_pilot"
+   ]
   },
-  "angles": [
-    {"id": "oss_revenue", "title": "The open-source revenue blind spot", "entry": "Commercial OSS is Reo's strongest segment (Muni)",
-     "thesis": "Usage of the open-source project is large and anonymous; the companies behind it that would pay are invisible to sales.",
-     "personas": ["growth", "devrel", "founder"], "legacy": ["oss_identity", "oss_to_cloud"], "offer": "sample", "diff": 0.8,
-     "requires": "Open-source project or public package", "avoid": "Do not claim to see private usage; only public signals. Check what Reo can map before promising a number of names.",
-     "objections": ["signal_specificity", "false_positives"]},
-    {"id": "signal_quality", "title": "Signal quality over signal quantity", "entry": "Data quality (Muni entry approach)",
-     "thesis": "Fewer signals that each say what happened, where and when, beat a long list nobody trusts.",
-     "personas": ["revops", "growth"], "legacy": [], "offer": "teardown", "diff": 0.7,
-     "requires": "Any Common Room relationship evidence, however indirect", "avoid": "Never say the account is unhappy or about to leave. Reo's 2x identification figure is client-reported and unverified.",
-     "objections": ["data_quality", "signal_specificity", "false_positives", "already_known", "stale_contacts"]},
-    {"id": "parallel_pilot", "title": "Run a second source next to what you have", "entry": "Parallel entry (Muni entry approach)",
-     "thesis": "A short side-by-side on the account's own traffic costs little and answers the data question with evidence.",
-     "personas": ["growth", "revops"], "legacy": ["parallel_entry", "parallel_mops"], "offer": "side_by_side", "diff": 0.7,
-     "requires": "Common Room tracking or documented use; not an enterprise (headcount over 1,000)", "avoid": "A script does not prove a current contract; never imply knowledge of the renewal date or of which tools they run.",
-     "objections": ["data_quality", "cost_support", "learning_curve", "support_connectivity"]},
-    {"id": "plg_handoff", "title": "From sign-up to sales conversation", "entry": "Product-led growth accounts",
-     "thesis": "Self-serve sign-ups and package installs hide which companies are ready for a sales conversation.",
-     "personas": ["revops", "growth"], "legacy": ["plg_handoff", "inbound_qualification", "territory_map", "ai_search_referrals"], "offer": "sample", "diff": 0.6,
-     "requires": "Self-serve sign-up or public package usage", "avoid": "Do not claim to identify individual sign-ups; stay at company level unless Reo confirms.",
-     "objections": ["false_positives", "learning_curve"]},
-    {"id": "devrel_proof", "title": "Prove what community and DevRel produce", "entry": "DevRel as a persona (Muni)",
-     "thesis": "Community and DevRel work is hard to link to revenue; person-level intelligence can close that loop.",
-     "personas": ["devrel", "growth"], "legacy": ["devrel_roi", "community_revenue", "events_to_pipeline", "ambassador_map", "slack_to_accounts", "public_studios"], "offer": "teardown", "diff": 0.65,
-     "requires": "DevRel or community roles open, a DevRel contact, or a public community", "avoid": "Read each community's rules; disclose affiliation; no promotional posts.",
-     "objections": ["signal_specificity"]},
-    {"id": "budget_window", "title": "A new budget is a decision point", "entry": "Active need and timing",
-     "thesis": "Fresh funding and new go-to-market hiring mean the tooling decision is being made now.",
-     "personas": ["revops", "founder", "growth"], "legacy": ["new_budget"], "offer": "sample", "diff": 0.5,
-     "requires": "A funding round in the past 12 months, or open GTM roles", "avoid": "Do not guess the budget size or the renewal date.",
-     "objections": ["cost_support"]},
-    {"id": "champion_route", "title": "Follow the people who already know the category", "entry": "Champion mobility (Muni)",
-     "thesis": "People named in public customer stories may have moved; a verified job change is a reason to write.",
-     "personas": ["revops", "growth"], "legacy": ["champion_route", "warm_bd_list"], "offer": "teardown", "diff": 0.6,
-     "requires": "A person named in a public customer story or a found contact", "avoid": "Current roles are unverified; check LinkedIn manually before any message. Never claim a relationship.",
-     "objections": ["stale_contacts", "already_known"]}
-  ],
-  "offers": {
-    "sample": {"title": "A free sample on public data", "what": "A short list built from public signals for this account, theirs to keep either way.", "needs_reo": "Confirm which public sources Reo can use and the sample size."},
-    "teardown": {"title": "Explainable-signal teardown", "what": "Their top flagged accounts or contacts, each with the trigger, the source and the date.", "needs_reo": "Confirm Reo can show the source and date for each record."},
-    "side_by_side": {"title": "Two-week side-by-side", "what": "Run next to the current tool on their traffic and hand over only the difference.", "needs_reo": "Confirm pilot scope, owner and cost basis in writing."}
+  {
+   "id": "signal_specificity",
+   "theme": "Intent signals are non-specific; deanonymisation is doubted",
+   "tool": "Common Room",
+   "role": "Director of Sales Development",
+   "says": "Hard to pin down why an account showed up or what triggered it; some skepticism about the deanonymisation piece.",
+   "means": "Every signal must say what happened, where, and when.",
+   "answer": "Lead with explainable signals: the exact trigger, the source link, the date. Treat the 2x identification figure as Reo's claim to be tested, not stated.",
+   "proof_needed": "Signal examples that each show trigger, source and date.",
+   "angles": [
+    "signal_quality",
+    "oss_revenue"
+   ]
   },
-  "regions": {
-    "US": {"style": "Direct and value-first. Lead with the sample or test.", "avoid": ""},
-    "Europe": {"style": "Softer, platform-led and privacy-aware. Ask a question before offering anything.", "avoid": "Make no GDPR or data-residency statement until Reo supplies documentation; none is in our materials."}
+  {
+   "id": "false_positives",
+   "theme": "False positives and signals about people already in touch",
+   "tool": "Sales intelligence tool (not named in the deck)",
+   "role": "Strategic Account Executive",
+   "says": "Intent spikes for people who only opened marketing emails or unsubscribed, and for contacts already being worked; one meeting booked from intent in two years.",
+   "means": "Reps want fewer, truer signals, with known contacts filtered out.",
+   "answer": "Show how many flagged accounts were new to the rep, and how a signal is filtered when it is only email engagement.",
+   "proof_needed": "A filtered signal list with email-only activity excluded.",
+   "angles": [
+    "signal_quality",
+    "plg_handoff"
+   ]
   },
-  "founders": [
-    {"name": "Achintya Gupta", "role": "Co-founder and CEO, Reo.Dev", "verified": ["Co-founded Phyllo (creator data infrastructure) before Reo.Dev", "Previously close to eight years at Kuliza in sales, marketing and business roles", "MBA, Indian School of Business (profile sites)"],
-     "caveat": "From aggregator profiles (YourStory, Inc42, Stackforce, MarketScreener); titles and dates disagree between them. Confirm on LinkedIn before use.",
-     "sources": ["https://yourstory.com/author/achintyagupta", "https://inc42.com/company/reo-dev/people/", "https://www.stackforce.co/talent/69d49ba326285b1c1ae776da"]},
-    {"name": "Gaurav Jain", "role": "Co-founder, Reo.Dev", "verified": ["Named as co-founder in press coverage"], "caveat": "Background not verified; the Sales repo lists claimed affiliations that were not confirmed and are not used here.", "sources": ["https://www.outlookbusiness.com/corporate/reodev-secures-12-million-in-pre-seed-funding-round-led-by-india-quotient"]},
-    {"name": "Piyush Agarwal", "role": "Co-founder, Reo.Dev", "verified": ["Named as co-founder in press coverage"], "caveat": "Background not verified.", "sources": ["https://www.outlookbusiness.com/corporate/reodev-secures-12-million-in-pre-seed-funding-round-led-by-india-quotient"]}
-  ],
-  "investors": {"Heavybit": ["tailscale.com", "replicated.com", "contentful.com", "mobot.io"]},
-  "investors_note": "Heavybit invests in Reo.Dev (Series A press, July 2026). These four target accounts also appear on Heavybit's public portfolio page (read 2026-12-09; some entries load as images and could not be read). Shared investor is a potential intro route only: Reo must confirm the relationship and ask for the introduction."
+  {
+   "id": "cost_support",
+   "theme": "Cost, slow support and account-manager churn",
+   "tool": "Common Room",
+   "role": "ABM Specialist (mid-market)",
+   "says": "Slow response even when wanting to spend more; customer service reps changed three times in a year; hard to show value.",
+   "means": "A named owner and a fast first result matter as much as features. Muni reports Reo's price is now higher than Common Room's, so do not lead on price.",
+   "answer": "Lead with a fixed, small pilot with a named owner and a dated result; make no price comparison.",
+   "proof_needed": "A named owner and a written pilot plan with dates.",
+   "angles": [
+    "parallel_pilot"
+   ]
+  },
+  {
+   "id": "learning_curve",
+   "theme": "Learning curve and unpredictable credit pricing",
+   "tool": "Not stated in the deck",
+   "role": "Sales Manager (enterprise)",
+   "says": "Powerful but slow to learn; credit-based pricing is hard to predict; slow on thousands of rows.",
+   "means": "Simple setup and predictable cost reduce perceived risk.",
+   "answer": "Keep the pilot narrow (one use case, one team) and state the cost model in writing before it starts.",
+   "proof_needed": "Reo's written pilot scope and pricing basis (ask Reo).",
+   "angles": [
+    "parallel_pilot",
+    "plg_handoff"
+   ]
+  },
+  {
+   "id": "already_known",
+   "theme": "Signals mostly show accounts already worked; European data concern; CRM integration",
+   "tool": "Not stated in the deck",
+   "role": "Researcher (mid-market)",
+   "says": "Mostly accounts already worked; the data does not seem right in Europe; trouble with the Salesforce integration.",
+   "means": "New-to-us accounts, and regional data quality, are the proof points. Reo's integration and EU data handling are not documented in our materials.",
+   "answer": "Offer to show only accounts not already in their CRM. For Europe, ask Reo for documented data sourcing before making any GDPR statement.",
+   "proof_needed": "Reo's documented data sourcing and CRM integration notes (ask Reo).",
+   "angles": [
+    "signal_quality",
+    "champion_route"
+   ]
+  },
+  {
+   "id": "stale_contacts",
+   "theme": "Contact data is hit or miss and not dated",
+   "tool": "Not stated in the deck",
+   "role": "SDR (enterprise)",
+   "says": "Job titles and work emails need double-checking; wants to see when each detail was last verified.",
+   "means": "A visible last-verified date is a concrete, checkable improvement.",
+   "answer": "Ask Reo whether each person record carries a verified date, and offer that only if it does.",
+   "proof_needed": "Confirmation from Reo that records carry a last-verified date.",
+   "angles": [
+    "champion_route",
+    "signal_quality"
+   ]
+  },
+  {
+   "id": "support_connectivity",
+   "theme": "Setup, data connection and rushed support (adjacent tool)",
+   "tool": "HockeyStack (not Common Room)",
+   "role": "VP Marketing; mid-market reviewer",
+   "says": "Core data would not connect; support calls were rushed; cancelled after months. Setup is complex without an analytics expert.",
+   "means": "An adjacent tool's review: useful for the pattern (setup and support decide churn), not evidence about Common Room.",
+   "answer": "Show the first working output within days and name who is helping.",
+   "proof_needed": "A time-to-first-result commitment from Reo.",
+   "angles": [
+    "parallel_pilot"
+   ]
+  }
+ ],
+ "personas": {
+  "devrel": {
+   "label": "DevRel / Community",
+   "match": [
+    "DevRel",
+    "Community"
+   ],
+   "cares": "proving community and developer work reaches revenue"
+  },
+  "growth": {
+   "label": "Growth / Marketing / MOps",
+   "match": [
+    "Growth",
+    "Marketing"
+   ],
+   "cares": "identity quality and attribution"
+  },
+  "revops": {
+   "label": "RevOps / Sales leader",
+   "match": [
+    "RevOps",
+    "Sales"
+   ],
+   "cares": "signals reps trust and act on"
+  },
+  "founder": {
+   "label": "Founder / CEO",
+   "match": [
+    "Founder"
+   ],
+   "cares": "efficient pipeline at small team size"
+  }
+ },
+ "angles": [
+  {
+   "id": "oss_revenue",
+   "title": "The open-source revenue blind spot",
+   "entry": "Commercial OSS is Reo's strongest segment (Muni)",
+   "thesis": "Usage of the open-source project is large and anonymous; the companies behind it that would pay are invisible to sales.",
+   "personas": [
+    "growth",
+    "devrel",
+    "founder"
+   ],
+   "legacy": [
+    "oss_identity",
+    "oss_to_cloud"
+   ],
+   "offer": "sample",
+   "diff": 0.8,
+   "requires": "Open-source project or public package",
+   "avoid": "Do not claim to see private usage; only public signals. Check what Reo can map before promising a number of names.",
+   "objections": [
+    "signal_specificity",
+    "false_positives"
+   ]
+  },
+  {
+   "id": "signal_quality",
+   "title": "Signal quality over signal quantity",
+   "entry": "Data quality (Muni entry approach)",
+   "thesis": "Fewer signals that each say what happened, where and when, beat a long list nobody trusts.",
+   "personas": [
+    "revops",
+    "growth"
+   ],
+   "legacy": [],
+   "offer": "teardown",
+   "diff": 0.7,
+   "requires": "Any Common Room relationship evidence, however indirect",
+   "avoid": "Never say the account is unhappy or about to leave. Reo's 2x identification figure is client-reported and unverified.",
+   "objections": [
+    "data_quality",
+    "signal_specificity",
+    "false_positives",
+    "already_known",
+    "stale_contacts"
+   ]
+  },
+  {
+   "id": "parallel_pilot",
+   "title": "Run a second source next to what you have",
+   "entry": "Parallel entry (Muni entry approach)",
+   "thesis": "A short side-by-side on the account's own traffic costs little and answers the data question with evidence.",
+   "personas": [
+    "growth",
+    "revops"
+   ],
+   "legacy": [
+    "parallel_entry",
+    "parallel_mops"
+   ],
+   "offer": "side_by_side",
+   "diff": 0.7,
+   "requires": "Common Room tracking or documented use; not an enterprise (headcount over 1,000)",
+   "avoid": "A script does not prove a current contract; never imply knowledge of the renewal date or of which tools they run.",
+   "objections": [
+    "data_quality",
+    "cost_support",
+    "learning_curve",
+    "support_connectivity"
+   ]
+  },
+  {
+   "id": "plg_handoff",
+   "title": "From sign-up to sales conversation",
+   "entry": "Product-led growth accounts",
+   "thesis": "Self-serve sign-ups and package installs hide which companies are ready for a sales conversation.",
+   "personas": [
+    "revops",
+    "growth"
+   ],
+   "legacy": [
+    "plg_handoff",
+    "inbound_qualification",
+    "territory_map",
+    "ai_search_referrals"
+   ],
+   "offer": "sample",
+   "diff": 0.6,
+   "requires": "Self-serve sign-up or public package usage",
+   "avoid": "Do not claim to identify individual sign-ups; stay at company level unless Reo confirms.",
+   "objections": [
+    "false_positives",
+    "learning_curve"
+   ]
+  },
+  {
+   "id": "devrel_proof",
+   "title": "Prove what community and DevRel produce",
+   "entry": "DevRel as a persona (Muni)",
+   "thesis": "Community and DevRel work is hard to link to revenue; person-level intelligence can close that loop.",
+   "personas": [
+    "devrel",
+    "growth"
+   ],
+   "legacy": [
+    "devrel_roi",
+    "community_revenue",
+    "events_to_pipeline",
+    "ambassador_map",
+    "slack_to_accounts",
+    "public_studios"
+   ],
+   "offer": "teardown",
+   "diff": 0.65,
+   "requires": "DevRel or community roles open, a DevRel contact, or a public community",
+   "avoid": "Read each community's rules; disclose affiliation; no promotional posts.",
+   "objections": [
+    "signal_specificity"
+   ]
+  },
+  {
+   "id": "budget_window",
+   "title": "A new budget is a decision point",
+   "entry": "Active need and timing",
+   "thesis": "Fresh funding and new go-to-market hiring mean the tooling decision is being made now.",
+   "personas": [
+    "revops",
+    "founder",
+    "growth"
+   ],
+   "legacy": [
+    "new_budget"
+   ],
+   "offer": "sample",
+   "diff": 0.5,
+   "requires": "A funding round in the past 12 months, or open GTM roles",
+   "avoid": "Do not guess the budget size or the renewal date.",
+   "objections": [
+    "cost_support"
+   ]
+  },
+  {
+   "id": "champion_route",
+   "title": "Follow the people who already know the category",
+   "entry": "Champion mobility (Muni)",
+   "thesis": "People named in public customer stories may have moved; a verified job change is a reason to write.",
+   "personas": [
+    "revops",
+    "growth"
+   ],
+   "legacy": [
+    "champion_route",
+    "warm_bd_list"
+   ],
+   "offer": "teardown",
+   "diff": 0.6,
+   "requires": "A person named in a public customer story or a found contact",
+   "avoid": "Current roles are unverified; check LinkedIn manually before any message. Never claim a relationship.",
+   "objections": [
+    "stale_contacts",
+    "already_known"
+   ]
+  }
+ ],
+ "offers": {
+  "sample": {
+   "title": "A free sample on public data",
+   "what": "A short list built from public signals for this account, theirs to keep either way.",
+   "needs_reo": "Confirm which public sources Reo can use and the sample size.",
+   "status": "Proposed offer: not yet authorised by Reo.Dev"
+  },
+  "teardown": {
+   "title": "Explainable-signal teardown",
+   "what": "Their top flagged accounts or contacts, each with the trigger, the source and the date.",
+   "needs_reo": "Confirm Reo can show the source and date for each record.",
+   "status": "Proposed offer: not yet authorised by Reo.Dev"
+  },
+  "side_by_side": {
+   "title": "Two-week side-by-side",
+   "what": "Run next to the current tool on their traffic and hand over only the difference.",
+   "needs_reo": "Confirm pilot scope, owner and cost basis in writing.",
+   "status": "Proposed offer: not yet authorised by Reo.Dev"
+  }
+ },
+ "regions": {
+  "US": {
+   "style": "Direct and value-first. Lead with the sample or test.",
+   "avoid": ""
+  },
+  "Europe": {
+   "style": "Softer, platform-led and privacy-aware. Ask a question before offering anything.",
+   "avoid": "Make no GDPR or data-residency statement until Reo supplies documentation; none is in our materials."
+  }
+ },
+ "founders": [
+  {
+   "name": "Achintya Gupta",
+   "role": "Co-founder and CEO, Reo.Dev",
+   "verified": [
+    "Co-founded Phyllo (creator data infrastructure) before Reo.Dev",
+    "Previously close to eight years at Kuliza in sales, marketing and business roles",
+    "MBA, Indian School of Business (profile sites)"
+   ],
+   "caveat": "From aggregator profiles (YourStory, Inc42, Stackforce, MarketScreener); titles and dates disagree between them. Confirm on LinkedIn before use.",
+   "sources": [
+    "https://yourstory.com/author/achintyagupta",
+    "https://inc42.com/company/reo-dev/people/",
+    "https://www.stackforce.co/talent/69d49ba326285b1c1ae776da"
+   ]
+  },
+  {
+   "name": "Gaurav Jain",
+   "role": "Co-founder, Reo.Dev",
+   "verified": [
+    "Named as co-founder in press coverage"
+   ],
+   "caveat": "Background not verified; the Sales repo lists claimed affiliations that were not confirmed and are not used here.",
+   "sources": [
+    "https://www.outlookbusiness.com/corporate/reodev-secures-12-million-in-pre-seed-funding-round-led-by-india-quotient"
+   ]
+  },
+  {
+   "name": "Piyush Agarwal",
+   "role": "Co-founder, Reo.Dev",
+   "verified": [
+    "Named as co-founder in press coverage"
+   ],
+   "caveat": "Background not verified.",
+   "sources": [
+    "https://www.outlookbusiness.com/corporate/reodev-secures-12-million-in-pre-seed-funding-round-led-by-india-quotient"
+   ]
+  }
+ ],
+ "investors": {
+  "Heavybit": [
+   "tailscale.com",
+   "replicated.com",
+   "contentful.com",
+   "mobot.io"
+  ]
+ },
+ "investors_note": "Heavybit invests in Reo.Dev (Series A press, July 2026). These four target accounts also appear on Heavybit's public portfolio page (read 2026-12-09; some entries load as images and could not be read). Shared investor is a potential intro route only: Reo must confirm the relationship and ask for the introduction."
 }
