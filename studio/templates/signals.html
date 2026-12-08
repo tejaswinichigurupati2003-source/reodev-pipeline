@@ -1,7 +1,7 @@
 {% extends "base.html" %}{% block title %}Signals{% endblock %}{% block body %}
 <div class="row"><div class="grow"><h1>Signals</h1>
 <p class="lead" style="margin-bottom:6px">A live feed of what changed at the target accounts: new roles, adoption shifts, community and news mentions. Each one can become a timely note, which a person still reviews.</p></div>
-<div><button class="btn" id="refreshAll" type="button">Refresh Tier 1 now</button><div class="small mute" id="refreshMsg" style="margin-top:6px;text-align:right">{% if last %}Last checked {{ last }}{% else %}Not checked yet{% endif %}. Refreshes daily on its own.</div></div></div>
+<div><button class="btn" id="refreshAll" type="button">Refresh Tier 1 now</button> <button class="btn ghost" id="redditScan" type="button">Scan Reddit</button><div class="small mute" id="refreshMsg" style="margin-top:6px;text-align:right">{% if last %}Last checked {{ last }}{% else %}Not checked yet{% endif %}. Refreshes daily on its own.</div></div></div>
 <div class="bento">
 <div class="tile v s4"><div class="k">New in the last 30 days</div><div class="big">{{ lv|length }}</div><div class="small">found by live checks</div></div>
 {% for k, n in lk[:3] %}<div class="tile {{ ['c','t','s'][loop.index0] }} s4"><div class="k">{{ k }}</div><div class="big" style="font-size:44px">{{ n }}</div></div>{% endfor %}
@@ -21,6 +21,7 @@
 <select name="conf" aria-label="Confidence"><option value="">Any confidence</option>{% for c in ('medium','low') %}<option {{ 'selected' if c==conf }}>{{ c }}</option>{% endfor %}</select><button class="btn ghost" type="submit">Filter</button></form>
 <div class="bento">{% for x in s[:60] %}<div class="angle s6" style="margin:0"><div class="row"><a href="{{ url_for('account', domain=x.domain) }}"><b>{{ x.account }}</b></a><span class="tag">{{ x.type }}</span><span class="tag {{ 'good' if x.conf=='medium' else 'warn' }}">{{ x.conf }}</span></div>
 <div style="margin-top:8px">{{ x.fact }}{% if x.url %} <a class="small" href="{{ x.url }}" rel="noopener noreferrer" target="_blank">source</a>{% endif %}</div>
+<div class="small" style="margin-top:6px"><b>Provenance:</b> {{ x.src }}{% if x.date %}, dated {{ x.date }}{% endif %}. <span class="mute">Facts are observed; the reading below is a hypothesis.</span></div>
 <div class="small mute" style="margin-top:6px">Why it matters: {{ x.why }} Alternative: {{ x.alt }}</div><div class="small" style="margin-top:6px"><b>Next:</b> {{ x.action }}</div></div>
 {% else %}<p class="mute">No signals match.</p>{% endfor %}</div>
 <script>
@@ -32,6 +33,11 @@ document.getElementById('refreshAll').addEventListener('click',function(){
   var fd=new FormData();fd.set('csrf',tok);
   fetch('{{ url_for("signals_refresh") }}',{method:'POST',body:fd}).then(function(r){return r.json();}).then(function(j){m.textContent='Checked '+j.refreshed+' accounts, '+j.new+' new. Reloading...';location.reload();})
    .catch(function(){m.textContent='The check did not finish. Try again.';b.disabled=false;});
+});
+document.getElementById('redditScan').addEventListener('click',function(){
+  var b=this,m=document.getElementById('refreshMsg');b.disabled=true;m.textContent='Scanning Reddit communities (about 40 seconds)...';var fd=new FormData();fd.set('csrf',tok);
+  fetch('/signals/reddit',{method:'POST',body:fd}).then(function(r){return r.json();}).then(function(j){m.textContent='Checked '+j.communities+' of '+j.total+' communities, '+j.new+' new posts. Reloading...';location.reload();})
+   .catch(function(){m.textContent='The scan did not finish. Try again in a minute.';b.disabled=false;});
 });
 document.querySelectorAll('[data-timely]').forEach(function(btn){btn.addEventListener('click',function(){
   var f=btn.closest('form'),out=f.querySelector('.aiout'),sig=f.querySelector('[name=signal]'),dom=sig.dataset.domain,fd=new FormData(f);

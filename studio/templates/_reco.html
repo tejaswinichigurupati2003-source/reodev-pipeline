@@ -1,0 +1,21 @@
+{# one recommendation card; expects `v` (account view) #}
+{% set b = v.rec.best %}
+{% if b %}
+<div class="angle"><div class="row"><h3 class="grow">Recommended: {{ b.title }}</h3><span class="tag {{ 'good' if b.label=='Strong fit' else 'warn' }}">{{ b.label }} · {{ b.score }}/100</span><span class="tag">confidence {{ b.confidence }}</span></div>
+<dl><dt>Why</dt><dd>{% for e in b.evidence %}{{ e }}<br>{% else %}No account-specific evidence yet.{% endfor %}</dd>
+<dt>Persona</dt><dd>{% if b.persona %}{{ b.persona.name }}, {{ b.persona.title }} <span class="mute">({{ b.persona.src }}; current role unverified)</span>{% else %}<span class="mute">No named person yet. Find a {{ K.personas[(K.angles|selectattr('id','equalto',b.angle)|first).personas[0]].label }} first.</span>{% endif %}</dd>
+<dt>Offer</dt><dd>{{ b.offer.title }}: {{ b.offer.what }} <span class="mute">Reo to confirm: {{ b.offer.needs_reo }}</span></dd>
+<dt>Missing</dt><dd>{{ b.missing|join('; ') }}</dd>
+{% if b.contradictions %}<dt>Contradictory or risky</dt><dd>{{ b.contradictions|join('; ') }}</dd>{% endif %}</dl>
+<details><summary>How the score is built (proposed weights, not validated)</summary>{% for k, pts in b.comp.items() %}<div class="row small" style="margin:5px 0"><span style="width:250px">{{ COMP[k] }}</span><div class="bar2" style="width:120px"><i style="width:{{ (pts/W[k]*100)|round }}%"></i></div><span class="score" style="font-size:15px;min-width:70px">{{ pts }}/{{ W[k] }}</span></div>{% endfor %}</details>
+<details><summary>Buyer objections to prepare for ({{ b.objections|length }})</summary>{% for o in b.objections %}<p class="small"><b>{{ o.theme }}</b> <span class="tag">{{ o.tool }}</span><br>Reviewer ({{ o.role }}): {{ o.says }}<br><b>Prepare:</b> {{ o.answer }}<br><span class="mute">Proof needed: {{ o.proof_needed }}</span></p>{% endfor %}<p class="small mute">Source: {{ K.deck }}</p></details>
+</div>
+{% if v.rec.alternatives %}<h3>Alternatives</h3><div class="bento">{% for x in v.rec.alternatives %}<div class="tile s6"><div class="row"><b class="grow">{{ x.title }}</b><span class="tag">{{ x.score }}/100</span></div><div class="small mute" style="margin-top:6px">{{ x.why_not }}</div><div class="small" style="margin-top:4px">{{ x.evidence[0] if x.evidence else 'Thin evidence' }}</div></div>{% endfor %}</div>{% endif %}
+{% if v.rec.ineligible %}<details><summary>Why other angles do not apply ({{ v.rec.ineligible|length }})</summary>{% for x in v.rec.ineligible %}<p class="small"><b>{{ x.title }}:</b> {{ x.why_not }}</p>{% endfor %}</details>{% endif %}
+<form method="post" action="{{ url_for('activate', domain=v.a.domain) }}" class="angle" id="activate"><input type="hidden" name="csrf" value="{{ csrf }}">
+<h3 style="margin:0 0 8px">Activate this angle</h3><p class="small mute" style="margin:0 0 10px">Generates review-ready drafts from the evidence above. Nothing is sent or published.</p>
+<div class="row"><select name="angle" aria-label="Angle">{% for x in ([b] + v.rec.alternatives + v.rec.others) %}<option value="{{ x.angle }}">{{ x.title }}</option>{% endfor %}</select>
+<select name="region" aria-label="Region">{% for r in regions %}<option>{{ r }}</option>{% endfor %}</select></div>
+<div class="row small" style="margin:10px 0">{% for c, l in CHANNELS.items() %}<label class="row" style="gap:4px"><input type="checkbox" name="channel" value="{{ c }}" {{ 'checked' if c in ('email','linkedin','ad','call') }}> {{ l }}</label>{% endfor %}</div>
+<button class="btn" type="submit">Generate drafts</button> <span class="small mute">Region: {{ K.regions.US.style }} / Europe: {{ K.regions.Europe.style }}</span></form>
+{% else %}<div class="note">No angle is eligible for this account yet. {{ v.rec.ineligible|map(attribute='why_not')|unique|first }}. Research action: {{ v.a.missing[:3]|join(', ') or 'find a hiring, community or Common Room signal' }}.</div>{% endif %}
