@@ -181,7 +181,7 @@ def fetch_news(a):
         return [], {}
     out, name = [], a["name"]
     try:
-        r = requests.post("https://api.firecrawl.dev/v1/search", timeout=40, headers={"Authorization": f"Bearer {key}"},
+        r = requests.post("https://api.firecrawl.dev/v2/search", timeout=40, headers={"Authorization": f"Bearer {key}"},
                           json={"query": f'"{name}" funding OR raises OR launches OR announces OR hires', "limit": 6, "tbs": "qdr:m"})
         data = r.json().get("data") or []
         data = data.get("web", []) if isinstance(data, dict) else data
