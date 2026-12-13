@@ -1,12 +1,12 @@
 {
- "total": 135.7,
+ "total": 59.7,
  "scenes": [
   {
    "id": "s1",
    "img": "s1.jpg",
    "label": "Priority tiers",
    "check": "Click a tier or a score bar: it opens exactly those accounts.",
-   "say": "This is Reo GTM Studio, the working app we built for Reo dot dev. The Overview shows all two hundred thirteen Common Room accounts in three priority tiers. To evaluate it, click a tier or a score bar. It opens exactly those accounts.",
+   "say": "This is Reo GTM Studio, our working app for Reo dot dev. The Overview ranks two hundred thirteen Common Room accounts into three priority tiers. Click a tier to open those accounts.",
    "call": {
     "x": 19.31,
     "y": 27.38,
@@ -14,14 +14,14 @@
     "h": 25.64
    },
    "audio": "s1.mp3",
-   "dur": 15.81
+   "dur": 11.96
   },
   {
    "id": "s2",
    "img": "s2.jpg",
    "label": "Priority order and growth signals",
    "check": "Search, filter, then open any row.",
-   "say": "Accounts lists every account in priority order, with the growth signals behind each rank, like hiring and funding. Search, filter, and open any row.",
+   "say": "Accounts lists them in priority order, with the growth signals behind each rank.",
    "call": {
     "x": 20.21,
     "y": 32.36,
@@ -29,14 +29,14 @@
     "h": 7.28
    },
    "audio": "s2.mp3",
-   "dur": 9.89
+   "dur": 5.15
   },
   {
    "id": "s3",
    "img": "s3.jpg",
    "label": "Best angle, offer and next action",
    "check": "Every fact on the page should link to its source.",
-   "say": "Each account opens with a strategy strip: the best message angle, the offer, and the next action. The facts below it carry their sources. Pick any one and check where it came from.",
+   "say": "Each account opens with a strategy strip: best angle, offer and next action, every fact sourced.",
    "call": {
     "x": 19.44,
     "y": 34.23,
@@ -44,14 +44,14 @@
     "h": 9.26
    },
    "audio": "s3.mp3",
-   "dur": 11.33
+   "dur": 6.71
   },
   {
    "id": "s4",
    "img": "s4.jpg",
    "label": "One recommended contact",
    "check": "The page says zero verified, outreach-ready contacts.",
-   "say": "The People tab shows one recommended contact, with a source and a reason. Alternatives and evidence are one click away. Notice the honest label: zero verified contacts. A role on a web page is not buying intent.",
+   "say": "People shows one recommended contact with a source. Note the honest label: zero verified contacts.",
    "call": {
     "x": 19.44,
     "y": 48.68,
@@ -59,14 +59,14 @@
     "h": 20.34
    },
    "audio": "s4.mp3",
-   "dur": 14.16
+   "dur": 7.03
   },
   {
    "id": "s5",
    "img": "s5.jpg",
    "label": "Activate this angle",
    "check": "Edit a draft and change its review state. Nothing is sent.",
-   "say": "The Strategy tab explains why this angle won, the alternatives, and likely objections. Activate this angle writes email, LinkedIn, ad and call drafts for that person. They wait for human review. Nothing is ever sent.",
+   "say": "Activate this angle writes email, LinkedIn, ad and call drafts for that person. They wait for review. Nothing is ever sent.",
    "call": {
     "x": 19.72,
     "y": 26.24,
@@ -74,74 +74,34 @@
     "h": 47.57
    },
    "audio": "s5.mp3",
-   "dur": 14.97
-  },
-  {
-   "id": "s6",
-   "img": "s6.jpg",
-   "label": "Same workflow, two entry points",
-   "check": "Start account first or angle first.",
-   "say": "Messaging runs the same workflow account first or angle first, so a marketer can start from the story instead of the company.",
-   "call": null,
-   "audio": "s6.mp3",
-   "dur": 7.35
-  },
-  {
-   "id": "s7",
-   "img": "s7.jpg",
-   "label": "Campaigns and communities",
-   "check": "Ground rules: join first, disclose Reo dot dev, never message privately.",
-   "say": "Channels holds the three campaigns, and the communities where buyers already ask questions, with ground rules for taking part.",
-   "call": null,
-   "audio": "s7.mp3",
-   "dur": 7.86
+   "dur": 8.69
   },
   {
    "id": "s8",
    "img": "s8.jpg",
    "label": "Two-week plan and export",
    "check": "Download the Markdown playbook.",
-   "say": "Playbooks turns an account into a two week plan, from the first evidence note on day zero, to asking permission to close on day eighteen. It exports as Markdown for the sales team.",
+   "say": "Playbooks turns it into a two week plan, exportable as Markdown.",
    "call": null,
    "audio": "s8.mp3",
-   "dur": 11.09
-  },
-  {
-   "id": "s9",
-   "img": "s9.jpg",
-   "label": "Live public signals",
-   "check": "Open a source link. Toggle relevance.",
-   "say": "Signals is the live feed of fresh public activity. Each item shows its source and date, and the relevance toggle hides noise.",
-   "call": null,
-   "audio": "s9.mp3",
-   "dur": 8.07
-  },
-  {
-   "id": "s10",
-   "img": "s10.jpg",
-   "label": "The research behind the ranking",
-   "check": "Check sources and what buyers told us.",
-   "say": "What we found summarises the research behind the ranking: the sources, and the concerns buyers told us about.",
-   "call": null,
-   "audio": "s10.mp3",
-   "dur": 6.99
+   "dur": 4.61
   },
   {
    "id": "s11",
    "img": "s11.jpg",
    "label": "Where to judge us",
    "check": "Weights, coverage, limits.",
-   "say": "Methodology is where to judge us: sources, scoring weights, coverage and limits. Scores are hypotheses, not forecasts. No account has verified buying intent, and offers beyond the fifteen day trial are proposals.",
+   "say": "Methodology shows sources, scoring and limits. Scores are hypotheses, not forecasts.",
    "call": null,
    "audio": "s11.mp3",
-   "dur": 15.23
+   "dur": 7.24
   },
   {
    "id": "s12",
    "img": "s12.jpg",
    "label": "The loop to pilot",
    "check": "Open a top account, activate, review, confirm nothing is sent.",
-   "say": "In two minutes: open a top account, read the angle, check the contact and the evidence, activate the drafts, and confirm nothing is sent. That is the loop Reo dot dev can pilot on twenty accounts.",
+   "say": "Open a top account, check the evidence, activate the drafts. That is the loop Reo dot dev can pilot on twenty accounts.",
    "call": {
     "x": 19.31,
     "y": 47.24,
@@ -149,7 +109,7 @@
     "h": 5.49
    },
    "audio": "s12.mp3",
-   "dur": 12.9
+   "dur": 8.29
   }
  ]
 }
