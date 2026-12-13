@@ -780,6 +780,14 @@ def findings():
                            reddit_n=len(rd.get("threads") or []), crc=Counter(reco.cr_class(a)[0] for a in A), show=showcase(), rec=d["reconciliation"], cr_sales=len(reco.CRX), scripted=scripted, curated=[a for a in A if a["angles"] and a["angles"][0].get("curated")])
 
 
+@app.route("/demo")
+def demo():
+    m = json.load(open(HERE / "static" / "demo" / "manifest.json", encoding="utf-8")); t = 0.0; sc = []
+    for s in m["scenes"]:
+        sc.append(dict(label=s["label"], start=round(t, 2))); t += s["dur"]
+    return render_template("demo.html", scenes=sc, checks=[s["check"] for s in m["scenes"]], total=f"{int(t // 60)}:{int(t % 60):02d}")
+
+
 @app.route("/methodology")
 def methodology():
     d = data(); A = d["accounts"]

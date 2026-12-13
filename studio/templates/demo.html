@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% block title %}Demo{% endblock %}{% block body %}
+<h1>How Reo GTM Studio works</h1>
+<p class="lead">Watch the {{ total }} walkthrough, or jump to any step below. Real screenshots of this app, with a computer-generated voice-over. Nothing in the app sends or publishes anything.</p>
+<div class="dm-vid"><video id="dmv" controls preload="metadata" playsinline poster="{{ url_for('static', filename='demo/s1.jpg') }}"><source src="{{ url_for('static', filename='demo/demo.mp4') }}" type="video/mp4">Your browser cannot play this video.</video></div>
+<h2>Guided tour</h2>
+<div class="dm-steps" id="dms">{% for s in scenes %}<button type="button" class="dm-step" data-t="{{ s.start }}" aria-label="Jump to step {{ loop.index }}: {{ s.label }}"><i>{{ loop.index }}</i><span>{{ s.label }}</span></button>{% endfor %}</div>
+<div class="note" id="dmn" style="margin-top:12px" aria-live="polite"></div>
+<style>
+.dm-vid{max-width:960px;margin:14px 0 6px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#16132b}.dm-vid video{display:block;width:100%;height:auto;aspect-ratio:1440/1032}
+.dm-steps{display:flex;flex-wrap:wrap;gap:8px;max-width:960px}.dm-step{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--panel);color:inherit;border-radius:999px;padding:6px 12px 6px 6px;font:inherit;font-size:13px;cursor:pointer}
+.dm-step i{font-style:normal;font-size:12px;font-weight:700;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--violet-soft);color:var(--violet)}
+.dm-step:hover{border-color:var(--violet)}.dm-step.on{background:var(--violet);color:#fff;border-color:var(--violet)}.dm-step.on i{background:#fff3;color:#fff}
+</style>
+<script>
+(function(){
+var v=document.getElementById('dmv'),bs=[].slice.call(document.querySelectorAll('.dm-step')),n=document.getElementById('dmn'),
+ T=[{% for s in scenes %}{{ s.start }}{{ ',' if not loop.last }}{% endfor %}],C={{ checks|tojson }},cur=-1;
+function show(k){if(k===cur)return;cur=k;bs.forEach(function(b,i){b.classList.toggle('on',i===k);});n.textContent='What to check: '+C[k];}
+bs.forEach(function(b,k){b.addEventListener('click',function(){v.currentTime=T[k]+0.05;show(k);v.play();});});
+v.addEventListener('timeupdate',function(){var k=0;for(var i=0;i<T.length;i++)if(v.currentTime>=T[i])k=i;show(k);});
+show(0);
+})();
+</script>
+{% endblock %}
