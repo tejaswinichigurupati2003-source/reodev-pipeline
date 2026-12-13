@@ -12,15 +12,15 @@
  'playbooks': '<path d="M5 4h14v16H5zM9 9h6M9 13h6M9 17h3"/>',
  'findings': '<circle cx="11" cy="11" r="6"/><path d="M21 21l-5-5"/>',
  'methodology': '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM8 7h7"/>',
+ 'demo': '<circle cx="12" cy="12" r="9"/><path d="M10 8.5l5 3.5-5 3.5z"/>',
  'logout': '<path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/>'} %}
 {% macro item(ep, label) %}<a class="nav {{ 'on' if request.endpoint and (request.endpoint==ep or request.endpoint.startswith(ep.rstrip('s'))) }}" href="{{ url_for(ep) }}"><svg viewBox="0 0 24 24" aria-hidden="true">{{ icons[ep]|safe }}</svg><span>{{ label }}</span></a>{% endmacro %}
 <div class="shell">
 <aside class="side" aria-label="Primary">
 <a class="brand" href="{{ url_for('overview') }}"><i>R</i><div>Reo GTM Studio<small>Intelligence to acquisition</small></div></a>
-<a class="nav demo-nav" href="#demo" data-demo><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5 3.5-5 3.5z"/></svg><span>Demo video</span></a>
 {% for ep, label in nav %}{{ item(ep, label) }}{% endfor %}
 <div class="sep"></div><div class="lab">Research</div>
-{{ item('findings', 'What we found') }}{{ item('methodology', 'Methodology') }}
+{{ item('findings', 'What we found') }}{{ item('methodology', 'Methodology') }}{{ item('demo', 'Demo video') }}
 {% if not public %}<a class="nav" href="{{ url_for('logout') }}"><svg viewBox="0 0 24 24" aria-hidden="true">{{ icons['logout']|safe }}</svg><span>Sign out</span></a>{% endif %}
 </aside>
 <main>
@@ -67,5 +67,4 @@ document.getElementById('chatx').onclick=function(){chat.hidden=true;};
 form.addEventListener('submit',function(e){e.preventDefault();var q=inp.value.trim();inp.value='';ask(q);});
 })();
 </script>
-{% include '_demo.html' %}
 </body></html>

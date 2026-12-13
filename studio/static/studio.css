@@ -105,4 +105,3 @@ a.tile.hov{transition:transform .18s ease,box-shadow .18s ease}a.stretch::after{
 @media(prefers-reduced-motion:reduce){.rise>*,.hist a,.dot,.item.flash{animation:none}.tile.link:hover,.tile.hov:hover{transform:none}}
 .tile.link>*{pointer-events:none}.tile.link a{pointer-events:auto}
 
-.side a.demo-nav{background:var(--violet-soft);color:var(--violet);margin-bottom:4px}.side a.demo-nav:hover{background:var(--violet);color:#fff}
