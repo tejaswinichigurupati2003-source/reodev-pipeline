@@ -1,96 +1,67 @@
-<h2 id="demo" style="margin-top:34px">Demo video</h2>
-<div class="tile s12" style="padding:18px 20px">
-<div class="row" style="gap:12px;flex-wrap:wrap"><div class="grow"><b>How the whole build works, in 45 seconds</b><div class="small mute">From 213 accounts to a ready, reviewable outreach draft. Uses the real numbers and one real account (LiveKit). Nothing here sends anything.</div></div>
-<button class="btn" type="button" id="dvOpen" aria-expanded="false" aria-controls="dvBox">Watch the demo</button></div>
-<div id="dvBox" hidden style="margin-top:16px">
-<div class="dv-stage" id="dvStage" aria-live="off">
- <div class="dv-sc" data-s="0"><div class="dv-k">The situation</div><div class="dv-big" id="dvN">213</div><div class="dv-t">Common Room accounts, one small team</div><div class="dv-chips"><span>Zoom announced the Common Room acquisition, 2 Jul 2026</span><span>Renewals reported Jan to Mar</span><span>Who first? Why now? What to say?</span></div></div>
- <div class="dv-sc" data-s="1"><div class="dv-k">1 · Rank</div><div class="dv-t">Every account scored on evidence, not hunches</div>
-  <div class="dv-bars"><div><i style="--w:18%"></i><b>20</b> Tier 1: start here</div><div><i style="--w:45%"></i><b>57</b> Tier 2</div><div><i style="--w:100%"></i><b>136</b> Tier 3</div></div>
-  <div class="dv-chips"><span>Hiring</span><span>Packages</span><span>Community</span><span>Funding</span><span>Common Room evidence</span></div></div>
- <div class="dv-sc" data-s="2"><div class="dv-k">2 · Angle</div><div class="dv-t">One best message angle out of seven, with the reason</div>
-  <div class="dv-chips dv-ang"><span class="on">OSS revenue blind spot</span><span>Signal quality</span><span>Parallel pilot</span><span>PLG hand-off</span><span>DevRel proof</span><span>Budget window</span><span>Champion route</span></div>
-  <div class="dv-row"><div><b>7</b> strong</div><div><b>61</b> plausible</div><div><b>120</b> weak</div><div><b>25</b> none</div></div>
-  <div class="dv-note">Thin evidence? It says so. It never invents a story. Example: LiveKit, about 1.84M weekly package downloads, mostly anonymous.</div></div>
- <div class="dv-sc" data-s="3"><div class="dv-k">3 · People</div><div class="dv-t">Who to approach, with a source</div>
-  <div class="dv-card"><span class="dv-tag g">recommended contact</span> <b>Tom Davies</b>, Chief Revenue Officer <span class="dv-tag g">current role evidenced</span><div>Newly appointed to scale enterprise revenue, so likely shaping how pipeline is sourced.</div><div class="dv-dim">Evidence, committee role and alternatives sit in expanders.</div></div>
-  <div class="dv-note">Verified, outreach-ready contacts: 0. A role on a page is not buying intent.</div></div>
- <div class="dv-sc" data-s="4"><div class="dv-k">4 · Activate</div><div class="dv-t">One click: review-ready drafts for that person</div>
-  <div class="dv-btn" id="dvClick">Activate this angle</div>
-  <div class="dv-drafts"><div><b>Email</b>Hi Tom, ...</div><div><b>LinkedIn</b>Hi Tom, ...</div><div><b>Ad</b>Headline, text, audience</div><div><b>Call</b>Opener and objections</div></div>
-  <div class="dv-note"><span class="dv-tag w">needs review</span> Edit, approve or reject. Nothing is sent or published.</div></div>
- <div class="dv-sc" data-s="5"><div class="dv-k">5 · Playbook</div><div class="dv-t">A two-week plan the team can run</div>
-  <div class="dv-line"><span>Day 0<br><small>evidence note</small></span><span>Day 3<br><small>audit offer</small></span><span>Day 7<br><small>sourced proof</small></span><span>Day 12<br><small>dated parallel run</small></span><span>Day 18<br><small>permission to close</small></span></div>
-  <div class="dv-note">Plus campaigns, communities with ground rules, and a Markdown export per account.</div></div>
- <div class="dv-sc" data-s="6"><div class="dv-k">Built to be honest</div><div class="dv-t">Guardrails you can check</div>
-  <div class="dv-chips dv-big2"><span>Never auto-sends</span><span>Every claim has a source and date</span><span>Offers marked "proposed"</span><span>Scores are hypotheses</span><span>AI and scrape spend capped</span></div></div>
- <div class="dv-sc" data-s="7"><div class="dv-k">Why it helps Reo.Dev</div><div class="dv-t">Prove first, then ask them to switch</div><div class="dv-big2 dv-chips"><span>20-account, 90-day pilot</span><span>about $23.8K</span><span>15-day trial on their own data</span></div></div>
-</div>
-<div class="dv-cap" id="dvCap" role="status"></div>
-<div class="row" style="gap:10px;margin-top:8px"><button class="btn ghost sm" type="button" id="dvPlay">Pause</button><div class="dv-prog grow" id="dvProg" role="slider" aria-label="Demo progress" aria-valuemin="0" aria-valuemax="45" aria-valuenow="0" tabindex="0"><i id="dvBar"></i></div><span class="small mute" id="dvTime">0:00 / 0:45</span></div>
-<div class="dv-dots" id="dvDots"></div>
+<div class="dvx" id="dvx" hidden role="dialog" aria-modal="true" aria-label="Demo video">
+<div class="dvx-box">
+ <div class="dvx-top"><b>Demo: how Reo GTM Studio works and how to evaluate it</b><span class="dvx-time" id="dvxTime"></span><button type="button" class="dvx-x" id="dvxClose" aria-label="Close demo">&times;</button></div>
+ <div class="dvx-fig" id="dvxFig"><img id="dvxImg" alt="Screenshot of the app" decoding="async"><div class="dvx-call" id="dvxCall" hidden><span id="dvxLab"></span></div></div>
+ <div class="dvx-cap" id="dvxCap" role="status"></div>
+ <div class="dvx-chk" id="dvxChk"></div>
+ <div class="dvx-ctl"><button type="button" class="btn ghost sm" id="dvxPrev" aria-label="Previous scene">&#9664;</button><button type="button" class="btn sm" id="dvxPlay">Pause</button><button type="button" class="btn ghost sm" id="dvxNext" aria-label="Next scene">&#9654;</button><button type="button" class="btn ghost sm" id="dvxMute">Sound on</button><div class="dvx-seg" id="dvxSeg" aria-label="Scenes"></div></div>
+ <div class="dvx-note">Real screenshots of the live app with voice-over. The voice is computer-generated.</div>
 </div></div>
 <style>
-.dv-stage{background:linear-gradient(135deg,#16132b,#2a1f6b);color:#f4f2ff;border-radius:16px;display:grid;overflow:hidden}
-.dv-sc{grid-area:1/1;padding:22px 24px;display:flex;visibility:hidden;flex-direction:column;gap:12px}
-.dv-sc.on{visibility:visible;animation:dvin .5s ease both}
-@keyframes dvin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-.dv-k{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#b9b0ff}
-.dv-t{font-size:clamp(18px,3.2vw,26px);font-weight:700;line-height:1.2}
-.dv-big{font-size:clamp(56px,12vw,96px);font-weight:800;line-height:1;color:#ffb199}
-.dv-chips{display:flex;flex-wrap:wrap;gap:8px}.dv-chips span{background:#ffffff1f;border:1px solid #ffffff33;border-radius:999px;padding:6px 12px;font-size:14px}
-.dv-ang span.on{background:#ff6b4a;border-color:#ff6b4a;color:#fff;font-weight:700;animation:dvpop .6s .4s both}
-@keyframes dvpop{from{transform:scale(.9)}to{transform:scale(1.06)}}
-.dv-big2 span{font-size:clamp(15px,2.6vw,20px);padding:10px 16px}
-.dv-bars>div{position:relative;background:#ffffff14;border-radius:8px;padding:8px 12px;margin:6px 0;overflow:hidden;font-size:15px}
-.dv-bars i{position:absolute;left:0;top:0;bottom:0;width:0;background:#5b3df5aa;animation:dvw 1s .2s forwards}
-.dv-bars b,.dv-bars{position:relative}.dv-bars b{margin-right:8px;font-size:18px}
-@keyframes dvw{to{width:var(--w)}}
-.dv-row{display:flex;gap:10px;flex-wrap:wrap}.dv-row>div{background:#ffffff14;border-radius:10px;padding:8px 14px}.dv-row b{font-size:22px;margin-right:4px}
-.dv-note{font-size:14px;color:#d9d4ff;background:#ffffff10;border-radius:10px;padding:10px 12px}
-.dv-card{background:#ffffff18;border:1px solid #ffffff2a;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px;font-size:15px}
-.dv-dim{color:#b9b0ff;font-size:13px}
-.dv-tag{font-size:12px;border-radius:999px;padding:2px 9px;font-weight:600}.dv-tag.g{background:#00b8a3;color:#04251f}.dv-tag.w{background:#ffc933;color:#3b2d00}
-.dv-btn{align-self:flex-start;background:#ff6b4a;color:#fff;border-radius:10px;padding:10px 18px;font-weight:700;animation:dvclick 1.6s 1s both}
-@keyframes dvclick{40%{transform:scale(.94)}70%{transform:scale(1.04)}100%{transform:none;opacity:.85}}
-.dv-drafts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
-.dv-drafts>div{background:#ffffff18;border-radius:10px;padding:10px;font-size:13px;opacity:0;animation:dvin .5s forwards}
-.dv-drafts>div:nth-child(1){animation-delay:2.4s}.dv-drafts>div:nth-child(2){animation-delay:3s}.dv-drafts>div:nth-child(3){animation-delay:3.6s}.dv-drafts>div:nth-child(4){animation-delay:4.2s}
-.dv-drafts b{display:block;font-size:14px;margin-bottom:2px}
-.dv-line{display:flex;gap:8px;flex-wrap:wrap}.dv-line span{flex:1;min-width:92px;background:#ffffff18;border-radius:10px;padding:10px;font-weight:700;opacity:0;animation:dvin .5s forwards}
-.dv-line span:nth-child(2){animation-delay:.6s}.dv-line span:nth-child(3){animation-delay:1.2s}.dv-line span:nth-child(4){animation-delay:1.8s}.dv-line span:nth-child(5){animation-delay:2.4s}
-.dv-line small{font-weight:400;color:#cfc9ff}
-.dv-cap{margin-top:10px;font-size:15px;min-height:46px}
-.dv-prog{height:10px;background:var(--line,#e6e3fb);border-radius:99px;cursor:pointer;position:relative;overflow:hidden}.dv-prog i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--violet,#5b3df5)}
-.dv-dots{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.dv-dots button{border:1px solid var(--line,#e6e3fb);background:var(--panel,#fff);color:inherit;border-radius:999px;padding:3px 10px;font-size:12px;cursor:pointer}.dv-dots button.on{background:var(--violet,#5b3df5);color:#fff;border-color:transparent}
-@media (prefers-reduced-motion:reduce){.dv-sc.on,.dv-btn,.dv-bars i,.dv-drafts>div,.dv-line span,.dv-ang span.on{animation:none!important}.dv-bars i{width:var(--w)}.dv-drafts>div,.dv-line span{opacity:1}}
+.dvx{position:fixed;inset:0;z-index:80;background:#0b0920d9;display:flex;align-items:center;justify-content:center;padding:12px}
+.dvx[hidden]{display:none}
+.dvx-box{background:var(--panel,#fff);color:var(--ink,#16132b);border-radius:18px;max-width:1080px;width:100%;max-height:96vh;overflow:auto;padding:14px 16px 12px}
+.dvx-top{display:flex;gap:10px;align-items:center}.dvx-top b{flex:1;font-size:15px}.dvx-time{font-size:12px;color:var(--mute,#6a678a)}
+.dvx-x{border:0;background:transparent;font-size:26px;line-height:1;cursor:pointer;color:inherit}
+.dvx-fig{position:relative;margin-top:10px;border-radius:12px;overflow:hidden;border:1px solid var(--line,#e6e3fb);aspect-ratio:16/10;background:#eee}
+.dvx-fig img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.4s ease;transform-origin:var(--ox,50%) var(--oy,50%)}
+.dvx-fig.zoom img{transform:scale(1.18)}
+.dvx-call{position:absolute;border:3px solid #ff6b4a;border-radius:10px;box-shadow:0 0 0 9999px #0b092033;transition:transform 1.4s ease;transform-origin:var(--ox,50%) var(--oy,50%);animation:dvxp 1.6s ease-in-out infinite}
+.dvx-fig.zoom .dvx-call{transform:scale(1.18)}
+.dvx-call span{position:absolute;left:-3px;top:-30px;background:#ff6b4a;color:#fff;font-size:12px;font-weight:700;padding:4px 9px;border-radius:8px 8px 8px 0;white-space:nowrap}
+.dvx-call.low span{top:auto;bottom:-30px;border-radius:0 8px 8px 8px}
+@keyframes dvxp{50%{border-color:#ffb199}}
+.dvx-cap{margin-top:10px;font-size:15px;line-height:1.45;min-height:66px}
+.dvx-chk{font-size:13px;color:var(--good,#0a7d6f);font-weight:600;min-height:20px}
+.dvx-ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.dvx-seg{display:flex;gap:4px;flex:1;min-width:180px}.dvx-seg button{flex:1;height:10px;border:0;border-radius:99px;background:var(--line,#e6e3fb);cursor:pointer;padding:0;position:relative;overflow:hidden}
+.dvx-seg button i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--violet,#5b3df5)}.dvx-seg button.done i{width:100%}
+.dvx-note{font-size:11px;color:var(--mute,#6a678a);margin-top:6px}
+@media (max-width:640px){.dvx{padding:0;align-items:flex-end}.dvx-box{border-radius:16px 16px 0 0;max-height:100vh}.dvx-cap{font-size:14px}.dvx-call span{font-size:10px;top:-24px}}
+@media (prefers-reduced-motion:reduce){.dvx-fig.zoom img,.dvx-fig.zoom .dvx-call{transform:none}.dvx-call{animation:none}}
 </style>
 <script>
 (function(){
-var T=[0,5,11,18,25,32,38,42,45],L=['Situation','Rank','Angle','People','Activate','Playbook','Guardrails','Why Reo'];
-var CAP=['Reo.Dev has 213 Common Room accounts and one small team. After the Zoom deal, which accounts first, why now, and what can we say that is provable?',
-'GTM Studio ranks every account on priority and shows the evidence behind it: hiring, packages, community, funding and Common Room signals. The first 20 are Tier 1.',
-'Each account gets one best angle from seven, chosen by hard rules plus evidence. Where evidence is thin the app says so, instead of making up a story.',
-'Then who: one recommended person with a source and a reason. Alternatives and the evidence are one click away. No contact is marked verified, and a role is not buying intent.',
-'One click writes review-ready email, LinkedIn, ad and call drafts addressed to that person. They wait for a human to edit and approve. Nothing is sent or published.',
-'The playbook turns it into a two-week plan, plus campaigns, community rules and a Markdown export the team can hand to sales.',
-'Built to be honest: every claim has a source and a date, offers are labelled proposed, scores are hypotheses, and AI and scraping spend are capped.',
-'The point for Reo.Dev: prove the value on the customer’s own data first, through a small 20-account pilot, before asking anyone to switch.'];
-var box=document.getElementById('dvBox'),btn=document.getElementById('dvOpen'),scs=[].slice.call(document.querySelectorAll('.dv-sc')),cap=document.getElementById('dvCap'),
-bar=document.getElementById('dvBar'),tm=document.getElementById('dvTime'),pl=document.getElementById('dvPlay'),pg=document.getElementById('dvProg'),dots=document.getElementById('dvDots');
-var t=0,playing=false,last=0,cur=-1,raf=0;
-L.forEach(function(n,i){var b=document.createElement('button');b.type='button';b.textContent=n;b.addEventListener('click',function(){seek(T[i]);play(true);});dots.appendChild(b);});
-function fmt(s){s=Math.floor(s);return '0:'+(s<10?'0':'')+s;}
-function show(i){if(i===cur)return;cur=i;scs.forEach(function(s,k){s.classList.remove('on');if(k===i){void s.offsetWidth;s.classList.add('on');}});cap.textContent=CAP[i];
- [].forEach.call(dots.children,function(b,k){b.classList.toggle('on',k===i);});}
-function paint(){var i=0;while(i<7&&t>=T[i+1])i++;show(i);bar.style.width=(t/45*100)+'%';tm.textContent=fmt(t)+' / 0:45';pg.setAttribute('aria-valuenow',Math.floor(t));}
-function tick(n){if(!playing)return;t+=(n-last)/1000;last=n;if(t>=45){t=45;playing=false;pl.textContent='Replay';paint();return;}paint();raf=requestAnimationFrame(tick);}
-function play(on){cancelAnimationFrame(raf);playing=on;pl.textContent=on?'Pause':(t>=45?'Replay':'Play');if(on){if(t>=45){t=0;cur=-1;}last=performance.now();raf=requestAnimationFrame(tick);}}
-function seek(s){t=Math.max(0,Math.min(45,s));cur=-1;paint();}
-pl.addEventListener('click',function(){play(!playing);});
-pg.addEventListener('click',function(e){var r=pg.getBoundingClientRect();seek((e.clientX-r.left)/r.width*45);});
-pg.addEventListener('keydown',function(e){if(e.key==='ArrowRight')seek(t+3);if(e.key==='ArrowLeft')seek(t-3);});
-btn.addEventListener('click',function(){var open=box.hidden;box.hidden=!open;btn.setAttribute('aria-expanded',open);btn.textContent=open?'Hide the demo':'Watch the demo';if(open){t=0;cur=-1;paint();play(true);box.scrollIntoView({behavior:'smooth',block:'center'});}else{play(false);}});
-paint();
+var root=document.getElementById('dvx'),img=document.getElementById('dvxImg'),fig=document.getElementById('dvxFig'),call=document.getElementById('dvxCall'),lab=document.getElementById('dvxLab'),
+cap=document.getElementById('dvxCap'),chk=document.getElementById('dvxChk'),seg=document.getElementById('dvxSeg'),tm=document.getElementById('dvxTime'),pl=document.getElementById('dvxPlay'),mu=document.getElementById('dvxMute'),
+M=null,i=0,playing=false,muted=false,au=new Audio(),timer=0,fallback=0,base='{{ url_for("static", filename="demo/") }}';
+function load(cb){if(M)return cb();fetch(base+'manifest.json').then(function(r){return r.json();}).then(function(j){M=j;
+ j.scenes.forEach(function(s,k){var b=document.createElement('button');b.type='button';b.title=s.label;b.setAttribute('aria-label','Scene '+(k+1)+': '+s.label);b.innerHTML='<i></i>';b.addEventListener('click',function(){go(k);});seg.appendChild(b);});cb();}).catch(function(){cap.textContent='The demo could not load. Please try again.';cb(true);});}
+function mmss(s){s=Math.round(s);return Math.floor(s/60)+':'+('0'+s%60).slice(-2);}
+function bars(k,f){[].forEach.call(seg.children,function(b,n){b.classList.toggle('done',n<k);b.firstChild.style.width=n===k?Math.round(f*100)+'%':'';});}
+function go(k){if(!M)return;clearTimeout(timer);clearInterval(fallback);i=Math.max(0,Math.min(M.scenes.length-1,k));var s=M.scenes[i];
+ img.src=base+s.img;cap.textContent=s.say;chk.textContent='What to check: '+s.check;fig.classList.remove('zoom');
+ if(s.call){call.hidden=false;call.style.left=s.call.x+'%';call.style.top=s.call.y+'%';call.style.width=s.call.w+'%';call.style.height=s.call.h+'%';lab.textContent=s.label;call.classList.toggle('low',s.call.y<12);
+  var cx=s.call.x+s.call.w/2,cy=s.call.y+s.call.h/2;fig.style.setProperty('--ox',cx+'%');fig.style.setProperty('--oy',cy+'%');call.style.setProperty('--ox','50%');call.style.setProperty('--oy','50%');}else{call.hidden=true;fig.style.setProperty('--ox','50%');fig.style.setProperty('--oy','40%');}
+ setTimeout(function(){fig.classList.add('zoom');},400);
+ var done=0;for(var n=0;n<i;n++)done+=M.scenes[n].dur;tm.textContent=mmss(done)+' / '+mmss(M.total);bars(i,0);
+ au.src=base+s.audio;au.muted=muted;
+ if(playing)start();}
+function next(){if(i<M.scenes.length-1)go(i+1);else{playing=false;pl.textContent='Replay';}}
+function start(){var s=M.scenes[i],t0=Date.now();clearInterval(fallback);
+ var p=au.play();if(p&&p.catch)p.catch(function(){});   // if sound is blocked, the scene still advances on its timer
+ fallback=setInterval(function(){var f=Math.min(1,(Date.now()-t0)/1000/s.dur);bars(i,au.duration&&!au.paused?Math.min(1,au.currentTime/Math.max(au.duration,.1)):f);if(f>=1&&playing){clearInterval(fallback);next();}},200);}
+au.addEventListener('ended',function(){if(playing){clearInterval(fallback);timer=setTimeout(next,500);}});
+pl.addEventListener('click',function(){if(!M)return;if(pl.textContent==='Replay'){playing=true;pl.textContent='Pause';go(0);return;}
+ playing=!playing;pl.textContent=playing?'Pause':'Play';if(playing)start();else{au.pause();clearInterval(fallback);clearTimeout(timer);}});
+document.getElementById('dvxPrev').addEventListener('click',function(){go(i-1);});document.getElementById('dvxNext').addEventListener('click',function(){go(i+1);});
+mu.addEventListener('click',function(){muted=!muted;au.muted=muted;mu.textContent=muted?'Sound off':'Sound on';});
+function open(){root.hidden=false;document.body.style.overflow='hidden';load(function(err){if(err)return;playing=true;pl.textContent='Pause';go(0);});}
+function close(){root.hidden=true;document.body.style.overflow='';playing=false;au.pause();clearInterval(fallback);clearTimeout(timer);if(location.hash==='#demo')history.replaceState(null,'',location.pathname+location.search);}
+document.querySelectorAll('[data-demo]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();open();});});
+document.getElementById('dvxClose').addEventListener('click',close);
+root.addEventListener('click',function(e){if(e.target===root)close();});
+document.addEventListener('keydown',function(e){if(root.hidden)return;if(e.key==='Escape')close();else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();pl.click();}else if(e.key==='ArrowRight')go(i+1);else if(e.key==='ArrowLeft')go(i-1);});
+if(location.hash==='#demo')open();
 })();
 </script>

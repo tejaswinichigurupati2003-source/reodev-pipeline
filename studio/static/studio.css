@@ -104,3 +104,5 @@ a.tile.hov{transition:transform .18s ease,box-shadow .18s ease}a.stretch::after{
 @keyframes ping{0%{box-shadow:0 0 0 0 rgba(0,184,163,.55)}70%{box-shadow:0 0 0 9px rgba(0,184,163,0)}100%{box-shadow:0 0 0 0 rgba(0,184,163,0)}}@keyframes flash{from{background:#d9fff8}to{background:transparent}}
 @media(prefers-reduced-motion:reduce){.rise>*,.hist a,.dot,.item.flash{animation:none}.tile.link:hover,.tile.hov:hover{transform:none}}
 .tile.link>*{pointer-events:none}.tile.link a{pointer-events:auto}
+
+.side a.demo-nav{background:var(--violet-soft);color:var(--violet);margin-bottom:4px}.side a.demo-nav:hover{background:var(--violet);color:#fff}
