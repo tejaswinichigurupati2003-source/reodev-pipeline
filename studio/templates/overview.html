@@ -40,6 +40,7 @@
 
 <h2>Broader initiatives</h2>
 <div class="bento">{% for i in d.initiatives %}<a class="tile s6 hov" href="{{ url_for('channels') }}" style="color:inherit;text-decoration:none"><div class="row"><b class="grow">{{ i.title }}</b><span class="tag">{{ i.count }} accounts</span></div><div class="small mute" style="margin-top:6px">{{ i.thesis }}</div></a>{% endfor %}</div>
+{% include '_demo.html' %}
 <script>
 (function(){
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e;}
