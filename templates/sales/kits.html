@@ -1,0 +1,12 @@
+{% extends "sales/base.html" %}
+{% set active = 'kits' %}
+{% block title %}Outreach kits{% endblock %}
+{% block css %}.fb input{border-radius:999px;background:#fff;padding:6px 14px;margin:10px 0}{% endblock %}
+{% block content %}
+<section class="hero"><span class="eyebrow">05 · Sales engagement</span><h1>Outreach kits</h1><p class="mut" style="margin:4px 0 0">For each of the {{ total }} accounts: the messages as the buyer will see them, and what to attach. A full kit also has the evidence, the one-page view and the video.</p></section>
+<div class="fb"><input type="search" id="q" placeholder="Search a company" aria-label="Search"></div>
+<div class="card tw" style="padding:6px 10px"><table id="t"><thead><tr><th>Company</th><th>Write to</th><th>Kit</th></tr></thead><tbody>
+{% for v, to in rows %}<tr data-n="{{ v.name|lower }}"><td><a href="{{ url_for('kit', key=v.key) }}"><b>{{ v.name }}</b></a></td><td>{% if to %}{{ to.name }}<span class="soft sm">{{ ', ' ~ to.title if to.title }}</span>{% else %}<span class="soft">Find a contact</span>{% endif %}</td>
+<td>{% if v.key in ev %}<span class="pill g">Full kit: video and one-page view</span>{% else %}<span class="pill n">Messages only</span>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+<script>document.getElementById("q").oninput=function(){var q=this.value.toLowerCase();document.querySelectorAll("#t tbody tr").forEach(function(r){r.style.display=r.dataset.n.indexOf(q)>-1?"":"none"})}</script>
+{% endblock %}

@@ -24,6 +24,7 @@ import market_regions
 import sales_ai
 import sales_growth
 import sales_journey
+import sales_kit
 import sales_toolkit
 
 HERE = Path(__file__).resolve().parent
@@ -603,6 +604,7 @@ def mark_won(conn, key):
 
 sales_growth.register(app, {"load": load, "check_csrf": check_csrf, "ai_call": ai_call, "tone": tone, "mark_won": mark_won})
 sales_journey.register(app, {"toolkit_keys": toolkit_keys, "load": load, "check_csrf": check_csrf, "ai_call": ai_call, "content": content})
+sales_kit.register(app, load, content)
 
 
 @app.route("/export.csv")

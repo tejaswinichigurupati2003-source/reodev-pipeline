@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="csrf" content="{{ csrf() }}">
-<title>{% block title %}Overview{% endblock %} · Reo.Dev campaign center</title>
+<title>{% block title %}Overview{% endblock %} · Reo.Dev Studio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -52,7 +52,7 @@ body.embed{background:#fff}body.embed .app{display:block}body.embed .main{paddin
 {% block css %}{% endblock %}
 </style></head><body class="{{ 'embed' if embed }}">
 <div class="app">
-<aside class="side"><div class="ws"><span class="lg"><svg width="16" height="16" viewBox="0 0 26 26"><path d="M8.5 15.5v-5M13 17.5v-9M17.5 14v-3.5" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg></span><span class="t">Reo.Dev campaign</span></div>
+<aside class="side"><div class="ws"><img src="{{ url_for('static', filename='reodev-logo-white.svg') }}" alt="Reo.Dev" style="height:28px;width:auto"><span class="t">Studio</span></div>
  <a class="n {{ 'on' if active=='overview' }}" href="{{ url_for('overview') }}"><span class="no">◉</span>Journey overview</a>
  <div class="gl">Sales journey</div>
  <a class="n {{ 'on' if active=='market' }}" href="{{ url_for('market') }}"><span class="no">01</span>Market research</a>
@@ -62,7 +62,7 @@ body.embed{background:#fff}body.embed .app{display:block}body.embed .main{paddin
  <a class="n {{ 'on' if active=='campaigns' }}" href="{{ url_for('campaigns') }}"><span class="no">04</span>Demand generation</a>
  <a class="s {{ 'on' if active=='lab' }}" href="{{ url_for('lab') }}">Test lab</a><a class="s {{ 'on' if active=='leads' }}" href="{{ url_for('leads') }}">Inbound leads</a><a class="s {{ 'on' if active=='referrals' }}" href="{{ url_for('referrals') }}">Referrals</a>
  <a class="n {{ 'on' if active=='engage' }}" href="{{ url_for('engage') }}"><span class="no">05</span>Sales engagement</a>
- <a class="s {{ 'on' if active=='toolkits' }}" href="{{ url_for('toolkits') }}">Company toolkits</a><a class="s {{ 'on' if active=='anatomy' }}" href="{{ url_for('anatomy') }}">Message anatomy</a><a class="s {{ 'on' if active=='playbook' }}" href="{{ url_for('playbook') }}">Channel playbook</a>
+ <a class="s {{ 'on' if active=='toolkits' }}" href="{{ url_for('toolkits') }}">Company toolkits</a><a class="s {{ 'on' if active=='kits' }}" href="{{ url_for('kits') }}">Outreach kits</a><a class="s {{ 'on' if active=='anatomy' }}" href="{{ url_for('anatomy') }}">Message anatomy</a><a class="s {{ 'on' if active=='playbook' }}" href="{{ url_for('playbook') }}">Channel playbook</a>
  <a class="n {{ 'on' if active=='qualification' }}" href="{{ url_for('qualification') }}"><span class="no">06</span>Qualification</a>
  <a class="n {{ 'on' if active=='evaluation' }}" href="{{ url_for('evaluation') }}"><span class="no">07</span>Solution evaluation</a>
  <a class="n {{ 'on' if active=='negotiation' }}" href="{{ url_for('negotiation') }}"><span class="no">08</span>Negotiation</a>

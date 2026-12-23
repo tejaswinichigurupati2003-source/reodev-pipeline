@@ -1,0 +1,17 @@
+{
+  "livekit-io": {
+    "read_on": "23 December 2026",
+    "subject": "LiveKit’s 2.02M weekly downloads: how many are pipeline?",
+    "opening": "LiveKit’s open-source platform for real-time voice, video and AI agents is pulling about 2.02M Python downloads a week.",
+    "link": "https://claude.ai/artifact/9t14juJ9ZpnxnTebKaC88L",
+    "page": "outreach/livekit.html",
+    "video": "outreach/livekit-demo.mp4",
+    "evidence": [
+      ["livekit, Python downloads last week", "2,017,206", "https://pypistats.org/packages/livekit"],
+      ["livekit-agents, Python downloads last week", "1,129,525", "https://pypistats.org/packages/livekit-agents"],
+      ["livekit-client, npm downloads 16–22 December", "9,632,389", "https://www.npmjs.com/package/livekit-client"],
+      ["livekit/agents stars and forks", "16,009 and 4,429", "https://github.com/livekit/agents"],
+      ["Newest 100 forks that name a company or belong to an organisation", "22", "https://github.com/livekit/agents/forks"]
+    ]
+  }
+}

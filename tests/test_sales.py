@@ -370,3 +370,14 @@ def test_tracxn_facts_move_the_score():
     assert up["f"]["propensity"] == 65 and up["acv"] == 60000 and "value" not in up["f"]["assumed"]
     down = dict(base, tx={"employees": "", "recent": False, "exited": True}); J.adjust_for_tracxn(down)
     assert down["f"]["propensity"] == 20 and down["acv"] == 30000
+
+
+def test_outreach_kits_render_and_only_accounts_with_evidence_quote_figures(client):
+    import sales_kit
+    assert client.get("/kits").status_code == 200
+    page = client.get("/kit/acme-dev").get_data(as_text=True)
+    assert "Step 4" in page and "not produced yet" in page and "2.02M" not in page and "{{" not in page
+    assert client.get("/kit/nobody").status_code == 404
+    v = {"name": "Acme", "contacts": [{"name": "Ann Lee", "title": "CEO"}, {"name": "Bo Ray", "title": "Head of Growth"}], "cr": {"users": [{"name": "Cy Ng", "title": "RevOps lead"}]}}
+    to, cc = sales_kit.recipient(v)
+    assert to["name"] == "Bo Ray" and cc["name"] == "Cy Ng"
