@@ -1,26 +1,92 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Supabase developer activity: one-page view</title>
-<meta name="claude:search" content="A one-page view of Supabase's public developer activity with a source link for every figure.">
-<style>body{margin:0;background:#f7f5ee;color:#10212b;font:16px/1.5 system-ui,Segoe UI,sans-serif}main{max-width:820px;margin:0 auto;padding:32px 18px 48px}h1{font-size:30px;line-height:1.2;margin:10px 0 8px}h2{font-size:18px;margin:28px 0 8px}
-.eb{color:#007670;font-weight:700;font-size:13px;letter-spacing:.06em;text-transform:uppercase}.m{color:#5b6b75;font-size:14px}.k{background:#fff;border:1px solid #e4e0d3;border-radius:14px;padding:14px}.k b{display:block;font-size:30px;color:#007670}
-table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #e4e0d3;font-size:15px}td{padding:9px 12px;border-bottom:1px solid #e4e0d3}td.n{text-align:right;white-space:nowrap}a{color:#007670}
-.tags span{display:inline-block;background:#fff;border:1px solid #e4e0d3;border-radius:999px;padding:4px 12px;margin:0 6px 8px 0;font-size:14px}</style></head><body><main>
-<svg width="120" height="51" role="img" aria-label="Reo.Dev" viewBox="0 0 191 81" fill="none" xmlns="http://www.w3.org/2000/svg">
+<meta name="claude:search" content="A one-page brief on Supabase's public developer activity: downloads, GitHub forks and companies named on fork profiles, with a source link for every figure.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#FBFAF7;--ink:#111110;--mute:#6B6963;--rule:#E3E0D8;--hot:#D9480F;--mono:"IBM Plex Mono",ui-monospace,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.page{max-width:960px;margin:0 auto;padding:0 32px}
+a{color:inherit;text-underline-offset:3px;text-decoration-color:#B9B5AB}a:hover{color:var(--hot);text-decoration-color:currentColor}
+:focus-visible{outline:2px solid var(--hot);outline-offset:3px}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:24px 0 18px;border-bottom:1px solid var(--ink)}
+header svg{width:84px;height:auto;display:block}
+.tag{font:12px/1.4 var(--mono);color:var(--mute);text-align:right}
+.hero{padding:64px 0 56px;border-bottom:1px solid var(--rule)}
+h1{font-size:clamp(34px,6vw,60px);line-height:1.06;letter-spacing:-.028em;font-weight:500;max-width:17ch;text-wrap:balance}
+h1 em{font-style:normal;color:var(--hot)}
+.hero p{margin-top:22px;max-width:52ch;font-size:18px;color:var(--mute)}
+section{display:grid;grid-template-columns:200px minmax(0,1fr);gap:40px;padding:48px 0;border-bottom:1px solid var(--rule)}
+h2{font-size:15px;font-weight:600;line-height:1.35}h2 span{display:block;margin-top:8px;font-weight:400;font-size:13px;color:var(--mute)}
+.bar{margin-bottom:24px}
+.bar .l{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-bottom:8px}
+.bar .k{font:13px var(--mono);overflow-wrap:anywhere}.bar .v{font:500 28px/1 var(--mono);letter-spacing:-.03em;white-space:nowrap}
+.track{height:8px;background:var(--rule)}.track i{display:block;height:100%;width:var(--w);background:var(--ink);transform-origin:left;animation:grow .9s cubic-bezier(.2,.7,.2,1) both}
+.bar.hot .track i{background:var(--hot)}.bar.hot .v{color:var(--hot)}
+.src{display:inline-block;margin-top:6px;font:12px var(--mono);color:var(--mute)}
+.line{display:flex;flex-wrap:wrap;gap:12px 40px;margin-top:32px;padding-top:24px;border-top:1px dashed var(--rule)}
+.line a{text-decoration:none}.line b{display:block;font:500 22px/1.2 var(--mono)}.line small{font-size:13px;color:var(--mute)}
+.who{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:40px;align-items:start}
+.waffle{display:grid;grid-template-columns:repeat(10,1fr);gap:5px}
+.waffle i{aspect-ratio:1;border:1px solid #CFCBC1;animation:pop .35s both;animation-delay:calc(var(--n)*7ms)}
+.waffle i.on{background:var(--hot);border-color:var(--hot)}
+.cap{margin-top:14px;font-size:14px}.cap b{color:var(--hot)}
+ul{list-style:none}
+.names li{display:flex;gap:14px;padding:11px 0;border-bottom:1px solid var(--rule);font-size:18px;font-weight:500}
+.names li::before{content:"";width:9px;height:9px;background:var(--hot);margin-top:9px;flex:none}
+.note{margin-top:14px;font-size:13px;color:var(--mute)}
+.split{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--ink)}
+.split>div{padding:18px 24px 0 0}.split>div+div{padding:18px 0 0 24px;border-left:1px solid var(--rule)}
+.split h3{font:500 12px var(--mono);color:var(--mute);margin-bottom:12px}
+.split li{padding:8px 0;font-size:15px}.split>div+div li{font-weight:600}
+.cta{background:var(--ink);color:var(--paper);margin-top:56px;padding:48px 44px}
+.cta h2{font-size:clamp(26px,3.6vw,36px);line-height:1.15;letter-spacing:-.02em;font-weight:500;max-width:22ch}
+.cta p{margin-top:16px;color:#B8B5AD;max-width:56ch}.cta p.go{color:var(--paper);font-weight:600;border-top:1px solid #383733;padding-top:18px;margin-top:28px}
+footer{padding:28px 0 56px;font-size:12.5px;color:var(--mute)}footer p+p{margin-top:6px}
+@media(max-width:720px){.page{padding:0 20px}section{grid-template-columns:1fr;gap:22px}.who,.split{grid-template-columns:1fr}.split>div+div{border-left:0;border-top:1px solid var(--rule);padding-left:0;margin-top:16px}.cta{padding:32px 24px}.waffle{max-width:260px}}
+@keyframes grow{from{transform:scaleX(0)}}@keyframes pop{from{opacity:0;transform:scale(.5)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+@media print{.cta{-webkit-print-color-adjust:exact;print-color-adjust:exact}*{animation:none!important}}
+</style></head><body><div class="page">
+<header><svg role="img" aria-label="Reo.Dev" viewBox="0 0 191 81" fill="none" xmlns="http://www.w3.org/2000/svg">
 <path d="M0 77.4008V3.59961H27.9613C33.1586 3.59961 37.6282 4.50047 41.3703 6.30219C45.1123 8.10391 47.9881 10.7025 49.9977 14.0981C52.0766 17.4243 53.1161 21.3743 53.1161 25.9479C53.1161 29.2741 52.3192 32.2539 50.7253 34.8872C49.2008 37.4512 47.2258 39.4954 44.8004 41.0199C42.3751 42.5445 39.8457 43.376 37.2124 43.5146L36.5888 42.5791C41.0931 42.5791 44.6272 43.6186 47.1912 45.6975C49.8245 47.7764 51.349 51.1026 51.7648 55.6762L53.8437 77.4008H44.8004L42.9294 56.6117C42.6522 53.5627 41.5435 51.3105 39.6032 49.8553C37.7322 48.4001 34.6485 47.6724 30.352 47.6724H8.9393V77.4008H0ZM8.9393 38.941H29.1047C33.609 38.941 37.1778 37.7976 39.8111 35.5108C42.4444 33.224 43.761 29.9671 43.761 25.74C43.761 21.4436 42.4097 18.152 39.7071 15.8652C37.0046 13.5091 33.0893 12.331 27.9613 12.331H8.9393V38.941Z" fill="black"/>
 <path d="M57.8438 77.4008V3.59961H104.203V12.331H66.7831V36.1345H102.956V44.658H66.7831V68.6694H105.035V77.4008H57.8438Z" fill="black"/>
 <path d="M190.047 37.2588V43.7963L189.874 45.4598L189.661 46.9361L189.392 48.4044L189.182 49.3767L188.948 50.3442L188.552 51.7841L188.258 52.7354L187.773 54.1486L187.42 55.0812L186.884 56.3769V24.6231L187.599 26.3839L188.102 27.7914L188.552 29.2159L188.948 30.6558L189.182 31.6233L189.392 32.5956L189.661 34.0639L189.874 35.5402L190.047 37.2588ZM186.493 23.7521V57.2479L185.779 58.7162L185.071 60.0353L184.314 61.3285L183.56 62.5156V18.4844L184.572 20.0993L185.312 21.4014L185.779 22.2838L186.223 23.1776L186.493 23.7521ZM182.946 17.5777V63.4223L182.364 64.2334L181.761 65.0324L181.138 65.8159L180.231 66.8888V14.1112L181.138 15.1841L181.761 15.9676L182.658 17.1717L182.946 17.5777ZM179.404 13.194V67.806L178.099 69.1479L176.896 70.2823V10.7177L178.099 11.8521L179.154 12.9258L179.404 13.194ZM175.868 9.81749V71.1825L174.706 72.1314L173.554 73.0032V7.99677L174.706 8.86864L175.489 9.49986L175.868 9.81749ZM172.339 7.14191L172.338 31.3842L172.232 37.664L172.211 40.5L172.232 43.336L172.338 49.6158L172.339 73.8581L171.424 74.4601L170.207 75.208L170.208 49.6158L170.314 43.336L170.335 40.5L170.314 37.664L170.208 31.3842L170.207 5.79197L171.424 6.53986L172.339 7.14191ZM168.815 5.00436L168.808 26.1173L168.723 28.3456L168.431 33.0048L168.308 35.4357L168.225 38.0691L168.2 40.5L168.225 42.9309L168.308 45.5643L168.431 47.9952L168.723 52.6544L168.808 54.8827L168.815 75.9956L167.925 76.4624L166.854 76.9882L166.86 54.8827L166.946 52.6544L167.237 47.9952L167.362 45.5643L167.444 42.9309L167.468 40.5L167.444 38.0691L167.362 35.4357L167.237 33.0048L166.946 28.3456L166.86 26.1173L166.854 4.01175L168.374 4.76938L168.815 5.00436ZM165.297 3.31247L165.284 22.8762L165.239 23.889L165.155 25.1045L164.789 29.1559L164.645 30.9791L164.53 33.0048L164.47 34.828V46.172L164.498 47.1849L164.645 50.0209L164.789 51.8441L165.171 56.0981L165.251 57.3136L165.294 58.529L165.297 77.6875L163.495 78.403L163.502 58.3264L163.541 57.3136L163.621 56.0981L164.02 51.6415L164.16 49.8184L164.261 47.9952L164.322 46.172V34.828L164.294 33.8151L164.147 30.9791L164.003 29.1559L163.621 24.9019L163.541 23.6864L163.498 22.471L163.495 2.59698L165.297 3.31247ZM161.785 2.01114L161.773 20.4453L161.664 22.2684L161.176 27.1302L161.082 28.3456L161.031 29.3585L161.035 51.8441L161.194 54.0724L161.664 58.7316L161.773 60.5547L161.785 78.9953L160.13 79.4904L160.142 60.5547L160.251 58.7316L160.738 53.8698L160.833 52.6544L160.883 51.6415L160.88 29.1559L160.72 26.9276L160.251 22.2684L160.142 20.4453L160.13 1.50957L160.9 1.72997L161.785 2.01114ZM158.278 1.04122L158.267 18.8247L158.23 19.635L158.153 20.6479L157.727 24.6993L157.64 25.7122L157.593 26.5225V54.4775L157.64 55.2878L157.727 56.3007L158.153 60.3521L158.23 61.365L158.267 62.1753L158.278 79.9588L156.76 80.2764L156.765 62.3779L156.809 61.365L156.885 60.3521L157.31 56.3007L157.399 55.2878L157.445 54.4775V26.5225L157.399 25.7122L157.31 24.6993L156.885 20.6479L156.809 19.635L156.765 18.6221L156.76 0.72359L158.278 1.04122ZM154.777 0.396233L154.772 17.6093L154.741 18.4196L154.67 19.4324L154.256 23.4839L154.155 24.9019V56.0981L154.256 57.5161L154.67 61.5676L154.741 62.5804L154.772 63.3907L154.777 80.6038L153.384 80.7764L153.389 63.3907L153.42 62.5804L153.49 61.5676L153.905 57.5161L154.006 56.0981V24.9019L153.905 23.4839L153.49 19.4324L153.42 18.4196L153.389 17.6093L153.384 0.223641L154.777 0.396233ZM151.281 0.052669L151.275 17.2041L151.243 18.0144L151.174 19.0273L150.817 22.6736L150.716 24.0916V56.9084L150.817 58.3264L151.174 61.9727L151.243 62.9856L151.275 63.7959L151.281 80.9473L150.002 81L150.009 63.7959L150.041 62.9856L150.11 61.9727L150.467 58.3264L150.567 56.9084V24.0916L150.467 22.6736L150.11 19.0273L150.041 18.0144L150.009 17.2041L150.002 0L151.281 0.052669ZM147.791 0.000810292L147.785 17.2041L147.692 19.0273L147.365 22.6736L147.278 23.889V57.111L147.365 58.3264L147.692 61.9727L147.785 63.7959L147.791 80.9992L146.615 80.9506L146.621 63.7959L146.714 61.9727L147.043 58.3264L147.129 57.111V23.889L147.043 22.6736L146.714 19.0273L146.621 17.2041L146.615 0.0494278L147.791 0.000810292ZM144.307 0.239846L144.303 17.6093L144.27 18.6221L144.21 19.635L143.917 23.2813L143.839 24.4967V56.5033L143.917 57.7187L144.21 61.365L144.27 62.3779L144.303 63.3907L144.307 80.7602L143.223 80.6256L143.227 63.3907L143.26 62.3779L143.319 61.365L143.613 57.7187L143.691 56.5033V24.4967L143.613 23.2813L143.319 19.635L143.26 18.6221L143.227 17.6093L143.223 0.374355L144.307 0.239846ZM140.827 0.773018L140.824 18.6221L140.745 20.6479L140.477 24.4967L140.4 25.9147V55.0853L140.477 56.5033L140.745 60.3521L140.824 62.3779L140.827 80.227L139.825 80.0171L139.829 62.3779L139.908 60.3521L140.176 56.5033L140.252 55.0853V25.9147L140.176 24.4967L139.908 20.6479L139.829 18.6221L139.825 0.982884L140.827 0.773018ZM137.353 1.61086L137.349 20.2427L137.285 22.2684L137.032 26.725L136.962 28.3456V52.6544L137.032 54.275L137.285 58.7316L137.349 60.7573L137.353 79.3891L136.423 79.1104L136.426 60.7573L136.49 58.7316L136.744 54.275L136.814 52.6544V28.3456L136.744 26.725L136.49 22.2684L136.426 20.2427L136.423 1.8896L137.353 1.61086ZM133.883 2.77282L133.88 22.6736L133.831 24.6993L133.606 29.9662L133.524 32.5997V48.4003L133.606 51.0338L133.831 56.3007L133.882 58.529L133.883 78.2272L133.015 77.882L133.019 58.3264L133.068 56.3007L133.293 51.0338L133.375 48.4003V32.5997L133.293 29.9662L133.068 24.6993L133.017 22.471L133.015 3.118L133.883 2.77282ZM130.419 4.28806L130.417 26.1173L130.381 28.3456L130.208 35.4357L130.163 40.5L130.208 45.5643L130.381 52.6544L130.417 54.8827L130.419 76.7119L129.603 76.2987L129.605 54.8827L129.641 52.6544L129.814 45.5643L129.859 40.5L129.814 35.4357L129.641 28.3456L129.605 26.1173L129.603 4.70131L130.419 4.28806ZM126.96 6.20278L126.959 31.3842L126.913 40.5L126.959 49.6158L126.96 74.7972L126.186 74.3078V49.6158L126.232 40.5L126.186 31.3842V6.6922L126.96 6.20278ZM123.504 8.58585V8.89862V72.4141L122.763 71.8324V9.16764L123.504 8.58585ZM120.053 11.5539V11.9372V69.446L119.338 68.7411V12.2589L120.053 11.5539ZM116.606 15.3097V15.5835V65.6903L115.907 64.7998V16.2002L116.606 15.3097ZM113.163 20.2873V20.6479V60.7127L112.473 59.4876V21.5124L113.163 20.2873ZM109.724 27.8505V28.1431V53.1495L109.293 51.7841L109.036 50.8725V30.1275L109.293 29.2159L109.724 27.8505Z" fill="black"/>
 </svg>
+<div class="tag">Developer activity brief<br>Supabase · 23 December 2026</div></header>
 
-<div class="eb">Prepared for Supabase · public data only · 23 December 2026</div>
-<h1>8.71M downloads of the supabase Python package last week. Who is behind them?</h1>
-<p class="m">Every number below links to where it comes from, so you can check it.</p>
-<div class="k"><b>8.71M</b>downloads of the supabase Python package, last week</div>
-<h2>The figures</h2><table><tr><td>supabase, PyPI downloads last week</td><td class="n"><a href="https://pypistats.org/packages/supabase">8,710,738</a></td></tr><tr><td>@supabase/supabase-js, npm downloads last week</td><td class="n"><a href="https://www.npmjs.com/package/@supabase/supabase-js">66,520,200</a></td></tr><tr><td>supabase/supabase stars and forks</td><td class="n"><a href="https://github.com/supabase/supabase">116,352 and 14,802</a></td></tr><tr><td>Newest 100 forks with a company on the profile or owned by an organisation</td><td class="n"><a href="https://github.com/supabase/supabase/forks">32</a></td></tr></table>
-<p class="m">Downloads and pulls include automated builds and repeat installs, so they are not a count of people or companies.</p>
-<h2>Who forked supabase/supabase</h2><p>Of the 100 newest forks (since 17 December 2026), 32 have a company on the profile or are owned by an organisation. Some of those named:</p><p class="tags"><span>Bolster</span><span>Nipa Cloud</span><span>Halcyon Systems</span><span>Alder Labs</span><span>Nebula Labs</span><span>Universität Trier</span></p><p class="m">Taken from what each account wrote on its public GitHub profile. Not verified, and a fork does not mean the company is evaluating or buying.</p>
-<h2>What this view leaves out</h2>
-<p>It covers public activity only. Docs visits, sign-ups and product use are yours, and matching them to people and companies is what we would show on a sample of your own data.</p>
-<p><b>Worth a look?</b> Reply to the message this came with.</p>
-<p class="m">Prepared by Reo.Dev from public data. Not produced or endorsed by Supabase.</p>
-</main></body></html>
+<div class="hero"><h1><em>8.71M</em> downloads of the supabase Python package last week. Who is behind them?</h1>
+<p>A look at what anyone can see about who is building with Supabase, and where that view stops.</p></div>
+
+<section><h2>How far it reaches<span>Every figure links to where it comes from.</span></h2>
+<div>
+<div class="bar"><div class="l"><span class="k">@supabase/supabase-js · npm, last week</span><span class="v">66.52M</span></div><div class="track"><i style="--w:100.0%"></i></div><a class="src" href="https://www.npmjs.com/package/@supabase/supabase-js" target="_blank" rel="noopener">npm ↗</a></div><div class="bar hot"><div class="l"><span class="k">supabase · PyPI, last week</span><span class="v">8.71M</span></div><div class="track"><i style="--w:13.1%"></i></div><a class="src" href="https://pypistats.org/packages/supabase" target="_blank" rel="noopener">PyPI Stats ↗</a></div>
+<div class="line">
+<a href="https://github.com/supabase/supabase" target="_blank" rel="noopener"><b>116,352</b><small>stars on supabase/supabase ↗</small></a>
+<a href="https://github.com/supabase/supabase/forks" target="_blank" rel="noopener"><b>14,802</b><small>forks ↗</small></a>
+<a href="https://github.com/supabase/supabase/issues" target="_blank" rel="noopener"><b>393</b><small>open issues ↗</small></a>
+</div></div></section>
+
+<section><h2>Who is building on it<span>The newest 100 forks of supabase/supabase, since 17 December 2026.</span></h2>
+<div class="who">
+<div><div class="waffle" role="img" aria-label="32 of 100 forks have a company on their profile"><i class="on" style="--n:0"></i><i class="on" style="--n:1"></i><i class="on" style="--n:2"></i><i class="on" style="--n:3"></i><i class="on" style="--n:4"></i><i class="on" style="--n:5"></i><i class="on" style="--n:6"></i><i class="on" style="--n:7"></i><i class="on" style="--n:8"></i><i class="on" style="--n:9"></i><i class="on" style="--n:10"></i><i class="on" style="--n:11"></i><i class="on" style="--n:12"></i><i class="on" style="--n:13"></i><i class="on" style="--n:14"></i><i class="on" style="--n:15"></i><i class="on" style="--n:16"></i><i class="on" style="--n:17"></i><i class="on" style="--n:18"></i><i class="on" style="--n:19"></i><i class="on" style="--n:20"></i><i class="on" style="--n:21"></i><i class="on" style="--n:22"></i><i class="on" style="--n:23"></i><i class="on" style="--n:24"></i><i class="on" style="--n:25"></i><i class="on" style="--n:26"></i><i class="on" style="--n:27"></i><i class="on" style="--n:28"></i><i class="on" style="--n:29"></i><i class="on" style="--n:30"></i><i class="on" style="--n:31"></i><i class="" style="--n:32"></i><i class="" style="--n:33"></i><i class="" style="--n:34"></i><i class="" style="--n:35"></i><i class="" style="--n:36"></i><i class="" style="--n:37"></i><i class="" style="--n:38"></i><i class="" style="--n:39"></i><i class="" style="--n:40"></i><i class="" style="--n:41"></i><i class="" style="--n:42"></i><i class="" style="--n:43"></i><i class="" style="--n:44"></i><i class="" style="--n:45"></i><i class="" style="--n:46"></i><i class="" style="--n:47"></i><i class="" style="--n:48"></i><i class="" style="--n:49"></i><i class="" style="--n:50"></i><i class="" style="--n:51"></i><i class="" style="--n:52"></i><i class="" style="--n:53"></i><i class="" style="--n:54"></i><i class="" style="--n:55"></i><i class="" style="--n:56"></i><i class="" style="--n:57"></i><i class="" style="--n:58"></i><i class="" style="--n:59"></i><i class="" style="--n:60"></i><i class="" style="--n:61"></i><i class="" style="--n:62"></i><i class="" style="--n:63"></i><i class="" style="--n:64"></i><i class="" style="--n:65"></i><i class="" style="--n:66"></i><i class="" style="--n:67"></i><i class="" style="--n:68"></i><i class="" style="--n:69"></i><i class="" style="--n:70"></i><i class="" style="--n:71"></i><i class="" style="--n:72"></i><i class="" style="--n:73"></i><i class="" style="--n:74"></i><i class="" style="--n:75"></i><i class="" style="--n:76"></i><i class="" style="--n:77"></i><i class="" style="--n:78"></i><i class="" style="--n:79"></i><i class="" style="--n:80"></i><i class="" style="--n:81"></i><i class="" style="--n:82"></i><i class="" style="--n:83"></i><i class="" style="--n:84"></i><i class="" style="--n:85"></i><i class="" style="--n:86"></i><i class="" style="--n:87"></i><i class="" style="--n:88"></i><i class="" style="--n:89"></i><i class="" style="--n:90"></i><i class="" style="--n:91"></i><i class="" style="--n:92"></i><i class="" style="--n:93"></i><i class="" style="--n:94"></i><i class="" style="--n:95"></i><i class="" style="--n:96"></i><i class="" style="--n:97"></i><i class="" style="--n:98"></i><i class="" style="--n:99"></i></div>
+<p class="cap"><b>32 of 100</b> have a company or organisation on their public profile. One square is one fork.</p></div>
+<div><ul class="names"><li>Bolster</li><li>Nipa Cloud</li><li>Halcyon Systems</li><li>Alder Labs</li><li>Nebula Labs</li><li>Universität Trier</li></ul>
+<p class="note">Some of those named, as each account wrote it. Not verified, and a fork does not mean a company is evaluating or buying.</p></div>
+</div></section>
+
+<section><h2>Where the public view stops</h2>
+<div class="split">
+<div><h3>Anyone can see</h3><ul><li>Download and pull counts</li><li>Stars, forks and issues</li><li>What people write on their own profiles</li></ul></div>
+<div><h3>Matched on your own data</h3><ul><li>Which companies are behind the activity</li><li>Who is reading the docs and signing up</li><li>Which accounts look ready to talk</li></ul></div>
+</div></section>
+
+<div class="cta"><h2>Run it on your own data for 15 days, free, beside what you use today.</h2>
+<p>Score both on what you care about, and keep the scorecard whichever you choose.</p>
+<p class="go">Worth a look? Reply to the message this came with.</p></div>
+
+<footer><p>Public data only, read 23 December 2026. Downloads and pulls include automated builds and repeat installs, so they do not count people or companies.</p>
+<p>Prepared by Reo.Dev. Not produced or endorsed by Supabase.</p></footer>
+</div></body></html>

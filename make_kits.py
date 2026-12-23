@@ -14,6 +14,7 @@ from datetime import date
 from pathlib import Path
 
 import requests
+from jinja2 import Template
 
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "files" / "outreach"
@@ -26,8 +27,11 @@ CONFIG = {
     "crusoe.ai": {"name": "Crusoe", "repo": "crusoecloud/fastokens", "what": "AI cloud", "pypi": ["fastokens"], "npm": []},
     "tailscale.com": {"name": "Tailscale", "repo": "tailscale/tailscale", "what": "WireGuard-based private networking", "pypi": [], "npm": [], "docker": "tailscale/tailscale"},
 }
+# Built before this script, with its own video and message wording: only its one-page view is generated here.
+EARLIER = {"livekit.io": {"name": "LiveKit", "repo": "livekit/agents", "what": "real-time voice, video and AI agents platform", "pypi": [], "npm": []}}
 # Company names to show, picked by a person from what `collect` found on public fork profiles.
 NAMES = {
+    "livekit.io": ["Mistral", "Dassault Systèmes", "Trelis Research", "Curiosity", "Narya.ai", "OmniDim"],
     "supabase.com": ["Bolster", "Nipa Cloud", "Halcyon Systems", "Alder Labs", "Nebula Labs", "Universität Trier"],
     "exa.ai": ["Microsoft", "SLB", "Iron Mountain", "Dream11", "Relias", "University of Edinburgh"],
     "fireworks.ai": ["Amazon", "NVIDIA", "Glean", "Harness", "Langfuse", "Portkey AI"],
@@ -66,7 +70,8 @@ def github(repo):
 
 
 def collect():
-    out = {}
+    saved = OUT / "evidence.json"
+    out = json.loads(saved.read_text(encoding="utf-8"))["accounts"] if saved.exists() else {}   # keeps accounts this run does not collect
     for dom, c in CONFIG.items():
         e = {"github": github(c["repo"]), "packages": []}
         for p in c["pypi"]:
@@ -117,37 +122,19 @@ def facts(dom, c, e, names, day):
 
 
 def one_pager(c, e, f):
-    g = e["github"]
-    logo = (ROOT / "static" / "reodev-logo.svg").read_text(encoding="utf-8").replace('width="191" height="81"', 'width="120" height="51" role="img" aria-label="Reo.Dev"')
-    rows = "".join(f'<tr><td>{a}</td><td class="n"><a href="{u}">{b}</a></td></tr>' for a, b, u in f["rows"])
-    tags = "".join(f"<span>{x}</span>" for x in f["names"])
-    who = (f'<h2>Who forked {c["repo"]}</h2><p>Of the {g["sample"]} newest forks (since {f["since"]}), {g["named"]} have a company on the profile or are owned by an organisation. Some of those named:</p>'
-           f'<p class="tags">{tags}</p><p class="m">Taken from what each account wrote on its public GitHub profile. Not verified, and a fork does not mean the company is evaluating or buying.</p>') if f["names"] else ""
-    return f"""<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{c['name']} developer activity: one-page view</title>
-<meta name="claude:search" content="A one-page view of {c['name']}'s public developer activity with a source link for every figure.">
-<style>body{{margin:0;background:#f7f5ee;color:#10212b;font:16px/1.5 system-ui,Segoe UI,sans-serif}}main{{max-width:820px;margin:0 auto;padding:32px 18px 48px}}h1{{font-size:30px;line-height:1.2;margin:10px 0 8px}}h2{{font-size:18px;margin:28px 0 8px}}
-.eb{{color:#007670;font-weight:700;font-size:13px;letter-spacing:.06em;text-transform:uppercase}}.m{{color:#5b6b75;font-size:14px}}.k{{background:#fff;border:1px solid #e4e0d3;border-radius:14px;padding:14px}}.k b{{display:block;font-size:30px;color:#007670}}
-table{{width:100%;border-collapse:collapse;background:#fff;border:1px solid #e4e0d3;font-size:15px}}td{{padding:9px 12px;border-bottom:1px solid #e4e0d3}}td.n{{text-align:right;white-space:nowrap}}a{{color:#007670}}
-.tags span{{display:inline-block;background:#fff;border:1px solid #e4e0d3;border-radius:999px;padding:4px 12px;margin:0 6px 8px 0;font-size:14px}}</style></head><body><main>
-{logo}
-<div class="eb">Prepared for {c['name']} · public data only · {f['day']}</div>
-<h1>{f['hook']} Who is behind them?</h1>
-<p class="m">Every number below links to where it comes from, so you can check it.</p>
-<div class="k"><b>{f['big'][0]}</b>{f['big'][1]}</div>
-<h2>The figures</h2><table>{rows}</table>
-<p class="m">Downloads and pulls include automated builds and repeat installs, so they are not a count of people or companies.</p>
-{who}
-<h2>What this view leaves out</h2>
-<p>It covers public activity only. Docs visits, sign-ups and product use are yours, and matching them to people and companies is what we would show on a sample of your own data.</p>
-<p><b>Worth a look?</b> Reply to the message this came with.</p>
-<p class="m">Prepared by Reo.Dev from public data. Not produced or endorsed by {c['name']}.</p>
-</main></body></html>"""
-
-
-def shot(url, png):
-    subprocess.run([EDGE, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--window-size=1920,1080", "--virtual-time-budget=15000", f"--screenshot={png}", url], check=True, capture_output=True, timeout=120)
+    """onepager_template.html filled from the evidence: bars for the package or image figures, a square per fork."""
+    logo = (ROOT / "static" / "reodev-logo.svg").read_text(encoding="utf-8").replace('width="191" height="81"', 'role="img" aria-label="Reo.Dev"')
+    items = [(f"{pkg} · {'PyPI' if eco == 'PyPI' else 'npm'}, last week", n, url, "PyPI Stats" if eco == "PyPI" else "npm") for eco, pkg, n, url in e["packages"]]
+    if c.get("docker"):
+        items.append((f"{c['docker']} · Docker Hub, all time", e["docker"], f"https://hub.docker.com/r/{c['docker']}", "Docker Hub"))
+    lead = items[-1][1] if c.get("docker") else items[0][1]   # the figure in the headline
+    items.sort(key=lambda x: -x[1])
+    bars = [{"label": label, "value": short(n), "width": round(max(100 * n / items[0][1], 1.5), 1), "url": url, "source": src, "hot": n == lead} for label, n, url, src in items]
+    rest = f["hook"].replace(f["big"][0], "", 1) if f["hook"].startswith(f["big"][0]) else None
+    head = (f["big"][0], rest.strip()) if rest else (f["big"][0], f["big"][1] + ".")
+    return Template((ROOT / "onepager_template.html").read_text(encoding="utf-8"), autoescape=True).render(
+        name=c["name"], day=f["day"], logo=logo, big=head[0], rest=head[1], bars=bars, g=e["github"], repo=c["repo"], repo_url=f["url"], names=f["names"], since=f["since"],
+        reach_note="Every figure links to where it comes from.")
 
 
 def video(key, c, e, f, work):
@@ -190,6 +177,17 @@ def video(key, c, e, f, work):
     shutil.copy(mp4, OUT / mp4.name)
 
 
+def pages():
+    """Only the one-page views, from the figures already collected: no new numbers, no new video."""
+    saved = json.loads((OUT / "evidence.json").read_text(encoding="utf-8"))
+    d = date.fromisoformat(saved["read_on"])
+    for dom, c in {**CONFIG, **EARLIER}.items():
+        e = saved["accounts"][dom]
+        html = one_pager(c, e, facts(dom, c, e, NAMES.get(dom, []), f"{d.day} {d:%B %Y}"))
+        (STATIC / f"{dom.split('.')[0]}.html").write_text(html, encoding="utf-8")
+        print("page", c["name"])
+
+
 def build():
     saved = json.loads((OUT / "evidence.json").read_text(encoding="utf-8"))
     d = date.fromisoformat(saved["read_on"])
@@ -208,4 +206,4 @@ def build():
 
 
 if __name__ == "__main__":
-    {"collect": collect, "build": build}[sys.argv[1]]()
+    {"collect": collect, "build": build, "pages": pages}[sys.argv[1]]()

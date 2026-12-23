@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ name }} developer activity: one-page view</title>
+<meta name="claude:search" content="A one-page brief on {{ name }}'s public developer activity: downloads, GitHub forks and companies named on fork profiles, with a source link for every figure.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#FBFAF7;--ink:#111110;--mute:#6B6963;--rule:#E3E0D8;--hot:#D9480F;--mono:"IBM Plex Mono",ui-monospace,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.page{max-width:960px;margin:0 auto;padding:0 32px}
+a{color:inherit;text-underline-offset:3px;text-decoration-color:#B9B5AB}a:hover{color:var(--hot);text-decoration-color:currentColor}
+:focus-visible{outline:2px solid var(--hot);outline-offset:3px}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:24px 0 18px;border-bottom:1px solid var(--ink)}
+header svg{width:84px;height:auto;display:block}
+.tag{font:12px/1.4 var(--mono);color:var(--mute);text-align:right}
+.hero{padding:64px 0 56px;border-bottom:1px solid var(--rule)}
+h1{font-size:clamp(34px,6vw,60px);line-height:1.06;letter-spacing:-.028em;font-weight:500;max-width:17ch;text-wrap:balance}
+h1 em{font-style:normal;color:var(--hot)}
+.hero p{margin-top:22px;max-width:52ch;font-size:18px;color:var(--mute)}
+section{display:grid;grid-template-columns:200px minmax(0,1fr);gap:40px;padding:48px 0;border-bottom:1px solid var(--rule)}
+h2{font-size:15px;font-weight:600;line-height:1.35}h2 span{display:block;margin-top:8px;font-weight:400;font-size:13px;color:var(--mute)}
+.bar{margin-bottom:24px}
+.bar .l{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-bottom:8px}
+.bar .k{font:13px var(--mono);overflow-wrap:anywhere}.bar .v{font:500 28px/1 var(--mono);letter-spacing:-.03em;white-space:nowrap}
+.track{height:8px;background:var(--rule)}.track i{display:block;height:100%;width:var(--w);background:var(--ink);transform-origin:left;animation:grow .9s cubic-bezier(.2,.7,.2,1) both}
+.bar.hot .track i{background:var(--hot)}.bar.hot .v{color:var(--hot)}
+.src{display:inline-block;margin-top:6px;font:12px var(--mono);color:var(--mute)}
+.line{display:flex;flex-wrap:wrap;gap:12px 40px;margin-top:32px;padding-top:24px;border-top:1px dashed var(--rule)}
+.line a{text-decoration:none}.line b{display:block;font:500 22px/1.2 var(--mono)}.line small{font-size:13px;color:var(--mute)}
+.who{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:40px;align-items:start}
+.waffle{display:grid;grid-template-columns:repeat(10,1fr);gap:5px}
+.waffle i{aspect-ratio:1;border:1px solid #CFCBC1;animation:pop .35s both;animation-delay:calc(var(--n)*7ms)}
+.waffle i.on{background:var(--hot);border-color:var(--hot)}
+.cap{margin-top:14px;font-size:14px}.cap b{color:var(--hot)}
+ul{list-style:none}
+.names li{display:flex;gap:14px;padding:11px 0;border-bottom:1px solid var(--rule);font-size:18px;font-weight:500}
+.names li::before{content:"";width:9px;height:9px;background:var(--hot);margin-top:9px;flex:none}
+.note{margin-top:14px;font-size:13px;color:var(--mute)}
+.split{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--ink)}
+.split>div{padding:18px 24px 0 0}.split>div+div{padding:18px 0 0 24px;border-left:1px solid var(--rule)}
+.split h3{font:500 12px var(--mono);color:var(--mute);margin-bottom:12px}
+.split li{padding:8px 0;font-size:15px}.split>div+div li{font-weight:600}
+.cta{background:var(--ink);color:var(--paper);margin-top:56px;padding:48px 44px}
+.cta h2{font-size:clamp(26px,3.6vw,36px);line-height:1.15;letter-spacing:-.02em;font-weight:500;max-width:22ch}
+.cta p{margin-top:16px;color:#B8B5AD;max-width:56ch}.cta p.go{color:var(--paper);font-weight:600;border-top:1px solid #383733;padding-top:18px;margin-top:28px}
+footer{padding:28px 0 56px;font-size:12.5px;color:var(--mute)}footer p+p{margin-top:6px}
+@media(max-width:720px){.page{padding:0 20px}section{grid-template-columns:1fr;gap:22px}.who,.split{grid-template-columns:1fr}.split>div+div{border-left:0;border-top:1px solid var(--rule);padding-left:0;margin-top:16px}.cta{padding:32px 24px}.waffle{max-width:260px}}
+@keyframes grow{from{transform:scaleX(0)}}@keyframes pop{from{opacity:0;transform:scale(.5)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+@media print{.cta{-webkit-print-color-adjust:exact;print-color-adjust:exact}*{animation:none!important}}
+</style></head><body><div class="page">
+<header>{{ logo|safe }}<div class="tag">Developer activity brief<br>{{ name }} · {{ day }}</div></header>
+
+<div class="hero"><h1><em>{{ big }}</em> {{ rest }} Who is behind them?</h1>
+<p>A look at what anyone can see about who is building with {{ name }}, and where that view stops.</p></div>
+
+<section><h2>How far it reaches<span>{{ reach_note }}</span></h2>
+<div>
+{% for b in bars %}<div class="bar{{ ' hot' if b.hot }}"><div class="l"><span class="k">{{ b.label }}</span><span class="v">{{ b.value }}</span></div><div class="track"><i style="--w:{{ b.width }}%"></i></div><a class="src" href="{{ b.url }}" target="_blank" rel="noopener">{{ b.source }} ↗</a></div>{% endfor %}
+<div class="line">
+<a href="{{ repo_url }}" target="_blank" rel="noopener"><b>{{ '{:,}'.format(g.stars) }}</b><small>stars on {{ repo }} ↗</small></a>
+<a href="{{ repo_url }}/forks" target="_blank" rel="noopener"><b>{{ '{:,}'.format(g.forks) }}</b><small>forks ↗</small></a>
+<a href="{{ repo_url }}/issues" target="_blank" rel="noopener"><b>{{ '{:,}'.format(g.issues) }}</b><small>open issues ↗</small></a>
+</div></div></section>
+
+<section><h2>Who is building on it<span>The newest {{ g.sample }} forks of {{ repo }}, since {{ since }}.</span></h2>
+<div class="who">
+<div><div class="waffle" role="img" aria-label="{{ g.named }} of {{ g.sample }} forks have a company on their profile">{% for i in range(g.sample) %}<i class="{{ 'on' if i < g.named }}" style="--n:{{ i }}"></i>{% endfor %}</div>
+<p class="cap"><b>{{ g.named }} of {{ g.sample }}</b> have a company or organisation on their public profile. One square is one fork.</p></div>
+<div><ul class="names">{% for n in names %}<li>{{ n }}</li>{% endfor %}</ul>
+<p class="note">Some of those named, as each account wrote it. Not verified, and a fork does not mean a company is evaluating or buying.</p></div>
+</div></section>
+
+<section><h2>Where the public view stops</h2>
+<div class="split">
+<div><h3>Anyone can see</h3><ul><li>Download and pull counts</li><li>Stars, forks and issues</li><li>What people write on their own profiles</li></ul></div>
+<div><h3>Matched on your own data</h3><ul><li>Which companies are behind the activity</li><li>Who is reading the docs and signing up</li><li>Which accounts look ready to talk</li></ul></div>
+</div></section>
+
+<div class="cta"><h2>Run it on your own data for 15 days, free, beside what you use today.</h2>
+<p>Score both on what you care about, and keep the scorecard whichever you choose.</p>
+<p class="go">Worth a look? Reply to the message this came with.</p></div>
+
+<footer><p>Public data only, read {{ day }}. Downloads and pulls include automated builds and repeat installs, so they do not count people or companies.</p>
+<p>Prepared by Reo.Dev. Not produced or endorsed by {{ name }}.</p></footer>
+</div></body></html>

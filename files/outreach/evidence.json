@@ -249,6 +249,44 @@
    },
    "packages": [],
    "docker": 214556471
+  },
+  "livekit.io": {
+   "github": {
+    "stars": 16009,
+    "forks": 4429,
+    "issues": 326,
+    "sample": 100,
+    "named": 22,
+    "since": "2026-12-19",
+    "until": "2026-12-23",
+    "companies": []
+   },
+   "packages": [
+    [
+     "PyPI",
+     "livekit",
+     2017206,
+     "https://pypistats.org/packages/livekit"
+    ],
+    [
+     "PyPI",
+     "livekit-agents",
+     1129525,
+     "https://pypistats.org/packages/livekit-agents"
+    ],
+    [
+     "npm",
+     "livekit-client",
+     9632389,
+     "https://www.npmjs.com/package/livekit-client"
+    ],
+    [
+     "npm",
+     "livekit-server-sdk",
+     4848376,
+     "https://www.npmjs.com/package/livekit-server-sdk"
+    ]
+   ]
   }
  }
 }
