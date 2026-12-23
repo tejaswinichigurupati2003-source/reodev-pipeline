@@ -14,7 +14,7 @@
 {% if s.attach == 'video' %}<div class="att">{% if ev %}Attach: <a href="{{ url_for('static', filename=ev.video) }}" download>demo video</a>{% else %}Demo video not produced yet. Send this step without it.{% endif %}</div>{% endif %}
 {% if s.hold %}<p class="small" style="color:var(--warn);margin:8px 0 0">{{ s.hold }}</p>{% endif %}</div>{% endfor %}
 </div><div>
-{% if ev %}<div class="tile"><h3>Demo video</h3><video controls preload="metadata" src="{{ url_for('static', filename=ev.video) }}"></video></div>
+{% if ev %}<div class="tile"><h3>Demo video</h3><video controls preload="metadata" src="{{ url_for('static', filename=ev.video) }}#t=0.5"></video></div>
 <div class="tile"><h3>One-page view</h3><iframe src="{{ url_for('static', filename=ev.page) }}" title="One-page view for {{ a.name }}"></iframe><p class="small mute">Send the shared link, not an address from this site. The link works for others only after it is shared publicly.</p></div>
 <div class="tile"><h3>Evidence</h3>{% for c, f, u in ev.evidence %}<div class="row small" style="flex-wrap:nowrap;margin:6px 0"><span class="grow">{{ c }}</span><a href="{{ u }}" target="_blank" rel="noopener"><b>{{ f }}</b></a></div>{% endfor %}<p class="small mute">Read {{ ev.read_on }}. Company names on forks come from public profiles and are not verified.</p></div>
 {% else %}<div class="tile"><h3>To complete this kit</h3><p>Messages are ready without figures. Still to produce: developer-activity figures with sources, the one-page view and the video. <a href="{{ url_for('kit', domain='livekit.io') }}">LiveKit shows a finished one.</a></p></div>{% endif %}

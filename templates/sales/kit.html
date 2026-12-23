@@ -22,7 +22,7 @@ video,iframe{width:100%;border:1px solid var(--line);border-radius:12px;backgrou
  {% if s.hold %}<div class="hold">{{ s.hold }}</div>{% endif %}</div>{% endfor %}
 </div>
 <div class="side-c">
-{% if ev %}<div class="card"><h3>Demo video</h3><video controls preload="metadata" src="{{ url_for('static', filename=ev.video) }}"></video></div>
+{% if ev %}<div class="card"><h3>Demo video</h3><video controls preload="metadata" src="{{ url_for('static', filename=ev.video) }}#t=0.5"></video></div>
 <div class="card"><h3>One-page view</h3><iframe src="{{ url_for('static', filename=ev.page) }}" title="One-page view for {{ v.name }}"></iframe><p class="soft sm">Send the shared link, not an address from this site: this site holds internal notes. The link works for others only after it is shared publicly.</p></div>
 <div class="card"><h3>Evidence</h3><div class="tw"><table><tbody>{% for c, f, u in ev.evidence %}<tr><td>{{ c }}</td><td style="text-align:right;white-space:nowrap"><a href="{{ u }}" target="_blank" rel="noopener">{{ f }}</a></td></tr>{% endfor %}</tbody></table></div><p class="soft sm">Read {{ ev.read_on }}. Company names on forks come from public profiles and are not verified.</p></div>
 {% else %}<div class="card"><h3>To complete this kit</h3><p>Messages are ready without figures. Still to produce: the developer-activity figures with their sources, the one-page view and the video. LiveKit shows a finished one.</p></div>{% endif %}
