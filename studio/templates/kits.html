@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block title %}Outreach kits{% endblock %}{% block body %}
+<h1>Outreach kits</h1>
+<p class="lead">For each account: the messages as the buyer will see them, and what to attach. A full kit also has the evidence, a one-page view and a video.</p>
+<input id="kq" type="search" placeholder="Filter companies" aria-label="Filter companies">
+<div class="list" style="margin-top:12px">{% for a in rows %}<div class="item" data-n="{{ a.name|lower }}"><div class="main"><a href="{{ url_for('kit', domain=a.domain) }}"><b>{{ a.name }}</b></a><div class="small mute">Tier {{ a.tier }} · {{ a.domain }}</div></div><span class="tag {{ 'good' if a.domain in ev }}">{{ 'Full kit: video and one-page view' if a.domain in ev else 'Messages only' }}</span></div>{% endfor %}</div>
+<script>document.getElementById("kq").oninput=function(){var q=this.value.toLowerCase();document.querySelectorAll("[data-n]").forEach(function(r){r.style.display=r.dataset.n.indexOf(q)>-1?"":"none"})}</script>
+{% endblock %}

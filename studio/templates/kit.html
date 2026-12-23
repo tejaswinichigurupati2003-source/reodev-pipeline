@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% block title %}{{ a.name }} outreach kit{% endblock %}{% block body %}
+<style>.kg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}@media(max-width:1000px){.kg{grid-template-columns:1fr}}.kg .tile{margin-bottom:14px}
+.pre{white-space:pre-wrap;overflow-wrap:anywhere}.bub{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--violet-soft);border-radius:14px 14px 14px 4px;padding:11px 14px;margin:6px 0}
+.att{border:1px dashed var(--line);border-radius:10px;padding:8px 12px;margin-top:10px;font-size:13px}.kg video,.kg iframe{width:100%;border:1px solid var(--line);border-radius:12px;background:#fff}.kg iframe{height:520px}</style>
+<p class="small"><a href="{{ url_for('kits') }}">Outreach kits</a></p>
+<h1>{{ a.name }}</h1>
+<p class="lead">To {% if to %}<b>{{ to.name }}</b>, {{ to.title }}{% else %}<b>no named contact yet</b>{% endif %}{% if cc %} · cc {{ cc.name }}{% endif %}. Check the role before sending. Nothing is sent from here. <a href="{{ url_for('account', domain=a.domain) }}">Account page</a></p>
+{% if a.reo_detected %}<div class="note"><b>Already a Reo account.</b> The Reo script was detected on its site. Do not send.</div>{% endif %}
+<div class="kg"><div>
+{% for s in steps %}<div class="tile"><div class="row"><b class="grow">Step {{ s.n }} · Day {{ s.day }} · {{ s.channel }}</b><button type="button" class="btn ghost sm" data-cp="s{{ s.n }}">Copy</button></div>
+{% if s.channel == 'Email' %}<p class="small mute" style="margin:8px 0 2px">From: [Your name], Reo.Dev · To: {{ to.name if to else '[First name]' }}</p><p style="margin:0 0 10px"><b>{{ s.subject }}</b></p><div class="pre" id="s{{ s.n }}">{{ s.body }}</div>
+{% else %}<p class="small mute" style="margin:8px 0 0">Connection note</p><div class="bub">{{ s.note }}</div><p class="small mute" style="margin:8px 0 0">After they accept</p><div class="bub" id="s{{ s.n }}">{{ s.body }}</div>{% endif %}
+{% if s.attach == 'page' %}<div class="att">{% if ev %}Attach: <a href="{{ ev.link }}" target="_blank" rel="noopener">one-page view (link to send)</a>{% else %}One-page view not produced yet. Make it before sending this step.{% endif %}</div>{% endif %}
+{% if s.attach == 'video' %}<div class="att">{% if ev %}Attach: <a href="{{ url_for('static', filename=ev.video) }}" download>demo video</a>{% else %}Demo video not produced yet. Send this step without it.{% endif %}</div>{% endif %}
+{% if s.hold %}<p class="small" style="color:var(--warn);margin:8px 0 0">{{ s.hold }}</p>{% endif %}</div>{% endfor %}
+</div><div>
+{% if ev %}<div class="tile"><h3>Demo video</h3><video controls preload="metadata" src="{{ url_for('static', filename=ev.video) }}"></video></div>
+<div class="tile"><h3>One-page view</h3><iframe src="{{ url_for('static', filename=ev.page) }}" title="One-page view for {{ a.name }}"></iframe><p class="small mute">Send the shared link, not an address from this site. The link works for others only after it is shared publicly.</p></div>
+<div class="tile"><h3>Evidence</h3>{% for c, f, u in ev.evidence %}<div class="row small" style="flex-wrap:nowrap;margin:6px 0"><span class="grow">{{ c }}</span><a href="{{ u }}" target="_blank" rel="noopener"><b>{{ f }}</b></a></div>{% endfor %}<p class="small mute">Read {{ ev.read_on }}. Company names on forks come from public profiles and are not verified.</p></div>
+{% else %}<div class="tile"><h3>To complete this kit</h3><p>Messages are ready without figures. Still to produce: developer-activity figures with sources, the one-page view and the video. <a href="{{ url_for('kit', domain='livekit.io') }}">LiveKit shows a finished one.</a></p></div>{% endif %}
+</div></div>
+<script>document.querySelectorAll("[data-cp]").forEach(function(b){b.onclick=function(){navigator.clipboard.writeText(document.getElementById(b.dataset.cp).innerText).then(function(){b.textContent="Copied";setTimeout(function(){b.textContent="Copy"},1200)})}})</script>
+{% endblock %}

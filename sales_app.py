@@ -604,7 +604,7 @@ def mark_won(conn, key):
 
 sales_growth.register(app, {"load": load, "check_csrf": check_csrf, "ai_call": ai_call, "tone": tone, "mark_won": mark_won})
 sales_journey.register(app, {"toolkit_keys": toolkit_keys, "load": load, "check_csrf": check_csrf, "ai_call": ai_call, "content": content})
-sales_kit.register(app, load, content)
+sales_kit.register(app, load)
 
 
 @app.route("/export.csv")

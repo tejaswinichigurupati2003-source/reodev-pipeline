@@ -9,6 +9,7 @@
 
 <div class="row" style="margin:10px 0 0"><span class="tag" title="How strong the public evidence says the opportunity is">Opportunity {{ a.score|round|int }}/100</span><span class="tag" title="How much of the score rests on evidence rather than neutral priors">Evidence confidence {{ a.confidence }}%</span><span class="tag {{ 'good' if v.ready=='Ready to draft' else 'warn' }}" title="{{ v.ready_why }}">Outreach readiness: {{ v.ready }}</span></div>
 {% if v.rec.best %}<div class="note" style="margin-top:14px"><b>Strategy:</b> {{ v.rec.best.title }} ({{ v.rec.best.label }}) via {{ v.rec.best.offer.title|lower }}. <b>Next:</b> {{ a.next_action }} <a href="{{ url_for('account', domain=a.domain, tab='strategy') }}#activate">Activate this angle</a></div>{% endif %}
+<p><a class="btn" href="{{ url_for('kit', domain=a.domain) }}">Open the outreach kit</a></p>
 <nav class="tabs" aria-label="Account sections">{% for t, l in (('summary','Summary'),('people','People'),('evidence','Evidence'),('strategy','Strategy')) %}<button type="button" data-t="{{ t }}" class="{{ 'on' if tab==t }}">{{ l }}</button>{% endfor %}</nav>
 <section class="tab" id="t-summary" {{ 'hidden' if tab!='summary' }}>
 <div class="hero">

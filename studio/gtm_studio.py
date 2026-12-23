@@ -12,7 +12,7 @@ from pathlib import Path
 
 from flask import Flask, Response, abort, g, jsonify, redirect, render_template, request, session, url_for
 
-import ai, content, live, reco
+import ai, content, kits as kitlib, live, reco
 
 HERE = Path(__file__).resolve().parent
 for _f in (HERE.parent / ".env.local", HERE / ".env.local"):  # simple KEY=VALUE loader; real environment variables win
@@ -137,7 +137,7 @@ def guard():
 @app.after_request
 def headers(r):
     r.headers["X-Content-Type-Options"] = "nosniff"
-    r.headers["X-Frame-Options"] = "DENY"
+    r.headers["X-Frame-Options"] = "SAMEORIGIN" if request.path.startswith("/static/outreach/") else "DENY"   # the kit page previews the one-pager
     r.headers["Cache-Control"] = "public, max-age=86400" if request.path.startswith("/static/") else "no-store"  # CSS is versioned by ?v=, pages are never cached
     return r
 
@@ -149,7 +149,7 @@ CSS_V = hashlib.md5((HERE / "static" / "studio.css").read_bytes()).hexdigest()[:
 def ctx():
     session.setdefault("csrf", secrets.token_hex(16))
     return dict(public=PUBLIC, csrf=session["csrf"], ai_on=ai.enabled(), css_v=CSS_V, nav=[("overview", "Overview"), ("accounts", "Accounts"), ("signals", "Signals"), ("messaging", "Messaging"),
-                                            ("channels", "Channels"), ("playbooks", "Playbooks")], DIMS=DIMS, CR=CR, STAGES=STAGES, EVENTS=EVENTS, reco=reco, K=reco.K, CRC=reco.CR_CLASSES, CHANNELS=content.CHANNELS, COMP=reco.COMP, W=reco.W)
+                                            ("channels", "Channels"), ("playbooks", "Playbooks"), ("kits", "Outreach kits")], DIMS=DIMS, CR=CR, STAGES=STAGES, EVENTS=EVENTS, reco=reco, K=reco.K, CRC=reco.CR_CLASSES, CHANNELS=content.CHANNELS, COMP=reco.COMP, W=reco.W)
 
 
 @app.route("/login", methods=["GET", "POST"])
@@ -587,6 +587,23 @@ def channels():
     rows = [r for r in rows if not pq or r["platform"] == pq]
     rd = json.load(open(HERE / "out" / "signals_reddit.json", encoding="utf-8")) if (HERE / "out" / "signals_reddit.json").exists() else None
     return render_template("channels.html", camp=campaigns(), reddit=rd, rows=rows, plat=plat, pq=pq, init=d["initiatives"], d=d)
+
+
+@app.route("/kits")
+def kits():
+    ev = kitlib.evidence()
+    rows = sorted(data()["accounts"], key=lambda a: (a["domain"] not in ev, a["tier"], a["name"].lower()))
+    return render_template("kits.html", rows=rows, ev=ev)
+
+
+@app.route("/kits/<domain>")
+def kit(domain):
+    a = data()["by"].get(domain) or abort(404)
+    ev = kitlib.evidence().get(domain)
+    found = reco.stakeholders(a) or reco.people(a)
+    to = next((p for p in found if p.get("rank") == "primary"), found[0] if found else None)
+    cc = next((p for p in found if kitlib.OPS.search(p.get("title") or "") and p is not to), None)
+    return render_template("kit.html", a=a, ev=ev, to=to, cc=cc, steps=kitlib.messages(a["name"], to and to["name"], cc and cc["name"], ev))
 
 
 @app.route("/playbooks")

@@ -625,3 +625,16 @@ def test_activation_addresses_drafts_to_the_primary_stakeholder(client):
     ang = re.search(r'name="angle"[^>]*value="([a-z_]+)"', h) or re.search(r'<option value="([a-z_]+)"', h)
     r = c.post("/accounts/tailscale.com/activate", data={"csrf": t, "angle": ang.group(1), "region": "US", "channel": ["email", "call"]}, follow_redirects=True)
     assert r.status_code == 200 and "Hi Alex," in r.get_data(as_text=True)
+
+
+def test_outreach_kits_show_messages_and_quote_figures_only_with_evidence(client):
+    c, studio = client
+    login(c)
+    assert c.get("/kits").status_code == 200
+    full = c.get("/kits/livekit.io").get_data(as_text=True)
+    assert "2.02M" in full and "Step 4" in full and "livekit-demo.mp4" in full
+    other = next(a["domain"] for a in studio.data()["accounts"] if a["domain"] != "livekit.io")
+    plain = c.get(f"/kits/{other}").get_data(as_text=True)
+    assert "2.02M" not in plain and "not produced yet" in plain
+    assert c.get("/kits/nobody.example").status_code == 404
+    assert c.get("/static/outreach/livekit.html").headers["X-Frame-Options"] == "SAMEORIGIN"
