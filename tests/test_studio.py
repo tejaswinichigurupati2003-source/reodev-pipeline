@@ -633,7 +633,9 @@ def test_outreach_kits_show_messages_and_quote_figures_only_with_evidence(client
     assert c.get("/kits").status_code == 200
     full = c.get("/kits/livekit.io").get_data(as_text=True)
     assert "2.02M" in full and "Step 4" in full and "livekit-demo.mp4" in full
-    other = next(a["domain"] for a in studio.data()["accounts"] if a["domain"] != "livekit.io")
+    kits = studio.kitlib.evidence()
+    assert all((studio.HERE / "static" / k["video"]).exists() and (studio.HERE / "static" / k["page"]).exists() and k["link"] for k in kits.values())
+    other = next(a["domain"] for a in studio.data()["accounts"] if a["domain"] not in kits)
     plain = c.get(f"/kits/{other}").get_data(as_text=True)
     assert "2.02M" not in plain and "not produced yet" in plain
     assert c.get("/kits/nobody.example").status_code == 404

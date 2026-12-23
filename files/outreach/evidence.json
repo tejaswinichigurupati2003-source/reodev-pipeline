@@ -1,0 +1,254 @@
+{
+ "read_on": "2026-12-23",
+ "accounts": {
+  "supabase.com": {
+   "github": {
+    "stars": 116352,
+    "forks": 14802,
+    "issues": 393,
+    "sample": 100,
+    "named": 32,
+    "since": "2026-12-17",
+    "until": "2026-12-23",
+    "companies": [
+     "AVF Strategic Consulting",
+     "Aether Works",
+     "Alder Labs",
+     "Bless Fashion House",
+     "Bolster",
+     "Building something new",
+     "Ecommerc.io",
+     "FOGE IO",
+     "Halcyon Systems",
+     "Hassan Adamu Musa",
+     "Miracle Miles Group",
+     "MittyVerse",
+     "Nebula Labs",
+     "Open to work",
+     "Openstead",
+     "Pvk Corporation",
+     "Qwerty",
+     "Silverpine",
+     "Snowline",
+     "Solução21",
+     "Tallgrass",
+     "Universität Trier",
+     "VectorBench",
+     "Westbrook",
+     "White Leaf",
+     "Windrow",
+     "a cybersecurity firm",
+     "a mobile studio",
+     "an IoT startup",
+     "an edtech",
+     "armoriq ,agent orchestrator",
+     "https://nipa.cloud"
+    ]
+   },
+   "packages": [
+    [
+     "PyPI",
+     "supabase",
+     8710738,
+     "https://pypistats.org/packages/supabase"
+    ],
+    [
+     "npm",
+     "@supabase/supabase-js",
+     66520200,
+     "https://www.npmjs.com/package/@supabase/supabase-js"
+    ]
+   ]
+  },
+  "exa.ai": {
+   "github": {
+    "stars": 5365,
+    "forks": 429,
+    "issues": 11,
+    "sample": 100,
+    "named": 36,
+    "since": "2026-06-30",
+    "until": "2026-12-23",
+    "companies": [
+     "AI Engineer",
+     "Autohand AI",
+     "Dream11",
+     "Godmade Group",
+     "Iron Mountain",
+     "Jarvis AI",
+     "Kassebaum Engineering LLC",
+     "LLM Relevance",
+     "Microsoft",
+     "Nightshade-Satelite-Outpost-HQ",
+     "Onramp Bitcoin",
+     "Play AI",
+     "Private Entities",
+     "QueryXLabs",
+     "Relias LLC",
+     "SLB",
+     "Secure-Code-Zyloch-Basic",
+     "Spicy-SandBox",
+     "The Sanders Management Group",
+     "TsingHua University",
+     "University of Edinburgh",
+     "University of Pittsburgh",
+     "VAIXLNS",
+     "bartest6",
+     "candacelabs",
+     "ekipo",
+     "loo-ai",
+     "mendr-examples",
+     "nukamari.com",
+     "skivu-labs"
+    ]
+   },
+   "packages": [
+    [
+     "PyPI",
+     "exa-py",
+     1759553,
+     "https://pypistats.org/packages/exa-py"
+    ],
+    [
+     "npm",
+     "exa-js",
+     1392441,
+     "https://www.npmjs.com/package/exa-js"
+    ]
+   ]
+  },
+  "fireworks.ai": {
+   "github": {
+    "stars": 255,
+    "forks": 76,
+    "issues": 8,
+    "sample": 76,
+    "named": 38,
+    "since": "2023-08-21",
+    "until": "2026-12-19",
+    "companies": [
+     "Alph Notebooks",
+     "AlphaSTAR",
+     "Amazon",
+     "Bralca",
+     "Browzer",
+     "DAIR.AI",
+     "Exa Labs",
+     "Expert",
+     "Follow me on Twitter not here",
+     "GMU",
+     "Glean",
+     "Graduated from ITC",
+     "Harness",
+     "Independent Data & AI Advisory & Consulting",
+     "JURICRATIC",
+     "Klavis AI",
+     "Kova",
+     "Langfuse",
+     "Microsoft @Azure",
+     "NVIDIA",
+     "Odd-e",
+     "Paper Instruments",
+     "Portkey AI",
+     "Princeton, Harvard",
+     "Pt-Clds",
+     "STEPS Ventures",
+     "Science",
+     "Security and Intelligence Consultant and Contractor",
+     "ShanghaiTech",
+     "WinX Lab",
+     "arcade.dev",
+     "cogpy",
+     "fw-ai",
+     "heisejason-png Giters",
+     "nearai",
+     "rox-one @mastra @zed-industries @agisotadev @pzdrk @ton-bot",
+     "taruvi-ai",
+     "yzs-lab"
+    ]
+   },
+   "packages": [
+    [
+     "PyPI",
+     "fireworks-ai",
+     348735,
+     "https://pypistats.org/packages/fireworks-ai"
+    ]
+   ]
+  },
+  "crusoe.ai": {
+   "github": {
+    "stars": 169,
+    "forks": 37,
+    "issues": 1,
+    "sample": 37,
+    "named": 17,
+    "since": "2026-03-14",
+    "until": "2026-12-22",
+    "companies": [
+     "Crusoe",
+     "Deep Infra",
+     "Google",
+     "I thought we'd encounter a situation precisely like this one",
+     "Inferact",
+     "JPLMLIA",
+     "Jacobs University Bremen",
+     "Paperwave",
+     "Perfloop OSS",
+     "PrimaLabs.AI",
+     "UNSW",
+     "ailabstw",
+     "antgroup",
+     "fw-ai",
+     "grayswansecurity",
+     "spotify"
+    ]
+   },
+   "packages": [
+    [
+     "PyPI",
+     "fastokens",
+     131436,
+     "https://pypistats.org/packages/fastokens"
+    ]
+   ]
+  },
+  "tailscale.com": {
+   "github": {
+    "stars": 41496,
+    "forks": 3744,
+    "issues": 4132,
+    "sample": 100,
+    "named": 22,
+    "since": "2026-12-15",
+    "until": "2026-12-23",
+    "companies": [
+     "0000:0000:0000:0000:0000:0000:0000:0001",
+     "Able Machines",
+     "AiursoftWeb",
+     "Bayer",
+     "Cogna Educação",
+     "DigitalOcean",
+     "EdgeUno",
+     "Fessoid Games",
+     "Google",
+     "Keytate",
+     "Rooted-707-Org",
+     "Salam-Labs",
+     "SoDam AI Studio",
+     "Spotify",
+     "TideTech AI",
+     "Truestamp Inc.",
+     "Xiamen University",
+     "cetuslabs",
+     "iTz-Club",
+     "moonaisec",
+     "own",
+     "vaporlocomotive.dev"
+    ]
+   },
+   "packages": [],
+   "docker": 214556471
+  }
+ }
+}

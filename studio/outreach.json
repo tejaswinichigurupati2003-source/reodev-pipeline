@@ -1,17 +1,172 @@
 {
-  "livekit.io": {
-    "read_on": "23 December 2026",
-    "subject": "LiveKit’s 2.02M weekly downloads: how many are pipeline?",
-    "opening": "LiveKit’s open-source platform for real-time voice, video and AI agents is pulling about 2.02M Python downloads a week.",
-    "link": "https://claude.ai/artifact/9t14juJ9ZpnxnTebKaC88L",
-    "page": "outreach/livekit.html",
-    "video": "outreach/livekit-demo.mp4",
-    "evidence": [
-      ["livekit, Python downloads last week", "2,017,206", "https://pypistats.org/packages/livekit"],
-      ["livekit-agents, Python downloads last week", "1,129,525", "https://pypistats.org/packages/livekit-agents"],
-      ["livekit-client, npm downloads 16–22 December", "9,632,389", "https://www.npmjs.com/package/livekit-client"],
-      ["livekit/agents stars and forks", "16,009 and 4,429", "https://github.com/livekit/agents"],
-      ["Newest 100 forks that name a company or belong to an organisation", "22", "https://github.com/livekit/agents/forks"]
-    ]
-  }
+ "livekit.io": {
+  "read_on": "23 December 2026",
+  "subject": "LiveKit’s 2.02M weekly downloads: how many are pipeline?",
+  "opening": "LiveKit’s open-source platform for real-time voice, video and AI agents is pulling about 2.02M Python downloads a week.",
+  "link": "https://claude.ai/artifact/9t14juJ9ZpnxnTebKaC88L",
+  "page": "outreach/livekit.html",
+  "video": "outreach/livekit-demo.mp4",
+  "evidence": [
+   [
+    "livekit, Python downloads last week",
+    "2,017,206",
+    "https://pypistats.org/packages/livekit"
+   ],
+   [
+    "livekit-agents, Python downloads last week",
+    "1,129,525",
+    "https://pypistats.org/packages/livekit-agents"
+   ],
+   [
+    "livekit-client, npm downloads 16–22 December",
+    "9,632,389",
+    "https://www.npmjs.com/package/livekit-client"
+   ],
+   [
+    "livekit/agents stars and forks",
+    "16,009 and 4,429",
+    "https://github.com/livekit/agents"
+   ],
+   [
+    "Newest 100 forks with a company on the profile or owned by an organisation",
+    "22",
+    "https://github.com/livekit/agents/forks"
+   ]
+  ]
+ },
+ "supabase.com": {
+  "read_on": "23 December 2026",
+  "subject": "Supabase’s 8.71M weekly downloads: how many are pipeline?",
+  "opening": "Supabase’s supabase package is pulling about 8.71M Python downloads a week.",
+  "page": "outreach/supabase.html",
+  "video": "outreach/supabase-demo.mp4",
+  "evidence": [
+   [
+    "supabase, PyPI downloads last week",
+    "8,710,738",
+    "https://pypistats.org/packages/supabase"
+   ],
+   [
+    "@supabase/supabase-js, npm downloads last week",
+    "66,520,200",
+    "https://www.npmjs.com/package/@supabase/supabase-js"
+   ],
+   [
+    "supabase/supabase stars and forks",
+    "116,352 and 14,802",
+    "https://github.com/supabase/supabase"
+   ],
+   [
+    "Newest 100 forks with a company on the profile or owned by an organisation",
+    "32",
+    "https://github.com/supabase/supabase/forks"
+   ]
+  ],
+  "link": "https://claude.ai/artifact/5YzmbbLZdFH5J22y1C3woX"
+ },
+ "exa.ai": {
+  "read_on": "23 December 2026",
+  "subject": "Exa’s 1.76M weekly downloads: how many are pipeline?",
+  "opening": "Exa’s exa-py package is pulling about 1.76M Python downloads a week.",
+  "page": "outreach/exa.html",
+  "video": "outreach/exa-demo.mp4",
+  "evidence": [
+   [
+    "exa-py, PyPI downloads last week",
+    "1,759,553",
+    "https://pypistats.org/packages/exa-py"
+   ],
+   [
+    "exa-js, npm downloads last week",
+    "1,392,441",
+    "https://www.npmjs.com/package/exa-js"
+   ],
+   [
+    "exa-labs/exa-mcp-server stars and forks",
+    "5,365 and 429",
+    "https://github.com/exa-labs/exa-mcp-server"
+   ],
+   [
+    "Newest 100 forks with a company on the profile or owned by an organisation",
+    "36",
+    "https://github.com/exa-labs/exa-mcp-server/forks"
+   ]
+  ],
+  "link": "https://claude.ai/artifact/8fWFe1P9AAKwtz5DAH3u1t"
+ },
+ "fireworks.ai": {
+  "read_on": "23 December 2026",
+  "subject": "Fireworks AI’s 349K weekly downloads: how many are pipeline?",
+  "opening": "Fireworks AI’s fireworks-ai package is pulling about 349K Python downloads a week.",
+  "page": "outreach/fireworks.html",
+  "video": "outreach/fireworks-demo.mp4",
+  "evidence": [
+   [
+    "fireworks-ai, PyPI downloads last week",
+    "348,735",
+    "https://pypistats.org/packages/fireworks-ai"
+   ],
+   [
+    "fw-ai-external/cookbook stars and forks",
+    "255 and 76",
+    "https://github.com/fw-ai-external/cookbook"
+   ],
+   [
+    "Newest 76 forks with a company on the profile or owned by an organisation",
+    "38",
+    "https://github.com/fw-ai-external/cookbook/forks"
+   ]
+  ],
+  "link": "https://claude.ai/artifact/7ycBvoAg1Akbsh7CBi5oXh"
+ },
+ "crusoe.ai": {
+  "read_on": "23 December 2026",
+  "subject": "Crusoe’s 131K weekly downloads: how many are pipeline?",
+  "opening": "Crusoe’s fastokens package is pulling about 131K Python downloads a week.",
+  "page": "outreach/crusoe.html",
+  "video": "outreach/crusoe-demo.mp4",
+  "evidence": [
+   [
+    "fastokens, PyPI downloads last week",
+    "131,436",
+    "https://pypistats.org/packages/fastokens"
+   ],
+   [
+    "crusoecloud/fastokens stars and forks",
+    "169 and 37",
+    "https://github.com/crusoecloud/fastokens"
+   ],
+   [
+    "Newest 37 forks with a company on the profile or owned by an organisation",
+    "17",
+    "https://github.com/crusoecloud/fastokens/forks"
+   ]
+  ],
+  "link": "https://claude.ai/artifact/7TJfvc19xE3Dyfma51WAr6"
+ },
+ "tailscale.com": {
+  "read_on": "23 December 2026",
+  "subject": "Tailscale’s 214.56M Docker pulls: how many are pipeline?",
+  "opening": "Tailscale’s WireGuard-based private networking image has been pulled about 214.56M times from Docker Hub.",
+  "page": "outreach/tailscale.html",
+  "video": "outreach/tailscale-demo.mp4",
+  "evidence": [
+   [
+    "tailscale/tailscale, all-time Docker Hub pulls",
+    "214,556,471",
+    "https://hub.docker.com/r/tailscale/tailscale"
+   ],
+   [
+    "tailscale/tailscale stars and forks",
+    "41,496 and 3,744",
+    "https://github.com/tailscale/tailscale"
+   ],
+   [
+    "Newest 100 forks with a company on the profile or owned by an organisation",
+    "22",
+    "https://github.com/tailscale/tailscale/forks"
+   ]
+  ],
+  "link": "https://claude.ai/artifact/8E9xe6oYhrKqN7zeA1XvHe"
+ }
 }
