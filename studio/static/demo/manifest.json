@@ -1,0 +1,115 @@
+{
+ "total": 59.7,
+ "scenes": [
+  {
+   "id": "s1",
+   "img": "s1.jpg",
+   "label": "Priority tiers",
+   "check": "Click a tier or a score bar: it opens exactly those accounts.",
+   "say": "This is Reo GTM Studio, our working app for Reo dot dev. The Overview ranks two hundred thirteen Common Room accounts into three priority tiers. Click a tier to open those accounts.",
+   "call": {
+    "x": 19.31,
+    "y": 27.38,
+    "w": 32.88,
+    "h": 25.64
+   },
+   "audio": "s1.mp3",
+   "dur": 11.96
+  },
+  {
+   "id": "s2",
+   "img": "s2.jpg",
+   "label": "Priority order and growth signals",
+   "check": "Search, filter, then open any row.",
+   "say": "Accounts lists them in priority order, with the growth signals behind each rank.",
+   "call": {
+    "x": 20.21,
+    "y": 32.36,
+    "w": 76.53,
+    "h": 7.28
+   },
+   "audio": "s2.mp3",
+   "dur": 5.15
+  },
+  {
+   "id": "s3",
+   "img": "s3.jpg",
+   "label": "Best angle, offer and next action",
+   "check": "Every fact on the page should link to its source.",
+   "say": "Each account opens with a strategy strip: best angle, offer and next action, every fact sourced.",
+   "call": {
+    "x": 19.44,
+    "y": 34.23,
+    "w": 78.06,
+    "h": 9.26
+   },
+   "audio": "s3.mp3",
+   "dur": 6.71
+  },
+  {
+   "id": "s4",
+   "img": "s4.jpg",
+   "label": "One recommended contact",
+   "check": "The page says zero verified, outreach-ready contacts.",
+   "say": "People shows one recommended contact with a source. Note the honest label: zero verified contacts.",
+   "call": {
+    "x": 19.44,
+    "y": 48.68,
+    "w": 78.06,
+    "h": 20.34
+   },
+   "audio": "s4.mp3",
+   "dur": 7.03
+  },
+  {
+   "id": "s5",
+   "img": "s5.jpg",
+   "label": "Activate this angle",
+   "check": "Edit a draft and change its review state. Nothing is sent.",
+   "say": "Activate this angle writes email, LinkedIn, ad and call drafts for that person. They wait for review. Nothing is ever sent.",
+   "call": {
+    "x": 19.72,
+    "y": 26.24,
+    "w": 77.5,
+    "h": 47.57
+   },
+   "audio": "s5.mp3",
+   "dur": 8.69
+  },
+  {
+   "id": "s8",
+   "img": "s8.jpg",
+   "label": "Two-week plan and export",
+   "check": "Download the Markdown playbook.",
+   "say": "Playbooks turns it into a two week plan, exportable as Markdown.",
+   "call": null,
+   "audio": "s8.mp3",
+   "dur": 4.61
+  },
+  {
+   "id": "s11",
+   "img": "s11.jpg",
+   "label": "Where to judge us",
+   "check": "Weights, coverage, limits.",
+   "say": "Methodology shows sources, scoring and limits. Scores are hypotheses, not forecasts.",
+   "call": null,
+   "audio": "s11.mp3",
+   "dur": 7.24
+  },
+  {
+   "id": "s12",
+   "img": "s12.jpg",
+   "label": "The loop to pilot",
+   "check": "Open a top account, activate, review, confirm nothing is sent.",
+   "say": "Open a top account, check the evidence, activate the drafts. That is the loop Reo dot dev can pilot on twenty accounts.",
+   "call": {
+    "x": 19.31,
+    "y": 47.24,
+    "w": 78.33,
+    "h": 5.49
+   },
+   "audio": "s12.mp3",
+   "dur": 8.29
+  }
+ ]
+}

@@ -1,0 +1,85 @@
+{
+ "_note": "Derived from Reo.Dev Sales research notes (files/common-room-customer-research-notes.md, table of 37 confirmed customers, generated 2026-11-16). Dated evidence mostly rests on Common Room's own pages (one source). Historical means documented, current use not established.",
+ "accounts": {
+  "atlan.com": {
+   "status": "current",
+   "date": "2026-06",
+   "sources": "Common Room only"
+  },
+  "celerdata.com": {
+   "status": "historical",
+   "date": "unknown",
+   "sources": "Common Room only"
+  },
+  "getdbt.com": {
+   "status": "historical",
+   "date": "2023-10",
+   "sources": "yes"
+  },
+  "docker.com": {
+   "status": "historical",
+   "date": "unknown",
+   "sources": "Common Room only"
+  },
+  "grafana.com": {
+   "status": "historical",
+   "date": "2023-10",
+   "sources": "yes"
+  },
+  "imply.io": {
+   "status": "historical",
+   "date": "2021-10",
+   "sources": "yes"
+  },
+  "incident.io": {
+   "status": "historical",
+   "date": "2025-02",
+   "sources": "Common Room only"
+  },
+  "northflank.com": {
+   "status": "historical",
+   "date": "unknown",
+   "sources": "Common Room only"
+  },
+  "projectdiscovery.io": {
+   "status": "historical",
+   "date": "unknown",
+   "sources": "Common Room only"
+  },
+  "pulumi.com": {
+   "status": "historical",
+   "date": "2024-11",
+   "sources": "Common Room only"
+  },
+  "replit.com": {
+   "status": "historical",
+   "date": "2023-09",
+   "sources": "Common Room only"
+  },
+  "semgrep.dev": {
+   "status": "historical",
+   "date": "2024-08",
+   "sources": "Common Room only"
+  },
+  "supabase.com": {
+   "status": "historical",
+   "date": "unknown",
+   "sources": "Common Room only"
+  },
+  "suse.com": {
+   "status": "historical",
+   "date": "unknown",
+   "sources": "Common Room only"
+  },
+  "vercel.com": {
+   "status": "historical",
+   "date": "unknown",
+   "sources": "Common Room only"
+  },
+  "weaviate.io": {
+   "status": "historical",
+   "date": "2025-01",
+   "sources": "yes"
+  }
+ }
+}

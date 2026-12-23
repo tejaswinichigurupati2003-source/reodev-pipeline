@@ -1,0 +1,9 @@
+{
+  "updated": "2026-12-07",
+  "tasks": {
+    "audit": "done", "icp_scoring": "done", "tiers_213": "done", "angles_rule_based": "done", "ui_six_pages": "done",
+    "execution_tracking": "done", "tests": "done", "source_adapters_social": "not_started_needs_approval",
+    "llm_message_critique": "not_started_needs_spend_approval", "warm_paths": "not_started_needs_data", "deployment": "not_done"
+  },
+  "tests": {"file": "tests/test_studio.py", "passed": 7, "failed": 0}
+}

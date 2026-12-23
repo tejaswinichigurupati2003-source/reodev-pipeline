@@ -1,0 +1,622 @@
+{
+ "ably.com::npm": {
+  "package": "ably",
+  "verified": true
+ },
+ "ably.com::pypi": {
+  "package": "ably",
+  "verified": true
+ },
+ "agno.com::npm": {
+  "package": "agno",
+  "verified": false
+ },
+ "agno.com::pypi": {
+  "package": "agno",
+  "verified": true
+ },
+ "agpt.co::npm": {
+  "package": "agpt",
+  "verified": false
+ },
+ "agpt.co::pypi": {
+  "package": "agpt",
+  "verified": true
+ },
+ "airtable.com::npm": {
+  "package": "airtable",
+  "verified": true
+ },
+ "airtable.com::pypi": {
+  "package": "airtable",
+  "verified": false
+ },
+ "alokai.com::npm": {
+  "package": "alokai",
+  "verified": false
+ },
+ "arangodb.com::npm": {
+  "package": "@arangodb/typeorm-arangodb",
+  "verified": true
+ },
+ "aspect.build::npm": {
+  "package": "aspect",
+  "verified": false
+ },
+ "astronomer.io::npm": {
+  "package": "astronomer",
+  "verified": true
+ },
+ "astronomer.io::pypi": {
+  "package": "astronomer",
+  "verified": false
+ },
+ "atlan.com::npm": {
+  "package": "atlan",
+  "verified": false
+ },
+ "atomist.com::npm": {
+  "package": "@atomist/automation-client",
+  "verified": true
+ },
+ "baseten.co::npm": {
+  "package": "baseten",
+  "verified": true
+ },
+ "blockaid.io::npm": {
+  "package": "blockaid",
+  "verified": false
+ },
+ "browserbase.com::npm": {
+  "package": "browserbase",
+  "verified": false
+ },
+ "browserbase.com::pypi": {
+  "package": "browserbase",
+  "verified": true
+ },
+ "builder.io::npm": {
+  "package": "builder",
+  "verified": false
+ },
+ "bytewax.io::npm": {
+  "package": "bytewax-client",
+  "verified": true
+ },
+ "bytewax.io::pypi": {
+  "package": "bytewax",
+  "verified": true
+ },
+ "c1.ai::npm": {
+  "package": "c1",
+  "verified": false
+ },
+ "callstack.com::npm": {
+  "package": "callstack",
+  "verified": false
+ },
+ "camunda.com::npm": {
+  "package": "camunda-bpmn-moddle",
+  "verified": true
+ },
+ "cast.ai::npm": {
+  "package": "cast",
+  "verified": false
+ },
+ "cerbos.dev::npm": {
+  "package": "cerbos",
+  "verified": true
+ },
+ "chromatic.com::pypi": {
+  "package": "chromatic",
+  "verified": false
+ },
+ "circle.com::pypi": {
+  "package": "circle",
+  "verified": false
+ },
+ "clarifai.com::npm": {
+  "package": "clarifai",
+  "verified": true
+ },
+ "confluent.io::pypi": {
+  "package": "confluent",
+  "verified": false
+ },
+ "contentful.com::pypi": {
+  "package": "contentful",
+  "verified": true
+ },
+ "cyera.com::pypi": {
+  "package": "cyera",
+  "verified": false
+ },
+ "dagster.io::pypi": {
+  "package": "dagster",
+  "verified": true
+ },
+ "datacebo.com::pypi": {
+  "package": "datacebo",
+  "verified": false
+ },
+ "ditto.com::npm": {
+  "package": "ditto",
+  "verified": false
+ },
+ "doppler.com::pypi": {
+  "package": "doppler",
+  "verified": false
+ },
+ "dropzone.ai::npm": {
+  "package": "dropzone",
+  "verified": false
+ },
+ "e2b.dev::pypi": {
+  "package": "e2b",
+  "verified": true
+ },
+ "elastic.co::pypi": {
+  "package": "elastic",
+  "verified": false
+ },
+ "embrace.io::npm": {
+  "package": "embrace",
+  "verified": false
+ },
+ "encord.com::npm": {
+  "package": "encord",
+  "verified": false
+ },
+ "encord.com::pypi": {
+  "package": "encord",
+  "verified": true
+ },
+ "exa.ai::pypi": {
+  "package": "exa",
+  "verified": false
+ },
+ "fireworks.ai::pypi": {
+  "package": "fireworks",
+  "verified": false
+ },
+ "fivetran.com::pypi": {
+  "package": "fivetran",
+  "verified": false
+ },
+ "flower.ai::npm": {
+  "package": "flower",
+  "verified": false
+ },
+ "flower.ai::pypi": {
+  "package": "flower",
+  "verified": false
+ },
+ "fossa.com::pypi": {
+  "package": "fossa",
+  "verified": false
+ },
+ "foxglove.dev::pypi": {
+  "package": "foxglove",
+  "verified": false
+ },
+ "frontegg.com::pypi": {
+  "package": "frontegg",
+  "verified": true
+ },
+ "glideapps.com::npm": {
+  "package": "@glideapps/ts-necessities",
+  "verified": true
+ },
+ "gravwell.io::npm": {
+  "package": "gravwell",
+  "verified": true
+ },
+ "griptape.ai::pypi": {
+  "package": "griptape",
+  "verified": true
+ },
+ "h2o.ai::pypi": {
+  "package": "h2o",
+  "verified": true
+ },
+ "harmonic.security::npm": {
+  "package": "harmonic",
+  "verified": false
+ },
+ "humansignal.com::pypi": {
+  "package": "humansignal",
+  "verified": true
+ },
+ "instabug.com::npm": {
+  "package": "instabug",
+  "verified": false
+ },
+ "intezer.com::npm": {
+  "package": "intezer-js",
+  "verified": false
+ },
+ "jit.io::npm": {
+  "package": "jit-grunt",
+  "verified": false
+ },
+ "jit.io::pypi": {
+  "package": "jit",
+  "verified": false
+ },
+ "jupiterone.com::pypi": {
+  "package": "jupiterone",
+  "verified": true
+ },
+ "kestra.io::pypi": {
+  "package": "kestra",
+  "verified": true
+ },
+ "lakefs.io::npm": {
+  "package": "lakefs",
+  "verified": false
+ },
+ "lakefs.io::pypi": {
+  "package": "lakefs",
+  "verified": false
+ },
+ "lenses.io::pypi": {
+  "package": "lenses",
+  "verified": false
+ },
+ "lightning.ai::npm": {
+  "package": "lightning",
+  "verified": false
+ },
+ "lightning.ai::pypi": {
+  "package": "lightning",
+  "verified": true
+ },
+ "lightrun.com::npm": {
+  "package": "lightrun",
+  "verified": true
+ },
+ "lightrun.com::pypi": {
+  "package": "lightrun",
+  "verified": true
+ },
+ "liquibase.com::npm": {
+  "package": "liquibase",
+  "verified": true
+ },
+ "liquibase.com::pypi": {
+  "package": "liquibase",
+  "verified": false
+ },
+ "livekit.io::pypi": {
+  "package": "livekit",
+  "verified": true
+ },
+ "loft.sh::npm": {
+  "package": "@loft/copan-ds",
+  "verified": false
+ },
+ "loft.sh::pypi": {
+  "package": "loft",
+  "verified": false
+ },
+ "lookout.com::pypi": {
+  "package": "lookout",
+  "verified": false
+ },
+ "mage.ai::pypi": {
+  "package": "mage",
+  "verified": false
+ },
+ "marimo.io::pypi": {
+  "package": "marimo",
+  "verified": false
+ },
+ "material.security::pypi": {
+  "package": "material",
+  "verified": false
+ },
+ "matillion.com::npm": {
+  "package": "@matillion/mcp-server",
+  "verified": true
+ },
+ "mindsdb.com::npm": {
+  "package": "mindsdb-js-sdk",
+  "verified": true
+ },
+ "mindsdb.com::pypi": {
+  "package": "mindsdb",
+  "verified": true
+ },
+ "mobot.io::pypi": {
+  "package": "mobot",
+  "verified": false
+ },
+ "motherduck.com::npm": {
+  "package": "@motherduck/wasm-client",
+  "verified": true
+ },
+ "motherduck.com::pypi": {
+  "package": "motherduck",
+  "verified": false
+ },
+ "nominal.io::pypi": {
+  "package": "nominal",
+  "verified": true
+ },
+ "northflank.com::pypi": {
+  "package": "northflank",
+  "verified": true
+ },
+ "novu.co::pypi": {
+  "package": "novu",
+  "verified": false
+ },
+ "onyx.app::pypi": {
+  "package": "onyx",
+  "verified": false
+ },
+ "orkes.io::pypi": {
+  "package": "orkes",
+  "verified": false
+ },
+ "p0.dev::npm": {
+  "package": "p0",
+  "verified": false
+ },
+ "pathway.com::npm": {
+  "package": "pathway",
+  "verified": false
+ },
+ "pathway.com::pypi": {
+  "package": "pathway",
+  "verified": true
+ },
+ "permify.co::pypi": {
+  "package": "permify",
+  "verified": true
+ },
+ "plane.so::npm": {
+  "package": "plane",
+  "verified": false
+ },
+ "plane.so::pypi": {
+  "package": "plane",
+  "verified": false
+ },
+ "polyai.com::pypi": {
+  "package": "polyai",
+  "verified": false
+ },
+ "pomerium.com::npm": {
+  "package": "@pomerium/js-sdk",
+  "verified": true
+ },
+ "port.io::npm": {
+  "package": "port",
+  "verified": false
+ },
+ "postman.com::pypi": {
+  "package": "postman",
+  "verified": false
+ },
+ "predibase.com::pypi": {
+  "package": "predibase",
+  "verified": false
+ },
+ "prefect.io::pypi": {
+  "package": "prefect",
+  "verified": true
+ },
+ "protopie.io::pypi": {
+  "package": "protopie",
+  "verified": false
+ },
+ "pruna.ai::pypi": {
+  "package": "pruna",
+  "verified": true
+ },
+ "pulumi.com::pypi": {
+  "package": "pulumi",
+  "verified": true
+ },
+ "realm.security::npm": {
+  "package": "realm",
+  "verified": true
+ },
+ "realm.security::pypi": {
+  "package": "realm",
+  "verified": false
+ },
+ "redpanda.com::npm": {
+  "package": "redpanda",
+  "verified": false
+ },
+ "redpanda.com::pypi": {
+  "package": "redpanda",
+  "verified": false
+ },
+ "reflex.dev::npm": {
+  "package": "reflex",
+  "verified": false
+ },
+ "reflex.dev::pypi": {
+  "package": "reflex",
+  "verified": true
+ },
+ "replicated.com::pypi": {
+  "package": "replicated",
+  "verified": true
+ },
+ "replit.com::pypi": {
+  "package": "replit",
+  "verified": true
+ },
+ "retool.com::pypi": {
+  "package": "retool",
+  "verified": false
+ },
+ "rootly.com::pypi": {
+  "package": "rootly",
+  "verified": false
+ },
+ "runway.com::pypi": {
+  "package": "runway",
+  "verified": false
+ },
+ "scoutos.com::pypi": {
+  "package": "scoutos",
+  "verified": false
+ },
+ "sedai.io::npm": {
+  "package": "sedai",
+  "verified": false
+ },
+ "selector.ai::pypi": {
+  "package": "selector",
+  "verified": false
+ },
+ "selectstar.com::npm": {
+  "package": "selectstar",
+  "verified": false
+ },
+ "semgrep.dev::npm": {
+  "package": "semgrep",
+  "verified": false
+ },
+ "semgrep.dev::pypi": {
+  "package": "semgrep",
+  "verified": true
+ },
+ "shaped.ai::npm": {
+  "package": "shaped",
+  "verified": false
+ },
+ "sievedata.com::pypi": {
+  "package": "sievedata",
+  "verified": null
+ },
+ "skypilot.co::pypi": {
+  "package": "skypilot",
+  "verified": true
+ },
+ "solace.com::pypi": {
+  "package": "solace",
+  "verified": false
+ },
+ "sourcegraph.com::npm": {
+  "package": "sourcegraph",
+  "verified": true
+ },
+ "sourcegraph.com::pypi": {
+  "package": "sourcegraph",
+  "verified": false
+ },
+ "stability.ai::pypi": {
+  "package": "stability",
+  "verified": false
+ },
+ "statsig.com::pypi": {
+  "package": "statsig",
+  "verified": true
+ },
+ "stigg.io::pypi": {
+  "package": "stigg",
+  "verified": false
+ },
+ "strongdm.com::pypi": {
+  "package": "strongdm",
+  "verified": true
+ },
+ "supabase.com::pypi": {
+  "package": "supabase",
+  "verified": true
+ },
+ "tailscale.com::pypi": {
+  "package": "tailscale",
+  "verified": false
+ },
+ "tecton.ai::pypi": {
+  "package": "tecton",
+  "verified": true
+ },
+ "tensor9.com::pypi": {
+  "package": "tensor9",
+  "verified": false
+ },
+ "tensoropera.ai::pypi": {
+  "package": "tensoropera",
+  "verified": true
+ },
+ "tiledb.com::pypi": {
+  "package": "tiledb",
+  "verified": false
+ },
+ "tiny.cloud::npm": {
+  "package": "tiny",
+  "verified": false
+ },
+ "tiny.cloud::pypi": {
+  "package": "tiny",
+  "verified": false
+ },
+ "together.ai::pypi": {
+  "package": "together",
+  "verified": true
+ },
+ "tray.io::npm": {
+  "package": "tray",
+  "verified": false
+ },
+ "twilio.com::npm": {
+  "package": "twilio",
+  "verified": true
+ },
+ "twilio.com::pypi": {
+  "package": "twilio",
+  "verified": true
+ },
+ "uipath.com::pypi": {
+  "package": "uipath",
+  "verified": true
+ },
+ "unit.co::pypi": {
+  "package": "unit",
+  "verified": false
+ },
+ "vastdata.com::pypi": {
+  "package": "vastdata",
+  "verified": true
+ },
+ "vercel.com::pypi": {
+  "package": "vercel",
+  "verified": false
+ },
+ "weaviate.io::pypi": {
+  "package": "weaviate",
+  "verified": true
+ },
+ "wherobots.com::npm": {
+  "package": "wherobots-sql-driver",
+  "verified": true
+ },
+ "windsurf.com::pypi": {
+  "package": "windsurf",
+  "verified": false
+ },
+ "y.uno::pypi": {
+  "package": "y",
+  "verified": null
+ },
+ "zerotier.com::pypi": {
+  "package": "zerotier",
+  "verified": false
+ },
+ "zitadel.com::npm": {
+  "package": "@zitadel/react",
+  "verified": true
+ },
+ "zyte.com::pypi": {
+  "package": "zyte",
+  "verified": false
+ }
+}

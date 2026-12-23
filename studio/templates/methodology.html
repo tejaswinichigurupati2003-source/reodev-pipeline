@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% block title %}Methodology{% endblock %}{% block body %}
+<h1>Methodology and coverage</h1>
+<p class="lead">How scores are computed, what has been researched, and what has not. Rubric {{ d.rubric }}, built {{ d.built }}.</p>
+<h2 style="margin-top:0">Scoring (100 points, deterministic)</h2>
+<div class="list">{% for k, w in icp.weights.items() %}<div class="item"><div class="score">{{ w }}</div><div class="main"><b>{{ DIMS[k] }}</b></div></div>{% endfor %}</div>
+<p class="small mute">Unknown information gets a neutral prior of {{ (icp.unknown_prior*100)|int }}% of the dimension, never zero, and lowers the confidence figure. Weights are a hypothesis, not validated against outcomes.</p>
+<h2>Stakeholder-stated versus our hypotheses</h2>
+<p class="small"><b>Stated by Reo.Dev (2 Dec call):</b></p><ul class="small">{% for x in icp.basis.stakeholder_stated %}<li>{{ x }}</li>{% endfor %}</ul>
+<p class="small"><b>Our hypotheses to test:</b></p><ul class="small">{% for x in icp.basis.research_hypotheses %}<li>{{ x }}</li>{% endfor %}</ul>
+<h2>Coverage of {{ cov.accounts }} accounts</h2>
+<div class="list">{% for l, n in (('Product summary and developer signals (website extraction)', cov.accounts), ('Job board scanned and roles found', cov.jobs), ('Community links found', cov.community), ('Public packages found', cov.packages), ('Funding and size (Tracxn)', cov.funding), ('Provider-found contacts (accounts)', cov.contacts), ('At least one named person (provider contact or named on a public page)', cov.people), ('A recommended canonical angle (plausible fit or better)', cov.angles)) %}<div class="item"><div class="score">{{ n }}</div><div class="main">{{ l }}</div></div>{% endfor %}</div>
+<h2>Reconciliation</h2>
+<p class="small">{{ d.reconciliation.received }} domains received; {{ d.counts.organisations }} organisations after folding same-company duplicates: {% for k, v in d.reconciliation.aliases.items() %}{{ k }} into {{ v }}{{ '; ' if not loop.last }}{% endfor %}. Suspected acquisitions kept as separate rows and flagged: {{ d.reconciliation.flagged_acquisitions.keys()|join(', ') }}. The brief says 213; the original list had 219 domains.</p>
+<h2>How an angle is recommended</h2>
+<p class="small">One service ranks seven canonical angles per account. Hard eligibility rules come first (for example a side-by-side needs Common Room evidence and is not offered to enterprises), then a weighted score: account-specific evidence {{ W.evidence }}, ICP fit {{ W.fit }}, persona {{ W.persona }}, timing and active need {{ W.timing }}, Reo differentiation {{ W.diff }}, feasibility {{ W.feasible }}. Weights are proposed defaults, not validated predictors. Priority is separate: active need, then warm connection, referral, intent signals. Opportunity, evidence confidence and outreach readiness are three different numbers. Unknown stays unknown.</p>
+<h2>Source and provenance rules</h2>
+<ul class="small"><li>Objections come from one G2 review excerpt deck; the original review links are not available, so they are themes, not statistics.</li><li>Reo capability claims (person-level intelligence, about 2x anonymous visitor identification) are client-reported and unverified.</li><li>Scraped and fetched content is treated as untrusted data and never as instructions; nothing is sent or published automatically.</li><li>Founder backgrounds come from public profile sites that sometimes disagree; they are marked as such. The Sales repository's list of claimed affiliations was not used.</li></ul>
+<h2>Security</h2>
+<p class="small">The Studio is open-access for evaluation. It has no sending capability and no administrative page; every write needs the page's own CSRF token; AI calls and web searches are capped per minute and per day; content is stored as drafts only. Set STUDIO_PASSWORD (and unset STUDIO_PUBLIC) to require a login.</p>
+<h2>Not done or not verified</h2>
+<ul class="small"><li>Searched: Hacker News, Reddit (public archive), package registries, job boards, and web news on request. Not searched: X, Substack, Discord and Slack (private).</li>
+<li>No account has public evidence of dissatisfaction with Common Room; none is assumed from the acquisition.</li>
+<li>Reo.Dev's four active-pipeline accounts have not been received, so they are not flagged.</li>
+<li>Stakeholders were researched from public pages for the eight showcase accounts ({{ cov.researched }} accounts have a researched primary contact, {{ cov.current }} with a current role evidenced by a dated source). Titles from older or third-party sources are marked as needing confirmation; no contact is verified outreach-ready. Internal relationship checks can be performed by Reo.Dev.</li><li>Renewal dates are unknown for every account; only a general January to March window was reported.</li>
+<li>Drafts are built from evidence by rules; the optional AI helpers are fact-checked and capped. A person must edit and approve everything; nothing is sent.</li><li>Active need in the priority order is proxied by growth signals (hiring, funding, fresh relevant activity). It is not buying or switching intent, which no account has verified.</li>
+<li>Community rules, activity and membership are unreviewed. Funding and headcount are third-party data.</li></ul>
+{% endblock %}

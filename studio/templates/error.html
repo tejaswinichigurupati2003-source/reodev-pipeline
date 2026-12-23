@@ -1,0 +1,3 @@
+{% extends "base.html" %}{% block title %}{{ code }}{% endblock %}{% block body %}
+<div class="tile v" style="max-width:520px;margin:10vh auto"><div class="k">Error {{ code }}</div><h1 style="color:#fff;margin:10px 0">{{ msg }}</h1><a href="{{ url_for('overview') }}">Back to the overview</a></div>
+{% endblock %}

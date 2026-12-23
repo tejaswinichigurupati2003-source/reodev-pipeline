@@ -1,0 +1,609 @@
+{
+ "run": "2026-12-07",
+ "sources": [
+  "Hacker News (Algolia)",
+  "Dev.to"
+ ],
+ "reddit": "not accessible without authenticated API (403); not bypassed",
+ "global": [],
+ "accounts": {
+  "vercel.com": [],
+  "livekit.io": [
+   {
+    "source": "Hacker News",
+    "url": "https://news.ycombinator.com/item?id=50666399",
+    "title": "Setting up MatrixRTC for Continuwuity with LiveKit and LK-JWT-service",
+    "date": "2026-11-27",
+    "points": 1,
+    "excerpt": "",
+    "named_in_title": true,
+    "mentions_common_room": false,
+    "topic": false
+   },
+   {
+    "source": "Hacker News",
+    "url": "https://news.ycombinator.com/item?id=50531406",
+    "title": "Pinecall \u2013 Open-source framework for voice apps, built on LiveKit",
+    "date": "2026-11-17",
+    "points": 3,
+    "excerpt": "",
+    "named_in_title": true,
+    "mentions_common_room": false,
+    "topic": false
+   },
+   {
+    "source": "Hacker News",
+    "url": "https://news.ycombinator.com/item?id=50443036",
+    "title": "Show HN:LiveKit Portal \u2013 Stream ROS 2 topics and video over WebRTC",
+    "date": "2026-11-10",
+    "points": 2,
+    "excerpt": "",
+    "named_in_title": true,
+    "mentions_common_room": false,
+    "topic": false
+   }
+  ],
+  "liquibase.com": [],
+  "supabase.com": [
+   {
+    "source": "Hacker News",
+    "url": "https://news.ycombinator.com/item?id=50785236",
+    "title": "Show HN: ShipGuard \u2013 Offline-first security linter for Next/Supabase/Stripe",
+    "date": "2026-12-06",
+    "points": 1,
+    "excerpt": "",
+    "named_in_title": true,
+    "mentions_common_room": false,
+    "topic": false
+   }
+  ],
+  "pulumi.com": [
+   {
+    "source": "Hacker News",
+    "url": "https://news.ycombinator.com/item?id=50468977",
+    "title": "Show HN: Bringing Pulumi's 20x faster journaling to DIY back ends",
+    "date": "2026-11-12",
+    "points": 2,
+    "excerpt": "",
+    "named_in_title": true,
+    "mentions_common_room": false,
+    "topic": false
+   },
+   {
+    "source": "Hacker News",
+    "url": "https://news.ycombinator.com/item?id=50247673",
+    "title": "Using AI Verification and Fix Loop for IaC (Terraform, OpenTofu, Pulumi)",
+    "date": "2026-10-26",
+    "points": 1,
+    "excerpt": "",
+    "named_in_title": true,
+    "mentions_common_room": false,
+    "topic": false
+   }
+  ],
+  "kestra.io": [],
+  "lightning.ai": [
+   {
+    "source": "Hacker News",
+    "url": "https://news.ycombinator.com/item?id=47970986",
+    "title": "Shai-Hulud Themed Malware Found in the PyTorch Lightning AI Training Library",
+    "date": "2026-05-01",
+    "points": null,
+    "excerpt": "One thing that makes me wonder is that there are 4 security issues raised and all of them were automatically commented and closed by some bot called `pl-ghost` [1][2][3][4]. In the end, only this one [4] properly handled",
+    "named_in_title": true,
+    "mentions_common_room": false,
+    "topic": false
+   },
+   {
+    "source": "Hacker News",
+    "url": "https://news.ycombinator.com/item?id=47966508",
+    "title": "Shai-Hulud Themed Malware Found in the PyTorch Lightning AI Training Library",
+    "date": "2026-04-30",
+    "points": null,
+    "excerpt": "On GitHub, I saw this message from April 20, and I\u2019m a bit confused. &quot;deependujha hi @thebaptiste, thanks for inquiring. Release of 2.6.2 is blocked due to some internal reasons. Will notify once release is made. &q",
+    "named_in_title": true,
+    "mentions_common_room": false,
+    "topic": false
+   },
+   {
+    "source": "Hacker News",
+    "url": "https://news.ycombinator.com/item?id=46704535",
+    "title": "Lightning AI Merges With Voltage Park In $2.5B Deal",
+    "date": "2026-01-21",
+    "points": 5,
+    "excerpt": "",
+    "named_in_title": true,
+    "mentions_common_room": false,
+    "topic": false
+   }
+  ],
+  "tailscale.com": [
+   {
+    "source": "Hacker News",
+    "url": "https://news.ycombinator.com/item?id=50776248",
+    "title": "My second-hand 5G router came with a Tailscale backdoor named after me",
+    "date": "2026-12-05",
+    "points": null,
+    "excerpt": "If you ever find something like this please do send it over to us at security@tailscale.com, we like to stay on top of these things, shut down and discourage this kind of abuse.",
+    "named_in_title": true,
+    "mentions_common_room": false,
+    "topic": false
+   },
+   {
+    "source": "Hacker News",
+    "url": "https://news.ycombinator.com/item?id=50770587",
+    "title": "Tailscale: Post-Quantum Cryptography",
+    "date": "2026-12-05",
+    "points": 19,
+    "excerpt": "",
+    "named_in_title": true,
+    "mentions_common_room": false,
+    "topic": false
+   },
+   {
+    "source": "Hacker News",
+    "url": "https://news.ycombinator.com/item?id=50768121",
+    "title": "Post-quantum key exchange in Tailscale v1.106",
+    "date": "2026-12-04",
+    "points": null,
+    "excerpt": "That\u2019s what Tailnet Lock exists to prevent: https:&#x2F;&#x2F;tailscale.com&#x2F;docs&#x2F;features&#x2F;tailnet-lock",
+    "named_in_title": true,
+    "mentions_common_room": false,
+    "topic": false
+   }
+  ],
+  "weaviate.io": [
+   {
+    "source": "Hacker News",
+    "url": "https://news.ycombinator.com/item?id=49443380",
+    "title": "Show HN: Weavit UI \u2013 A Weaviate GUI for macOS, Windows and Linux",
+    "date": "2026-08-26",
+    "points": 3,
+    "excerpt": "",
+    "named_in_title": true,
+    "mentions_common_room": false,
+    "topic": false
+   },
+   {
+    "source": "Hacker News",
+    "url": "https://news.ycombinator.com/item?id=48180119",
+    "title": "Booking.com and Weaviate",
+    "date": "2026-05-18",
+    "points": 2,
+    "excerpt": "",
+    "named_in_title": true,
+    "mentions_common_room": false,
+    "topic": false
+   },
+   {
+    "source": "Hacker News",
+    "url": "https://news.ycombinator.com/item?id=47921004",
+    "title": "Show HN: Local RAG Pipeline with Weaviate and Ollama",
+    "date": "2026-04-27",
+    "points": 2,
+    "excerpt": "",
+    "named_in_title": true,
+    "mentions_common_room": false,
+    "topic": true
+   },
+   {
+    "source": "Hacker News",
+    "url": "https://news.ycombinator.com/item?id=47661225",
+    "title": "Data Agents with Shreya Shankar \u2013 Weaviate Podcast #135",
+    "date": "2026-04-06",
+    "points": 1,
+    "excerpt": "",
+    "named_in_title": true,
+    "mentions_common_room": false,
+    "topic": false
+   },
+   {
+    "source": "Dev.to",
+    "url": "https://dev.to/johalputt/rag-pipeline-shootout-pinecone-110-vs-weaviate-125-vs-redis-80-for-1m-document-indexes-2o30",
+    "title": "RAG Pipeline Shootout: Pinecone 1.10 vs. Weaviate 1.25 vs. Redis 8.0 for 1M Document Indexes",
+    "date": "2026-05-03",
+    "points": 0,
+    "excerpt": "When your RAG pipeline hits 1 million documents, the vector database you chose 6 months ago will...",
+    "named_in_title": true,
+    "mentions_common_room": false,
+    "topic": true
+   }
+  ],
+  "exa.ai": [
+   {
+    "source": "Hacker News",
+    "url": "https://news.ycombinator.com/item?id=50215024",
+    "title": "Firecrawl vs. Tavily vs. Exa vs. DeepSeek",
+    "date": "2026-10-23",
+    "points": 2,
+    "excerpt": "",
+    "named_in_title": true,
+    "mentions_common_room": false,
+    "topic": false
+   },
+   {
+    "source": "Hacker News",
+    "url": "https://news.ycombinator.com/item?id=50160981",
+    "title": "Exa 3.0",
+    "date": "2026-10-20",
+    "points": 1,
+    "excerpt": "",
+    "named_in_title": true,
+    "mentions_common_room": false,
+    "topic": false
+   }
+  ],
+  "fireworks.ai": [
+   {
+    "source": "Hacker News",
+    "url": "https://news.ycombinator.com/item?id=50477479",
+    "title": "Notion AI chat transcripts exposed in Fireworks AI breach",
+    "date": "2026-11-13",
+    "points": 3,
+    "excerpt": "",
+    "named_in_title": true,
+    "mentions_common_room": false,
+    "topic": false
+   },
+   {
+    "source": "Hacker News",
+    "url": "https://news.ycombinator.com/item?id=50472334",
+    "title": "Fireworks AI cyberattack let hackers access Notion customers' chat transcripts",
+    "date": "2026-11-12",
+    "points": null,
+    "excerpt": "Discussion: Fireworks AI security breach impacts Notion and their customers https:&#x2F;&#x2F;news.ycombinator.com&#x2F;item?id=50437106",
+    "named_in_title": true,
+    "mentions_common_room": false,
+    "topic": false
+   },
+   {
+    "source": "Hacker News",
+    "url": "https://news.ycombinator.com/item?id=50438820",
+    "title": "Fireworks AI security breach impacts Notion and their customers",
+    "date": "2026-11-10",
+    "points": null,
+    "excerpt": "On Openrouter the Fireworks AI is labeled as ZDR. &gt; Private: this provider does not train on prompts and does not retain prompt data. So how come notion discovered that they actually stored the data? &gt; Upon analysi",
+    "named_in_title": true,
+    "mentions_common_room": false,
+    "topic": false
+   },
+   {
+    "source": "Hacker News",
+    "url": "https://news.ycombinator.com/item?id=50436636",
+    "title": "Tell HN: Notion AI chat sessions have been exposed via Fireworks AI hack",
+    "date": "2026-11-10",
+    "points": 19,
+    "excerpt": "",
+    "named_in_title": true,
+    "mentions_common_room": false,
+    "topic": false
+   },
+   {
+    "source": "Hacker News",
+    "url": "https://news.ycombinator.com/item?id=50432415",
+    "title": "Fireworks AI Hacked",
+    "date": "2026-11-09",
+    "points": 13,
+    "excerpt": "",
+    "named_in_title": true,
+    "mentions_common_room": false,
+    "topic": false
+   },
+   {
+    "source": "Hacker News",
+    "url": "https://news.ycombinator.com/item?id=50430799",
+    "title": "Fireworks AI October 2026 security incident",
+    "date": "2026-11-09",
+    "points": 7,
+    "excerpt": "",
+    "named_in_title": true,
+    "mentions_common_room": false,
+    "topic": false
+   }
+  ],
+  "skypilot.co": [
+   {
+    "source": "Hacker News",
+    "url": "https://news.ycombinator.com/item?id=50781574",
+    "title": "Skypilot for Data",
+    "date": "2026-12-06",
+    "points": 2,
+    "excerpt": "",
+    "named_in_title": true,
+    "mentions_common_room": false,
+    "topic": false
+   },
+   {
+    "source": "Hacker News",
+    "url": "https://news.ycombinator.com/item?id=50424525",
+    "title": "How SkyPilot on Slurm and Kubernetes put 1k idle GPU hours a week to work",
+    "date": "2026-11-09",
+    "points": 4,
+    "excerpt": "",
+    "named_in_title": true,
+    "mentions_common_room": false,
+    "topic": false
+   },
+   {
+    "source": "Hacker News",
+    "url": "https://news.ycombinator.com/item?id=48995306",
+    "title": "SkyPilot Is Out of Stealth",
+    "date": "2026-07-21",
+    "points": 14,
+    "excerpt": "",
+    "named_in_title": true,
+    "mentions_common_room": false,
+    "topic": false
+   },
+   {
+    "source": "Hacker News",
+    "url": "https://news.ycombinator.com/item?id=48664911",
+    "title": "SkyPilot Endpoints: Production-Ready Inference on Every Cluster You Own",
+    "date": "2026-06-24",
+    "points": 10,
+    "excerpt": "",
+    "named_in_title": true,
+    "mentions_common_room": false,
+    "topic": false
+   },
+   {
+    "source": "Hacker News",
+    "url": "https://news.ycombinator.com/item?id=48506318",
+    "title": "SkyPilot Sandboxes: Run Agent Code on Your Own Kubernetes, at Scale",
+    "date": "2026-06-12",
+    "points": 6,
+    "excerpt": "",
+    "named_in_title": true,
+    "mentions_common_room": false,
+    "topic": false
+   }
+  ],
+  "replit.com": [
+   {
+    "source": "Hacker News",
+    "url": "https://news.ycombinator.com/item?id=50695939",
+    "title": "Rocket, an Indian rival to Lovable and Replit, is shutting down",
+    "date": "2026-11-30",
+    "points": 3,
+    "excerpt": "",
+    "named_in_title": true,
+    "mentions_common_room": false,
+    "topic": false
+   },
+   {
+    "source": "Hacker News",
+    "url": "https://news.ycombinator.com/item?id=50689199",
+    "title": "Rocket, a rival to Lovable and Replit, is shutting down",
+    "date": "2026-11-29",
+    "points": 5,
+    "excerpt": "",
+    "named_in_title": true,
+    "mentions_common_room": false,
+    "topic": false
+   },
+   {
+    "source": "Hacker News",
+    "url": "https://news.ycombinator.com/item?id=50636097",
+    "title": "Laura Loomer Attacks Replit CEO and Tech for Palestine",
+    "date": "2026-11-24",
+    "points": 4,
+    "excerpt": "",
+    "named_in_title": true,
+    "mentions_common_room": false,
+    "topic": false
+   },
+   {
+    "source": "Hacker News",
+    "url": "https://news.ycombinator.com/item?id=50567005",
+    "title": "Replit Datacat \u2013 their self-hosted observability is AI slop and it doesn't work",
+    "date": "2026-11-19",
+    "points": 1,
+    "excerpt": "",
+    "named_in_title": true,
+    "mentions_common_room": false,
+    "topic": false
+   },
+   {
+    "source": "Hacker News",
+    "url": "https://news.ycombinator.com/item?id=50548764",
+    "title": "Introducing Replit Missions",
+    "date": "2026-11-18",
+    "points": 3,
+    "excerpt": "",
+    "named_in_title": true,
+    "mentions_common_room": false,
+    "topic": false
+   },
+   {
+    "source": "Hacker News",
+    "url": "https://news.ycombinator.com/item?id=50485249",
+    "title": "Replit Agent can now buy for your business and help reach customers",
+    "date": "2026-11-13",
+    "points": 2,
+    "excerpt": "",
+    "named_in_title": true,
+    "mentions_common_room": false,
+    "topic": false
+   },
+   {
+    "source": "Hacker News",
+    "url": "https://news.ycombinator.com/item?id=50409984",
+    "title": "Replit rebuilt its sandbox engine with microVMs",
+    "date": "2026-11-08",
+    "points": null,
+    "excerpt": "Who&#x27;s the engineer that fucked up at Equifax and leaked all our data? Or VW Dieselgate? How many people know his&#x2F;her name? Does anyone? When you&#x27;re a cog in a large machine, it doesn&#x27;t necessarily com",
+    "named_in_title": true,
+    "mentions_common_room": false,
+    "topic": false
+   },
+   {
+    "source": "Hacker News",
+    "url": "https://news.ycombinator.com/item?id=50405835",
+    "title": "Replit rebuilt its sandbox engine with microVMs",
+    "date": "2026-11-07",
+    "points": null,
+    "excerpt": "A bit of an odd take. Replit went from a company making almost no money, to one which has since been able to employ hundreds of employees and generate hundreds of millions in revenue, while being used by millions of peop",
+    "named_in_title": true,
+    "mentions_common_room": false,
+    "topic": false
+   }
+  ],
+  "semgrep.dev": [
+   {
+    "source": "Hacker News",
+    "url": "https://news.ycombinator.com/item?id=50315914",
+    "title": "Semgrep and SonarQube found zero of 232 access-control bugs",
+    "date": "2026-10-31",
+    "points": 2,
+    "excerpt": "",
+    "named_in_title": true,
+    "mentions_common_room": false,
+    "topic": false
+   },
+   {
+    "source": "Hacker News",
+    "url": "https://news.ycombinator.com/item?id=49449062",
+    "title": "Made two semgrep rulesets for auditing MCP servers",
+    "date": "2026-08-26",
+    "points": 3,
+    "excerpt": "",
+    "named_in_title": true,
+    "mentions_common_room": false,
+    "topic": false
+   }
+  ],
+  "elastic.co": [
+   {
+    "source": "Hacker News",
+    "url": "https://news.ycombinator.com/item?id=50634141",
+    "title": "Replace Lucene and reduce OpenSearch/Elastic costs by 10x",
+    "date": "2026-11-24",
+    "points": 1,
+    "excerpt": "",
+    "named_in_title": true,
+    "mentions_common_room": false,
+    "topic": false
+   },
+   {
+    "source": "Dev.to",
+    "url": "https://dev.to/mark0_617b45cda9782a/behind-the-tags-how-elastic-siem-grades-1781-detection-rules-on-noise-speed-and-threat-coverage-j55",
+    "title": "Behind the tags: How Elastic SIEM grades 1,781 detection rules on noise, speed, and threat coverage",
+    "date": "2026-10-06",
+    "points": 1,
+    "excerpt": "Elastic SIEM has implemented an automated, data-driven pipeline to score over 2,100 prebuilt...",
+    "named_in_title": true,
+    "mentions_common_room": false,
+    "topic": true
+   },
+   {
+    "source": "Dev.to",
+    "url": "https://dev.to/aws-builders/data-sovereignty-fsx-for-ontap-logs-in-your-vpc-with-elastic-1mog",
+    "title": "Data Sovereignty: FSx for ONTAP Logs in Your VPC with Elastic",
+    "date": "2026-05-31",
+    "points": 0,
+    "excerpt": "TL;DR   We built a serverless Lambda pipeline that ships FSx for ONTAP audit logs to...",
+    "named_in_title": true,
+    "mentions_common_room": false,
+    "topic": true
+   }
+  ],
+  "projectdiscovery.io": [
+   {
+    "source": "Hacker News",
+    "url": "https://news.ycombinator.com/item?id=46867246",
+    "title": "A Bold Move in the AI Age: The ProjectDiscovery OSS Bounty Program",
+    "date": "2026-02-03",
+    "points": null,
+    "excerpt": "As a security engineer, I\u2019ve been using ProjectDiscovery tools for a long time, but their latest OSS Bounty repo really caught my attention. I think it\u2019s worth appreciating this move, especially right now. We are in an e",
+    "named_in_title": true,
+    "mentions_common_room": false,
+    "topic": false
+   }
+  ],
+  "e2b.dev": [
+   {
+    "source": "Hacker News",
+    "url": "https://news.ycombinator.com/item?id=50607473",
+    "title": "Show HN: CubePod \u2013 E2B-compatible sandboxes with persistent rootfs on K8s",
+    "date": "2026-11-23",
+    "points": 1,
+    "excerpt": "",
+    "named_in_title": true,
+    "mentions_common_room": false,
+    "topic": false
+   },
+   {
+    "source": "Hacker News",
+    "url": "https://news.ycombinator.com/item?id=50532131",
+    "title": "Namespace vs. Daytona vs. E2B: Agent Sandboxes",
+    "date": "2026-11-17",
+    "points": 2,
+    "excerpt": "",
+    "named_in_title": true,
+    "mentions_common_room": false,
+    "topic": false
+   },
+   {
+    "source": "Hacker News",
+    "url": "https://news.ycombinator.com/item?id=50125856",
+    "title": "E2B CEO: Sandboxes are dead",
+    "date": "2026-10-16",
+    "points": 2,
+    "excerpt": "",
+    "named_in_title": true,
+    "mentions_common_room": false,
+    "topic": false
+   }
+  ],
+  "ably.com": [],
+  "flower.ai": [
+   {
+    "source": "Hacker News",
+    "url": "https://news.ycombinator.com/item?id=48660082",
+    "title": "Flower Labs: AI Is Evolving from Isolated Silos to Collaborative Networks",
+    "date": "2026-06-24",
+    "points": 2,
+    "excerpt": "",
+    "named_in_title": true,
+    "mentions_common_room": false,
+    "topic": false
+   },
+   {
+    "source": "Hacker News",
+    "url": "https://news.ycombinator.com/item?id=46905731",
+    "title": "Flower Labs and Starcloud Reach a Major AI Milestone in Orbit",
+    "date": "2026-02-05",
+    "points": null,
+    "excerpt": "Flower Labs and Starcloud are sharing a major milestone: the successful execution of a decentralized AI workload using Flower on an operational Starcloud satellite.",
+    "named_in_title": true,
+    "mentions_common_room": false,
+    "topic": false
+   }
+  ],
+  "orkes.io": [
+   {
+    "source": "Hacker News",
+    "url": "https://news.ycombinator.com/item?id=50176471",
+    "title": "Jepsen: Orkes Conductor 5.3.2",
+    "date": "2026-10-21",
+    "points": null,
+    "excerpt": "OSS Conductor does not support idempotency keys. Orkes Conductor which is an enterprise SaaS does however, support idempotency keys.",
+    "named_in_title": true,
+    "mentions_common_room": false,
+    "topic": false
+   },
+   {
+    "source": "Hacker News",
+    "url": "https://news.ycombinator.com/item?id=50165904",
+    "title": "Jepsen: Orkes Conductor 5.3.2",
+    "date": "2026-10-20",
+    "points": 59,
+    "excerpt": "",
+    "named_in_title": true,
+    "mentions_common_room": false,
+    "topic": false
+   }
+  ]
+ },
+ "errors": []
+}

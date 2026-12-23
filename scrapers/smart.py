@@ -19,7 +19,7 @@ from scrapers import own_scraper
 load_dotenv()   # finds the project's .env, so the key is read however this module is started
 
 NEVER = ("g2.com", "capterra.com", "trustradius.com", "gartner.com", "linkedin.com", "softwareadvice.com", "getapp.com", "trustpilot.com")
-API = "https://api.firecrawl.dev/v1/scrape"
+API = "https://api.firecrawl.dev/v2/scrape"
 STATS = {"own": 0, "firecrawl": 0, "firecrawl_failed": 0, "skipped_blocked_site": 0}
 _post = requests.post   # tests replace this
 _sleep = time.sleep     # tests replace this
