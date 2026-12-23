@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Montserrat:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0E0E12;--paper:#F3F2F0;--violet:#6D3BF5;--pink:#E0249A;--blue:#2F9BF4;--lime:#C8F135;--sun:#FFD83D;--mute:#5E5C66}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1920px;height:1080px;overflow:hidden;background:var(--paper);color:var(--ink);font:34px/1.4 Lato,system-ui,sans-serif;position:relative}
+.band{background:radial-gradient(120% 140% at 100% 0,var(--pink) 0,rgba(224,36,154,0) 48%),radial-gradient(90% 130% at 62% 0,var(--blue) 0,rgba(47,155,244,0) 55%),linear-gradient(115deg,#0E0E2A,#2B1670 60%,#4A1C86);color:#fff}
+.logo svg{height:76px;width:auto;display:block}.band .logo svg{filter:brightness(0) invert(1)}
+.date{position:absolute;right:0;top:0;background:var(--ink);color:#fff;padding:34px 120px 34px 60px;font:600 24px/1.5 Montserrat,sans-serif;letter-spacing:.06em;text-transform:uppercase;text-align:right}
+.sq{position:absolute;width:30px;height:30px}
+h1{font:800 104px/1.1 Montserrat,sans-serif;letter-spacing:-.025em}
+h2{display:inline-block;font:800 30px/1 Montserrat,sans-serif;letter-spacing:.07em;text-transform:uppercase;background:var(--lime);padding:18px 26px}
+h2.v{background:var(--violet);color:#fff}h2.p{background:var(--pink);color:#fff}h2.y{background:var(--sun)}
+.pad{position:absolute;inset:0;padding:70px 120px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:54px}
+.foot{position:absolute;left:0;right:0;bottom:0;background:var(--ink);color:#fff;padding:30px 120px;font-size:26px}
+.shot{position:relative;width:1240px;margin:44px auto 0}.shot::before{content:"";position:absolute;inset:28px -28px -28px 28px;background:var(--sun)}
+.shot img{position:relative;display:block;width:100%;height:600px;object-fit:cover;object-position:50% 10%;border:2px solid #D5D3DA}
+.cap{text-align:center;margin-top:52px;color:var(--mute);font-size:30px}
+.chart{display:flex;align-items:flex-end;gap:70px;height:590px;border-bottom:3px solid #9B99A2;padding:0 60px;margin-top:40px}
+.chart div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+.chart b{font:800 62px Montserrat,sans-serif;margin-bottom:14px}.chart i{width:100%;max-width:240px;border-radius:22px 22px 0 0;background:var(--violet)}
+.chart div:nth-child(2) i{background:var(--pink)}.chart div:nth-child(3) i{background:var(--blue)}.chart div:nth-child(4) i{background:var(--ink)}
+.keys{display:flex;gap:70px;padding:18px 60px 0}.keys span{flex:1;text-align:center;color:var(--mute);font-size:28px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:40px;margin-top:90px}.tiles div{background:#fff;border-top:18px solid var(--violet);padding:60px 48px;font-size:34px}
+.tiles div:nth-child(2){border-color:var(--pink)}.tiles div:nth-child(3){border-color:var(--blue)}.tiles b{display:block;font:800 92px/1.15 Montserrat,sans-serif}
+.who{display:grid;grid-template-columns:780px 1fr;gap:80px;margin-top:60px;align-items:center}
+.donut{display:flex;align-items:center;gap:40px}.donut svg{width:400px;height:400px;flex:none}.donut p{font-size:32px}.donut strong{display:block;font:800 56px Montserrat,sans-serif}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:24px}.chips span{background:#fff;border-bottom:12px solid var(--blue);padding:40px 20px;font-weight:700;font-size:36px;text-align:center;display:flex;align-items:center;justify-content:center;line-height:1.2}
+.chips span:nth-child(4n+2),.chips span:nth-child(4n+3){border-color:var(--pink)}
+table{width:100%;border-collapse:collapse;background:#fff;margin-top:40px;font-size:36px}
+th{background:var(--ink);color:#fff;font:600 27px Montserrat,sans-serif;letter-spacing:.04em;text-transform:uppercase;padding:28px 34px;text-align:left}
+td{padding:33px 34px;border-bottom:2px solid #E7E5EA}td:first-child{background:#E7DEFF;font-weight:700;width:40%}td:last-child{font-weight:700;color:#3F17B8}
+.steps{display:grid;grid-template-columns:1fr 1fr 1fr;gap:40px;margin-top:56px}.steps div{background:#fff;border-top:16px solid var(--violet);padding:44px;height:280px}
+.steps div:nth-child(2){border-color:var(--pink)}.steps div:nth-child(3){border-color:var(--blue)}.steps b{display:block;font:800 36px Montserrat,sans-serif;margin-bottom:14px}
+.end{position:absolute;left:0;right:0;bottom:0;background:var(--ink);color:#fff;padding:60px 120px;display:flex;justify-content:space-between;align-items:center}
+.end strong{font:800 56px Montserrat,sans-serif}.end span{background:var(--lime);color:var(--ink);font:800 36px Montserrat,sans-serif;padding:30px 46px}
+</style></head><body>
+{% if scene == 1 %}
+<div class="band" style="position:absolute;inset:0"></div>
+<div class="date">Developer activity<br>{{ name }} · {{ day }}</div>
+<i class="sq" style="background:var(--lime);right:330px;top:400px"></i><i class="sq" style="background:var(--sun);right:294px;top:436px"></i><i class="sq" style="background:var(--blue);right:170px;top:560px"></i>
+<div class="pad band" style="background:none"><div class="logo">{{ logo|safe }}</div>
+<h1 style="margin-top:230px;max-width:1350px">{{ name }}, who is behind your {{ noun }}?</h1><p style="font-size:46px;margin-top:40px;opacity:.85;max-width:1300px">{{ hook }}</p></div>
+{% else %}
+<div class="pad">
+<div class="top">{% if scene == 2 %}<h2>The public trail</h2>{% elif scene == 3 %}<h2 class="v">Reach</h2>{% elif scene == 4 %}<h2 class="y">Who forked {{ short_repo }}</h2>{% elif scene == 5 %}<h2 class="p">What Reo.Dev adds</h2>{% else %}<h2 class="v">A 15-day run, free</h2>{% endif %}<div class="logo">{{ logo|safe }}</div></div>
+{% if scene == 2 %}
+<div class="shot"><img src="{{ shot }}" alt=""></div><p class="cap">github.com/{{ repo }} · {{ '{:,}'.format(g.stars) }} stars · {{ '{:,}'.format(g.forks) }} forks</p>
+{% elif scene == 3 %}
+{% if bars|length > 1 %}<div class="chart">{% for b in bars %}<div><b>{{ b.value }}</b><i style="height:{{ [b.width * 0.82, 3]|max }}%"></i></div>{% endfor %}</div><div class="keys">{% for b in bars %}<span>{{ b.short }}</span>{% endfor %}</div>
+{% else %}<div class="tiles"><div><b>{{ bars[0].value }}</b>{{ bars[0].tile }}</div><div><b>{{ '{:,}'.format(g.stars) }}</b>GitHub stars</div><div><b>{{ '{:,}'.format(g.forks) }}</b>forks</div></div>{% endif %}
+{% elif scene == 4 %}
+<div class="who"><div class="donut"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="14" fill="none" stroke="#D9D6DF" stroke-width="7"/><circle cx="18" cy="18" r="14" fill="none" stroke="#6D3BF5" stroke-width="7" pathLength="100" stroke-dasharray="{{ pct }} 100" transform="rotate(-90 18 18)"/><text x="18" y="20.6" text-anchor="middle" font-family="Montserrat,sans-serif" font-weight="800" font-size="7.5">{{ pct }}%</text></svg>
+<p><strong>{{ g.named }} of {{ g.sample }}</strong>newest forks have a company or organisation on their profile</p></div>
+<div class="chips">{% for n in names[:6] %}<span>{{ n }}</span>{% endfor %}</div></div>
+{% elif scene == 5 %}
+<table><tr><th>Question</th><th>Public pages</th><th>Reo.Dev, on your data</th></tr><tr><td>Which companies are behind it?</td><td>Only if a profile says</td><td>Matched from activity</td></tr><tr><td>Who is reading your docs?</td><td>Not visible</td><td>Tracked with repo and packages</td></tr><tr><td>Who signed up, and where do they work?</td><td>Not visible</td><td>Named where possible</td></tr><tr><td>Whom should sales call first?</td><td>Not visible</td><td>Ranked accounts</td></tr></table>
+{% else %}
+<div class="steps"><div><b>1. Connect</b>Share a sample, by S3 or API import.</div><div><b>2. Run beside</b>Keep your current tool. Both see the same sample.</div><div><b>3. Score</b>Judge both on what you care about.</div></div>
+{% endif %}
+</div>
+{% if scene == 4 %}<div class="foot">Names as written on public GitHub profiles. Not verified. A fork does not mean a company is buying.</div>{% elif scene == 3 %}<div class="foot">Read {{ day }}. Downloads and pulls include automated builds, so they do not count companies.</div>{% elif scene == 6 %}<div class="end"><strong>Worth a look? Reply to this message.</strong><span>reo.dev</span></div>{% endif %}
+{% endif %}
+</body></html>

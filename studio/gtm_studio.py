@@ -600,6 +600,8 @@ def kits():
 def kit(domain):
     a = data()["by"].get(domain) or abort(404)
     ev = kitlib.evidence().get(domain)
+    if ev:   # static files are cached for a day: the version changes when the video or the sheet is remade
+        ev["ver"] = hashlib.md5(b"".join((HERE / "static" / ev[k]).read_bytes() for k in ("video", "pdf"))).hexdigest()[:8]
     found = reco.stakeholders(a) or reco.people(a)
     to = next((p for p in found if p.get("rank") == "primary"), found[0] if found else None)
     cc = next((p for p in found if kitlib.OPS.search(p.get("title") or "") and p is not to), None)

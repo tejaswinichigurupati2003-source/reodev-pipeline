@@ -122,8 +122,8 @@ def facts(dom, c, e, names, day):
     return {"big": big, "hook": hook, "said": said, "subject": subject, "opening": opening, "rows": rows, "since": f"{date.fromisoformat(g['since']):%d %B %Y}".lstrip("0"), "url": url, "names": names, "day": day}
 
 
-def one_pager(key, c, e, f):
-    """onepager_template.html filled from the evidence: a single sales sheet (816 x 1056) that also prints to PDF."""
+def model(key, c, e, f):
+    """What the sheet and the video both draw, so they cannot disagree."""
     g = e["github"]
     logo = (ROOT / "static" / "reodev-logo.svg").read_text(encoding="utf-8").replace('width="191" height="81"', 'role="img" aria-label="Reo.Dev"')
     items = [(pkg, f"{pkg} ({eco}), last week", n, url, f"{lang} downloads last week") for eco, pkg, n, url in e["packages"] for lang in [("Python" if eco == "PyPI" else "npm")]]
@@ -132,50 +132,58 @@ def one_pager(key, c, e, f):
     items.sort(key=lambda x: -x[2])
     bars = [{"short": sh, "value": short(n), "width": 100 * n / items[0][2], "url": url, "tile": tile} for sh, _, n, url, tile in items]
     rows = [{"label": label, "value": f"{n:,}", "url": url} for _, label, n, url, _ in items][:2]
-    shot = base64.b64encode((ROOT / "data" / "kits" / key / "s2.png").read_bytes()).decode()
-    return Template((ROOT / "onepager_template.html").read_text(encoding="utf-8"), autoescape=True).render(
-        name=c["name"], day=f["day"], logo=logo, noun="Docker pulls" if c.get("docker") else "downloads", big=f["hook"], rest="", bars=bars, rows=rows, g=g,
-        pct=round(100 * g["named"] / g["sample"]), repo=c["repo"], repo_url=f["url"], names=f["names"], since=f["since"], shot="data:image/png;base64," + shot)
+    shot = base64.b64encode((ROOT / "data" / "kits" / key / "repo.png").read_bytes()).decode()
+    return dict(name=c["name"], day=f["day"], logo=logo, noun="Docker pulls" if c.get("docker") else "downloads", bars=bars, rows=rows, g=g,
+                pct=round(100 * g["named"] / g["sample"]), repo=c["repo"], short_repo=c["repo"].split("/")[1], repo_url=f["url"], names=f["names"], since=f["since"], shot="data:image/png;base64," + shot)
+
+
+def render(template, **values):
+    return Template((ROOT / template).read_text(encoding="utf-8"), autoescape=True).render(**values)
+
+
+def one_pager(key, c, e, f):
+    """onepager_template.html filled from the evidence: a single sales sheet (816 x 1056) that also prints to PDF."""
+    return render("onepager_template.html", big=f["hook"], rest="", **model(key, c, e, f))
+
+
+def shot(url, png):
+    subprocess.run([EDGE, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--window-size=1920,1080", "--virtual-time-budget=15000", f"--screenshot={png}", url], check=True, capture_output=True, timeout=120)
 
 
 def video(key, c, e, f, work):
-    """Five narrated scenes -> mp4. Screens 1, 3, 4, 5 are drawn; screen 2 is a live screenshot of the repository."""
+    """Six narrated scenes in the style of the sheet (video_template.html) -> mp4."""
     g = e["github"]
-    css = ("<meta charset='utf-8'><style>body{margin:0;width:1920px;height:1080px;background:#00303B;color:#fff;font:44px/1.35 'Segoe UI',sans-serif;display:flex;flex-direction:column;justify-content:center;padding:0 160px;box-sizing:border-box;overflow:hidden}"
-           "h1{font-size:88px;line-height:1.14;margin:0 0 34px}.e{color:#FF9A62;font-size:36px;font-weight:700;letter-spacing:3px;text-transform:uppercase;margin-bottom:28px}.m{color:#A8C7C9;font-size:34px}"
-           ".g{display:flex;gap:36px;margin:20px 0 40px}.k{background:#fff;color:#10212b;border-radius:28px;padding:40px;flex:1;font-size:32px}.k b{display:block;font-size:88px;color:#007670;line-height:1.1}"
-           ".t span{display:inline-block;border:3px solid #3FA39B;border-radius:99px;padding:12px 34px;margin:0 18px 22px 0}</style>"
-           f"<img src='{(ROOT / 'static' / 'reodev-logo-white.svg').as_uri()}' style='position:absolute;top:64px;left:160px;height:84px'>")
-    tiles = [(short(n), f"{pkg} ({eco})") for eco, pkg, n, _ in e["packages"]]
-    if c.get("docker"):
-        tiles.append((short(e["docker"]), "Docker Hub pulls, all time"))
-    tiles += [(short(g["stars"]), "GitHub stars"), (short(g["forks"]), "forks")][: max(0, 3 - len(tiles))]
-    boxes = "".join(f"<div class='k'><b>{a}</b>{b}</div>" for a, b in tiles[:3])
-    tags = "".join(f"<span>{x}</span>" for x in f["names"][:6])
-    scenes = [
-        (f"<div class='e'>For {c['name']} · public data only</div><h1>{f['hook']}</h1><div class='m'>How many of them are pipeline?</div>",
-         f["said"] + " How many of those are pipeline?"),
-        (None, f"Your {c['repo'].split('/')[1].replace('-', ' ')} repository has {spoken(g['stars'])} stars and {spoken(g['forks'])} forks."),
-        (f"<div class='e'>Public developer activity</div><div class='g'>{boxes}</div><div class='m'>Sources on the one-page view, read {f['day']}. Downloads include automated builds.</div>",
-         "Developers reach for your code every week, long before anyone fills in a form."),
-        (f"<div class='e'>Newest {g['sample']} forks of {c['repo']}</div><h1 style='font-size:70px'>{g['named']} have a company or<br>organisation on their profile.</h1><div class='t'>{tags}</div><div class='m'>As written on public GitHub profiles. Not verified. A fork is not a buying signal on its own.</div>",
-         f"Of your newest {g['sample']} forks, {g['named']} have a company or an organisation on their profile."),
-        ("<h1>See who is behind it,<br>on a sample of your own data.</h1><div>15 days, free, beside Common Room. You keep the scorecard.</div><p style='color:#FF9A62'>Worth a look?</p>",
-         "Reo dot dev shows you who is behind it, on a sample of your own data. Fifteen days free, next to Common Room. Worth a look?"),
-    ]
     work.mkdir(parents=True, exist_ok=True)
-    for i, (body, _) in enumerate(scenes, 1):
-        if body is None:
-            shot(f["url"], work / f"s{i}.png")
-        else:
-            (work / f"c{i}.html").write_text(css + body, encoding="utf-8")
-            shot((work / f"c{i}.html").as_uri(), work / f"s{i}.png")
-    (work / "lines.json").write_text(json.dumps([s for _, s in scenes]), encoding="utf-8")
+    if not (work / "repo.png").exists():
+        shot(f["url"], work / "repo.png")
+    lines = [
+        f["said"] + " Who is behind them?",
+        f"Your {c['repo'].split('/')[1].replace('-', ' ')} repository has {spoken(g['stars'])} stars and {spoken(g['forks'])} forks.",
+        "Developers reach for your code every week, long before anyone fills in a form.",
+        f"Of your newest {g['sample']} forks, {g['named']} have a company or an organisation on their profile.",
+        "Public pages stop there. Reo dot dev matches that activity to companies, on your own data.",
+        "Run it free for fifteen days, next to what you use today, and keep the scorecard. Worth a look?",
+    ]
+    values = model(key, c, e, f)
+    for i in range(1, len(lines) + 1):
+        (work / f"c{i}.html").write_text(render("video_template.html", scene=i, hook=f["hook"], **values), encoding="utf-8")
+        shot((work / f"c{i}.html").as_uri(), work / f"s{i}.png")
+    (work / "lines.json").write_text(json.dumps(lines), encoding="utf-8")
     mp4 = STATIC / f"{key}-demo.mp4"
     mp4.unlink(missing_ok=True)
     subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(ROOT / "make_video.ps1"), "-Src", str(work), "-Out", str(mp4)], check=True, timeout=600)
     assert mp4.stat().st_size < 4_400_000, f"{mp4.name} is too large for the host to serve"
     shutil.copy(mp4, OUT / mp4.name)
+
+
+def videos():
+    """Every video again from the figures already collected."""
+    saved = json.loads((OUT / "evidence.json").read_text(encoding="utf-8"))
+    d = date.fromisoformat(saved["read_on"])
+    for dom, c in {**CONFIG, **EARLIER}.items():
+        e, key = saved["accounts"][dom], dom.split(".")[0]
+        video(key, c, e, facts(dom, c, e, NAMES.get(dom, []), f"{d.day} {d:%B %Y}"), ROOT / "data" / "kits" / key)
+        print("video", c["name"], (STATIC / f"{key}-demo.mp4").stat().st_size)
 
 
 def pages():
@@ -215,4 +223,4 @@ def build():
 
 
 if __name__ == "__main__":
-    {"collect": collect, "build": build, "pages": pages}[sys.argv[1]]()
+    {"collect": collect, "build": build, "pages": pages, "videos": videos}[sys.argv[1]]()
