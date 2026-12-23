@@ -5,6 +5,7 @@
 Needs `gh` (signed in), Microsoft Edge and Windows (voice and MP4 encoding). Package ownership in CONFIG was checked by hand:
 for example the PyPI package "tailscale" is a third party's and is deliberately not used.
 """
+import base64
 import json
 import shutil
 import subprocess
@@ -121,20 +122,20 @@ def facts(dom, c, e, names, day):
     return {"big": big, "hook": hook, "said": said, "subject": subject, "opening": opening, "rows": rows, "since": f"{date.fromisoformat(g['since']):%d %B %Y}".lstrip("0"), "url": url, "names": names, "day": day}
 
 
-def one_pager(c, e, f):
-    """onepager_template.html filled from the evidence: bars for the package or image figures, a square per fork."""
+def one_pager(key, c, e, f):
+    """onepager_template.html filled from the evidence: a single sales sheet (816 x 1056) that also prints to PDF."""
+    g = e["github"]
     logo = (ROOT / "static" / "reodev-logo.svg").read_text(encoding="utf-8").replace('width="191" height="81"', 'role="img" aria-label="Reo.Dev"')
-    items = [(f"{pkg} · {'PyPI' if eco == 'PyPI' else 'npm'}, last week", n, url, "PyPI Stats" if eco == "PyPI" else "npm") for eco, pkg, n, url in e["packages"]]
+    items = [(pkg, f"{pkg} ({eco}), last week", n, url, f"{lang} downloads last week") for eco, pkg, n, url in e["packages"] for lang in [("Python" if eco == "PyPI" else "npm")]]
     if c.get("docker"):
-        items.append((f"{c['docker']} · Docker Hub, all time", e["docker"], f"https://hub.docker.com/r/{c['docker']}", "Docker Hub"))
-    lead = items[-1][1] if c.get("docker") else items[0][1]   # the figure in the headline
-    items.sort(key=lambda x: -x[1])
-    bars = [{"label": label, "value": short(n), "width": round(max(100 * n / items[0][1], 1.5), 1), "url": url, "source": src, "hot": n == lead} for label, n, url, src in items]
-    rest = f["hook"].replace(f["big"][0], "", 1) if f["hook"].startswith(f["big"][0]) else None
-    head = (f["big"][0], rest.strip()) if rest else (f["big"][0], f["big"][1] + ".")
+        items.append((c["docker"], f"{c['docker']}, all-time pulls", e["docker"], f"https://hub.docker.com/r/{c['docker']}", "Docker Hub pulls, all time"))
+    items.sort(key=lambda x: -x[2])
+    bars = [{"short": sh, "value": short(n), "width": 100 * n / items[0][2], "url": url, "tile": tile} for sh, _, n, url, tile in items]
+    rows = [{"label": label, "value": f"{n:,}", "url": url} for _, label, n, url, _ in items][:2]
+    shot = base64.b64encode((ROOT / "data" / "kits" / key / "s2.png").read_bytes()).decode()
     return Template((ROOT / "onepager_template.html").read_text(encoding="utf-8"), autoescape=True).render(
-        name=c["name"], day=f["day"], logo=logo, big=head[0], rest=head[1], bars=bars, g=e["github"], repo=c["repo"], repo_url=f["url"], names=f["names"], since=f["since"],
-        reach_note="Every figure links to where it comes from.")
+        name=c["name"], day=f["day"], logo=logo, noun="Docker pulls" if c.get("docker") else "downloads", big=f["hook"], rest="", bars=bars, rows=rows, g=g,
+        pct=round(100 * g["named"] / g["sample"]), repo=c["repo"], repo_url=f["url"], names=f["names"], since=f["since"], shot="data:image/png;base64," + shot)
 
 
 def video(key, c, e, f, work):
@@ -178,14 +179,22 @@ def video(key, c, e, f, work):
 
 
 def pages():
-    """Only the one-page views, from the figures already collected: no new numbers, no new video."""
+    """The one-page views and their PDFs, from the figures already collected: no new numbers, no new video."""
     saved = json.loads((OUT / "evidence.json").read_text(encoding="utf-8"))
     d = date.fromisoformat(saved["read_on"])
+    kits = json.loads((ROOT / "studio" / "outreach.json").read_text(encoding="utf-8"))
     for dom, c in {**CONFIG, **EARLIER}.items():
-        e = saved["accounts"][dom]
-        html = one_pager(c, e, facts(dom, c, e, NAMES.get(dom, []), f"{d.day} {d:%B %Y}"))
-        (STATIC / f"{dom.split('.')[0]}.html").write_text(html, encoding="utf-8")
+        e, key = saved["accounts"][dom], dom.split(".")[0]
+        page = STATIC / f"{key}.html"
+        page.write_text(one_pager(key, c, e, facts(dom, c, e, NAMES.get(dom, []), f"{d.day} {d:%B %Y}")), encoding="utf-8")
+        shot_pdf(page, STATIC / f"{key}.pdf")
+        kits[dom]["pdf"] = f"outreach/{key}.pdf"
         print("page", c["name"])
+    (ROOT / "studio" / "outreach.json").write_text(json.dumps(kits, ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+def shot_pdf(page, pdf):
+    subprocess.run([EDGE, "--headless=new", "--disable-gpu", "--no-pdf-header-footer", "--virtual-time-budget=20000", f"--print-to-pdf={pdf}", page.as_uri()], check=True, capture_output=True, timeout=120)
 
 
 def build():
@@ -197,12 +206,12 @@ def build():
     for dom, c in CONFIG.items():
         e, key = saved["accounts"][dom], dom.split(".")[0]
         f = facts(dom, c, e, NAMES.get(dom, []), day)
-        (STATIC / f"{key}.html").write_text(one_pager(c, e, f), encoding="utf-8")
         video(key, c, e, f, ROOT / "data" / "kits" / key)
         kits[dom] = {**kits.get(dom, {}), "read_on": day, "subject": f["subject"], "opening": f["opening"], "page": f"outreach/{key}.html", "video": f"outreach/{key}-demo.mp4", "evidence": f["rows"]}
         kits[dom].setdefault("link", "")
         (ROOT / "studio" / "outreach.json").write_text(json.dumps(kits, ensure_ascii=False, indent=1), encoding="utf-8")
         print("built", c["name"], (STATIC / f"{key}-demo.mp4").stat().st_size)
+    pages()
 
 
 if __name__ == "__main__":

@@ -32,7 +32,8 @@
     "22",
     "https://github.com/livekit/agents/forks"
    ]
-  ]
+  ],
+  "pdf": "outreach/livekit.pdf"
  },
  "supabase.com": {
   "read_on": "23 December 2026",
@@ -62,7 +63,8 @@
     "https://github.com/supabase/supabase/forks"
    ]
   ],
-  "link": "https://claude.ai/artifact/5YzmbbLZdFH5J22y1C3woX"
+  "link": "https://claude.ai/artifact/5YzmbbLZdFH5J22y1C3woX",
+  "pdf": "outreach/supabase.pdf"
  },
  "exa.ai": {
   "read_on": "23 December 2026",
@@ -92,7 +94,8 @@
     "https://github.com/exa-labs/exa-mcp-server/forks"
    ]
   ],
-  "link": "https://claude.ai/artifact/8fWFe1P9AAKwtz5DAH3u1t"
+  "link": "https://claude.ai/artifact/8fWFe1P9AAKwtz5DAH3u1t",
+  "pdf": "outreach/exa.pdf"
  },
  "fireworks.ai": {
   "read_on": "23 December 2026",
@@ -117,7 +120,8 @@
     "https://github.com/fw-ai-external/cookbook/forks"
    ]
   ],
-  "link": "https://claude.ai/artifact/7ycBvoAg1Akbsh7CBi5oXh"
+  "link": "https://claude.ai/artifact/7ycBvoAg1Akbsh7CBi5oXh",
+  "pdf": "outreach/fireworks.pdf"
  },
  "crusoe.ai": {
   "read_on": "23 December 2026",
@@ -142,7 +146,8 @@
     "https://github.com/crusoecloud/fastokens/forks"
    ]
   ],
-  "link": "https://claude.ai/artifact/7TJfvc19xE3Dyfma51WAr6"
+  "link": "https://claude.ai/artifact/7TJfvc19xE3Dyfma51WAr6",
+  "pdf": "outreach/crusoe.pdf"
  },
  "tailscale.com": {
   "read_on": "23 December 2026",
@@ -167,6 +172,7 @@
     "https://github.com/tailscale/tailscale/forks"
    ]
   ],
-  "link": "https://claude.ai/artifact/8E9xe6oYhrKqN7zeA1XvHe"
+  "link": "https://claude.ai/artifact/8E9xe6oYhrKqN7zeA1XvHe",
+  "pdf": "outreach/tailscale.pdf"
  }
 }

@@ -1,87 +1,86 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{{ name }} developer activity: one-page view</title>
-<meta name="claude:search" content="A one-page brief on {{ name }}'s public developer activity: downloads, GitHub forks and companies named on fork profiles, with a source link for every figure.">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<meta name="claude:search" content="A one-page sales sheet on {{ name }}'s public developer activity: downloads, GitHub forks, companies named on fork profiles, and what a 15-day run on their own data adds.">
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Montserrat:wght@600;800&display=swap" rel="stylesheet">
 <style>
-:root{--paper:#FBFAF7;--ink:#111110;--mute:#6B6963;--rule:#E3E0D8;--hot:#D9480F;--mono:"IBM Plex Mono",ui-monospace,Consolas,monospace}
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--paper);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-.page{max-width:960px;margin:0 auto;padding:0 32px}
-a{color:inherit;text-underline-offset:3px;text-decoration-color:#B9B5AB}a:hover{color:var(--hot);text-decoration-color:currentColor}
-:focus-visible{outline:2px solid var(--hot);outline-offset:3px}
-header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:24px 0 18px;border-bottom:1px solid var(--ink)}
-header svg{width:84px;height:auto;display:block}
-.tag{font:12px/1.4 var(--mono);color:var(--mute);text-align:right}
-.hero{padding:64px 0 56px;border-bottom:1px solid var(--rule)}
-h1{font-size:clamp(34px,6vw,60px);line-height:1.06;letter-spacing:-.028em;font-weight:500;max-width:17ch;text-wrap:balance}
-h1 em{font-style:normal;color:var(--hot)}
-.hero p{margin-top:22px;max-width:52ch;font-size:18px;color:var(--mute)}
-section{display:grid;grid-template-columns:200px minmax(0,1fr);gap:40px;padding:48px 0;border-bottom:1px solid var(--rule)}
-h2{font-size:15px;font-weight:600;line-height:1.35}h2 span{display:block;margin-top:8px;font-weight:400;font-size:13px;color:var(--mute)}
-.bar{margin-bottom:24px}
-.bar .l{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-bottom:8px}
-.bar .k{font:13px var(--mono);overflow-wrap:anywhere}.bar .v{font:500 28px/1 var(--mono);letter-spacing:-.03em;white-space:nowrap}
-.track{height:8px;background:var(--rule)}.track i{display:block;height:100%;width:var(--w);background:var(--ink);transform-origin:left;animation:grow .9s cubic-bezier(.2,.7,.2,1) both}
-.bar.hot .track i{background:var(--hot)}.bar.hot .v{color:var(--hot)}
-.src{display:inline-block;margin-top:6px;font:12px var(--mono);color:var(--mute)}
-.line{display:flex;flex-wrap:wrap;gap:12px 40px;margin-top:32px;padding-top:24px;border-top:1px dashed var(--rule)}
-.line a{text-decoration:none}.line b{display:block;font:500 22px/1.2 var(--mono)}.line small{font-size:13px;color:var(--mute)}
-.who{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:40px;align-items:start}
-.waffle{display:grid;grid-template-columns:repeat(10,1fr);gap:5px}
-.waffle i{aspect-ratio:1;border:1px solid #CFCBC1;animation:pop .35s both;animation-delay:calc(var(--n)*7ms)}
-.waffle i.on{background:var(--hot);border-color:var(--hot)}
-.cap{margin-top:14px;font-size:14px}.cap b{color:var(--hot)}
-ul{list-style:none}
-.names li{display:flex;gap:14px;padding:11px 0;border-bottom:1px solid var(--rule);font-size:18px;font-weight:500}
-.names li::before{content:"";width:9px;height:9px;background:var(--hot);margin-top:9px;flex:none}
-.note{margin-top:14px;font-size:13px;color:var(--mute)}
-.split{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--ink)}
-.split>div{padding:18px 24px 0 0}.split>div+div{padding:18px 0 0 24px;border-left:1px solid var(--rule)}
-.split h3{font:500 12px var(--mono);color:var(--mute);margin-bottom:12px}
-.split li{padding:8px 0;font-size:15px}.split>div+div li{font-weight:600}
-.cta{background:var(--ink);color:var(--paper);margin-top:56px;padding:48px 44px}
-.cta h2{font-size:clamp(26px,3.6vw,36px);line-height:1.15;letter-spacing:-.02em;font-weight:500;max-width:22ch}
-.cta p{margin-top:16px;color:#B8B5AD;max-width:56ch}.cta p.go{color:var(--paper);font-weight:600;border-top:1px solid #383733;padding-top:18px;margin-top:28px}
-footer{padding:28px 0 56px;font-size:12.5px;color:var(--mute)}footer p+p{margin-top:6px}
-@media(max-width:720px){.page{padding:0 20px}section{grid-template-columns:1fr;gap:22px}.who,.split{grid-template-columns:1fr}.split>div+div{border-left:0;border-top:1px solid var(--rule);padding-left:0;margin-top:16px}.cta{padding:32px 24px}.waffle{max-width:260px}}
-@keyframes grow{from{transform:scaleX(0)}}@keyframes pop{from{opacity:0;transform:scale(.5)}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important}}
-@media print{.cta{-webkit-print-color-adjust:exact;print-color-adjust:exact}*{animation:none!important}}
-</style></head><body><div class="page">
-<header>{{ logo|safe }}<div class="tag">Developer activity brief<br>{{ name }} · {{ day }}</div></header>
-
-<div class="hero"><h1><em>{{ big }}</em> {{ rest }} Who is behind them?</h1>
-<p>A look at what anyone can see about who is building with {{ name }}, and where that view stops.</p></div>
-
-<section><h2>How far it reaches<span>{{ reach_note }}</span></h2>
-<div>
-{% for b in bars %}<div class="bar{{ ' hot' if b.hot }}"><div class="l"><span class="k">{{ b.label }}</span><span class="v">{{ b.value }}</span></div><div class="track"><i style="--w:{{ b.width }}%"></i></div><a class="src" href="{{ b.url }}" target="_blank" rel="noopener">{{ b.source }} ↗</a></div>{% endfor %}
-<div class="line">
-<a href="{{ repo_url }}" target="_blank" rel="noopener"><b>{{ '{:,}'.format(g.stars) }}</b><small>stars on {{ repo }} ↗</small></a>
-<a href="{{ repo_url }}/forks" target="_blank" rel="noopener"><b>{{ '{:,}'.format(g.forks) }}</b><small>forks ↗</small></a>
-<a href="{{ repo_url }}/issues" target="_blank" rel="noopener"><b>{{ '{:,}'.format(g.issues) }}</b><small>open issues ↗</small></a>
-</div></div></section>
-
-<section><h2>Who is building on it<span>The newest {{ g.sample }} forks of {{ repo }}, since {{ since }}.</span></h2>
-<div class="who">
-<div><div class="waffle" role="img" aria-label="{{ g.named }} of {{ g.sample }} forks have a company on their profile">{% for i in range(g.sample) %}<i class="{{ 'on' if i < g.named }}" style="--n:{{ i }}"></i>{% endfor %}</div>
-<p class="cap"><b>{{ g.named }} of {{ g.sample }}</b> have a company or organisation on their public profile. One square is one fork.</p></div>
-<div><ul class="names">{% for n in names %}<li>{{ n }}</li>{% endfor %}</ul>
-<p class="note">Some of those named, as each account wrote it. Not verified, and a fork does not mean a company is evaluating or buying.</p></div>
-</div></section>
-
-<section><h2>Where the public view stops</h2>
-<div class="split">
-<div><h3>Anyone can see</h3><ul><li>Download and pull counts</li><li>Stars, forks and issues</li><li>What people write on their own profiles</li></ul></div>
-<div><h3>Matched on your own data</h3><ul><li>Which companies are behind the activity</li><li>Who is reading the docs and signing up</li><li>Which accounts look ready to talk</li></ul></div>
-</div></section>
-
-<div class="cta"><h2>Run it on your own data for 15 days, free, beside what you use today.</h2>
-<p>Score both on what you care about, and keep the scorecard whichever you choose.</p>
-<p class="go">Worth a look? Reply to the message this came with.</p></div>
-
-<footer><p>Public data only, read {{ day }}. Downloads and pulls include automated builds and repeat installs, so they do not count people or companies.</p>
-<p>Prepared by Reo.Dev. Not produced or endorsed by {{ name }}.</p></footer>
+:root{--ink:#0E0E12;--paper:#F3F2F0;--violet:#6D3BF5;--pink:#E0249A;--blue:#2F9BF4;--lime:#C8F135;--sun:#FFD83D;--mute:#5E5C66}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{background:#2A2930;font:12.5px/1.45 Lato,system-ui,sans-serif;color:var(--ink)}
+.sheet{width:816px;height:1056px;margin:24px auto;background:var(--paper);overflow:hidden;display:flex;flex-direction:column}
+a{color:inherit}
+h2{display:inline-block;font:800 11px/1 Montserrat,sans-serif;letter-spacing:.07em;text-transform:uppercase;background:var(--lime);padding:7px 10px;margin-bottom:10px}
+h2.v{background:var(--violet);color:#fff}h2.p{background:var(--pink);color:#fff}h2.y{background:var(--sun)}
+header{position:relative;height:212px;padding:26px 40px;color:#fff;background:radial-gradient(120% 140% at 100% 0,var(--pink) 0,rgba(224,36,154,0) 48%),radial-gradient(90% 130% at 62% 0,var(--blue) 0,rgba(47,155,244,0) 55%),linear-gradient(115deg,#0E0E2A,#2B1670 60%,#4A1C86);flex:none}
+header svg{width:74px;height:auto;display:block;filter:brightness(0) invert(1)}
+h1{font:800 34px/1.12 Montserrat,sans-serif;letter-spacing:-.02em;margin-top:20px;max-width:540px}
+header p{font-size:15px;margin-top:8px;opacity:.85}
+.date{position:absolute;right:0;top:0;background:var(--ink);padding:14px 40px 14px 24px;font:600 10.5px/1.5 Montserrat,sans-serif;letter-spacing:.06em;text-transform:uppercase;text-align:right}
+.sq{position:absolute;width:13px;height:13px}
+main{display:grid;grid-template-columns:352px 1fr;gap:28px;padding:0 40px;flex:1;min-height:0}
+.col{display:flex;flex-direction:column;justify-content:space-between;padding:18px 0 16px}
+.col.left{padding-top:0}
+.over{background:var(--ink);color:#fff;margin:0 0 0 -40px;padding:14px 24px 16px 40px;font-size:13px}
+.over h2{background:none;color:var(--lime);padding:0;margin-bottom:8px}
+.chart{display:flex;align-items:flex-end;gap:14px;height:150px;border-bottom:1px solid #9B99A2;padding:0 6px}
+.chart a{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;text-decoration:none}
+.chart b{font:800 15px Montserrat,sans-serif;margin-bottom:5px}
+.chart i{display:block;width:100%;max-width:58px;border-radius:7px 7px 0 0;background:var(--violet)}
+.chart a:nth-child(2) i{background:var(--pink)}.chart a:nth-child(3) i{background:var(--blue)}.chart a:nth-child(4) i{background:var(--ink)}
+.keys{display:flex;gap:14px;padding:6px 6px 0}.keys span{flex:1;text-align:center;font-size:10px;color:var(--mute);line-height:1.3;overflow-wrap:anywhere}
+.tiles{display:grid;gap:8px}.tiles a{display:flex;align-items:baseline;gap:12px;text-decoration:none;background:#fff;padding:12px 14px;border-left:8px solid var(--violet)}
+.tiles a:nth-child(2){border-color:var(--pink)}.tiles a:nth-child(3){border-color:var(--blue)}.tiles b{font:800 27px Montserrat,sans-serif;min-width:128px}
+.donut{display:flex;gap:18px;align-items:center}
+.donut svg{width:112px;height:112px;flex:none}
+.donut p{font-size:13px}.donut strong{font:800 18px Montserrat,sans-serif;display:block;margin-bottom:3px}
+.chips{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}.chips span{background:#fff;border-bottom:4px solid var(--blue);padding:9px 8px;font-weight:700;text-align:center;font-size:12px;display:flex;align-items:center;justify-content:center;line-height:1.25}
+.chips span:nth-child(3n+2){border-color:var(--pink)}.chips span:nth-child(3n){border-color:var(--violet)}
+.small{font-size:9.5px;color:var(--mute);margin-top:6px}
+.shot{position:relative;margin:0 10px 0 0}.shot::before{content:"";position:absolute;inset:10px -10px -10px 10px;background:var(--sun)}
+.shot img{position:relative;display:block;width:100%;height:164px;object-fit:cover;object-position:50% 9%;border:1px solid #D5D3DA}
+table{width:100%;border-collapse:collapse;background:#fff;font-size:11.5px}
+th{background:var(--ink);color:#fff;font:600 9.5px/1.3 Montserrat,sans-serif;letter-spacing:.04em;text-transform:uppercase;padding:8px;text-align:left}
+td{padding:6px 8px;border-bottom:1px solid #E7E5EA}
+.vs td:first-child{background:#E7DEFF;font-weight:700;width:36%}.vs td:last-child{font-weight:700;color:#3F17B8}
+.fig td:first-child{background:var(--pink);color:#fff;font-weight:700}.fig td+td{text-align:right;white-space:nowrap}
+.steps{list-style:none;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.steps li{background:#fff;padding:10px;border-top:5px solid var(--violet);font-size:11.5px;line-height:1.35}.steps li:nth-child(2){border-color:var(--pink)}.steps li:nth-child(3){border-color:var(--blue)}
+.steps b{display:block;font:800 11px Montserrat,sans-serif;margin-bottom:4px}
+footer{flex:none;background:var(--ink);color:#fff;padding:16px 40px;display:flex;justify-content:space-between;align-items:center;gap:20px}
+footer strong{font:800 17px Montserrat,sans-serif;display:block}footer .go{background:var(--lime);color:var(--ink);font:800 12px Montserrat,sans-serif;padding:12px 16px;text-decoration:none;white-space:nowrap}
+footer small{display:block;opacity:.65;font-size:9.5px;margin-top:4px}
+@page{size:816px 1056px;margin:0}
+@media print{body{background:none}.sheet{margin:0}}
+@media screen and (max-width:850px){.sheet{width:100%;height:auto;margin:0}main{grid-template-columns:1fr;gap:0;padding:0 20px}.col{gap:24px;padding:20px 0}.col.left{padding-top:0}.over{margin:0 -20px;padding:18px 20px}header{height:auto;padding:22px 20px 26px}.date{position:static;background:none;padding:12px 0 0;text-align:left}h1{font-size:27px}footer{flex-direction:column;align-items:flex-start;padding:20px}.sq{display:none}}
+</style></head><body><div class="sheet">
+<header>{{ logo|safe }}
+<div class="date">Developer activity sheet<br>{{ name }} · {{ day }}</div>
+<i class="sq" style="background:var(--lime);right:196px;top:96px"></i><i class="sq" style="background:var(--sun);right:180px;top:112px"></i><i class="sq" style="background:var(--blue);right:96px;top:146px"></i>
+<h1>{{ name }}, who is behind your {{ noun }}?</h1>
+<p>{{ big }} {{ rest }}</p></header>
+<main>
+<div class="col left">
+<div class="over"><h2>What we saw</h2><p>Developers try {{ name }} long before anyone fills in a form. The public trail shows how many, and a few of where they work. It does not show which of them are ready to buy.</p></div>
+<div><h2 class="v">Reach</h2>
+{% if bars|length > 1 %}<div class="chart">{% for b in bars %}<a href="{{ b.url }}" target="_blank" rel="noopener"><b>{{ b.value }}</b><i style="height:{{ [b.width * 0.82, 3]|max }}%"></i></a>{% endfor %}</div>
+<div class="keys">{% for b in bars %}<span>{{ b.short }}</span>{% endfor %}</div><p class="small">Downloads last week, from PyPI Stats and npm. Select a bar for its source.</p>
+{% else %}<div class="tiles">{% for b in bars %}<a href="{{ b.url }}" target="_blank" rel="noopener"><b>{{ b.value }}</b><span>{{ b.tile }}</span></a>{% endfor %}
+<a href="{{ repo_url }}" target="_blank" rel="noopener"><b>{{ '{:,}'.format(g.stars) }}</b><span>GitHub stars</span></a><a href="{{ repo_url }}/forks" target="_blank" rel="noopener"><b>{{ '{:,}'.format(g.forks) }}</b><span>forks</span></a></div>{% endif %}</div>
+<div><h2 class="y">Who forked {{ repo.split('/')[1] }}</h2>
+<div class="donut"><svg viewBox="0 0 36 36" role="img" aria-label="{{ pct }} percent of recent forks have a company on their profile"><circle cx="18" cy="18" r="14" fill="none" stroke="#D9D6DF" stroke-width="7"/><circle cx="18" cy="18" r="14" fill="none" stroke="#6D3BF5" stroke-width="7" pathLength="100" stroke-dasharray="{{ pct }} 100" transform="rotate(-90 18 18)"/><text x="18" y="20.6" text-anchor="middle" font-family="Montserrat,sans-serif" font-weight="800" font-size="7.5">{{ pct }}%</text></svg>
+<p><strong>{{ g.named }} of {{ g.sample }}</strong>of the newest forks (since {{ since }}) have a company or organisation on their public profile.</p></div></div>
+<div><h2>Some of the names</h2><div class="chips">{% for n in names[:6] %}<span>{{ n }}</span>{% endfor %}</div><p class="small">As written on public GitHub profiles. Not verified. A fork does not mean a company is buying.</p></div>
+</div>
+<div class="col">
+<div><div class="shot"><img src="{{ shot }}" alt="The {{ repo }} repository on GitHub"></div><p class="small" style="margin-top:16px">Source: <a href="{{ repo_url }}" target="_blank" rel="noopener">github.com/{{ repo }}</a> · {{ '{:,}'.format(g.stars) }} stars · {{ '{:,}'.format(g.forks) }} forks</p></div>
+<div><h2 class="p">What Reo.Dev adds</h2><table class="vs"><tr><th>Question</th><th>Public pages</th><th>Reo.Dev, on your data</th></tr>
+<tr><td>Which companies are behind it?</td><td>Only if a profile says</td><td>Matched from activity</td></tr>
+<tr><td>Who is reading your docs?</td><td>Not visible</td><td>Tracked with repo and packages</td></tr>
+<tr><td>Who signed up, and where do they work?</td><td>Not visible</td><td>Named where possible</td></tr>
+<tr><td>Whom should sales call first?</td><td>Not visible</td><td>Ranked accounts</td></tr></table></div>
+<div><h2 class="v">A 15-day run, free</h2><ol class="steps"><li><b>1. Connect</b>Share a sample, by S3 or API import.</li><li><b>2. Run beside</b>Keep your current tool. Both see the same sample.</li><li><b>3. Score</b>Judge both on what you care about.</li></ol></div>
+<div><h2 class="y">The figures</h2><table class="fig">{% for r in rows %}<tr><td>{{ r.label }}</td><td><a href="{{ r.url }}" target="_blank" rel="noopener">{{ r.value }}</a></td></tr>{% endfor %}</table></div>
+</div>
+</main>
+<footer><div><strong>Worth a look? Reply to this message.</strong><small>Public data read {{ day }}. Downloads and pulls include automated builds, so they do not count companies. Prepared by Reo.Dev. Not produced or endorsed by {{ name }}.</small></div><a class="go" href="https://www.reo.dev" target="_blank" rel="noopener">reo.dev</a></footer>
 </div></body></html>
